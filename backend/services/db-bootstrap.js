@@ -1,5 +1,5 @@
-// backend/services/db-bootstrap.js
-// Đồng bộ schema cộng thêm & bổ sung dữ liệu danh mục còn thiếu khi khởi động server.
+// Mô-đun xử lý nghiệp vụ của hệ thống
+// Đồng bộ lược đồ cộng thêm & bổ sung dữ liệu danh mục còn thiếu khi khởi động server.
 // An toàn tuyệt đối: không TRUNCATE, không ghi đè các bản ghi đã VERIFIED / PUBLISHED.
 
 const defaultDb = require('../config/db');
@@ -160,8 +160,8 @@ async function ensureComplianceReminderSchema(db) {
        WHERE n.nspname = 'public' AND c.relname = 'du_an' AND c.relkind IN ('r', 'p')
      ) AS has_du_an`
   );
-  const projectRef = hasVnParents.rows?.[0]?.has_du_an ? 'du_an(ma)' : 'projects(id)';
-  const userRef = hasVnParents.rows?.[0]?.has_du_an ? 'nguoi_dung(ma)' : 'users(id)';
+  const projectRef = hasVnParents.rows?.[0]?.has_du_an ? 'du_an(ma_du_an)' : 'projects(id)';
+  const userRef = hasVnParents.rows?.[0]?.has_du_an ? 'nguoi_dung(ma_nguoi_dung)' : 'users(id)';
 
   await db.query(`
     CREATE TABLE IF NOT EXISTS compliance_obligations (
@@ -232,7 +232,7 @@ async function promoteBaselineCatalogOnce(db) {
 }
 
 /**
- * Chuyển đổi 1 lần toàn bộ giá trị chuỗi tiếng Anh cũ trong DB sang tiếng Việt (idempotent).
+ * Chuyển đổi 1 lần toàn bộ giá trị chuỗi tiếng Anh cũ trong DB sang tiếng Việt (an toàn khi chạy lặp).
  */
 async function migrateEnglishValuesToVietnameseOnce(db) {
   const flagKey = 'db_vietnamese_values_v1';
@@ -355,6 +355,7 @@ async function migrateEnglishValuesToVietnameseOnce(db) {
     UPDATE qcvn_samples
     SET overall_status = CASE overall_status
           WHEN 'PASS' THEN 'dat'
+          WHEN 'PASS_WITH_WARNING' THEN 'dat_canh_bao'
           WHEN 'FAIL' THEN 'vuot'
           WHEN 'INCOMPLETE' THEN 'chua_du_thong_so'
           WHEN 'PERIOD_MISMATCH' THEN 'sai_chu_ky'
@@ -369,7 +370,7 @@ async function migrateEnglishValuesToVietnameseOnce(db) {
           WHEN 'REJECTED' THEN 'tu_choi'
           ELSE evaluated_verification_status
         END
-    WHERE overall_status IN ('PASS', 'FAIL', 'INCOMPLETE', 'PERIOD_MISMATCH', 'NEEDS_REVIEW')
+    WHERE overall_status IN ('PASS', 'PASS_WITH_WARNING', 'FAIL', 'INCOMPLETE', 'PERIOD_MISMATCH', 'NEEDS_REVIEW')
        OR evaluated_verification_status IN ('VERIFIED', 'NEEDS_LEGAL_VERIFICATION', 'PENDING_VERIFICATION', 'DRAFT', 'REJECTED')
   `);
 
@@ -516,6 +517,132 @@ async function sanitizeQcvnTextFieldsInDb(db) {
   }
 }
 
+async function ensureDatabaseConstraintsAndIndexes(db) {
+  const schemaCheck = await db.query(
+    `SELECT EXISTS (
+       SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname = 'public' AND c.relname = 'nguong_phan_loai' AND c.relkind IN ('r', 'p')
+     ) AS has_vi_tables`
+  );
+  if (schemaCheck.rows?.[0]?.has_vi_tables !== true) {
+    return { applied: false };
+  }
+
+  // 1. Chuyển đổi giá trị PASS_WITH_WARNING còn sót sang mã tiếng Việt chuẩn dat_canh_bao
+  await db.query(`
+    UPDATE mau_quan_trac_qcvn
+    SET trang_thai_danh_gia = 'dat_canh_bao'
+    WHERE trang_thai_danh_gia = 'PASS_WITH_WARNING'
+  `);
+
+  // 2. Cho phép de_xuat_quy_tac.ma_luat nhận NULL đối với đề xuất thủ công không gắn mã văn bản
+  await db.query(`ALTER TABLE public.de_xuat_quy_tac ALTER COLUMN ma_luat DROP NOT NULL`).catch(() => {});
+
+  // 3. Làm sạch an toàn tham chiếu mồ côi (nếu có trong dữ liệu thử nghiệm cũ) trước khi gắn khóa ngoại
+  await db.query(`
+    UPDATE nguong_phan_loai
+    SET ma_luat = NULL
+    WHERE ma_luat IS NOT NULL AND NOT EXISTS (SELECT 1 FROM luat WHERE ma_luat = nguong_phan_loai.ma_luat)
+  `);
+  await db.query(`
+    UPDATE de_xuat_quy_tac
+    SET ma_luat = NULL
+    WHERE ma_luat IS NOT NULL AND NOT EXISTS (SELECT 1 FROM luat WHERE ma_luat = de_xuat_quy_tac.ma_luat)
+  `);
+  await db.query(`
+    DELETE FROM anh_huong_quy_tac_van_ban
+    WHERE ma_luat IS NOT NULL AND NOT EXISTS (SELECT 1 FROM luat WHERE ma_luat = anh_huong_quy_tac_van_ban.ma_luat)
+  `);
+
+  const addConstraintSafe = async (tableName, constraintName, definitionSql) => {
+    const existsRes = await db.query(
+      `SELECT 1 FROM pg_constraint c
+       JOIN pg_class t ON t.oid = c.conrelid
+       JOIN pg_namespace n ON n.oid = t.relnamespace
+       WHERE n.nspname = 'public' AND t.relname = $1 AND c.conname = $2`,
+      [tableName, constraintName]
+    );
+    if (existsRes.rowCount === 0) {
+      await db.query(`ALTER TABLE public.${tableName} ADD CONSTRAINT ${constraintName} ${definitionSql}`);
+    }
+  };
+
+  // 4. Bổ sung 4 khóa ngoại (FOREIGN KEY) còn thiếu
+  await addConstraintSafe(
+    'nguong_phan_loai',
+    'fk_nguong_phan_loai_luat',
+    'FOREIGN KEY (ma_luat) REFERENCES public.luat(ma_luat) ON DELETE SET NULL'
+  );
+  await addConstraintSafe(
+    'anh_huong_quy_tac_van_ban',
+    'fk_anh_huong_quy_tac_luat',
+    'FOREIGN KEY (ma_luat) REFERENCES public.luat(ma_luat) ON DELETE CASCADE'
+  );
+  await addConstraintSafe(
+    'de_xuat_quy_tac',
+    'fk_de_xuat_quy_tac_luat',
+    'FOREIGN KEY (ma_luat) REFERENCES public.luat(ma_luat) ON DELETE CASCADE'
+  );
+
+  const orphanSampleCheck = await db.query(`
+    SELECT COUNT(*)::int AS c
+    FROM mau_quan_trac_qcvn
+    WHERE ma_qcvn IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM quy_chuan_qcvn WHERE ma_qcvn = mau_quan_trac_qcvn.ma_qcvn)
+  `);
+  if ((orphanSampleCheck.rows?.[0]?.c ?? 0) === 0) {
+    await addConstraintSafe(
+      'mau_quan_trac_qcvn',
+      'fk_mau_quan_trac_qcvn_ma',
+      'FOREIGN KEY (ma_qcvn) REFERENCES public.quy_chuan_qcvn(ma_qcvn) ON DELETE RESTRICT'
+    );
+  }
+
+  // 5. Bổ sung 10 ràng buộc miền giá trị (CHECK) bảo vệ toàn vẹn dữ liệu ở tầng bảng
+  const checkSpecs = [
+    ['nguoi_dung', 'chk_nguoi_dung_vai_tro', `CHECK (vai_tro IN ('admin', 'staff'))`],
+    ['du_an', 'chk_du_an_toa_do', `CHECK ((vi_do IS NULL OR (vi_do >= -90 AND vi_do <= 90)) AND (kinh_do IS NULL OR (kinh_do >= -180 AND kinh_do <= 180)))`],
+    ['lop_ban_do', 'chk_lop_ban_do_toa_do_ban_kinh', `CHECK (vi_do >= -90 AND vi_do <= 90 AND kinh_do >= -180 AND kinh_do <= 180 AND ban_kinh_km > 0)`],
+    ['nguong_phan_loai', 'chk_nguong_phan_loai_khoang_gia_tri', `CHECK (gia_tri_toi_da IS NULL OR gia_tri_toi_da >= gia_tri_toi_thieu)`],
+    ['nguong_phan_loai', 'chk_nguong_phan_loai_toan_tu', `CHECK (toan_tu IN ('>', '>=', '<', '<=', '='))`],
+    ['nguong_phan_loai', 'chk_nguong_phan_loai_hieu_luc', `CHECK (hieu_luc_den IS NULL OR hieu_luc_tu IS NULL OR hieu_luc_den >= hieu_luc_tu)`],
+    ['quy_chuan_qcvn', 'chk_quy_chuan_qcvn_hieu_luc', `CHECK (hieu_luc_den IS NULL OR hieu_luc_tu IS NULL OR hieu_luc_den >= hieu_luc_tu)`],
+    ['nghia_vu_tuan_thu', 'chk_nghia_vu_so_ngay_nhac', `CHECK (so_ngay_nhac_truoc >= 0)`],
+    ['quy_tac', 'chk_quy_tac_phien_ban_so_duong', `CHECK (phien_ban >= 1)`],
+    ['phien_ban_quy_tac', 'chk_phien_ban_quy_tac_so_duong', `CHECK (phien_ban >= 1)`],
+  ];
+  for (const [tableName, constraintName, checkSql] of checkSpecs) {
+    await addConstraintSafe(tableName, constraintName, checkSql);
+  }
+
+  // 6. Dọn tên chỉ mục cũ bị ngược hậu tố và tạo 12 chỉ mục B-Tree tối ưu hiệu năng truy vấn
+  await db.query(`
+    DROP INDEX IF EXISTS public.idx_nguong_phan_loai_luat_ma;
+    DROP INDEX IF EXISTS public.idx_mau_quan_trac_loai_con;
+    DROP INDEX IF EXISTS public.idx_mau_quan_trac_qcvn_du_an_ma;
+  `).catch(() => {});
+
+  const indexStatements = [
+    `CREATE INDEX IF NOT EXISTS idx_du_an_nguoi_dung_tao_luc ON public.du_an (ma_nguoi_dung, tao_luc DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_nguong_phan_loai_tra_cuu ON public.nguong_phan_loai (ma_nganh, trang_thai_cong_bo, la_phien_ban_hieu_luc)`,
+    `CREATE INDEX IF NOT EXISTS idx_nguong_phan_loai_ma_luat ON public.nguong_phan_loai (ma_luat)`,
+    `CREATE INDEX IF NOT EXISTS idx_luat_loai_trang_thai ON public.luat (loai, trang_thai)`,
+    `CREATE INDEX IF NOT EXISTS idx_quy_chuan_qcvn_tra_cuu ON public.quy_chuan_qcvn (ma_tieu_chuan, trang_thai_cong_bo, trang_thai)`,
+    `CREATE INDEX IF NOT EXISTS idx_mau_quan_trac_ma_du_an ON public.mau_quan_trac_qcvn (ma_du_an)`,
+    `CREATE INDEX IF NOT EXISTS idx_mau_quan_trac_nguoi_dung ON public.mau_quan_trac_qcvn (ma_nguoi_dung, tao_luc DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_mau_quan_trac_ma_qcvn ON public.mau_quan_trac_qcvn (ma_qcvn)`,
+    `CREATE INDEX IF NOT EXISTS idx_nghia_vu_du_an_han_nop ON public.nghia_vu_tuan_thu (ma_du_an, trang_thai, han_nop)`,
+    `CREATE INDEX IF NOT EXISTS idx_anh_huong_trang_thai_luat ON public.anh_huong_quy_tac_van_ban (trang_thai, ma_luat)`,
+    `CREATE INDEX IF NOT EXISTS idx_de_xuat_trang_thai_luat ON public.de_xuat_quy_tac (trang_thai, ma_luat)`,
+    `CREATE INDEX IF NOT EXISTS idx_nhat_ky_kiem_toan_tao_luc ON public.nhat_ky_kiem_toan (tao_luc DESC, ma_nguoi_dung)`,
+  ];
+  for (const sql of indexStatements) {
+    await db.query(sql);
+  }
+
+  return { applied: true };
+}
+
 async function loadQcvnSeedModule() {
   try {
     return require('../../frontend/src/data/qcvn-db.js');
@@ -528,8 +655,8 @@ async function loadQcvnSeedModule() {
 }
 
 /**
- * Kiểm tra và nâng cấp schema an toàn khi khởi động máy chủ.
- * Tự động bổ sung cột mới (như display_name, verification_status, ...) và điền metadata nền còn thiếu
+ * Kiểm tra và nâng cấp lược đồ an toàn khi khởi động máy chủ.
+ * Tự động bổ sung cột mới (như display_name, verification_status, ...) và điền thông tin đặc tả nền còn thiếu
  * cho các bản ghi chưa duyệt mà không bao giờ ghi đè bản ghi đã VERIFIED/PUBLISHED.
  */
 async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true } = {}) {
@@ -548,7 +675,7 @@ async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true
     const hasLegacySchema = schemaState.rows?.[0]?.legacy_schema === true;
 
     if (hasLegacySchema && !isVietnameseSchema) {
-      throw new Error('VIETNAMESE_SCHEMA_MIGRATION_REQUIRED: create a database backup, then run backend/scripts/migrate-vietnamese-schema.js');
+      throw new Error('Yêu cầu chuyển đổi sang lược đồ tiếng Việt: vui lòng sao lưu cơ sở dữ liệu rồi chạy backend/scripts/migrate-vietnamese-schema.js');
     }
 
     if (!isVietnameseSchema) {
@@ -560,7 +687,7 @@ async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true
       await ensureCrawlerSyncSchema(db);
       await ensureComplianceReminderSchema(db);
 
-      // Chạy migration sau khi bootstrap cũ đã bổ sung các bảng runtime.
+      // Chạy migration sau khi khởi tạo tự động cũ đã bổ sung các bảng thực thi.
       const tableKeys = Object.keys(require('./vietnamese-schema').TABLES);
       const physicalTables = await db.query(
         `SELECT count(*)::int AS count FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -573,7 +700,7 @@ async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true
         await ensureGisSchema(db);
       }
     } else {
-      // Đảm bảo bảng mới (nếu có) được tạo trước khi đồng bộ schema/view tiếng Việt.
+      // Đảm bảo bảng mới (nếu có) được tạo trước khi đồng bộ lược đồ/khung nhìn tiếng Việt.
       await ensureGisSchema(db);
       await ensureComplianceReminderSchema(db);
       // Đảm bảo các tên SQL tương thích vẫn tồn tại ở ranh giới API/tầng truy cập dữ liệu.
@@ -609,10 +736,15 @@ async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true
       force: false,
     });
 
+    const { ensureModerationSchema } = require('./moderation-repository');
+    const { ensureLawClausesEnriched } = require('./law-clauses-enrichment');
+    await ensureModerationSchema(db);
     await promoteBaselineCatalogOnce(db);
     await migrateEnglishValuesToVietnameseOnce(db);
     await sanitizeLawTextFieldsInDb(db);
+    await ensureLawClausesEnriched(db);
     await sanitizeQcvnTextFieldsInDb(db);
+    await ensureDatabaseConstraintsAndIndexes(db);
 
     if (
       qcvnStats.inserted > 0 || qcvnStats.enriched > 0
@@ -636,4 +768,6 @@ async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true
 module.exports = {
   ensureRuntimeDatabaseReady,
   ensureComplianceReminderSchema,
+  ensureDatabaseConstraintsAndIndexes,
+  ensureLawClausesEnriched: require('./law-clauses-enrichment').ensureLawClausesEnriched,
 };

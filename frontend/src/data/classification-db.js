@@ -1,4 +1,4 @@
-// frontend/src/data/classification-db.js
+// Dữ liệu danh mục 39 ngành nghề và 143 ngưỡng công suất dùng làm dữ liệu nền ban đầu.
 // Đồng bộ 100% với backend/services/classification-service.js sau Kiểm toán Pháp lý
 
 export const RULE_SCHEMA_VERSION = '2026.2-audit';

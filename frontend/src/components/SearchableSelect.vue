@@ -76,6 +76,7 @@
 </template>
 
 <script setup>
+// Thành phần ô chọn có tìm kiếm nhanh tiếng Việt có dấu và không dấu.
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { normalizeString } from '../utils/string-helpers.js'
 

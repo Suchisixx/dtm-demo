@@ -75,13 +75,13 @@ async function initDatabase() {
        ) AS legacy_schema`
     );
     if (schemaState.rows?.[0]?.vietnamese_schema === true) {
-      console.log('Schema tiếng Việt đã tồn tại; đồng bộ danh mục qua bootstrap runtime.');
+      console.log('Lược đồ tiếng Việt đã tồn tại; đồng bộ danh mục qua bộ khởi tạo cơ sở dữ liệu.');
       const { ensureRuntimeDatabaseReady } = require('./services/db-bootstrap');
       await ensureRuntimeDatabaseReady({ db: targetClient });
       return;
     }
     if (schemaState.rows?.[0]?.legacy_schema === true) {
-      throw new Error('VIETNAMESE_SCHEMA_MIGRATION_REQUIRED: create a database backup, then run backend/scripts/migrate-vietnamese-schema.js');
+      throw new Error('Yêu cầu chuyển đổi sang lược đồ tiếng Việt: vui lòng sao lưu cơ sở dữ liệu rồi chạy backend/scripts/migrate-vietnamese-schema.js');
     }
 
     // Tạo bảng users
@@ -301,7 +301,7 @@ async function initDatabase() {
     await targetClient.query('ALTER TABLE law_update_history DROP CONSTRAINT IF EXISTS law_update_history_law_id_fkey;');
     console.log('✔ Bảng "law_update_history" đã sẵn sàng.');
 
-    // Tạo bảng system_settings để lưu trữ các thiết lập hệ thống như tự động quét crawler
+    // Tạo bảng system_settings để lưu trữ các thiết lập hệ thống như tự động quét trình thu thập văn bản
     const createSystemSettingsTable = `
       CREATE TABLE IF NOT EXISTS system_settings (
         key VARCHAR(100) PRIMARY KEY,

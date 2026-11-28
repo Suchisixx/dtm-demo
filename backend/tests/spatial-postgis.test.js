@@ -27,7 +27,7 @@ function createDb({ spatialRows = [], postgisError = null } = {}) {
   };
 }
 
-test('PostGIS result marks polygon-covered point and uses DB spatial query', async () => {
+test('Truy vấn không gian PostGIS xác định đúng điểm nằm trong đa giác bằng hàm ST_Covers', async () => {
   const db = createDb({ spatialRows: [{
     id: 'test_zone', geometry_json: { type: 'Polygon', coordinates: [[[106, 10], [106.1, 10], [106.1, 10.1], [106, 10.1], [106, 10]]] },
     geometry_valid: true, covers_point: true, distance_km: 0,
@@ -42,14 +42,14 @@ test('PostGIS result marks polygon-covered point and uses DB spatial query', asy
   assert.deepEqual(spatialSql.params, [10.05, 106.05]);
 });
 
-test('PostGIS query failure uses explicitly unverified fallback', async () => {
+test('Lỗi truy vấn PostGIS tự động chuyển về chế độ ước lượng có gắn nhãn chưa xác minh không gian', async () => {
   const db = createDb({ postgisError: new Error('PostGIS extension unavailable') });
   const result = await analyzeSpatialContextWithDb(10.05, 106.05, { db });
   assert.equal(result.gisSource, 'FALLBACK_UNVERIFIED');
   assert.match(result.fallbackReason, /PostGIS extension unavailable/);
 });
 
-test('missing PostGIS keeps legacy GIS schema available without claiming spatial verification', async () => {
+test('Môi trường chưa cài PostGIS vẫn duy trì lược đồ GIS an toàn và không mạo nhận xác minh đa giác', async () => {
   const statements = [];
   const db = {
     async query(sql) {
@@ -69,7 +69,7 @@ test('missing PostGIS keeps legacy GIS schema available without claiming spatial
   assert.equal(statements.some(sql => /spatial_geometry geometry/i.test(sql)), false);
 });
 
-test('invalid polygon geometry is not treated as a verified PostGIS boundary', () => {
+test('Từ chối đa giác có hình học không hợp lệ, không coi là ranh giới không gian chính thức', () => {
   const result = analyzeSpatialContext(10, 106, {
     sensitiveZones: [{ id: 'invalid_zone', name: 'Invalid boundary', lat: 10, lng: 106, radiusKm: 1, flagKey: 'bao_ton' }],
     industrialParks: [],

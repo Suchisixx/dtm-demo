@@ -1,4 +1,4 @@
-// backend/utils/logger.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Lớp ghi nhật ký gọn, thay cho các lệnh console.log rải rác
 
 const LOG_LEVELS = { debug: 0, info: 1, warn: 2, error: 3 }

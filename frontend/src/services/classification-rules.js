@@ -1,5 +1,5 @@
-// frontend/src/services/classification-rules.js
-// Hàm hỗ trợ màn hình phân loại, lấy nhãn công suất ngành nghề từ danh mục runtime qua API
+// Cung cấp hàm lấy nhãn đơn vị công suất ngành nghề từ danh mục máy chủ.
+// Hàm hỗ trợ màn hình phân loại, lấy nhãn công suất ngành nghề từ danh mục thực thi qua API
 
 /**
  * Lấy nhãn hiển thị cho trường công suất/quy mô theo ngành từ danh mục nạp qua API cơ sở dữ liệu

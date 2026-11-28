@@ -1,4 +1,4 @@
-// backend/scripts/enable-postgis.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Kiểm tra extension PostGIS trên PostgreSQL, bật PostGIS, tạo cột geometry & chỉ mục GiST,
 // và đồng bộ dữ liệu đa giác GeoJSON mẫu vào bảng lop_ban_do.
 

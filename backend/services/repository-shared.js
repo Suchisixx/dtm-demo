@@ -77,6 +77,7 @@ const QCVN_STATUS_MAPPER = makeBidirectionalMapper({
 
 const SAMPLE_STATUS_MAPPER = makeBidirectionalMapper({
   PASS: 'dat',
+  PASS_WITH_WARNING: 'dat_canh_bao',
   FAIL: 'vuot',
   INCOMPLETE: 'chua_du_thong_so',
   PERIOD_MISMATCH: 'sai_chu_ky',

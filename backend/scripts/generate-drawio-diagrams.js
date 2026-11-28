@@ -1,4 +1,4 @@
-// backend/scripts/generate-drawio-diagrams.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Kịch bản sinh bộ 9 sơ đồ kiến trúc draw.io (.drawio) và ảnh vector (.svg) theo phong cách tối giản,
 // chuẩn học thuật, thoáng đãng, tuyệt đối không có dây nối chồng chéo (Zero Line Crossing).
 
@@ -97,7 +97,7 @@ function generateSvgFromDiagram(diag) {
     if (!c.isEdge) nodeMap.set(c.id, c);
   }
 
-  // Draw nodes
+  // Vẽ các khối nút trên sơ đồ
   for (const cell of diag.cells) {
     if (cell.isEdge) continue;
 
@@ -218,7 +218,7 @@ function generateSvgFromDiagram(diag) {
     }
   }
 
-  // Draw edges (clean connectors)
+  // Vẽ các đường mũi tên liên kết
   for (const cell of diag.cells) {
     if (!cell.isEdge) continue;
     const s = nodeMap.get(cell.source);
@@ -348,10 +348,10 @@ const sd21 = {
     // Quan hệ Kế thừa Actor chuẩn UML: Admin kế thừa Nhân viên (tam giác rỗng hướng lên Nhân viên)
     { id: 'e_a_inherit', isEdge: true, source: 'act_admin', target: 'act_staff', value: 'Kế thừa', style: 'endArrow=block;endFill=0;html=1;strokeColor=#0F172A;strokeWidth=1.5;labelBackgroundColor=#FFFFFF;fontStyle=2;fontSize=11;' },
 
-    // System Boundary
+    // Khung giới hạn phạm vi hệ thống
     { id: 'box_sys', value: 'Hệ thống', style: 'shape=rect;rounded=0;strokeWidth=2;strokeColor=#0F172A;fillColor=none;align=center;verticalAlign=top;spacingTop=12;fontSize=13;fontStyle=1;', x: 260, y: 70, w: 500, h: 690 },
 
-    // Use cases stacked vertically with clean spacing (NO CROSSING)
+    // Các ca sử dụng xếp dọc gọn gàng, không cắt chéo đường nối
     { id: 'uc1', value: 'Tra cứu văn bản & QCVN', style: 'ellipse;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=1.5;fontStyle=1;', x: 380, y: 110, w: 260, h: 55 },
     { id: 'uc2', value: 'Phân loại hồ sơ môi trường (ĐTM/GPMT)', style: 'ellipse;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=1.5;fontStyle=1;', x: 380, y: 200, w: 260, h: 55 },
     { id: 'uc3', value: 'Đối chiếu kết quả quan trắc với QCVN', style: 'ellipse;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=1.5;fontStyle=1;', x: 380, y: 290, w: 260, h: 55 },
@@ -360,24 +360,24 @@ const sd21 = {
     { id: 'uc6', value: 'Đăng nhập & Xác thực hệ thống', style: 'ellipse;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=1.5;fontStyle=1;', x: 380, y: 570, w: 260, h: 55 },
     { id: 'uc7', value: 'Quản trị nhân sự, luật & Web Crawler', style: 'ellipse;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=1.5;fontStyle=1;', x: 380, y: 670, w: 260, h: 55 },
 
-    // Actor Right Top (Guest)
+    // Tác nhân góc trên bên phải (Khách vãng lai)
     { id: 'act_guest', value: 'Khách vãng lai', style: 'shape=umlActor;verticalLabelPosition=bottom;strokeColor=#1E293B;', x: 880, y: 110, w: 60, h: 90 },
 
-    // Edges Left (Staff -> UCs) - Direct lines, no crossing!
+    // Đường nối bên trái (Nhân viên -> các ca sử dụng)
     { id: 'e_s1', isEdge: true, source: 'act_staff', target: 'uc1', style: 'endArrow=none;html=1;strokeColor=#0F172A;strokeWidth=1.4;' },
     { id: 'e_s2', isEdge: true, source: 'act_staff', target: 'uc2', style: 'endArrow=none;html=1;strokeColor=#0F172A;strokeWidth=1.4;' },
     { id: 'e_s3', isEdge: true, source: 'act_staff', target: 'uc3', style: 'endArrow=none;html=1;strokeColor=#0F172A;strokeWidth=1.4;' },
     { id: 'e_s4', isEdge: true, source: 'act_staff', target: 'uc4', style: 'endArrow=none;html=1;strokeColor=#0F172A;strokeWidth=1.4;' },
     { id: 'e_s5', isEdge: true, source: 'act_staff', target: 'uc5', style: 'endArrow=none;html=1;strokeColor=#0F172A;strokeWidth=1.4;' },
 
-    // Edges Left (Admin -> UC6 & UC7) - Direct lines, no crossing!
+    // Đường nối bên trái (Quản trị viên -> các ca quản trị)
     { id: 'e_a1', isEdge: true, source: 'act_admin', target: 'uc6', style: 'endArrow=none;html=1;strokeColor=#0F172A;strokeWidth=1.4;' },
     { id: 'e_a2', isEdge: true, source: 'act_admin', target: 'uc7', style: 'endArrow=none;html=1;strokeColor=#0F172A;strokeWidth=1.4;' },
 
-    // Edges Right (Guest -> UC1)
+    // Đường nối bên phải (Khách vãng lai -> tra cứu)
     { id: 'e_g1', isEdge: true, source: 'act_guest', target: 'uc1', style: 'endArrow=none;html=1;strokeColor=#0F172A;strokeWidth=1.4;' },
 
-    // Vertical <<include>> line inside system
+    // Đường quan hệ <<include>> theo chiều dọc
     { id: 'e_inc1', isEdge: true, source: 'uc5', target: 'uc6', value: '<<include>>', style: 'endArrow=open;dashed=1;html=1;strokeColor=#0F172A;strokeWidth=1.2;' }
   ]
 };
@@ -392,28 +392,28 @@ const sd22 = {
   cells: [
     { id: 't2', value: 'SƠ ĐỒ 2.2: KIẾN TRÚC HỆ THỐNG 4 TẦNG (ETC LEGALHUB ARCHITECTURE)', style: 'text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;', x: 150, y: 25, w: 900, h: 35 },
 
-    // Step 1: User
+    // Bước 1: Người dùng
     { id: 'n_user', value: 'Người dùng\n(Chuyên viên / QTV)', style: 'shape=umlActor;verticalLabelPosition=bottom;strokeColor=#1E293B;', x: 60, y: 230, w: 60, h: 90 },
 
-    // Step 2: Presentation Tier
+    // Bước 2: Tầng trình bày giao diện
     { id: 'n_web', value: 'TẦNG TRÌNH BÀY (CLIENT)\n\nVue.js 3 SPA Application\n• Quản lý hồ sơ & Mini-Map\n• Đối chiếu quy chuẩn QCVN\n• Bản đồ không gian Leaflet.js\n• Bảng điều khiển KPI Chart.js', style: 'shape=rect;rounded=1;fillColor=#F8FAFC;strokeColor=#2563EB;strokeWidth=2;fontStyle=1;align=center;', x: 200, y: 190, w: 220, h: 170 },
 
-    // Step 3: Application Server
+    // Bước 3: Máy chủ ứng dụng
     { id: 'box_app', value: 'TẦNG NGHIỆP VỤ (EXPRESS API SERVERS)', style: 'shape=rect;rounded=1;dashed=1;strokeWidth=2;strokeColor=#16A34A;fillColor=#F0FDF4;align=center;verticalAlign=top;spacingTop=10;fontStyle=1;fontSize=11.5;', x: 500, y: 120, w: 320, h: 320 },
     
-    // 3 stacked service components inside (like Image 2!)
+    // 3 khối dịch vụ nghiệp vụ xếp chồng bên trong
     { id: 'srv_1', value: 'Động cơ Phân loại (Rule Engine)\nNghị định 08/2022 & NĐ 48/2026', style: 'shape=cylinder;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#16A34A;strokeWidth=1.5;fontStyle=1;', x: 530, y: 160, w: 260, h: 70 },
     { id: 'srv_2', value: 'Động cơ Đối chiếu QCVN\nQCVN 40, QCVN 14, QCVN 19', style: 'shape=cylinder;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#16A34A;strokeWidth=1.5;fontStyle=1;', x: 530, y: 250, w: 260, h: 70 },
     { id: 'srv_3', value: 'Dịch vụ GIS & Thống kê KPI\nPhân tích bán kính R & Cảnh báo', style: 'shape=cylinder;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#16A34A;strokeWidth=1.5;fontStyle=1;', x: 530, y: 340, w: 260, h: 70 },
 
-    // Step 4: Data Tier (Database Cylinder)
+    // Bước 4: Tầng cơ sở dữ liệu
     { id: 'n_db', value: 'TẦNG DỮ LIỆU (DATABASE)\n\nPostgreSQL & PostGIS\n• Dữ liệu dự án & Tọa độ GIS\n• Tri thức quy tắc & QCVN\n• Mẫu quan trắc môi trường', style: 'shape=cylinder;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=2;fontStyle=1;align=center;', x: 910, y: 200, w: 220, h: 160 },
 
-    // Side Component: Background Crawler
+    // Thành phần chạy nền: Trình thu thập văn bản tự động
     { id: 'n_cron', value: 'Tác vụ nền: Web Crawler\n(node-cron tự động quét)', style: 'shape=rect;rounded=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.5;fontStyle=1;', x: 530, y: 470, w: 260, h: 55 },
     { id: 'n_source', value: 'Trang nguồn:\nluatmoitruong.vn', style: 'shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.5;fontStyle=1;', x: 910, y: 470, w: 220, h: 55 },
 
-    // Connectors: Straight / Right Angle (Image 2 style)
+    // Các đường mũi tên kết nối
     { id: 'e22_1', isEdge: true, source: 'n_user', target: 'n_web', value: 'HTTP / JSON', style: 'endArrow=classic;html=1;strokeColor=#2563EB;strokeWidth=1.5;' },
     { id: 'e22_2', isEdge: true, source: 'n_web', target: 'srv_2', value: 'REST API Calls', style: 'endArrow=classic;html=1;strokeColor=#16A34A;strokeWidth=1.5;' },
     { id: 'e22_3', isEdge: true, source: 'srv_2', target: 'n_db', value: 'SQL / PostGIS', style: 'endArrow=classic;html=1;strokeColor=#7C3AED;strokeWidth=1.5;' },
@@ -466,21 +466,21 @@ const sd24 = {
   cells: [
     { id: 't4', value: 'SƠ ĐỒ 2.4: SƠ ĐỒ QUAN HỆ THỰC THỂ (ENTITY RELATIONSHIP DIAGRAM)', style: 'text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;', x: 100, y: 20, w: 900, h: 35 },
 
-    // Column 1: Users & Logs
+    // Cột 1: Nhóm bảng Người dùng & Nhật ký
     { id: 'erd_users', value: 'USERS (Tài khoản)\n+ id: SERIAL [PK]\n- username: VARCHAR\n- role: VARCHAR (admin/staff)\n- full_name: VARCHAR', style: 'shape=rect;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.5;align=left;', x: 60, y: 100, w: 260, h: 110 },
     { id: 'erd_audit', value: 'AUDIT_LOGS (Nhật ký)\n+ id: SERIAL [PK]\n# user_id: INT [FK]\n- action: VARCHAR\n- created_at: TIMESTAMPTZ', style: 'shape=rect;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.5;align=left;', x: 60, y: 320, w: 260, h: 100 },
 
-    // Column 2: Projects & Monitoring
+    // Cột 2: Nhóm bảng Dự án & Quan trắc
     { id: 'erd_proj', value: 'PROJECTS (Hồ sơ dự án)\n+ id: SERIAL [PK]\n# user_id: INT [FK]\n- name: VARCHAR\n- latitude: NUMERIC\n- longitude: NUMERIC\n- classification_result: JSONB', style: 'shape=rect;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;align=left;', x: 420, y: 100, w: 270, h: 130 },
     { id: 'erd_samples', value: 'QCVN_SAMPLES (Mẫu quan trắc)\n+ id: SERIAL [PK]\n# project_id: INT [FK]\n# user_id: INT [FK]\n- sub_type: VARCHAR [FK]\n- trang_thai_tong_quat: VARCHAR', style: 'shape=rect;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.5;align=left;', x: 420, y: 310, w: 270, h: 120 },
     { id: 'erd_reminders', value: 'REMINDERS (Nhắc hạn)\n+ id: SERIAL [PK]\n# project_id: INT [FK]\n- next_due_date: DATE\n- alert_level: VARCHAR', style: 'shape=rect;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;align=left;', x: 420, y: 500, w: 270, h: 100 },
 
-    // Column 3: Rules & Legal Knowledge
+    // Cột 3: Nhóm bảng Quy tắc & Tri thức pháp lý
     { id: 'erd_ind', value: 'INDUSTRIES (Ngành nghề)\n+ id: SERIAL [PK]\n- code: VARCHAR [UNIQUE]\n- name: VARCHAR\n- sector: VARCHAR', style: 'shape=rect;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;align=left;', x: 790, y: 100, w: 260, h: 110 },
     { id: 'erd_thresh', value: 'CLASSIFICATION_THRESHOLDS\n+ id: SERIAL [PK]\n# industry_id: INT [FK]\n- group_name: VARCHAR (I/II/III)\n- dossier_type: VARCHAR (ĐTM/GPMT)', style: 'shape=rect;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;align=left;', x: 790, y: 280, w: 260, h: 110 },
     { id: 'erd_qcvn', value: 'QCVNS (Quy chuẩn kỹ thuật)\n+ id: VARCHAR [PK]\n- standard_code: VARCHAR\n- column: VARCHAR (A/B)\n- parameters: JSONB', style: 'shape=rect;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;align=left;', x: 790, y: 460, w: 260, h: 110 },
 
-    // Connections (Crow's Foot Style, horizontal & vertical, zero crossing!)
+    // Các đường quan hệ khóa ngoại (ký hiệu chân chim, không cắt chéo)
     { id: 'e_erd_1', isEdge: true, source: 'erd_users', target: 'erd_proj', value: '1 : N', style: 'endArrow=ERmany;startArrow=ERone;html=1;strokeColor=#2563EB;strokeWidth=1.5;' },
     { id: 'e_erd_2', isEdge: true, source: 'erd_users', target: 'erd_audit', value: '1 : N', style: 'endArrow=ERmany;startArrow=ERone;html=1;strokeColor=#64748B;strokeWidth=1.2;' },
     { id: 'e_erd_3', isEdge: true, source: 'erd_proj', target: 'erd_samples', value: '1 : N', style: 'endArrow=ERmany;startArrow=ERone;html=1;strokeColor=#059669;strokeWidth=1.5;' },
@@ -500,7 +500,7 @@ const sd25 = {
   cells: [
     { id: 't5', value: 'SƠ ĐỒ 2.5: LƯU ĐỒ CÂY QUYẾT ĐỊNH PHÂN LOẠI HỒ SƠ MÔI TRƯỜNG', style: 'text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;', x: 100, y: 20, w: 750, h: 35 },
 
-    // Spine (Vertical axis at x: 340)
+    // Trục dọc trung tâm của lưu đồ
     { id: 'dt_start', value: 'Bắt đầu: Nhập thông số dự án\n(Ngành nghề, công suất, vị trí, yếu tố nhạy cảm)', style: 'ellipse;fillColor=#286B4F;strokeColor=#1E563F;fontStyle=1;fontColor=#FFFFFF;', x: 300, y: 70, w: 320, h: 55 },
 
     { id: 'dt_g1', value: 'Ngành tồn tại trong DB &\nCông suất > 0?', style: 'rhombus;fillColor=#FEF3C7;strokeColor=#D97706;fontStyle=1;', x: 360, y: 160, w: 200, h: 80 },
@@ -517,7 +517,7 @@ const sd25 = {
 
     { id: 'dt_end', value: 'Kết thúc: Xuất kết quả phân loại & Checklist hồ sơ', style: 'ellipse;fillColor=#286B4F;strokeColor=#1E563F;fontStyle=1;fontColor=#FFFFFF;', x: 300, y: 720, w: 320, h: 55 },
 
-    // Connectors (Pure vertical spine + Right branches)
+    // Các đường mũi tên kết nối
     { id: 'e_dt_1', isEdge: true, source: 'dt_start', target: 'dt_g1', style: 'endArrow=classic;html=1;strokeColor=#286B4F;strokeWidth=1.5;' },
     { id: 'e_dt_2', isEdge: true, source: 'dt_g1', target: 'dt_err1', value: 'Không', style: 'endArrow=classic;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontColor=#DC2626;' },
     { id: 'e_dt_3', isEdge: true, source: 'dt_g1', target: 'dt_match', value: 'Hợp lệ', style: 'endArrow=classic;html=1;strokeColor=#16A34A;strokeWidth=1.4;fontColor=#16A34A;' },
@@ -555,7 +555,7 @@ const sd26 = {
 
     { id: 'q_end', value: 'Kết thúc: Hiển thị ghim màu trên Bản đồ GIS\n(Xanh: Đạt · Vàng: Cảnh báo · Đỏ: Vượt)', style: 'ellipse;fillColor=#286B4F;strokeColor=#1E563F;fontStyle=1;fontColor=#FFFFFF;', x: 310, y: 685, w: 320, h: 55 },
 
-    // Connectors
+    // Các đường mũi tên kết nối
     { id: 'e_q1', isEdge: true, source: 'q_start', target: 'q_select', style: 'endArrow=classic;html=1;strokeColor=#286B4F;strokeWidth=1.5;' },
     { id: 'e_q2', isEdge: true, source: 'q_select', target: 'q_gate', style: 'endArrow=classic;html=1;strokeColor=#2563EB;strokeWidth=1.5;' },
     { id: 'e_q3', isEdge: true, source: 'q_gate', target: 'q_err', value: 'Thiếu', style: 'endArrow=classic;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontColor=#DC2626;' },
@@ -566,7 +566,7 @@ const sd26 = {
   ]
 };
 
-// 7. Sơ đồ 2.7: Sơ đồ Hoạt động Crawler (3 Làn bơi, Không chồng chéo)
+// 7. Sơ đồ 2.7: Sơ đồ Hoạt động trình thu thập văn bản (3 Làn bơi, Không chồng chéo)
 const sd27 = {
   id: 'sd27_crawler_activity',
   filename: 'So_do_2.7_Cap_Nhat_Phap_Ly_Crawler',
@@ -576,12 +576,12 @@ const sd27 = {
   cells: [
     { id: 't7', value: 'SƠ ĐỒ 2.7: SƠ ĐỒ HOẠT ĐỘNG TIẾN TRÌNH CẬP NHẬT PHÁP LÝ TỰ ĐỘNG (WEB CRAWLER)', style: 'text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;', x: 80, y: 20, w: 900, h: 35 },
 
-    // 3 Swimlanes
+    // 3 làn xử lý song song
     { id: 'lane_1', value: 'QUẢN TRỊ VIÊN / LẬP LỊCH', style: 'shape=rect;rounded=0;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontStyle=1;', x: 60, y: 70, w: 280, h: 650 },
     { id: 'lane_2', value: 'ĐỘNG CƠ CRAWLER (BACKEND)', style: 'shape=rect;rounded=0;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontStyle=1;', x: 340, y: 70, w: 370, h: 650 },
     { id: 'lane_3', value: 'CƠ SỞ DỮ LIỆU POSTGRESQL', style: 'shape=rect;rounded=0;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontStyle=1;', x: 710, y: 70, w: 280, h: 650 },
 
-    // Sequential Step Ladder (NO CROSSING!)
+    // Các bước tuần tự theo bậc thang
     { id: 'cr_start', value: 'Kích hoạt quét:\nnode-cron hoặc bấm nút', style: 'ellipse;fillColor=#D97706;fontColor=#FFFFFF;fontStyle=1;', x: 100, y: 120, w: 200, h: 55 },
     { id: 'cr_fetch', value: 'Gửi HTTP Request tải trang\n(luatmoitruong.vn)', style: 'shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#0284C7;fontStyle=1;', x: 410, y: 120, w: 230, h: 55 },
     { id: 'cr_parse', value: 'Bóc tách số hiệu, điều khoản\n& Tính mã băm SHA-256', style: 'shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#0284C7;fontStyle=1;', x: 410, y: 220, w: 230, h: 55 },
@@ -593,7 +593,7 @@ const sd27 = {
     { id: 'cr_publish', value: 'Chuyển trạng thái VERIFIED\n(Chính thức tham gia runtime)', style: 'shape=rect;rounded=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;fontStyle=1;', x: 410, y: 530, w: 230, h: 55 },
     { id: 'cr_end', value: 'Hoàn tất phiên đồng bộ', style: 'ellipse;fillColor=#286B4F;fontColor=#FFFFFF;fontStyle=1;', x: 425, y: 630, w: 200, h: 50 },
 
-    // Connectors
+    // Các đường mũi tên kết nối
     { id: 'e_cr_1', isEdge: true, source: 'cr_start', target: 'cr_fetch', style: 'endArrow=classic;html=1;strokeColor=#D97706;strokeWidth=1.5;' },
     { id: 'e_cr_2', isEdge: true, source: 'cr_fetch', target: 'cr_parse', style: 'endArrow=classic;html=1;strokeColor=#0284C7;strokeWidth=1.5;' },
     { id: 'e_cr_3', isEdge: true, source: 'cr_parse', target: 'cr_query', style: 'endArrow=classic;html=1;strokeColor=#7C3AED;strokeWidth=1.5;' },
@@ -622,7 +622,7 @@ const sd28 = {
 
     { id: 'rm_branch', value: 'Phân loại số ngày còn lại (Δt)?', style: 'rhombus;fillColor=#FEF3C7;strokeColor=#D97706;fontStyle=1;', x: 370, y: 260, w: 200, h: 80 },
 
-    // 3 parallel branches
+    // 3 nhánh xử lý song song
     { id: 'rm_danger', value: '🔴 ĐÃ QUÁ HẠN (Δt < 0)\nCảnh báo mức cao nhất', style: 'shape=rect;rounded=1;fillColor=#FEF2F2;strokeColor=#DC2626;fontColor=#DC2626;fontStyle=1;', x: 80, y: 390, w: 220, h: 60 },
     { id: 'rm_warn', value: '🟡 SẮP ĐẾN HẠN (0 <= Δt <= 15)\nNhắc nhở chuẩn bị nộp', style: 'shape=rect;rounded=1;fillColor=#FFFBEB;strokeColor=#D97706;fontColor=#B45309;fontStyle=1;', x: 360, y: 390, w: 220, h: 60 },
     { id: 'rm_normal', value: '🟢 TRONG HẠN (Δt > 15)\nTiến độ tuân thủ an toàn', style: 'shape=rect;rounded=1;fillColor=#ECFDF5;strokeColor=#059669;fontColor=#065F46;fontStyle=1;', x: 640, y: 390, w: 220, h: 60 },
@@ -631,7 +631,7 @@ const sd28 = {
 
     { id: 'rm_end', value: 'Hoàn tất chu kỳ tính hạn hàng ngày', style: 'ellipse;fillColor=#286B4F;strokeColor=#1E563F;fontStyle=1;fontColor=#FFFFFF;', x: 330, y: 625, w: 280, h: 50 },
 
-    // Connectors
+    // Các đường mũi tên kết nối
     { id: 'e_rm_1', isEdge: true, source: 'rm_start', target: 'rm_calc', style: 'endArrow=classic;html=1;strokeColor=#286B4F;strokeWidth=1.5;' },
     { id: 'e_rm_2', isEdge: true, source: 'rm_calc', target: 'rm_branch', style: 'endArrow=classic;html=1;strokeColor=#2563EB;strokeWidth=1.5;' },
     { id: 'e_rm_3', isEdge: true, source: 'rm_branch', target: 'rm_danger', value: 'Quá hạn', style: 'endArrow=classic;html=1;strokeColor=#DC2626;strokeWidth=1.4;fontColor=#DC2626;' },
@@ -654,33 +654,33 @@ const sd29 = {
   cells: [
     { id: 't9', value: 'SƠ ĐỒ 2.9: LUỒNG TRUY VẤN VÀ HIỂN THỊ DỮ LIỆU KHÔNG GIAN GIS (POSTGIS -> LEAFLET)', style: 'text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;', x: 75, y: 20, w: 900, h: 35 },
 
-    // 3 Columns
+    // 3 cột bố cục
     { id: 'col_client', value: 'CLIENT: GIAO DIỆN LEAFLET.JS', style: 'shape=rect;rounded=0;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontStyle=1;', x: 50, y: 70, w: 280, h: 500 },
     { id: 'col_server', value: 'SERVER: EXPRESS API & GIS SERVICE', style: 'shape=rect;rounded=0;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontStyle=1;', x: 380, y: 70, w: 300, h: 500 },
     { id: 'col_db', value: 'DATABASE: POSTGRESQL & POSTGIS', style: 'shape=rect;rounded=0;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontStyle=1;', x: 730, y: 70, w: 270, h: 500 },
 
-    // Step 1: User Filter
+    // Bước 1: Người dùng chọn bộ lọc
     { id: 'g_step1', value: 'Người dùng chọn bộ lọc\n(Tỉnh, Nhóm I/II/III, Trạng thái)', style: 'shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#16A34A;fontStyle=1;', x: 80, y: 120, w: 220, h: 60 },
 
-    // Step 2: API Call
+    // Bước 2: Gọi tuyến API
     { id: 'g_step2', value: 'Nhận GET /api/projects/geo\nXác thực phiên đăng nhập JWT', style: 'shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#0284C7;fontStyle=1;', x: 420, y: 120, w: 220, h: 60 },
 
-    // Step 3: SQL Query PostGIS
+    // Bước 3: Truy vấn không gian PostGIS
     { id: 'g_step3', value: 'Thực thi SQL không gian:\nLấy tọa độ & mẫu đo gần nhất', style: 'shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#7C3AED;fontStyle=1;', x: 760, y: 120, w: 210, h: 60 },
 
-    // Step 4: Spatial Processing
+    // Bước 4: Xử lý dữ liệu không gian
     { id: 'g_step4', value: 'Phân tích bán kính tác động R\n& Đóng gói mảng GeoJSON', style: 'shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#0284C7;fontStyle=1;', x: 420, y: 250, w: 220, h: 60 },
 
-    // Step 5: Render Pins
+    // Bước 5: Hiển thị điểm dự án lên bản đồ
     { id: 'g_step5', value: 'Dựng ghim Marker theo màu:\n🟢 Đạt · 🟡 Cảnh báo · 🔴 Vượt', style: 'shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#16A34A;fontStyle=1;', x: 80, y: 250, w: 220, h: 60 },
 
-    // Step 6: Render Circles & Layers
+    // Bước 6: Hiển thị vòng bán kính và lớp bản đồ
     { id: 'g_step6', value: 'Vẽ vòng tròn bán kính R &\nChồng lớp đa giác KCN, bảo vệ', style: 'shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#16A34A;fontStyle=1;', x: 80, y: 370, w: 220, h: 60 },
 
-    // Step 7: Popup Interactivity
+    // Bước 7: Tương tác hộp thông tin chi tiết
     { id: 'g_step7', value: 'Gắn Popup thông tin dự án &\nNút xem chi tiết hồ sơ', style: 'shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#16A34A;fontStyle=1;', x: 80, y: 480, w: 220, h: 60 },
 
-    // Clean Horizontal & Downward Connectors (ZERO CROSSING)
+    // Các đường kết nối ngang và dọc không cắt chéo
     { id: 'e_g_1', isEdge: true, source: 'g_step1', target: 'g_step2', value: '1. Gọi API', style: 'endArrow=classic;html=1;strokeColor=#16A34A;strokeWidth=1.5;' },
     { id: 'e_g_2', isEdge: true, source: 'g_step2', target: 'g_step3', value: '2. SQL Query', style: 'endArrow=classic;html=1;strokeColor=#0284C7;strokeWidth=1.5;' },
     { id: 'e_g_3', isEdge: true, source: 'g_step3', target: 'g_step4', value: '3. Trả tọa độ', style: 'endArrow=classic;html=1;strokeColor=#7C3AED;strokeWidth=1.5;' },
@@ -709,13 +709,13 @@ const ALL_DIAGRAMS = [
 
 console.log('--- BẮT ĐẦU TẠO LẠI BỘ 9 SƠ ĐỒ TINH GIẢN, KHÔNG DÂY CHỒNG CHÉO ---');
 
-// 1. Master draw.io file (9 tabs)
+// 1. Tệp sơ đồ tổng hợp (9 trang)
 const masterDrawioXml = buildDrawioXml(ALL_DIAGRAMS);
 const masterFilePath = path.join(OUTPUT_DIR, 'ETC_LegalHub_All_Diagrams.drawio');
 fs.writeFileSync(masterFilePath, masterDrawioXml, 'utf8');
 console.log(`✔ Đã tạo Master Workbook draw.io: ${masterFilePath}`);
 
-// 2. Individual .drawio and .svg files
+// 2. Các tệp sơ đồ .drawio và .svg riêng lẻ
 for (const diag of ALL_DIAGRAMS) {
   const singleXml = buildDrawioXml([diag]);
   const singleDrawioPath = path.join(OUTPUT_DIR, `${diag.filename}.drawio`);

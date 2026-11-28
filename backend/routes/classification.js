@@ -130,7 +130,7 @@ router.get('/gis-layers', async (req, res) => {
   }
 });
 
-// GET /api/classification/metadata — lấy ngành nghề, công đoạn và vùng nhạy cảm từ cơ sở dữ liệu
+// GET /api/classification/thông tin đặc tả — lấy ngành nghề, công đoạn và vùng nhạy cảm từ cơ sở dữ liệu
 router.get('/metadata', async (req, res) => {
   try {
     const metadata = await getClassificationMetadata({ db });

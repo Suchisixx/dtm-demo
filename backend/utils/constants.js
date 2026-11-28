@@ -1,4 +1,4 @@
-// backend/utils/constants.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Hằng số dùng chung cho toàn bộ backend
 
 const JWT_SECRET = process.env.JWT_SECRET || 'etc_legalhub_jwt_secret_key_2026'
@@ -46,6 +46,8 @@ const ACTIONS = {
   REVIEW_THRESHOLD_RULE: 'REVIEW_THRESHOLD_RULE',
   REVIEW_QCVN_CATALOG: 'REVIEW_QCVN_CATALOG',
   UPDATE_RULE: 'UPDATE_RULE',
+  UPDATE_CRAWLER_SETTINGS: 'UPDATE_CRAWLER_SETTINGS',
+  TRIGGER_MANUAL_CRAWL: 'TRIGGER_MANUAL_CRAWL',
 }
 
 module.exports = {

@@ -1,4 +1,7 @@
 <script setup>
+// Khung ứng dụng chính: quản lý phiên đăng nhập, điều hướng phân hệ và thông tin chuẩn pháp lý hiện hành.
+
+// 1. Khai báo thư viện, thành phần con và hằng số
 import { ref, computed, onMounted, watch } from 'vue'
 import { PAGES, PRIVATE_PAGES, DEFAULT_PAGE, API } from './utils/constants.js'
 import { logger } from './utils/logger.js'
@@ -9,11 +12,39 @@ import QCVNTab from './components/QCVNTab.vue'
 import AdminTab from './components/AdminTab.vue'
 import MapTab from './components/MapTab.vue'
 import DashboardTab from './components/DashboardTab.vue'
+import GuideTab from './components/GuideTab.vue'
 
+const PAGE_META = {
+  dashboard: { title: 'Bảng điều khiển & Thống kê', group: 'Tổng quan' },
+  laws: { title: 'Thư viện văn bản pháp lý', group: 'Tra cứu' },
+  classify: { title: 'Phân loại & Xác định hồ sơ', group: 'Nghiệp vụ' },
+  qcvn: { title: 'Đối chiếu quy chuẩn QCVN', group: 'Nghiệp vụ' },
+  map: { title: 'Bản đồ GIS dự án', group: 'Không gian' },
+  guide: { title: 'Tài liệu hướng dẫn sử dụng', group: 'Nghiệp vụ' },
+  admin: { title: 'Quản trị hệ thống', group: 'Hệ thống' }
+}
+
+const getPageFromUrl = () => {
+  const pathname = window.location.pathname.replace(/^\/+/, '').split('/')[0].trim()
+  const hash = window.location.hash.replace('#', '').replace('/', '').trim()
+  const validPages = PAGES
+
+  if (validPages.includes(pathname)) return pathname
+  if (validPages.includes(hash)) return hash
+  return DEFAULT_PAGE
+}
+
+// 2. Trạng thái giao diện (Ref)
 const currentUser = ref(null)
 const showLogin = ref(false)
 const sidebarCollapsed = ref(false)
 const mobileMenuOpen = ref(false)
+const activePage = ref(getPageFromUrl())
+const pendingTargetPage = ref(null)
+const pendingProjectId = ref(null)
+const pendingSampleId = ref(null)
+const pendingLawId = ref(null)
+const urgentReminderCount = ref(0)
 const legalBasis = ref({
   ndVbhnSo: '49/VBHN-BNNMT',
   ttVbhnSo: '55/VBHN-BNNMT',
@@ -25,6 +56,19 @@ const legalBasis = ref({
   noticeText: 'Nghị định 08/2022/NĐ-CP và Thông tư 02/2022/TT-BTNMT hiện được áp dụng đồng thời với chuỗi sửa đổi, bổ sung tại Nghị định 05/2025/NĐ-CP, Nghị định 48/2026/NĐ-CP, Nghị định 110/2026/NĐ-CP cùng các Văn bản hợp nhất hiện hành trong CSDL: 49/VBHN-BNNMT (hợp nhất Nghị định) và 55/VBHN-BNNMT (hợp nhất Thông tư).',
 })
 
+// 3. Thuộc tính tính toán tự động (Computed)
+const currentPageTitle = computed(() => {
+  return PAGE_META[activePage.value]?.title || 'ETC LegalHub'
+})
+
+const userInitials = computed(() => {
+  if (!currentUser.value?.fullName) return 'U'
+  const parts = currentUser.value.fullName.trim().split(/\s+/)
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase()
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase()
+})
+
+// 4. Các hàm gọi API và điều hướng phân hệ
 const fetchActiveLegalBasis = async () => {
   try {
     const res = await fetch(API.LAWS_ACTIVE_BASIS)
@@ -39,43 +83,20 @@ const fetchActiveLegalBasis = async () => {
   }
 }
 
-const PAGE_META = {
-  dashboard: { title: 'Bảng điều khiển & Thống kê', group: 'Tổng quan' },
-  laws: { title: 'Thư viện văn bản pháp lý', group: 'Tra cứu' },
-  classify: { title: 'Phân loại & Xác định hồ sơ', group: 'Nghiệp vụ' },
-  qcvn: { title: 'Đối chiếu quy chuẩn QCVN', group: 'Nghiệp vụ' },
-  map: { title: 'Bản đồ GIS dự án', group: 'Không gian' },
-  admin: { title: 'Quản trị hệ thống', group: 'Hệ thống' }
-}
-
-const getPageFromUrl = () => {
-  const pathname = window.location.pathname.replace(/^\/+/, '').split('/')[0].trim()
-  const hash = window.location.hash.replace('#', '').replace('/', '').trim()
-  const validPages = PAGES
-
-  if (validPages.includes(pathname)) return pathname
-  if (validPages.includes(hash)) return hash
-  return DEFAULT_PAGE
-}
-
-const activePage = ref(getPageFromUrl())
-
-const currentPageTitle = computed(() => {
-  return PAGE_META[activePage.value]?.title || 'ETC LegalHub'
-})
-
-const userInitials = computed(() => {
-  if (!currentUser.value?.fullName) return 'U'
-  const parts = currentUser.value.fullName.trim().split(/\s+/)
-  if (parts.length === 1) return parts[0].charAt(0).toUpperCase()
-  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase()
-})
-
-const toggleSidebar = () => {
-  sidebarCollapsed.value = !sidebarCollapsed.value
-  setTimeout(() => {
-    window.dispatchEvent(new Event('resize'))
-  }, 220)
+const fetchUrgentReminderCount = async () => {
+  if (!currentUser.value) {
+    urgentReminderCount.value = 0
+    return
+  }
+  try {
+    const res = await fetch(API.REMINDERS)
+    if (!res.ok) return
+    const data = await res.json()
+    const s = data.summary || {}
+    urgentReminderCount.value = (s.qua_han || 0) + (s.sap_den_han || 0)
+  } catch {
+    // Không chặn giao diện nếu tuyến API nhắc hạn chưa sẵn sàng
+  }
 }
 
 const checkAuth = async () => {
@@ -90,7 +111,7 @@ const checkAuth = async () => {
       }
     }
   } catch (err) {
-    logger.error('Lỗi checkAuth:', err)
+    logger.error('Lỗi kiểm tra phiên đăng nhập:', err)
   }
 
   const initialPage = getPageFromUrl()
@@ -115,10 +136,12 @@ const checkAuth = async () => {
   }
 }
 
-const pendingTargetPage = ref(null)
-const pendingProjectId = ref(null)
-const pendingSampleId = ref(null)
-const pendingLawId = ref(null)
+const toggleSidebar = () => {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+  setTimeout(() => {
+    window.dispatchEvent(new Event('resize'))
+  }, 220)
+}
 
 const handleLoginSuccess = (user) => {
   currentUser.value = user
@@ -187,28 +210,11 @@ const handleViewLaw = (lawId) => {
   window.history.pushState({ page: 'laws' }, '', '/laws')
 }
 
-const urgentReminderCount = ref(0)
-
-const fetchUrgentReminderCount = async () => {
-  if (!currentUser.value) {
-    urgentReminderCount.value = 0
-    return
-  }
-  try {
-    const res = await fetch(API.REMINDERS)
-    if (!res.ok) return
-    const data = await res.json()
-    const s = data.summary || {}
-    urgentReminderCount.value = (s.qua_han || 0) + (s.sap_den_han || 0)
-  } catch {
-    // Không chặn giao diện nếu endpoint nhắc hạn chưa sẵn sàng
-  }
-}
-
+// 5. Theo dõi biến động (Watch) và Khởi tạo khi gắn kết (onMounted)
 watch(currentUser, (newUser) => {
   if (!newUser) {
     urgentReminderCount.value = 0
-    if (activePage.value !== DEFAULT_PAGE) {
+    if (PRIVATE_PAGES.includes(activePage.value) || activePage.value === 'admin') {
       activePage.value = DEFAULT_PAGE
       window.history.pushState({ page: DEFAULT_PAGE }, '', `/${DEFAULT_PAGE}`)
     }
@@ -288,6 +294,12 @@ onMounted(() => {
           <i v-if="!currentUser" class="ti ti-lock sidebar-lock-icon"></i>
         </a>
 
+        <a href="/guide" class="sidebar-link" :class="{ active: activePage === 'guide' }"
+           title="Tài liệu hướng dẫn sử dụng" @click.prevent="handlePageChange('guide')">
+          <i class="ti ti-book-2"></i>
+          <span class="sidebar-link-label">Tài liệu hướng dẫn</span>
+        </a>
+
         <template v-if="currentUser && currentUser.role === 'admin'">
           <div class="sidebar-group-label" style="margin-top: 12px;">Quản trị</div>
           <a href="/admin" class="sidebar-link" :class="{ active: activePage === 'admin' }"
@@ -354,6 +366,7 @@ onMounted(() => {
         <ClassifyTab v-else-if="activePage === 'classify'" :currentUser="currentUser" :legalBasis="legalBasis" :loadProjectId="pendingProjectId" @project-loaded="pendingProjectId = null" @view-qcvn-sample="handleViewQcvnSample" @view-law="handleViewLaw" />
         <QCVNTab v-else-if="activePage === 'qcvn'" :loadSampleId="pendingSampleId" @sample-loaded="pendingSampleId = null" />
         <MapTab v-else-if="activePage === 'map'" @view-project="handleViewProject" />
+        <GuideTab v-else-if="activePage === 'guide'" :currentUser="currentUser" @navigate="handlePageChange" />
         <AdminTab v-else-if="activePage === 'admin'" :currentUser="currentUser" />
       </main>
 

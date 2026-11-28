@@ -1,6 +1,6 @@
-// backend/scripts/seed-demo-projects.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Kịch bản khởi tạo 3 dự án thực tế và các mẫu quan trắc QCVN phục vụ thực nghiệm hệ thống.
-// Tuân thủ nguyên tắc Single Database Source of Truth và Server-Authoritative Evaluation.
+// Tuân thủ nguyên tắc Single Database Source of Truth và tính toán quyết định tại máy chủ Evaluation.
 
 const { pool } = require('../config/db');
 const { evaluateClassificationWithDb } = require('../services/classification-service');
@@ -193,7 +193,7 @@ async function seedDemoProjects() {
       console.log(`   - Thủ tục: ${classificationResult.hs || 'N/A'}`);
       console.log(`   - Thẩm quyền: ${classificationResult.competentAuthority?.competentAgency || classificationResult.coQuan}`);
 
-      // 2. Chèn hoặc cập nhật dự án (Idempotent)
+      // 2. Chèn hoặc cập nhật dự án (an toàn khi chạy lặp)
       let projectId = null;
       const existRes = await client.query('SELECT id FROM projects WHERE name = $1', [pDef.name]);
       if (existRes.rows.length > 0) {

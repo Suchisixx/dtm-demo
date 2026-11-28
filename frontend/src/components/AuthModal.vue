@@ -1,4 +1,5 @@
 <script setup>
+// Hộp thoại Đăng nhập hệ thống dành cho chuyên viên và quản trị viên.
 import { ref } from 'vue'
 import { API } from '../utils/constants.js'
 import { logger } from '../utils/logger.js'

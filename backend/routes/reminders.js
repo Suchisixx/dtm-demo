@@ -1,4 +1,4 @@
-// backend/routes/reminders.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Tuyến API Giám sát nhắc hạn nghĩa vụ tuân thủ môi trường
 const express = require('express');
 const router = express.Router();

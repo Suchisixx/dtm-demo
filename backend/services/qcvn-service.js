@@ -1,4 +1,4 @@
-// backend/services/qcvn-service.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Dịch vụ đối chiếu QCVN phía máy chủ: nạp danh mục từ PostgreSQL qua kho quy tắc
 // và dùng chung hàm đánh giá với giao diện thông qua qcvn-evaluator.
 
@@ -144,7 +144,7 @@ function getIndustryQcvnMapping(industryCode) {
 
 /**
  * Xác định QCVN hoàn toàn ở máy chủ từ projectId hoặc ngữ cảnh nguồn thải.
- * Trả kết quả theo nguyên tắc fail-closed, kèm metadata danh mục và ruleSource.
+ * Trả kết quả theo nguyên tắc chặn an toàn khi thiếu dữ liệu, kèm thông tin đặc tả danh mục và ruleSource.
  */
 async function selectQcvnForProjectWithDb(options = {}, { db = defaultDb } = {}) {
   const {

@@ -1,10 +1,14 @@
 <script setup>
+// Phân hệ Thư viện Văn bản Pháp lý: tra cứu, lọc theo loại văn bản và xem chi tiết điều khoản.
+
+// 1. Khai báo thư viện, thành phần con và hằng số
 import { ref, computed, onMounted, watch } from 'vue'
-import { LAW_BASE_URL, API } from '../utils/constants.js'
+import { API } from '../utils/constants.js'
 import { logger } from '../utils/logger.js'
 import { normalizeString } from '../utils/string-helpers.js'
 import LegalDetailModal from './LegalDetailModal.vue'
 
+// 2. Thuộc tính đầu vào (Props), Sự kiện (Emits) và Trạng thái giao diện
 const props = defineProps({
   loadLawId: { type: String, default: null },
   legalBasis: { type: Object, default: () => ({}) }
@@ -15,74 +19,12 @@ const laws = ref([])
 const searchQuery = ref('')
 const currentFilter = ref('all')
 const selectedLaw = ref(null)
-const viewMode = ref('table') // 'table' | 'cards'
+const viewMode = ref('table')
 const showLegalNotice = ref(false)
-
-// Phân trang
 const pageSize = ref(15)
 const currentPage = ref(1)
 
-// Danh sách điều khoản thu gọn/mở rộng và ô tìm kiếm trong ngăn chi tiết
-const expandedProvisions = ref(new Set())
-const provisionSearchQuery = ref('')
-
-const toggleProvision = (idx) => {
-  if (expandedProvisions.value.has(idx)) {
-    expandedProvisions.value.delete(idx)
-  } else {
-    expandedProvisions.value.add(idx)
-  }
-}
-
-const isProvisionExpanded = (idx) => {
-  return expandedProvisions.value.has(idx)
-}
-
-const expandAllProvisions = () => {
-  if (!selectedLaw.value || !Array.isArray(selectedLaw.value.dieu_khoang)) return
-  selectedLaw.value.dieu_khoang.forEach((_, idx) => expandedProvisions.value.add(idx))
-}
-
-const collapseAllProvisions = () => {
-  expandedProvisions.value.clear()
-}
-
-watch(selectedLaw, (newLaw) => {
-  expandedProvisions.value.clear()
-  provisionSearchQuery.value = ''
-  if (newLaw && Array.isArray(newLaw.dieu_khoang)) {
-    if (newLaw.dieu_khoang.length <= 2) {
-      newLaw.dieu_khoang.forEach((_, idx) => expandedProvisions.value.add(idx))
-    }
-  }
-})
-
-const filteredProvisionsWithIndex = computed(() => {
-  if (!selectedLaw.value || !Array.isArray(selectedLaw.value.dieu_khoang)) return []
-  const q = normalizeString(provisionSearchQuery.value.trim())
-  return selectedLaw.value.dieu_khoang.map((d, index) => ({ d, index })).filter(({ d }) => {
-    if (!q) return true
-    const title = normalizeString(getProvisionTitle(d))
-    const content = normalizeString(getProvisionContent(d) || '')
-    return title.includes(q) || content.includes(q)
-  })
-})
-
-const checkAndOpenLaw = (targetId) => {
-  if (!targetId || !laws.value.length) return
-  const found = laws.value.find(l => l.id === targetId || l.so === targetId)
-  if (found) {
-    selectedLaw.value = found
-    emit('law-loaded')
-  }
-}
-
-watch(() => props.loadLawId, (newId) => {
-  if (newId) {
-    checkAndOpenLaw(newId)
-  }
-}, { immediate: true })
-
+// 3. Các hàm bổ trợ và chuẩn hóa hiển thị văn bản
 const formatLawNoteText = (note) => {
   if (!note) return ''
   return String(note)
@@ -109,46 +51,6 @@ const formatLawDescText = (moTa) => {
     .replace(/\bEPR obligation\b/gi, 'trách nhiệm tái chế, xử lý sản phẩm, bao bì của nhà sản xuất, nhập khẩu')
     .replace(/\s{2,}/g, ' ')
     .trim()
-}
-
-const fetchLaws = async () => {
-  try {
-    const res = await fetch(API.LAWS)
-    if (res.ok) {
-      const rawLaws = await res.json()
-      laws.value = (Array.isArray(rawLaws) ? rawLaws : []).map(item => ({
-        ...item,
-        note: formatLawNoteText(item.note) || null,
-        mo_ta: formatLawDescText(item.mo_ta) || item.mo_ta
-      }))
-      if (props.loadLawId) {
-        checkAndOpenLaw(props.loadLawId)
-      }
-    } else {
-      logger.error('Không thể tải danh sách văn bản pháp lý')
-    }
-  } catch (err) {
-    logger.error('Lỗi khi fetch laws:', err)
-  }
-}
-
-onMounted(() => {
-  fetchLaws()
-})
-
-const getProvisionTitle = (d) => {
-  const raw = typeof d === 'string' ? d : (d && typeof d === 'object' && d.tieu_de ? d.tieu_de : String(d))
-  return String(raw)
-    .replace(/[⭐⚠️🌟]/g, '')
-    .replace(/\bliên quan EPR\b/gi, 'liên quan trách nhiệm tái chế, xử lý của nhà sản xuất, nhập khẩu')
-    .replace(/\bEPR obligation\b/gi, 'nghĩa vụ tái chế, xử lý của nhà sản xuất, nhập khẩu')
-    .trim()
-}
-
-const getProvisionContent = (d) => {
-  if (typeof d === 'string') return null
-  if (d && typeof d === 'object' && d.noi_dung) return d.noi_dung
-  return null
 }
 
 const getLawSortTime = (law) => {
@@ -183,6 +85,7 @@ const getStatusLabel = (status) => {
   }[status] || status
 }
 
+// 4. Thuộc tính tính toán tự động (Lọc danh sách và phân trang)
 const filteredLaws = computed(() => {
   const term = normalizeString(searchQuery.value.trim())
 
@@ -246,6 +149,37 @@ const pageNumbers = computed(() => {
   return pages
 })
 
+// 5. Các hàm gọi API và xử lý thao tác người dùng
+const checkAndOpenLaw = (targetId) => {
+  if (!targetId || !laws.value.length) return
+  const found = laws.value.find(l => l.id === targetId || l.so === targetId)
+  if (found) {
+    selectedLaw.value = found
+    emit('law-loaded')
+  }
+}
+
+const fetchLaws = async () => {
+  try {
+    const res = await fetch(API.LAWS)
+    if (res.ok) {
+      const rawLaws = await res.json()
+      laws.value = (Array.isArray(rawLaws) ? rawLaws : []).map(item => ({
+        ...item,
+        note: formatLawNoteText(item.note) || null,
+        mo_ta: formatLawDescText(item.mo_ta) || item.mo_ta
+      }))
+      if (props.loadLawId) {
+        checkAndOpenLaw(props.loadLawId)
+      }
+    } else {
+      logger.error('Không thể tải danh sách văn bản pháp lý')
+    }
+  } catch (err) {
+    logger.error('Lỗi khi tải danh sách văn bản:', err)
+  }
+}
+
 const changePage = (p) => {
   if (typeof p !== 'number' || p < 1 || p > totalPages.value) return
   currentPage.value = p
@@ -253,50 +187,20 @@ const changePage = (p) => {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+// 6. Theo dõi biến động (Watch) và Khởi tạo khi gắn kết (onMounted)
+watch(() => props.loadLawId, (newId) => {
+  if (newId) {
+    checkAndOpenLaw(newId)
+  }
+}, { immediate: true })
+
 watch([searchQuery, currentFilter, pageSize], () => {
   currentPage.value = 1
 })
 
-const getDirectLawLink = (l) => {
-  if (l.link && l.link.startsWith(LAW_BASE_URL)) {
-    return l.link
-  }
-
-  const cleanNum = normalizeString(l.so || '')
-    .replace(/[^a-z0-9]/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-
-  if (l.type === 'luat') {
-    if (l.id.includes('bvmt') || l.id.includes('bao_ve_moi_truong')) return `${LAW_BASE_URL}luat-bao-ve-moi-truong-2020`
-    if (l.id.includes('dat_dai')) return `${LAW_BASE_URL}luat-dat-dai-2024`
-    if (l.id.includes('tainguyen_nuoc') || l.id.includes('tai_nguyen_nuoc')) return `${LAW_BASE_URL}luat-tai-nguyen-nuoc-2023`
-    if (l.id.includes('dautu')) return `${LAW_BASE_URL}luat-dau-tu-2020`
-    return `${LAW_BASE_URL}luat-${cleanNum}`
-  }
-
-  if (l.type === 'nd') {
-    return `${LAW_BASE_URL}nghi-dinh-${cleanNum}`
-  }
-
-  if (l.type === 'tt') {
-    return `${LAW_BASE_URL}thong-tu-${cleanNum}`
-  }
-
-  if (l.type === 'qcvn') {
-    let qSlug = cleanNum
-    if (!qSlug.startsWith('qcvn')) {
-      qSlug = 'qcvn-' + qSlug
-    }
-    return `${LAW_BASE_URL}${qSlug}`
-  }
-
-  if (l.type === 'vbhn') {
-    return `${LAW_BASE_URL}van-ban-hop-nhat-${cleanNum}`
-  }
-
-  return `${LAW_BASE_URL}${cleanNum}`
-}
+onMounted(() => {
+  fetchLaws()
+})
 </script>
 
 <template>

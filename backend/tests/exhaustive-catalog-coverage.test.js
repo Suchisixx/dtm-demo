@@ -42,7 +42,7 @@ function buildSampleCapacityForTier(tiers, idx) {
   return tier.min;
 }
 
-test('Coverage 100%: All 39 industries, 12 processStages, and 143 classification thresholds evaluate accurately at boundaries', () => {
+test('Độ phủ danh mục 100%: Toàn bộ 39 ngành nghề, 12 công đoạn và 143 ngưỡng phân loại đánh giá chính xác', () => {
   const industryCodes = Object.keys(IND_DB);
   assert.equal(industryCodes.length, 39, 'Catalog must cover exactly 39 industries');
 
@@ -54,7 +54,7 @@ test('Coverage 100%: All 39 industries, 12 processStages, and 143 classification
     const hasProcessRules = Boolean(ind.processRules && Object.keys(ind.processRules).length > 0);
 
     if (hasProcessRules) {
-      // Cổng fail-closed: bắt buộc chặn khi thiếu công đoạn sản xuất
+      // Cổng chặn an toàn khi thiếu dữ liệu: bắt buộc chặn khi thiếu công đoạn sản xuất
       const missingStageRes = evaluateClassification(
         { nganh: code, capacity: 10, processStage: '' },
         { catalog: IND_DB, ruleSource: 'DATABASE' }
@@ -106,7 +106,7 @@ test('Coverage 100%: All 39 industries, 12 processStages, and 143 classification
   assert.equal(checkedTiers, 143, 'Must verify 100% of 143 thresholds');
 });
 
-test('Coverage 100%: All 35 QCVN tables pass/fail/incomplete/fail-closed evaluations consistently', async () => {
+test('Độ phủ danh mục 100%: Toàn bộ 35 bảng giới hạn QCVN xử lý nhất quán 4 trạng thái đánh giá', async () => {
   const { QCVN_DATA } = await loadQcvnFixture();
   const qcvnIds = Object.keys(QCVN_DATA);
   assert.equal(qcvnIds.length, 35, 'Catalog must contain all 35 QCVN tables');
@@ -187,7 +187,7 @@ test('Coverage 100%: All 35 QCVN tables pass/fail/incomplete/fail-closed evaluat
   }
 });
 
-test('Golden Legal Benchmark & Temporal Versioning: Cross-checked against Luật BVMT 2020 & VBHN 49/2026', () => {
+test('Đối chiếu các tình huống điển hình theo Luật BVMT 2020 và Văn bản hợp nhất 49/VBHN-BNNMT', () => {
   const goldenCases = [
     {
       citation: 'Phụ lục II & III, VBHN 49/2026 — Dệt có nhuộm công suất lớn (>= 50 triệu m²/năm)',

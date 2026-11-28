@@ -1,4 +1,4 @@
-// backend/fixtures/classification-catalog.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Danh mục ngành nghề và ngưỡng phân loại dùng làm dữ liệu nền/dự phòng
 const TWO_TIER_GOV_EFFECTIVE_DATE = '2025-07-01';
 const VBHN_49_EFFECTIVE_DATE = '2026-01-29';

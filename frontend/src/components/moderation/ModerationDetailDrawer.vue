@@ -1,4 +1,5 @@
 <script setup>
+// Hộp thoại chi tiết kiểm duyệt 2 cột kèm danh mục kiểm tra 5 bước lưu vào PostgreSQL.
 import { ref, computed, watch } from 'vue'
 import { API } from '../../utils/constants.js'
 import {
@@ -454,7 +455,7 @@ const hasUnsavedModerationChanges = computed(() => {
   return Boolean(showLawEditForm.value || showApproveConfirm.value || (isActionable.value && String(reviewNote.value || '').trim().length > 0))
 })
 
-// Phân biệt "Đề xuất cảnh báo rà soát văn bản" (crawler không tự đoán ngưỡng) với "Đề xuất sửa đổi ngưỡng quy tắc"
+// Phân biệt "Đề xuất cảnh báo rà soát văn bản" (trình thu thập văn bản không tự đoán ngưỡng) với "Đề xuất sửa đổi ngưỡng quy tắc"
 const isReviewAlertCandidate = computed(() => {
   if (props.recordType !== 'candidate' || semanticType.value !== 'rule') return false
   const p = props.detail?.candidate?.proposed_data || {}
@@ -532,7 +533,7 @@ const isReviewAlertCandidate = computed(() => {
                 </div>
               </div>
 
-              <!-- Form chỉnh sửa metadata văn bản (nếu quản trị viên mở) -->
+              <!-- Form chỉnh sửa thông tin đặc tả văn bản (nếu quản trị viên mở) -->
               <div v-else class="form-grid-2" style="gap:10px">
                 <div class="form-group">
                   <label class="form-label">Số hiệu văn bản</label>

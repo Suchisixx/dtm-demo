@@ -1,4 +1,4 @@
-// backend/services/dashboard-service.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Dịch vụ tổng hợp số liệu thống kê và chỉ số bảng điều khiển
 const defaultDb = require('../config/db');
 const { ROLES } = require('../utils/constants');
@@ -192,7 +192,7 @@ async function getDashboardStats({ userId, isAdmin = false, filterUserId = null,
         : Promise.resolve({ rows: [] })
     ]);
 
-    // Nạp danh mục phân loại, GIS runtime và lịch nhắc hạn tuân thủ một lần
+    // Nạp danh mục phân loại, GIS thực thi và lịch nhắc hạn tuân thủ một lần
     const [catalogRes, gisRes, verifMap, reminderData] = await Promise.all([
       loadClassificationCatalog({ db }),
       loadGisLayers({ db }),

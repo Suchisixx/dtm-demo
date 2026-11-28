@@ -1,4 +1,4 @@
-// backend/services/moderation-repository.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Kho dữ liệu kiểm duyệt dữ liệu pháp lý (Văn bản pháp luật, Quy tắc phân loại, Danh mục QCVN).
 // Sử dụng mã trạng thái tiếng Việt thống nhất:
 //   cho_duyet             : Chờ kiểm duyệt
@@ -94,8 +94,8 @@ let moderationSchemaReady = false;
 
 /**
  * Migration an toàn, không xóa dữ liệu cũ:
- * Bổ sung các cột kiểm duyệt cho bảng vật lý `luat` (hoặc `laws` trong môi trường test mock)
- * và cập nhật View `laws` tương ứng.
+ * Bổ sung các cột kiểm duyệt cho bảng vật lý `luat` (hoặc `laws` trong môi trường test giả lập)
+ * và cập nhật khung nhìn `laws` tương ứng.
  */
 async function ensureModerationSchema(db = defaultDb) {
   if (moderationSchemaReady) return;
@@ -134,7 +134,7 @@ async function ensureModerationSchema(db = defaultDb) {
       await db.query(`
         CREATE OR REPLACE VIEW public.laws AS
         SELECT
-          t.ma AS id,
+          t.ma_luat AS id,
           t.loai AS type,
           t.nam AS year,
           t.ngay_sap_xep AS sort_date,
@@ -164,12 +164,12 @@ async function ensureModerationSchema(db = defaultDb) {
       await db.query(`
         CREATE OR REPLACE VIEW public.classification_thresholds AS
         SELECT
-          t.ma AS id, t.nganh_nghe_ma AS industry_code, t.gia_tri_toi_thieu AS min_value,
+          t.ma_npl AS id, t.ma_nganh AS industry_code, t.gia_tri_toi_thieu AS min_value,
           t.gia_tri_toi_da AS max_value, t.don_vi AS unit, t.nhom_du_an AS project_group,
-          t.ho_so_phap_ly AS legal_doc_required, t.phu_luc_phap_ly_ma AS appendix_id,
+          t.ho_so_phap_ly AS legal_doc_required, t.ma_plpl AS appendix_id,
           t.cong_doan AS process_stage, t.toan_tu AS operator, t.quy_mo_cong_suat AS capacity_scale,
           t.tham_quyen AS tq, t.tham_quyen_lich_su AS historical_tq, t.phu_luc AS phu_luc,
-          t.can_cu_phap_ly AS legal_ref, t.luat_ma AS law_id, t.hieu_luc_tu AS effective_from,
+          t.can_cu_phap_ly AS legal_ref, t.ma_luat AS law_id, t.hieu_luc_tu AS effective_from,
           t.hieu_luc_den AS effective_to, t.trang_thai_xac_minh AS verification_status,
           t.trang_thai_cong_bo AS publication_status, t.thu_tu_nguong AS tier_order,
           t.phien_ban_quy_tac AS rule_version, t.nguon_tham_chieu AS source_ref,
@@ -182,7 +182,7 @@ async function ensureModerationSchema(db = defaultDb) {
       await db.query(`
         CREATE OR REPLACE VIEW public.qcvns AS
         SELECT
-          t.ma AS id, t.ten_quy_chuan AS ten, t.pham_vi_ap_dung AS ap_dung,
+          t.ma_qcvn AS id, t.ten_quy_chuan AS ten, t.pham_vi_ap_dung AS ap_dung,
           t.tham_so AS tham_so, t.ma_tieu_chuan AS standard_code,
           t.phien_ban_tieu_chuan AS standard_version, t.trang_thai AS status,
           t.loai_nguon AS source_type, t.ma_cot AS column_code,
@@ -200,12 +200,12 @@ async function ensureModerationSchema(db = defaultDb) {
       await db.query(`
         CREATE OR REPLACE VIEW public.rule_candidates AS
         SELECT
-          t.ma AS id, t.luat_ma AS law_id, t.ten_van_ban AS law_title,
+          t.ma_dxqt AS id, t.ma_luat AS law_id, t.ten_van_ban AS law_title,
           t.loai_doi_tuong AS target_type, t.ma_doi_tuong AS target_code,
           t.tieu_de AS title, t.du_lieu_de_xuat AS proposed_data,
           t.tom_tat_thay_doi AS diff_summary, t.do_tin_cay_trich_xuat AS extraction_confidence,
           t.trich_doan_nguon AS source_excerpt, t.trang_thai AS status,
-          t.nguoi_duyet_ma AS reviewed_by, t.duyet_luc AS reviewed_at,
+          t.ma_nguoi_duyet AS reviewed_by, t.duyet_luc AS reviewed_at,
           t.ghi_chu_duyet AS review_note, t.tao_luc AS created_at,
           t.cap_nhat_luc AS updated_at, t.danh_sach_kiem_tra AS review_checklist
         FROM public.de_xuat_quy_tac t;
@@ -256,7 +256,7 @@ async function ensureModerationSchema(db = defaultDb) {
     }
     moderationSchemaReady = true;
   } catch {
-    // Trong môi trường mock DB đơn giản không hỗ trợ DDL đầy đủ thì bỏ qua lỗi DDL
+    // Trong môi trường giả lập DB đơn giản không hỗ trợ DDL đầy đủ thì bỏ qua lỗi DDL
   }
 }
 
@@ -691,6 +691,20 @@ async function createModerationProposal(
   if (!resolvedTargetCode) throw new Error('TARGET_CODE_REQUIRED');
   if (!resolvedTitle) resolvedTitle = `Đề xuất cập nhật ${resolvedTargetCode}`;
 
+  if (resolvedLawId) {
+    try {
+      const lawCheck = await db.query('SELECT id FROM laws WHERE id = $1 LIMIT 1', [resolvedLawId]);
+      if (!lawCheck.rows || lawCheck.rowCount === 0) {
+        const fallbackLaw = await db.query(
+          "SELECT id FROM laws WHERE id IN ('vbhn_49_2026', 'nd_08_2022', 'luat_bvmt_2020') ORDER BY id DESC LIMIT 1"
+        );
+        resolvedLawId = fallbackLaw.rows?.[0]?.id || null;
+      }
+    } catch {
+      // Bỏ qua trong môi trường giả lập không có bảng laws đầy đủ
+    }
+  }
+
   const enrichedProposedData = {
     ...proposedData,
     ...(targetId && !isQcvn ? { thresholdId: Number(targetId), supersedeThresholdId: Number(targetId) } : {}),
@@ -743,8 +757,8 @@ async function createModerationProposal(
 /**
  * 3.2. Kiểm duyệt trực tiếp một quy tắc phân loại (`nguong_phan_loai` / `classification_thresholds`)
  * Hỗ trợ:
- *   - Phê duyệt (`da_xac_minh`): Bắt buộc căn cứ pháp lý (`legalRef`) & ngày bắt đầu hiệu lực (`effectiveFrom`), lưu snapshot vào `phien_ban_quy_tac`.
- *   - Từ chối (`tu_choi`): Bắt buộc lý do (`reviewNote`), chuyển `publication_status = 'ban_nhap'` để loại khỏi runtime.
+ *   - Phê duyệt (`da_xac_minh`): Bắt buộc căn cứ pháp lý (`legalRef`) & ngày bắt đầu hiệu lực (`effectiveFrom`), lưu bản chụp trạng thái vào `phien_ban_quy_tac`.
+ *   - Từ chối (`tu_choi`): Bắt buộc lý do (`reviewNote`), chuyển `publication_status = 'ban_nhap'` để loại khỏi thực thi.
  *   - Yêu cầu bổ sung thông tin (`can_bo_sung`): Bắt buộc lý do (`reviewNote`).
  *   - Đánh dấu cần xác minh (`can_xac_minh_phap_ly`).
  */

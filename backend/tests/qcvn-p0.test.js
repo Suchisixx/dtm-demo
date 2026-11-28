@@ -74,7 +74,7 @@ function createMockQcvnDb({ failQuery = false } = {}) {
   return db;
 }
 
-test('QV-01 & QV-06 & QV-07: Thieu luu luong hoac thieu/chua xac nhan nguon tiep nhan -> NEEDS_REVIEW', async () => {
+test('QV-01 & QV-06 & QV-07: Thiếu lưu lượng xả thải hoặc chưa xác nhận nguồn tiếp nhận phải chuyển Cần rà soát', async () => {
   const db = createMockQcvnDb();
   await seedQcvnCatalog(db, { qcvnData: QCVN_DATA });
 
@@ -116,7 +116,7 @@ test('QV-01 & QV-06 & QV-07: Thieu luu luong hoac thieu/chua xac nhan nguon tiep
   assert.equal(confirmationOmitted.reason, 'MISSING_RECEIVING_SOURCE');
   assert.equal(confirmationOmitted.qcvnId, null);
 
-  // Đánh giá mẫu nước thải thiếu receivingWaterConfirmed: true phải fail-closed.
+  // Đánh giá mẫu nước thải thiếu receivingWaterConfirmed: true phải chặn an toàn khi thiếu dữ liệu.
   const evalUnconfirmed = await evaluateQcvnSampleWithDb(
     { qcvnId: 'qcvn40_a_low', measuredValues: { pH: 7.0 } },
     { db }
@@ -126,7 +126,7 @@ test('QV-01 & QV-06 & QV-07: Thieu luu luong hoac thieu/chua xac nhan nguon tiep
   assert.equal(evalUnconfirmed.reason, 'MISSING_RECEIVING_SOURCE');
 });
 
-test('Q-09 Transition Guard: Co so chuyen tiep QCVN 40:2011 / 14:2008 khi thieu bang cu -> NEEDS_REVIEW (khong map sang bang 2025)', async () => {
+test('Q-09: Cơ sở chuyển tiếp QCVN 40:2011 / 14:2008 thiếu bảng giới hạn cũ phải chặn, không áp bảng 2025', async () => {
   const db = createMockQcvnDb();
   await seedQcvnCatalog(db, { qcvnData: QCVN_DATA });
 
@@ -154,7 +154,7 @@ test('Q-09 Transition Guard: Co so chuyen tiep QCVN 40:2011 / 14:2008 khi thieu 
   assert.equal(q14Transition.qcvnId, null);
 });
 
-test('QV-08 & QV-09: Seed QCVN giu metadata day du, khong ghi de VERIFIED, va DB update anh huong evaluator ngay', async () => {
+test('QV-08 & QV-09: Khởi tạo QCVN bảo toàn bản ghi đã xác minh và cập nhật CSDL có hiệu lực ngay', async () => {
   const db = createMockQcvnDb();
   const s1 = await seedQcvnCatalog(db, { qcvnData: QCVN_DATA });
   assert.equal(s1.inserted, Object.keys(QCVN_DATA).length);
@@ -170,7 +170,7 @@ test('QV-08 & QV-09: Seed QCVN giu metadata day du, khong ghi de VERIFIED, va DB
   const bodParam = q8.tham_so.find(p => p.key === 'BOD5');
   bodParam.gioi_han = 4;
 
-  // Chạy seed lại với force: true vẫn phải giữ nguyên bản ghi VERIFIED.
+  // Chạy nạp dữ liệu nền lại với force: true vẫn phải giữ nguyên bản ghi VERIFIED.
   const s2 = await seedQcvnCatalog(db, { qcvnData: QCVN_DATA, force: true });
   assert.ok(s2.skippedVerified >= 1);
   assert.equal(q8.tham_so.find(p => p.key === 'BOD5').gioi_han, 4);
@@ -182,7 +182,7 @@ test('QV-08 & QV-09: Seed QCVN giu metadata day du, khong ghi de VERIFIED, va DB
   assert.equal(loaded.catalog.qcvn08_a.verificationStatus, 'VERIFIED');
   assert.equal(loaded.catalog.qcvn08_a.ruleVersion, '2026.5-verified');
 
-  // Bản ghi DRAFT bị loại khỏi danh mục runtime.
+  // Bản ghi DRAFT bị loại khỏi danh mục thực thi.
   db.state.qcvns.push({
     id: 'qcvn_draft_new',
     ten: 'Draft QCVN',
@@ -222,7 +222,7 @@ test('QV-08 & QV-09: Seed QCVN giu metadata day du, khong ghi de VERIFIED, va DB
   assert.equal(failRes.trang_thai_tong_quat, 'vuot_nguong');
 });
 
-test('QV-10: DB QCVN loi hoac rong -> FALLBACK_UNVERIFIED va chan PASS', async () => {
+test('QV-10: Mất kết nối hoặc danh mục QCVN rỗng phải gắn nhãn chưa xác minh và chặn kết luận Đạt', async () => {
   const brokenDb = createMockQcvnDb({ failQuery: true });
   const res = await evaluateQcvnSampleWithDb({
     qcvnId: 'qcvn05_8h',
@@ -234,7 +234,7 @@ test('QV-10: DB QCVN loi hoac rong -> FALLBACK_UNVERIFIED va chan PASS', async (
   assert.equal(res.isOfficialConclusion, false);
 });
 
-test('QV-11 & QV-17 & Q-10 Range GPMT: Thieu chi tieu bat buoc, sai chu ky CO 8h vs 24h, va GPMT range pH', () => {
+test('QV-11 & QV-17 & Q-10: Phát hiện thiếu chỉ tiêu bắt buộc, sai chu kỳ lấy mẫu CO và khoảng pH trong GPMT', () => {
   const customCatalog = {
     qcvn_test_verified: {
       ten: 'QCVN Test Verified',
@@ -322,7 +322,7 @@ test('QV-11 & QV-17 & Q-10 Range GPMT: Thieu chi tieu bat buoc, sai chu ky CO 8h
   assert.equal(validRangePass.evaluatedParams[0].permitCompliant, true);
 });
 
-test('Phase 2 Items 7 & 8: Server QCVN selection by industry, transitional gate & Admin transitional upsert', async () => {
+test('Tự động chọn QCVN theo ngành nghề trên máy chủ, kiểm soát chuyển tiếp và nạp bảng QCVN cũ', async () => {
   const {
     ensureQcvnSchema,
     seedQcvnCatalog,
@@ -501,7 +501,7 @@ test('Phase 2 Items 7 & 8: Server QCVN selection by industry, transitional gate 
   assert.equal(selTransOk.qcvnId, 'qcvn40_2011_b');
 });
 
-test('Per-parameter ratio evaluation for saved samples, comma decimals, and clean Vietnamese group labels', () => {
+test('Tính tỷ lệ vượt ngưỡng từng thông số, chuẩn hóa số thập phân dấu phẩy và nhãn nhóm chỉ tiêu tiếng Việt', () => {
   const res = evaluateQcvnSample({
     qcvnId: 'qcvn40_a_low',
     measuredValues: {
@@ -518,7 +518,7 @@ test('Per-parameter ratio evaluation for saved samples, comma decimals, and clea
     ruleSource: 'DATABASE',
   });
 
-  // Vẫn giữ nguyên chốt chặn Fail-Closed ở cấp mẫu khi chưa xác nhận nguồn tiếp nhận
+  // Vẫn giữ nguyên chốt chặn chặn an toàn khi thiếu dữ liệu ở cấp mẫu khi chưa xác nhận nguồn tiếp nhận
   assert.equal(res.overallStatus, 'NEEDS_REVIEW');
   assert.equal(res.reason, 'MISSING_RECEIVING_SOURCE');
   assert.equal(res.isOfficialConclusion, false);

@@ -1,5 +1,5 @@
-// backend/services/runtime-policy.js
-// Quản lý chính sách nguồn dữ liệu runtime và cơ chế fail-closed khi DB gặp sự cố.
+// Mô-đun xử lý nghiệp vụ của hệ thống
+// Quản lý chính sách nguồn dữ liệu thực thi và cơ chế chặn an toàn khi thiếu dữ liệu khi DB gặp sự cố.
 
 class RuleDataUnavailableError extends Error {
   constructor(message = 'Dữ liệu quy tắc từ cơ sở dữ liệu PostgreSQL không khả dụng', details = {}) {
@@ -14,7 +14,7 @@ class RuleDataUnavailableError extends Error {
 /**
  * Kiểm tra có cho phép dùng dữ liệu tĩnh dự phòng hay không.
  * Trong môi trường production (NODE_ENV === 'production') hoặc khi biến ALLOW_STATIC_FALLBACK='false',
- * hệ thống TUYỆT ĐỐI KHÔNG dùng dữ liệu JS tĩnh một cách âm thầm; phải fail-closed và trả lỗi 503.
+ * hệ thống TUYỆT ĐỐI KHÔNG dùng dữ liệu JS tĩnh một cách âm thầm; phải chặn an toàn khi thiếu dữ liệu và trả lỗi 503.
  * Trong môi trường phát triển/kiểm thử, dữ liệu dự phòng phải gắn cờ FALLBACK_UNVERIFIED + NEEDS_REVIEW.
  */
 function isStaticFallbackAllowed() {

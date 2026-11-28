@@ -1,16 +1,46 @@
 const express = require('express');
+const jwt = require('jsonwebtoken');
 const router = express.Router();
 const db = require('../config/db');
 const { requireAdmin } = require('../middleware/auth');
 const { logAudit, logLawHistory } = require('../utils/audit');
 const logger = require('../utils/logger');
-const { ACTIONS } = require('../utils/constants');
+const { ACTIONS, JWT_SECRET, COOKIE_NAME, ROLES } = require('../utils/constants');
 const {
   toDbLawStatus,
   normalizeLawNote,
   normalizeLawDescription,
   normalizeLawProvisions,
 } = require('../services/repository-shared');
+
+const EXCLUDED_UNVERIFIED_LAW_STATUSES = new Set([
+  'cho_duyet',
+  'tu_choi',
+  'can_bo_sung',
+  'ban_nhap',
+  'pending_review',
+  'rejected',
+  'need_more_info',
+  'draft',
+  'extracted',
+  'raw',
+]);
+
+function isRuntimeApprovedLawRow(row) {
+  const verif = String(row?.verification_status || 'da_xac_minh').trim().toLowerCase();
+  return !EXCLUDED_UNVERIFIED_LAW_STATUSES.has(verif);
+}
+
+function isOptionalAdminRequest(req) {
+  const token = req.cookies?.[COOKIE_NAME];
+  if (!token) return false;
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    return decoded?.role === ROLES.ADMIN;
+  } catch {
+    return false;
+  }
+}
 
 function formatLawRecord(row) {
   const parsedProvisions = Array.isArray(row.dieu_khoang)
@@ -22,7 +52,7 @@ function formatLawRecord(row) {
     mo_ta: normalizeLawDescription(row.mo_ta),
     note: normalizeLawNote(row.note),
     dieu_khoang: normalizeLawProvisions(parsedProvisions),
-    sortDate: row.sort_date || (row.year ? new Date(parseInt(row.year, 10), 0).getTime() : 0)
+    sortDate: row.sort_date || (row.year ? new Date(parseInt(row.year, 10), 0).getTime() : 0),
   };
 }
 
@@ -32,7 +62,9 @@ function extractLeadingNumber(so = '') {
 }
 
 function buildActiveLegalBasis(rows = []) {
-  const activeRows = (rows || []).filter(r => !['het_hieu_luc', 'expired'].includes(String(r.status || '').toLowerCase()));
+  const activeRows = (rows || []).filter(r =>
+    isRuntimeApprovedLawRow(r) && !['het_hieu_luc', 'expired'].includes(String(r.status || '').toLowerCase())
+  );
 
   const vbhns = activeRows
     .filter(r => r.type === 'vbhn' || /vbhn/i.test(String(r.so || '')) || /vbhn/i.test(String(r.id || '')))
@@ -46,7 +78,6 @@ function buildActiveLegalBasis(rows = []) {
     }))
     .sort((a, b) => (b.year - a.year) || (b.num - a.num));
 
-  // Phân biệt VBHN Nghị định (hợp nhất NĐ 08/2022, ví dụ 49/VBHN-BNNMT) và VBHN Thông tư / mới nhất (ví dụ 55/VBHN-BNNMT)
   const decreeVbhn = vbhns.find(v => /08\/2022|nghị định|nghi dinh|vbhn_49/i.test(`${v.id} ${v.ten} ${v.mo_ta}`)) || vbhns[vbhns.length - 1] || { so: '49/VBHN-BNNMT', year: 2026 };
   const circularOrLatestVbhn = vbhns.find(v => v.so !== decreeVbhn.so && (/thông tư|thong tu|thi hành một số điều của luật bảo vệ môi trường|^tt_/i.test(`${v.id} ${v.ten} ${v.mo_ta}`) || v.num > (decreeVbhn.num || 0))) || vbhns[0] || { so: '55/VBHN-BNNMT', year: 2026 };
 
@@ -67,10 +98,10 @@ function buildActiveLegalBasis(rows = []) {
   };
 }
 
-// GET /api/laws/active-basis — lấy thông tin chuẩn pháp lý hiện hành tổng hợp động từ DB
+// GET /api/laws/active-basis — chỉ tổng hợp từ các văn bản đã xác minh hợp lệ
 router.get('/active-basis', async (req, res) => {
   try {
-    const result = await db.query('SELECT id, type, year, sort_date, so, ten, status, mo_ta FROM laws ORDER BY year DESC, sort_date DESC, id DESC');
+    const result = await db.query('SELECT id, type, year, sort_date, so, ten, status, mo_ta, verification_status FROM laws ORDER BY year DESC, sort_date DESC, id DESC');
     return res.json(buildActiveLegalBasis(result.rows));
   } catch (error) {
     logger.error('Lỗi tổng hợp chuẩn pháp lý hiện hành:', error);
@@ -78,14 +109,19 @@ router.get('/active-basis', async (req, res) => {
   }
 });
 
-// GET /api/laws — lấy danh sách văn bản pháp lý công khai
+// GET /api/laws — mặc định chỉ trả các văn bản đã phê duyệt (da_xac_minh); Admin có thể truyền ?includeUnverified=1
 router.get('/', async (req, res) => {
   try {
+    const wantUnverified = req.query.includeUnverified === '1' || req.query.includeUnverified === 'true';
+    const allowUnverified = wantUnverified && isOptionalAdminRequest(req);
+
     const result = await db.query('SELECT * FROM laws ORDER BY sort_date DESC, id DESC');
-    
-    // Ánh xạ sort_date -> sortDate và bảo đảm dieu_khoang là mảng, đồng thời đồng bộ bản ghi đã chuẩn hóa vào DB nếu còn ký tự sao/tiếng Anh cũ
+
     const laws = [];
     for (const row of result.rows) {
+      if (!allowUnverified && !isRuntimeApprovedLawRow(row)) {
+        continue;
+      }
       const formatted = formatLawRecord(row);
       if ((row.note || null) !== formatted.note || (row.mo_ta || null) !== formatted.mo_ta) {
         db.query(
@@ -109,7 +145,7 @@ router.get('/', async (req, res) => {
         issuing_agency: formatted.issuing_agency || null,
         issued_date: formatted.issued_date || null,
         effective_date: formatted.effective_date || null,
-        verification_status: formatted.verification_status || null
+        verification_status: formatted.verification_status || 'da_xac_minh',
       });
     }
 
@@ -120,8 +156,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Các API dưới đây yêu cầu quyền Admin
-// POST /api/laws — thêm văn bản pháp lý
+// POST /api/laws — Quản trị viên trực tiếp thêm văn bản pháp lý (mặc định đã xác minh bởi Admin)
 router.post('/', requireAdmin, async (req, res) => {
   const { id, type, year, sortDate, so, ten, hieuluc, status, mo_ta, dieu_khoang, note, link } = req.body;
 
@@ -130,41 +165,67 @@ router.post('/', requireAdmin, async (req, res) => {
   }
 
   try {
-    // Kiểm tra trùng ID
     const checkDup = await db.query('SELECT 1 FROM laws WHERE id = $1', [id.trim()]);
     if (checkDup.rowCount > 0) {
       return res.status(400).json({ error: 'Mã văn bản pháp lý đã tồn tại!' });
     }
 
-    const result = await db.query(
-      `INSERT INTO laws (id, type, year, sort_date, so, ten, hieuluc, status, mo_ta, dieu_khoang, note, link)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-       RETURNING *`,
-      [
-        id.trim(),
-        type,
-        parseInt(year, 10),
-        sortDate || null,
-        so,
-        ten,
-        hieuluc || null,
-        toDbLawStatus(status, 'con_hieu_luc'),
-        normalizeLawDescription(mo_ta),
-        JSON.stringify(normalizeLawProvisions(dieu_khoang || [])),
-        normalizeLawNote(note),
-        link || null
-      ]
-    );
+    const reviewerName = req.user?.username || req.user?.fullName || 'admin';
+    let result;
+    try {
+      result = await db.query(
+        `INSERT INTO laws (
+           id, type, year, sort_date, so, ten, hieuluc, status, mo_ta, dieu_khoang, note, link,
+           detection_source, verification_status, reviewed_by, reviewed_at
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'thu_cong', 'da_xac_minh', $13, CURRENT_TIMESTAMP)
+         RETURNING *`,
+        [
+          id.trim(),
+          type,
+          parseInt(year, 10),
+          sortDate || null,
+          so,
+          ten,
+          hieuluc || null,
+          toDbLawStatus(status, 'con_hieu_luc'),
+          normalizeLawDescription(mo_ta),
+          JSON.stringify(normalizeLawProvisions(dieu_khoang || [])),
+          normalizeLawNote(note),
+          link || null,
+          reviewerName,
+        ]
+      );
+    } catch {
+      result = await db.query(
+        `INSERT INTO laws (id, type, year, sort_date, so, ten, hieuluc, status, mo_ta, dieu_khoang, note, link)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+         RETURNING *`,
+        [
+          id.trim(),
+          type,
+          parseInt(year, 10),
+          sortDate || null,
+          so,
+          ten,
+          hieuluc || null,
+          toDbLawStatus(status, 'con_hieu_luc'),
+          normalizeLawDescription(mo_ta),
+          JSON.stringify(normalizeLawProvisions(dieu_khoang || [])),
+          normalizeLawNote(note),
+          link || null,
+        ]
+      );
+    }
 
     const newLaw = result.rows[0];
-    
-    // Ghi log bảo mật và lịch sử
+
     await logAudit(req.user.id, ACTIONS.CREATE_LAW, req, { id: newLaw.id, so: newLaw.so });
     await logLawHistory(newLaw.id, 'create', req.user.id, `Thêm mới văn bản pháp luật: ${newLaw.so} - ${newLaw.ten}`);
 
     return res.json({
       message: 'Thêm mới văn bản pháp lý thành công!',
-      law: formatLawRecord(newLaw)
+      law: formatLawRecord(newLaw),
     });
   } catch (error) {
     logger.error('Lỗi thêm văn bản pháp lý:', error);
@@ -205,7 +266,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
         JSON.stringify(normalizeLawProvisions(dieu_khoang || [])),
         normalizeLawNote(note),
         link || null,
-        targetId
+        targetId,
       ]
     );
 
@@ -225,8 +286,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
     const diffSummary = Object.keys(changedFields).length > 0
       ? ` (${Object.keys(changedFields).join(', ')})`
       : '';
-    
-    // Ghi log bảo mật và lịch sử
+
     await logAudit(req.user.id, ACTIONS.UPDATE_LAW, req, {
       id: updatedLaw.id,
       so: updatedLaw.so,
@@ -236,7 +296,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
 
     return res.json({
       message: 'Cập nhật văn bản pháp lý thành công!',
-      law: formatLawRecord(updatedLaw)
+      law: formatLawRecord(updatedLaw),
     });
   } catch (error) {
     logger.error('Lỗi cập nhật văn bản pháp lý:', error);
@@ -250,20 +310,19 @@ router.delete('/:id', requireAdmin, async (req, res) => {
 
   try {
     const result = await db.query('DELETE FROM laws WHERE id = $1 RETURNING *', [targetId]);
-    
+
     if (result.rowCount === 0) {
       return res.status(404).json({ error: 'Không tìm thấy văn bản pháp lý cần xóa!' });
     }
 
     const deletedLaw = result.rows[0];
-    
-    // Ghi log bảo mật và lịch sử
+
     await logAudit(req.user.id, ACTIONS.DELETE_LAW, req, { id: deletedLaw.id, so: deletedLaw.so });
     await logLawHistory(deletedLaw.id, 'expire', req.user.id, `Xóa/Ngừng áp dụng văn bản pháp luật: ${deletedLaw.so}`);
 
     return res.json({
       message: 'Xóa văn bản pháp lý thành công!',
-      deletedLaw
+      deletedLaw,
     });
   } catch (error) {
     logger.error('Lỗi xóa văn bản pháp lý:', error);

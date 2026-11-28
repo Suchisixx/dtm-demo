@@ -1,3 +1,5 @@
+// Tuyến API đối chiếu quy chuẩn kỹ thuật quốc gia (QCVN) và quản lý mẫu quan trắc môi trường.
+
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
@@ -15,6 +17,7 @@ const {
   INDUSTRY_TO_QCVN_SOURCE,
 } = require('../services/qcvn-service');
 
+// 1. Các hàm bổ trợ xác thực tùy chọn và đánh giá mẫu kết hợp chọn QCVN phía máy chủ
 function resolveOptionalUser(req) {
   if (req.user) return req.user;
   const token = req.cookies?.[COOKIE_NAME];
@@ -26,7 +29,91 @@ function resolveOptionalUser(req) {
   }
 }
 
-// GET /api/qcvns — lấy danh sách QCVN và metadata từ PostgreSQL
+async function runServerQcvnEvaluationWithSelection({
+  subType,
+  values,
+  samplingPeriods = {},
+  permitLimits = null,
+  receivingWaterConfirmed,
+  projectId = null,
+  nganh = null,
+  sourceType = null,
+  flowRate = null,
+  receivingWaterClass = null,
+  isUrbanArea = undefined,
+  isExistingFacility = undefined,
+  evaluationDate = undefined,
+}) {
+  const serverEvaluation = await evaluateQcvnSampleWithDb({
+    qcvnId: subType,
+    measuredValues: values,
+    samplingPeriods,
+    permitLimits,
+    receivingWaterConfirmed,
+  }, { db });
+
+  const hasSelectionContext = Boolean(
+    projectId
+    || nganh
+    || sourceType
+    || (flowRate !== null && flowRate !== undefined && flowRate !== '')
+    || receivingWaterClass
+    || isExistingFacility !== undefined
+    || isUrbanArea !== undefined
+  );
+
+  let serverSelection = null;
+  if (hasSelectionContext) {
+    serverSelection = await selectQcvnForProjectWithDb({
+      projectId,
+      nganh,
+      sourceType,
+      receivingWaterClass,
+      receivingWaterConfirmed,
+      flowRate,
+      isUrbanArea,
+      isExistingFacility,
+      evaluationDate: evaluationDate || new Date().toISOString().slice(0, 10),
+    }, { db });
+
+    const unverifiedReasons = Array.isArray(serverEvaluation.unverifiedReasons)
+      ? [...serverEvaluation.unverifiedReasons]
+      : [];
+
+    if (serverSelection.status !== 'OK') {
+      unverifiedReasons.push(serverSelection.message || 'Chưa đủ điều kiện xác định QCVN áp dụng phía máy chủ.');
+      Object.assign(serverEvaluation, {
+        overallStatus: 'NEEDS_REVIEW',
+        conclusionStatus: 'NEEDS_REVIEW',
+        trang_thai_tong_quat: 'can_ra_soat',
+        reason: serverSelection.reason || 'QCVN_SELECTION_NEEDS_REVIEW',
+        isOfficialConclusion: false,
+        canExportOfficialReport: false,
+        unverifiedReasons,
+      });
+    } else if (serverSelection.qcvnId && serverSelection.qcvnId !== subType) {
+      unverifiedReasons.push(
+        `Bộ QCVN gửi lên (${subType}) không khớp kết quả lựa chọn phía máy chủ (${serverSelection.qcvnId}). Hệ thống hạ trạng thái cần rà soát.`
+      );
+      Object.assign(serverEvaluation, {
+        overallStatus: 'NEEDS_REVIEW',
+        conclusionStatus: 'NEEDS_REVIEW',
+        trang_thai_tong_quat: 'can_ra_soat',
+        reason: 'QCVN_SELECTION_MISMATCH',
+        expectedQcvnId: serverSelection.qcvnId,
+        isOfficialConclusion: false,
+        canExportOfficialReport: false,
+        unverifiedReasons,
+      });
+    }
+  }
+
+  return { serverEvaluation, serverSelection };
+}
+
+// 2. Các tuyến API tra cứu, lựa chọn và đối chiếu QCVN
+
+// GET /api/qcvns — lấy danh sách QCVN và thông tin hiệu lực từ PostgreSQL
 router.get('/', async (req, res) => {
   try {
     const loaded = await loadQcvnCatalog({ db });
@@ -97,92 +184,10 @@ router.post('/select', async (req, res) => {
       industrySources: body.includeMapping ? INDUSTRY_TO_QCVN_SOURCE : undefined,
     });
   } catch (error) {
-    logger.error('Lỗi xác định QCVN phía server:', error);
+    logger.error('Lỗi xác định QCVN phía máy chủ:', error);
     return res.status(500).json({ error: 'Không thể xác định bộ QCVN áp dụng trên máy chủ!' });
   }
 });
-
-async function runServerQcvnEvaluationWithSelection({
-  subType,
-  values,
-  samplingPeriods = {},
-  permitLimits = null,
-  receivingWaterConfirmed,
-  projectId = null,
-  nganh = null,
-  sourceType = null,
-  flowRate = null,
-  receivingWaterClass = null,
-  isUrbanArea = undefined,
-  isExistingFacility = undefined,
-  evaluationDate = undefined,
-}) {
-  const serverEvaluation = await evaluateQcvnSampleWithDb({
-    qcvnId: subType,
-    measuredValues: values,
-    samplingPeriods,
-    permitLimits,
-    receivingWaterConfirmed,
-  }, { db });
-
-  const hasSelectionContext = Boolean(
-    projectId
-    || nganh
-    || sourceType
-    || (flowRate !== null && flowRate !== undefined && flowRate !== '')
-    || receivingWaterClass
-    || isExistingFacility !== undefined
-    || isUrbanArea !== undefined
-  );
-
-  let serverSelection = null;
-  if (hasSelectionContext) {
-    serverSelection = await selectQcvnForProjectWithDb({
-      projectId,
-      nganh,
-      sourceType,
-      receivingWaterClass,
-      receivingWaterConfirmed,
-      flowRate,
-      isUrbanArea,
-      isExistingFacility,
-      evaluationDate: evaluationDate || new Date().toISOString().slice(0, 10),
-    }, { db });
-
-    const unverifiedReasons = Array.isArray(serverEvaluation.unverifiedReasons)
-      ? [...serverEvaluation.unverifiedReasons]
-      : [];
-
-    if (serverSelection.status !== 'OK') {
-      unverifiedReasons.push(serverSelection.message || 'Chưa đủ điều kiện xác định QCVN áp dụng phía server.');
-      Object.assign(serverEvaluation, {
-        overallStatus: 'NEEDS_REVIEW',
-        conclusionStatus: 'NEEDS_REVIEW',
-        trang_thai_tong_quat: 'can_ra_soat',
-        reason: serverSelection.reason || 'QCVN_SELECTION_NEEDS_REVIEW',
-        isOfficialConclusion: false,
-        canExportOfficialReport: false,
-        unverifiedReasons,
-      });
-    } else if (serverSelection.qcvnId && serverSelection.qcvnId !== subType) {
-      unverifiedReasons.push(
-        `Bộ QCVN gửi lên (${subType}) không khớp kết quả lựa chọn phía server (${serverSelection.qcvnId}). Hệ thống hạ trạng thái cần rà soát.`
-      );
-      Object.assign(serverEvaluation, {
-        overallStatus: 'NEEDS_REVIEW',
-        conclusionStatus: 'NEEDS_REVIEW',
-        trang_thai_tong_quat: 'can_ra_soat',
-        reason: 'QCVN_SELECTION_MISMATCH',
-        expectedQcvnId: serverSelection.qcvnId,
-        isOfficialConclusion: false,
-        canExportOfficialReport: false,
-        unverifiedReasons,
-      });
-    }
-  }
-
-  return { serverEvaluation, serverSelection };
-}
 
 // POST /api/qcvns/evaluate — đối chiếu bảng thông số quan trắc ở máy chủ
 router.post('/evaluate', async (req, res) => {

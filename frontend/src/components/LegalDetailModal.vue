@@ -1,4 +1,5 @@
 <script setup>
+// Hộp thoại hiển thị chi tiết văn bản pháp luật, điều khoản và bảng quy chuẩn QCVN ở giữa màn hình.
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { API, LAW_BASE_URL } from '../utils/constants.js'
 import { normalizeString } from '../utils/string-helpers.js'
@@ -76,13 +77,18 @@ const getLawStatusMeta = (status) => {
 }
 
 const getProvisionTitle = (d) => {
-  const raw = typeof d === 'string' ? d : (d && typeof d === 'object' && d.tieu_de ? d.tieu_de : String(d || ''))
+  const raw = typeof d === 'string'
+    ? d
+    : (d && typeof d === 'object' ? (d.tieu_de || d.title || '') : String(d || ''))
   return String(raw).replace(/[⭐⚠️🌟]/g, '').trim()
 }
 
 const getProvisionContent = (d) => {
   if (typeof d === 'string') return null
-  if (d && typeof d === 'object' && d.noi_dung) return d.noi_dung
+  if (d && typeof d === 'object') {
+    const content = d.noi_dung || d.content || d.mo_ta || ''
+    return String(content).trim() || null
+  }
   return null
 }
 
@@ -116,49 +122,78 @@ const findLawInCatalog = (lawId, refText = '') => {
   return null
 }
 
-// Xây dựng danh sách căn cứ pháp lý gắn trực tiếp với kết quả phân loại
+// Xây dựng danh sách căn cứ pháp lý gắn trực tiếp với kết quả phân loại (gộp các mục trùng văn bản để không lặp thẻ ở cột trái)
 const classificationBases = computed(() => {
   const res = props.classificationResult
   if (!res) return []
   const items = []
-  const seenKeys = new Set()
+  const byDocKey = new Map()
 
-  const addBasis = ({ key, roleTitle, citation, reason, lawId, fallbackTitle }) => {
+  const addOrMergeBasis = ({ roleTitle, citation, reason, lawId, fallbackTitle, isPrimaryThreshold = false }) => {
     const lawObj = findLawInCatalog(lawId, citation || fallbackTitle)
-    const dedupKey = `${key}:${lawObj?.id || lawId || citation}`
-    if (seenKeys.has(dedupKey)) return
-    seenKeys.add(dedupKey)
-    items.push({
-      key: `${items.length}-${dedupKey}`,
-      roleTitle,
-      citation: citation || 'Theo quy định pháp luật hiện hành',
-      reason,
+    const docKey = String(lawObj?.id || lawObj?.so || lawId || normalizeString(citation || fallbackTitle)).toLowerCase()
+    if (!docKey) return
+
+    const cleanCitation = String(citation || '').trim()
+    const cleanReason = String(reason || '').trim()
+    const cleanRole = String(roleTitle || '').trim()
+
+    if (byDocKey.has(docKey)) {
+      const existing = byDocKey.get(docKey)
+      if (cleanRole && !existing.roles.includes(cleanRole)) {
+        existing.roles.push(cleanRole)
+      }
+      if (cleanCitation && !existing.citations.includes(cleanCitation)) {
+        existing.citations.push(cleanCitation)
+      }
+      if (cleanReason && !existing.reasons.some(r => r.text === cleanReason)) {
+        existing.reasons.push({
+          citation: cleanCitation || existing.law?.so || '',
+          text: cleanReason,
+        })
+      }
+      if (isPrimaryThreshold) {
+        existing.isPrimaryThreshold = true
+      }
+      existing.citation = existing.citations.join(' · ')
+      return
+    }
+
+    const entry = {
+      key: `${items.length}-${docKey}`,
+      roleTitle: cleanRole || 'Văn bản pháp lý áp dụng',
+      roles: cleanRole ? [cleanRole] : [],
+      citations: cleanCitation ? [cleanCitation] : [],
+      citation: cleanCitation || 'Theo quy định pháp luật hiện hành',
+      reasons: cleanReason ? [{ citation: cleanCitation, text: cleanReason }] : [],
       lawId: lawObj?.id || lawId || null,
       law: lawObj,
-      fallbackTitle: fallbackTitle || lawObj?.ten || citation || 'Căn cứ pháp lý',
-    })
+      fallbackTitle: fallbackTitle || lawObj?.ten || cleanCitation || 'Căn cứ pháp lý',
+      isPrimaryThreshold,
+    }
+    byDocKey.set(docKey, entry)
+    items.push(entry)
   }
 
   // 1. Căn cứ xác định nhóm dự án, ngưỡng & loại hồ sơ
   if (res.ref || res.ref_law_id || res.phuluc) {
     const rationaleSummary = res.classificationRationale?.summaryText || ''
-    addBasis({
-      key: 'primary-threshold',
-      roleTitle: 'Căn cứ xác định nhóm dự án & loại hồ sơ',
+    addOrMergeBasis({
+      roleTitle: 'Căn cứ xác định nhóm dự án & ngưỡng phân loại',
       citation: [res.ref, res.phuluc && res.phuluc !== '—' ? res.phuluc : null].filter(Boolean).join(' · '),
       reason: rationaleSummary
         ? `Hệ thống đối chiếu ngành nghề và quy mô đầu vào (${rationaleSummary}) để xác định nhóm dự án (${res.nhom || 'Chưa xác định'}) và hồ sơ (${res.hs || 'Chưa xác định'}).`
         : 'Căn cứ trực tiếp từ bảng ngưỡng phân loại và phụ lục pháp lý tương ứng.',
       lawId: res.ref_law_id,
       fallbackTitle: res.ref || res.phuluc,
+      isPrimaryThreshold: true,
     })
   }
 
   // 2. Căn cứ điều chỉnh nâng nhóm (nếu có)
   if (Array.isArray(res.nangNhom)) {
-    res.nangNhom.forEach((adj, idx) => {
-      addBasis({
-        key: `escalation-${idx}`,
+    res.nangNhom.forEach((adj) => {
+      addOrMergeBasis({
         roleTitle: 'Căn cứ điều chỉnh nâng nhóm dự án',
         citation: adj.ref || adj.text,
         reason: adj.text || 'Yếu tố nhạy cảm môi trường / quy định điều chỉnh phân loại.',
@@ -171,9 +206,8 @@ const classificationBases = computed(() => {
   // 3. Căn cứ xác định thẩm quyền
   const authBasis = res.competentAuthority?.legalBasis
   if (Array.isArray(authBasis) && authBasis.length) {
-    addBasis({
-      key: 'authority',
-      roleTitle: 'Căn cứ xác định thẩm quyền giải quyết',
+    addOrMergeBasis({
+      roleTitle: 'Căn cứ thẩm quyền & nghĩa vụ môi trường',
       citation: authBasis.join(' · '),
       reason: `Xác định cơ quan có thẩm quyền (${res.coQuan || res.competentAuthority?.competentAgency || 'Theo phân cấp'}) đối với ${res.nhom || 'dự án'}.`,
       lawId: 'luat_bvmt_2020',
@@ -183,11 +217,10 @@ const classificationBases = computed(() => {
 
   // 4. Căn cứ thủ tục / nghĩa vụ môi trường
   if (Array.isArray(res.obligationDetails) && res.obligationDetails.length) {
-    res.obligationDetails.forEach((ob, idx) => {
+    res.obligationDetails.forEach((ob) => {
       const obRefs = Array.isArray(ob.legalBasis) ? ob.legalBasis.join(' · ') : ''
       if (!obRefs) return
-      addBasis({
-        key: `obligation-${idx}`,
+      addOrMergeBasis({
         roleTitle: `Căn cứ thủ tục ${ob.title || ob.code || 'môi trường'}`,
         citation: obRefs,
         reason: ob.description || `Căn cứ xác định đối tượng thực hiện ${ob.title || ob.code}.`,
@@ -199,10 +232,9 @@ const classificationBases = computed(() => {
 
   // 5. Hệ thống văn bản pháp lý áp dụng (res.lr)
   if (Array.isArray(res.lr)) {
-    res.lr.forEach((r, idx) => {
-      addBasis({
-        key: `lr-${idx}-${r.law_id || r.num}`,
-        roleTitle: 'Văn bản pháp lý áp dụng',
+    res.lr.forEach((r) => {
+      addOrMergeBasis({
+        roleTitle: r.law_id === 'tt_09_2026' ? 'Căn cứ biểu mẫu hồ sơ môi trường' : 'Văn bản pháp lý áp dụng',
         citation: r.num,
         reason: r.desc || 'Văn bản quy phạm pháp luật làm cơ sở cho kết luận phân loại.',
         lawId: r.law_id,
@@ -230,27 +262,39 @@ const activeLawObject = computed(() => {
 const citedKeywords = computed(() => {
   if (props.mode !== 'classification_basis' || !activeBasisItem.value) return []
   const text = `${activeBasisItem.value.citation || ''} ${props.classificationResult?.ref || ''} ${props.classificationResult?.phuluc || ''}`
-  const matches = text.match(/(Điều\s+\d+|Phụ lục\s+[IVX0-9]+|Khoản\s+\d+)/gi) || []
+  const matches = text.match(/(Điều\s+\d+[a-z]?|Phụ lục\s+[IVX0-9]+|Mẫu\s+[0-9]{2}\/[A-ZĐ]+|Khoản\s+\d+)/gi) || []
   return Array.from(new Set(matches.map(m => normalizeString(m))))
 })
 
 const isClauseDirectlyCited = (clause) => {
   if (!citedKeywords.value.length) return false
   const titleNorm = normalizeString(getProvisionTitle(clause))
-  const contentNorm = normalizeString(getProvisionContent(clause) || '')
-  return citedKeywords.value.some(kw => titleNorm.includes(kw) || contentNorm.includes(kw))
+  return citedKeywords.value.some(kw => titleNorm.includes(kw))
 }
 
 const filteredProvisionsWithIndex = computed(() => {
   const lawObj = activeLawObject.value
   if (!lawObj || !Array.isArray(lawObj.dieu_khoang)) return []
   const q = normalizeString(provisionSearchQuery.value.trim())
-  return lawObj.dieu_khoang.map((d, index) => ({ d, index })).filter(({ d }) => {
+  const mapped = lawObj.dieu_khoang.map((d, index) => ({
+    d,
+    index,
+    cited: props.mode === 'classification_basis' && isClauseDirectlyCited(d),
+  })).filter(({ d }) => {
     if (!q) return true
     const title = normalizeString(getProvisionTitle(d))
     const content = normalizeString(getProvisionContent(d) || '')
     return title.includes(q) || content.includes(q)
   })
+
+  // Ở chế độ xem căn cứ phân loại: đưa các điều khoản viện dẫn trực tiếp lên đầu để dễ đối chiếu ngay
+  if (props.mode === 'classification_basis') {
+    return mapped.sort((a, b) => {
+      if (a.cited !== b.cited) return a.cited ? -1 : 1
+      return a.index - b.index
+    })
+  }
+  return mapped
 })
 
 const toggleProvision = (idx) => {
@@ -334,15 +378,20 @@ watch(() => [props.open, props.mode, props.law, props.initialLawId, props.classi
   }
 }, { immediate: true })
 
-watch(activeLawObject, (newLaw) => {
+watch([activeLawObject, activeBasisItem], ([newLaw]) => {
+  provisionSearchQuery.value = ''
   expandedProvisions.value = new Set()
   if (!newLaw || !Array.isArray(newLaw.dieu_khoang)) return
   const autoExpand = new Set()
   newLaw.dieu_khoang.forEach((d, idx) => {
-    if (newLaw.dieu_khoang.length <= 2 || isClauseDirectlyCited(d)) {
+    if (newLaw.dieu_khoang.length <= 3 || isClauseDirectlyCited(d)) {
       autoExpand.add(idx)
     }
   })
+  // Nếu chưa có điều nào khớp từ khóa viện dẫn thì tự mở sẵn mục đầu tiên để người dùng thấy ngay nội dung
+  if (autoExpand.size === 0 && newLaw.dieu_khoang.length > 0) {
+    autoExpand.add(0)
+  }
   expandedProvisions.value = autoExpand
 }, { immediate: true })
 
@@ -521,10 +570,10 @@ onUnmounted(() => {
             </div>
 
             <div v-else class="legal-modal-split">
-              <!-- Cột trái: Danh sách các căn cứ liên kết với kết quả phân loại -->
+              <!-- Cột trái: Danh sách văn bản căn cứ (đã gộp không trùng lặp) -->
               <div class="legal-basis-nav">
                 <div style="font-size:11.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.04em;padding:4px 8px">
-                  Căn cứ áp dụng ({{ classificationBases.length }})
+                  Văn bản căn cứ ({{ classificationBases.length }})
                 </div>
                 <button
                   v-for="item in classificationBases"
@@ -536,24 +585,52 @@ onUnmounted(() => {
                 >
                   <span style="font-size:11px;font-weight:700;color:var(--accent)">{{ item.roleTitle }}</span>
                   <span style="font-size:13px;font-weight:700;color:var(--text)">{{ item.law?.so || item.citation }}</span>
-                  <span style="font-size:11.5px;color:var(--text3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">
+                  <span style="font-size:11.5px;color:var(--text2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">
                     {{ item.law?.ten || item.fallbackTitle }}
+                  </span>
+                  <span v-if="item.citations?.length" style="font-size:11px;color:var(--text3);margin-top:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden">
+                    Viện dẫn: {{ item.citations.join(' · ') }}
                   </span>
                 </button>
               </div>
 
-              <!-- Cột phải: Toàn bộ 11 thông tin chi tiết căn cứ đang chọn -->
+              <!-- Cột phải: Chi tiết căn cứ đang chọn -->
               <div v-if="activeBasisItem">
                 <!-- Lý do hệ thống sử dụng căn cứ này -->
                 <div class="mod-col-card" style="background:var(--accent2);border-color:var(--success-border)">
                   <div style="font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:4px">
-                    {{ activeBasisItem.roleTitle }}
+                    {{ activeBasisItem.roles?.length > 1 ? activeBasisItem.roles.join(' · ') : activeBasisItem.roleTitle }}
                   </div>
-                  <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:6px">
+                  <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:8px">
                     Điều khoản / Phụ lục viện dẫn: {{ activeBasisItem.citation }}
                   </div>
-                  <div style="font-size:13px;color:var(--text2);line-height:1.55">
-                    <strong>Lý do áp dụng cho hồ sơ này:</strong> {{ activeBasisItem.reason }}
+                  <div v-if="activeBasisItem.reasons?.length === 1" style="font-size:13px;color:var(--text2);line-height:1.55">
+                    <strong>Lý do áp dụng cho hồ sơ này:</strong> {{ activeBasisItem.reasons[0].text }}
+                  </div>
+                  <div v-else-if="activeBasisItem.reasons?.length > 1" style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text2);line-height:1.55">
+                    <strong>Các nội dung áp dụng trực tiếp cho hồ sơ này:</strong>
+                    <div v-for="(rItem, rIdx) in activeBasisItem.reasons" :key="rIdx" style="padding-left:10px;border-left:2px solid var(--accent)">
+                      <strong v-if="rItem.citation">{{ rItem.citation }}:</strong> {{ rItem.text }}
+                    </div>
+                  </div>
+
+                  <!-- Khối đối chiếu ngưỡng phân loại trực tiếp của hồ sơ -->
+                  <div
+                    v-if="activeBasisItem.isPrimaryThreshold && classificationResult.classificationRationale"
+                    style="margin-top:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:12.5px;color:var(--text2);display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px"
+                  >
+                    <div>
+                      <div style="font-size:11px;color:var(--text3)">Ngành nghề đối chiếu</div>
+                      <strong>{{ classificationResult.classificationRationale.industryName }}</strong>
+                    </div>
+                    <div>
+                      <div style="font-size:11px;color:var(--text3)">Bậc ngưỡng khớp trong CSDL</div>
+                      <strong>{{ classificationResult.classificationRationale.thresholdText }}</strong>
+                    </div>
+                    <div>
+                      <div style="font-size:11px;color:var(--text3)">Kết quả phân nhóm &amp; Hồ sơ</div>
+                      <strong>{{ classificationResult.nhom || 'Cần rà soát' }} · {{ classificationResult.classificationRationale.procedureLabel || classificationResult.hs || '—' }}</strong>
+                    </div>
                   </div>
                 </div>
 
@@ -615,28 +692,42 @@ onUnmounted(() => {
                 <!-- Nội dung điều khoản tương ứng trong DB -->
                 <div v-if="activeBasisItem.law" class="mod-col-card">
                   <div class="mod-col-title" style="flex-wrap:wrap;gap:8px">
-                    <span>Nội dung điều khoản liên quan ({{ filteredProvisionsWithIndex.length }})</span>
+                    <span>
+                      Nội dung điều khoản liên quan ({{ filteredProvisionsWithIndex.length }}<template v-if="activeBasisItem.law.dieu_khoang?.length && filteredProvisionsWithIndex.length !== activeBasisItem.law.dieu_khoang.length">/{{ activeBasisItem.law.dieu_khoang.length }}</template>)
+                    </span>
                     <div v-if="activeBasisItem.law.dieu_khoang?.length > 1" style="display:flex;gap:6px">
                       <button type="button" class="btn-secondary btn-sm" style="height:28px;font-size:11.5px" @click="expandAllProvisions">Mở rộng tất cả</button>
                       <button type="button" class="btn-secondary btn-sm" style="height:28px;font-size:11.5px" @click="collapseAllProvisions">Thu gọn tất cả</button>
                     </div>
                   </div>
 
+                  <div v-if="activeBasisItem.law.dieu_khoang?.length > 4" style="margin-bottom:10px;position:relative">
+                    <i class="ti ti-search" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3)"></i>
+                    <input type="text" v-model="provisionSearchQuery" placeholder="Tìm nhanh điều khoản hoặc phụ lục trong văn bản này..." style="padding-left:32px;height:34px;font-size:12.5px" />
+                  </div>
+
                   <div v-if="!activeBasisItem.law.dieu_khoang || activeBasisItem.law.dieu_khoang.length === 0" style="padding:12px 14px;background:var(--bg);border:1px dashed var(--border);border-radius:var(--radius);font-size:13px;color:var(--text3)">
                     Văn bản đã có trong danh mục nhưng hệ thống chưa có đủ nội dung điều khoản cụ thể để hiển thị chi tiết. Vui lòng nhấn "Mở văn bản gốc" để tra cứu toàn văn.
                   </div>
 
+                  <div v-else-if="filteredProvisionsWithIndex.length === 0" style="padding:12px;font-size:13px;color:var(--text3)">
+                    Không tìm thấy điều khoản nào khớp với từ khóa "{{ provisionSearchQuery }}".
+                  </div>
+
                   <div v-else style="display:flex;flex-direction:column;gap:8px">
-                    <div v-for="{ d, index } in filteredProvisionsWithIndex" :key="index" style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)" :style="isClauseDirectlyCited(d) ? 'border-color:var(--accent);box-shadow:0 0 0 1px rgba(40,107,79,0.12)' : ''">
+                    <div v-for="{ d, index, cited } in filteredProvisionsWithIndex" :key="index" style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)" :style="cited ? 'border-color:var(--accent);box-shadow:0 0 0 1px rgba(40,107,79,0.12)' : ''">
                       <button type="button" @click="toggleProvision(index)" style="width:100%;text-align:left;padding:10px 14px;background:var(--bg);border:none;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text)">
                         <span>
-                          <span v-if="isClauseDirectlyCited(d)" class="chip chip-info" style="font-size:10.5px;margin-right:6px">Viện dẫn trực tiếp</span>
+                          <span v-if="cited" class="chip chip-info" style="font-size:10.5px;margin-right:6px">Viện dẫn trực tiếp</span>
                           {{ getProvisionTitle(d) }}
                         </span>
                         <i class="ti" :class="isProvisionExpanded(index) ? 'ti-chevron-up' : 'ti-chevron-down'" style="color:var(--text3)"></i>
                       </button>
-                      <div v-if="isProvisionExpanded(index)" style="padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.6;border-top:1px solid var(--border);white-space:pre-line">
-                        {{ getProvisionContent(d) || 'Chưa có nội dung chi tiết cho điều khoản này trong cơ sở dữ liệu.' }}
+                      <div v-if="isProvisionExpanded(index)" style="padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.6;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px">
+                        <template v-if="getProvisionContent(d)">
+                          <div v-for="(line, lIdx) in formatLegalTextLines(getProvisionContent(d))" :key="lIdx">{{ line }}</div>
+                        </template>
+                        <div v-else>Chưa có nội dung chi tiết cho điều khoản này trong cơ sở dữ liệu.</div>
                       </div>
                     </div>
                   </div>

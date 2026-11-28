@@ -134,7 +134,7 @@ function createMockClassificationDb({ failQuery = false } = {}) {
   return db;
 }
 
-test('Seed phan loai an toan: khong TRUNCATE, seed du 39 nganh + 6 processRules va giu nguyen ban ghi VERIFIED', async () => {
+test('Khởi tạo danh mục phân loại an toàn: Đủ 39 ngành + 6 quy tắc công đoạn và bảo toàn bản ghi đã xác minh', async () => {
   const db = createMockClassificationDb();
   const stats1 = await seedClassificationCatalog(db, { indDb: IND_DB, industryMeta: INDUSTRY_META });
 
@@ -152,7 +152,7 @@ test('Seed phan loai an toan: khong TRUNCATE, seed du 39 nganh + 6 processRules 
   assert.ok(processStages.has('det_nhuom:nhuom_giat_hoan_tat'));
   assert.ok(processStages.has('dien_tu:linh_kien_xu_ly_be_mat'));
 
-  // Đánh dấu ngành và ngưỡng VERIFIED rồi chạy seed lại (kể cả force: true); dữ liệu không được ghi đè.
+  // Đánh dấu ngành và ngưỡng VERIFIED rồi chạy nạp dữ liệu nền lại (kể cả force: true); dữ liệu không được ghi đè.
   const xiMangInd = db.state.industries.find(i => i.code === 'xi_mang');
   xiMangInd.verification_status = 'VERIFIED';
   xiMangInd.display_name = 'Xi mang da duyet thu cong';
@@ -169,7 +169,7 @@ test('Seed phan loai an toan: khong TRUNCATE, seed du 39 nganh + 6 processRules 
   assert.notEqual(originalMin, 999999);
 });
 
-test('CL-01: Ma nganh khong ton tai hoac da loai bo (dien_hat_nhan, cang_song) fail-closed NEEDS_REVIEW, khong gan Nhom IV', async () => {
+test('CL-01: Mã ngành không tồn tại hoặc đã loại bỏ phải chuyển Cần rà soát, không gán mặc định Nhóm IV', async () => {
   const db = createMockClassificationDb();
   await seedClassificationCatalog(db, { indDb: IND_DB, industryMeta: INDUSTRY_META });
 
@@ -190,7 +190,7 @@ test('CL-01: Ma nganh khong ton tai hoac da loai bo (dien_hat_nhan, cang_song) f
   assert.equal(aliasRes.preliminary.hs, 'DTM');
 });
 
-test('CL-02 & CL-03: Nganh co processRules thieu processStage phai chan; chon 2 processStage cho ket qua khac nhau', async () => {
+test('CL-02 & CL-03: Ngành có phân nhánh công đoạn bắt buộc chọn công đoạn và phân hóa đúng nhóm dự án', async () => {
   const db = createMockClassificationDb();
   await seedClassificationCatalog(db, { indDb: IND_DB, industryMeta: INDUSTRY_META });
 
@@ -214,7 +214,7 @@ test('CL-02 & CL-03: Nganh co processRules thieu processStage phai chan; chon 2 
   assert.equal(rolling.preliminary.hs, 'GPMT');
 });
 
-test('Cong suat am hoac NaN fail-closed INVALID_CAPACITY', async () => {
+test('Chặn an toàn khi công suất thiết kế âm hoặc không phải số hợp lệ', async () => {
   const db = createMockClassificationDb();
   await seedClassificationCatalog(db, { indDb: IND_DB, industryMeta: INDUSTRY_META });
 
@@ -228,7 +228,7 @@ test('Cong suat am hoac NaN fail-closed INVALID_CAPACITY', async () => {
   }
 });
 
-test('CL-07: Rule NEEDS_LEGAL_VERIFICATION khong duoc tra ket luan chinh thuc, chi co preliminary & bi khoa export', async () => {
+test('CL-07: Quy tắc chờ xác minh pháp lý chỉ trả kết quả sơ bộ và khóa xuất báo cáo chính thức', async () => {
   const db = createMockClassificationDb();
   await seedClassificationCatalog(db, { indDb: IND_DB, industryMeta: INDUSTRY_META });
 
@@ -258,7 +258,7 @@ test('CL-07: Rule NEEDS_LEGAL_VERIFICATION khong duoc tra ket luan chinh thuc, c
   assert.equal(verifiedRes.competentAuthority.verificationStatus, 'VERIFIED');
 });
 
-test('CL-14 & CL-15: Sua rule trong DB doi ket qua ngay; rule DRAFT / PENDING_REVIEW bi loai khoi runtime', async () => {
+test('CL-14 & CL-15: Cập nhật ngưỡng trong CSDL có hiệu lực ngay và loại bỏ bản nháp/chờ duyệt', async () => {
   const db = createMockClassificationDb();
   await seedClassificationCatalog(db, { indDb: IND_DB, industryMeta: INDUSTRY_META });
 
@@ -331,7 +331,7 @@ test('CL-14 & CL-15: Sua rule trong DB doi ket qua ngay; rule DRAFT / PENDING_RE
   assert.equal(pendingOnly.hs, null);
 });
 
-test('DB mat ket noi / offline fallback -> FALLBACK_UNVERIFIED va ep NEEDS_REVIEW', async () => {
+test('Mất kết nối CSDL ở chế độ dự phòng phải gắn nhãn chưa xác minh và chuyển Cần rà soát', async () => {
   const brokenDb = createMockClassificationDb({ failQuery: true });
   const res = await evaluateClassificationWithDb({ nganh: 'che_bien_go', capacity: 250000 }, { db: brokenDb });
   assert.equal(res.ruleSource, 'FALLBACK_UNVERIFIED');
@@ -345,7 +345,7 @@ test('DB mat ket noi / offline fallback -> FALLBACK_UNVERIFIED va ep NEEDS_REVIE
   assert.equal(Object.keys(meta.industries).length, 39);
 });
 
-test('Phase 2 Item 5: Effective-Date Versioning & Historical Authority (evaluationDate)', async () => {
+test('Phân nhánh phiên bản quy tắc và thẩm quyền lịch sử theo ngày đánh giá hồ sơ', async () => {
   const {
     ensureClassificationSchema,
     seedClassificationCatalog,
@@ -421,7 +421,7 @@ test('Phase 2 Item 5: Effective-Date Versioning & Historical Authority (evaluati
   assert.equal(outWindowRes.isOfficialConclusion, false);
 });
 
-test('Phase 2 Item 6: Reject client spoofed sensitiveCriteriaVerified & escalate only on server VERIFIED', async () => {
+test('Bác bỏ cờ nhạy cảm giả mạo từ trình duyệt và chỉ nâng nhóm dự án khi đã xác minh trên máy chủ', async () => {
   const {
     ensureClassificationSchema,
     seedClassificationCatalog,

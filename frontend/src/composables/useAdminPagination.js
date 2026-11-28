@@ -1,3 +1,4 @@
+// Quản lý phân trang dùng chung cho các bảng dữ liệu trong trang Quản trị hệ thống.
 import { computed, ref, watch } from 'vue'
 
 // Tạo trạng thái phân trang dùng chung cho các danh sách quản trị.

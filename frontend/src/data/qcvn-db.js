@@ -1,4 +1,4 @@
-// frontend/src/data/qcvn-db.js
+// Dữ liệu danh mục 35 bảng giới hạn quy chuẩn QCVN dùng làm dữ liệu nền ban đầu.
 // Dữ liệu nền/kiểm thử cho Quy chuẩn Kỹ thuật Quốc gia về Môi trường (QCVN).
 // Thuật toán đối chiếu nằm tại frontend/src/utils/qcvn-evaluator.js, dùng chung cho giao diện và máy chủ.
 // Lưu ý kiểm toán pháp lý: Các giá trị giới hạn chưa đối chiếu trực tiếp từ bản PDF đóng dấu chính thức

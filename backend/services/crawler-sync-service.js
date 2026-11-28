@@ -1,5 +1,5 @@
-// backend/services/crawler-sync-service.js
-// Đồng bộ sự kiện crawler, phát hiện quy tắc bị tác động (law_rule_impacts)
+// Mô-đun xử lý nghiệp vụ của hệ thống
+// Đồng bộ sự kiện trình thu thập văn bản, phát hiện quy tắc bị tác động (law_rule_impacts)
 // và tạo đề xuất quy tắc ở trạng thái PENDING_REVIEW, không tự công bố.
 
 const defaultDb = require('../config/db');
@@ -122,7 +122,7 @@ async function detectImpactedRules(lawEvent = {}, { db = defaultDb } = {}) {
       }
     }
   } catch {
-    // Không để crawler bị gián đoạn nếu schema kiểm thử chỉ có cấu trúc tối thiểu
+    // Không để trình thu thập văn bản bị gián đoạn nếu lược đồ kiểm thử chỉ có cấu trúc tối thiểu
   }
 
   return createdImpacts;
@@ -130,7 +130,7 @@ async function detectImpactedRules(lawEvent = {}, { db = defaultDb } = {}) {
 
 /**
  * Tạo đề xuất quy tắc có kiểm soát từ văn bản mới/cập nhật.
- * Luôn tạo ở trạng thái PENDING_REVIEW, tuyệt đối không ghi thẳng vào quy tắc runtime đã công bố.
+ * Luôn tạo ở trạng thái PENDING_REVIEW, tuyệt đối không ghi thẳng vào quy tắc thực thi đã công bố.
  */
 async function extractRuleCandidatesFromLaw(docData = {}, { db = defaultDb } = {}) {
   const lawId = docData.id || docData.lawId;

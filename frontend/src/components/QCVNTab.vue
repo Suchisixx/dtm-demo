@@ -19,7 +19,6 @@ const props = defineProps({
 })
 const emit = defineEmits(['sample-loaded'])
 
-// Từ khóa dùng để phân tích nội dung được dán vào
 // Trạng thái giao diện
 const selectedType = ref('nuoc_mat')
 const selectedSubType = ref('qcvn08_a')
@@ -40,6 +39,8 @@ const evaluationDate = ref(new Date().toISOString().slice(0, 10))
 const samplingPeriods = ref({ _default: '' })
 const showPermitLimits = ref(false)
 const customPermitLimits = ref({})
+const showSamplesDrawer = ref(false)
+const showQuickPaste = ref(false)
 
 const effectivePermitLimits = computed(() => {
   const base = (linkedProject.value?.form_data?.permitLimits && typeof linkedProject.value.form_data.permitLimits === 'object')
@@ -619,10 +620,6 @@ const unlinkProject = () => {
   unsavedChanges.value = true
 }
 
-const computeOverallStatus = () => {
-  return sampleEvaluation.value.trang_thai_tong_quat || 'can_ra_soat'
-}
-
 const saveSample = async () => {
   if (!sampleName.value.trim()) {
     alert('Vui lòng nhập tên mẫu / vị trí để lưu kết quả mẫu!')
@@ -908,8 +905,6 @@ watch(() => props.loadSampleId, async (newId) => {
     emit('sample-loaded')
   }
 }, { immediate: true })
-const showSamplesDrawer = ref(false)
-const showQuickPaste = ref(false)
 </script>
 
 <template>

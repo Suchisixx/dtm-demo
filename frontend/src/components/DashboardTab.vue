@@ -1,4 +1,5 @@
 <script setup>
+// Phân hệ Bảng điều khiển & Thống kê: tổng hợp chỉ số dự án, mẫu quan trắc và lịch nhắc hạn tuân thủ.
 import { ref, computed, onMounted, watch } from 'vue'
 import { API, REMINDER_ALERT_META, reminderComplete } from '../utils/constants.js'
 import { logger } from '../utils/logger.js'

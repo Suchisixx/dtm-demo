@@ -1,4 +1,4 @@
-// backend/tests/vietnamese-localization.test.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Kiểm thử tự động Việt hóa toàn bộ giao diện & thông báo ETC LegalHub (Mục 9).
 // Phân biệt rõ:
 // - Mã kỹ thuật nội bộ (Loại A) vẫn được bảo toàn trong DB/API/Logic.
@@ -74,7 +74,7 @@ test('Từ điển legalLabels.js ánh xạ đầy đủ mọi mã trạng thái
   assert.equal(labels.getAuditSourceLabel('audit_logs'), 'Nhật ký kiểm toán hệ thống');
   assert.equal(labels.getAuditSourceLabel('law_update_history'), 'Lịch sử cập nhật văn bản pháp lý');
 
-  // Kiểm tra fallback an toàn khi gặp mã kỹ thuật mới chưa có trong từ điển
+  // Kiểm tra dự phòng an toàn khi gặp mã kỹ thuật mới chưa có trong từ điển
   const unknownAction = labels.getAdminEventActionLabel('SOME_FUTURE_ACTION_CODE');
   assert.notEqual(unknownAction, 'SOME_FUTURE_ACTION_CODE');
   assert.ok(!/^[A-Z0-9_]+$/.test(unknownAction));
@@ -139,6 +139,7 @@ test('Quét toàn bộ <template> của 12 tệp Vue: không lộ mã kỹ thu�
     'frontend/src/components/LawsTab.vue',
     'frontend/src/components/LegalDetailModal.vue',
     'frontend/src/components/MapTab.vue',
+    'frontend/src/components/GuideTab.vue',
     'frontend/src/components/moderation/ModerationDetailDrawer.vue',
     'frontend/src/components/moderation/ModerationWorkspace.vue',
     'frontend/src/components/QCVNTab.vue',
@@ -184,7 +185,7 @@ test('Cơ chế hiển thị chi tiết pháp lý dùng chung ở trung tâm mà
   assert.ok(modDrawerVue.includes('<LegalDetailModal') && !modDrawerVue.includes('mod-drawer-overlay'));
   assert.ok(lawsVue.includes('<LegalDetailModal') && !lawsVue.includes('class="drawer-overlay"'));
 
-  // 3. Phân loại dự án mở modal căn cứ tại chỗ, không emit('view-law') điều hướng sang trang khác
+  // 3. Phân loại dự án mở modal căn cứ tại chỗ, không emit('khung nhìn-law') điều hướng sang trang khác
   assert.ok(classifyVue.includes('<LegalDetailModal') && classifyVue.includes('openLegalBasisModal'));
   assert.ok(!classifyVue.includes("emit('view-law'"), 'ClassifyTab không được điều hướng sang /laws khi xem căn cứ pháp lý');
 
@@ -207,4 +208,88 @@ test('formatLegalTextLines tách dòng rõ ràng tại các mục đánh số v�
   assert.ok(lines.some(l => l.startsWith('b) Thông tư số 22/2015/TT-BTNMT')));
   assert.equal(labels.getRuleVersionTargetLabel('#rule_qcvn_monitoring_check'), 'Bộ quy tắc đối chiếu QCVN');
   assert.equal(labels.getRuleVersionTargetLabel('#rule_project_classification'), 'Bộ quy tắc phân loại dự án');
+});
+
+test('Chuẩn hóa điều khoản văn bản pháp luật: Không còn phần tử chuỗi thô, đầy đủ Phụ lục II-V VBHN 49 và gộp thẻ căn cứ trùng lặp', async () => {
+  const { ensureLawClausesEnriched } = require('../services/law-clauses-enrichment');
+  const mockLaws = new Map([
+    ['vbhn_49_2026', {
+      id: 'vbhn_49_2026', type: 'vbhn', year: 2026, so: '49/VBHN-BNNMT',
+      ten: 'Văn bản hợp nhất 49/VBHN-BNNMT',
+      dieu_khoang: ['Hợp nhất NĐ 08/2022', 'Phụ lục III — Nhóm I (Bộ NNMT)', 'Phụ lục II — Ngành nghề nguy cơ ô nhiễm cao'],
+    }],
+    ['tt_09_2026', {
+      id: 'tt_09_2026', type: 'tt', year: 2026, so: '09/2026/TT-BNNMT',
+      ten: 'Thông tư 09/2026/TT-BNNMT',
+      dieu_khoang: ['Cập nhật Mẫu 01/ĐTM', 'Cập nhật Mẫu 02/GPMT'],
+    }],
+    ['tt_55_vbhn_bnnmt', {
+      id: 'tt_55_vbhn_bnnmt', type: 'vbhn', year: 2026, so: '55/VBHN-BNNMT',
+      ten: 'Văn bản hợp nhất 55/VBHN-BNNMT',
+      dieu_khoang: [],
+    }],
+    ['qcvn_40_2025', {
+      id: 'qcvn_40_2025', type: 'qcvn', year: 2025, so: 'QCVN 40:2025/BTNMT',
+      ten: 'Quy chuẩn nước thải công nghiệp',
+      dieu_khoang: ['Cột A — Nguồn cấp nước sinh hoạt'],
+    }],
+  ]);
+
+  const fakeDb = {
+    async query(sql, params = []) {
+      if (sql.includes('FROM laws')) return { rows: [...mockLaws.values()] };
+      if (sql.includes('FROM qcvns')) {
+        return {
+          rows: [{
+            id: 'qcvn40_2025_a',
+            ten: 'QCVN 40:2025/BTNMT - Cột A',
+            ap_dung: 'Nguồn tiếp nhận dùng cho cấp nước sinh hoạt',
+            standard_code: 'QCVN 40:2025/BTNMT',
+            column_code: 'A',
+            tham_so: [{ ten: 'COD', don_vi: 'mg/L', max: 50 }],
+          }],
+        };
+      }
+      if (sql.startsWith('UPDATE laws SET dieu_khoang')) {
+        const [jsonStr, id] = params;
+        mockLaws.get(id).dieu_khoang = JSON.parse(jsonStr);
+        return { rowCount: 1 };
+      }
+      return { rows: [] };
+    },
+  };
+
+  const res = await ensureLawClausesEnriched(fakeDb);
+  assert.equal(res.updated, 4);
+  for (const law of mockLaws.values()) {
+    assert.ok(Array.isArray(law.dieu_khoang) && law.dieu_khoang.length >= 2, `${law.id} phải có danh sách điều khoản chi tiết`);
+    for (const clause of law.dieu_khoang) {
+      assert.equal(typeof clause, 'object');
+      assert.ok(String(clause.tieu_de || '').trim().length > 0);
+      assert.ok(String(clause.noi_dung || '').trim().length > 30, `${law.id} điều khoản "${clause.tieu_de}" không được thiếu nội dung`);
+    }
+  }
+
+  const vb49Titles = mockLaws.get('vbhn_49_2026').dieu_khoang.map(x => x.tieu_de).join(' | ');
+  assert.ok(vb49Titles.includes('Phụ lục II') && vb49Titles.includes('Phụ lục III') && vb49Titles.includes('Phụ lục IV'));
+
+  const modalVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/LegalDetailModal.vue'), 'utf8');
+  assert.ok(modalVue.includes('addOrMergeBasis') && modalVue.includes('byDocKey'), 'LegalDetailModal phải gộp các căn cứ trùng văn bản ở cột trái');
+  assert.ok(modalVue.includes('a.cited ? -1 : 1'), 'LegalDetailModal phải đưa các điều khoản viện dẫn trực tiếp lên đầu');
+});
+
+test('Phân hệ Tài liệu hướng dẫn (/guide) tích hợp đầy đủ quy trình cho Chuyên viên, Quản trị viên và cơ chế đóng/mở tối giản', async () => {
+  const appVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/App.vue'), 'utf8');
+  const guideVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/GuideTab.vue'), 'utf8');
+  const constantsJs = fs.readFileSync(path.join(__dirname, '../../frontend/src/utils/constants.js'), 'utf8');
+  const guideDataUrl = pathToFileURL(path.join(__dirname, '../../frontend/src/data/user-guide-data.js')).href;
+  const guideData = await import(guideDataUrl);
+
+  assert.ok(constantsJs.includes("'guide'"), 'PAGES phải khai báo tuyến guide');
+  assert.ok(appVue.includes('href="/guide"') && appVue.includes('Tài liệu hướng dẫn'), 'App.vue phải có mục Tài liệu hướng dẫn trong Phân hệ nghiệp vụ');
+  assert.ok(appVue.includes('<GuideTab'), 'App.vue phải gắn thành phần GuideTab');
+  assert.ok(guideVue.includes('toggleExpandAll') && guideVue.includes('jumpToWorkflowStep'), 'GuideTab phải hỗ trợ đóng/mở từng mục và nhảy theo bước quy trình');
+  assert.equal(guideData.STAFF_GUIDE_SECTIONS.length, 6, 'Phải có đủ 6 quy trình hướng dẫn chi tiết cho Chuyên viên');
+  assert.equal(guideData.ADMIN_GUIDE_SECTIONS.length, 5, 'Phải có đủ 5 quy trình hướng dẫn chi tiết cho Quản trị viên');
+  assert.ok(guideData.GUIDE_FAQS.length >= 5, 'Phải có danh sách giải đáp tình huống thường gặp');
 });

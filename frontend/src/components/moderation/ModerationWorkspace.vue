@@ -1,4 +1,5 @@
 <script setup>
+// Không gian làm việc Kiểm duyệt dữ liệu pháp lý: thống kê 3 nhóm, hàng đợi cần xử lý và lịch sử kiểm duyệt.
 import { ref, computed, onMounted } from 'vue'
 import { API } from '../../utils/constants.js'
 import { useAdminPagination } from '../../composables/useAdminPagination.js'

@@ -1,6 +1,6 @@
-// frontend/src/utils/qcvn-evaluator.js
+// Bộ hàm kiểm tra, đối chiếu thông số quan trắc với bảng giới hạn quy chuẩn QCVN.
 // Thuật toán dùng chung cho giao diện và API máy chủ để chọn QCVN, đánh giá mẫu quan trắc.
-// Không dùng QCVN_DATA viết sẵn làm nguồn runtime chính thức khi thiếu cơ sở dữ liệu.
+// Không dùng QCVN_DATA viết sẵn làm nguồn thực thi chính thức khi thiếu cơ sở dữ liệu.
 
 export const QCVN_STATUS_TO_DB = {
   PASS: 'dat',
@@ -102,7 +102,7 @@ export function parsePermitLimit(rawValue, paramType = 'max') {
 
 /**
  * Chọn QCVN, Cột (A/B/C), khoảng lưu lượng (F1/F2/F3) và kiểm tra giai đoạn chuyển tiếp.
- * Luôn fail-closed khi thiếu dữ liệu hoặc danh mục không có bảng chuyển tiếp.
+ * Luôn chặn an toàn khi thiếu dữ liệu khi thiếu dữ liệu hoặc danh mục không có bảng chuyển tiếp.
  */
 export function selectApplicableQcvn({
   sourceType = 'nuoc_thai_cn',
@@ -252,7 +252,7 @@ export function selectApplicableQcvn({
       };
     }
 
-    // nuoc_thai_sh
+    // Nhóm quy chuẩn nước thải sinh hoạt
     const prefix = isUrbanArea ? 'qcvn14_urban' : 'qcvn14';
     const qcvnId2025 = `${prefix}_${col.toLowerCase()}`;
     const qcvnObj2025 = catalog[qcvnId2025];
@@ -375,7 +375,7 @@ export function selectApplicableQcvn({
 
 /**
  * Đánh giá mẫu quan trắc theo QCVN và giới hạn riêng trong GPMT.
- * Hỗ trợ giới hạn trên, giới hạn dưới, khoảng giá trị và các điều kiện fail-closed.
+ * Hỗ trợ giới hạn trên, giới hạn dưới, khoảng giá trị và các điều kiện chặn an toàn khi thiếu dữ liệu.
  */
 export function evaluateQcvnSample({
   qcvnId,

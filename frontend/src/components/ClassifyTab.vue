@@ -1,4 +1,7 @@
 <script setup>
+// Phân hệ Phân loại Dự án & Xác định Hồ sơ Môi trường: nhập thông tin, định vị GIS, đánh giá 3 bước và quản lý hồ sơ.
+
+// 1. Khai báo thư viện, thành phần con và hằng số
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useAdministrativeDivisions, loadDivisions } from '../composables/useAdministrativeDivisions.js'
 import { useClassificationCatalog } from '../composables/useClassificationCatalog.js'
@@ -37,6 +40,7 @@ import {
   formatReasonForEndUser
 } from '../utils/legalLabels.js'
 
+// 2. Thuộc tính đầu vào (Props), Sự kiện (Emits) và Trạng thái biểu mẫu / giao diện
 const props = defineProps({
   loadProjectId: { type: Number, default: null },
   currentUser: { type: Object, default: null },
@@ -44,7 +48,6 @@ const props = defineProps({
 })
 const emit = defineEmits(['project-loaded', 'view-qcvn-sample', 'view-law'])
 
-// Trạng thái biểu mẫu
 const projectId = ref(null)
 const name = ref('')
 const nganh = ref('')
@@ -57,13 +60,22 @@ const evaluationDate = ref(new Date().toISOString().slice(0, 10))
 const latitude = ref(DEFAULT_LAT)
 const longitude = ref(DEFAULT_LNG)
 
-// Metadata danh mục runtime lấy từ API/PostgreSQL
 const isLoadingSavedProject = ref(false)
+const showProjectsDrawer = ref(false)
+const formNotice = ref(null)
+let formNoticeTimer = null
 const legalModalOpen = ref(false)
 const legalModalInitialLawId = ref('')
 const openLegalBasisModal = (lawId = '') => {
   legalModalInitialLawId.value = String(lawId || '')
   legalModalOpen.value = true
+}
+const showFormNotice = (message, type = 'error') => {
+  formNotice.value = { type, message }
+  if (formNoticeTimer) clearTimeout(formNoticeTimer)
+  formNoticeTimer = setTimeout(() => {
+    formNotice.value = null
+  }, 6000)
 }
 
 // Trạng thái bản đồ GIS
@@ -848,11 +860,6 @@ const toggleLanduseOverlay = () => {
   }
 }
 
-const toggleImpactBuffer = () => {
-  showImpactBuffer.value = !showImpactBuffer.value
-  updateImpactCircle()
-}
-
 const updateFallbackAddress = (lat, lng) => {
   if (phuongXa.value && tinh.value) {
     diaChiHienThi.value = `${phuongXa.value}, ${tinh.value}`
@@ -863,20 +870,6 @@ const updateFallbackAddress = (lat, lng) => {
   } else if (!diaChiHienThi.value && lat && lng) {
     diaChiHienThi.value = `Tọa độ: ${lat.toFixed(6)}, ${lng.toFixed(6)}`
   }
-}
-
-/**
- * Tính khoảng cách địa lý theo công thức Haversine, đơn vị km
- */
-const haversineDistKm = (lat1, lon1, lat2, lon2) => {
-  const R = 6371
-  const dLat = (lat2 - lat1) * Math.PI / 180
-  const dLon = (lon2 - lon1) * Math.PI / 180
-  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2)
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  return R * c
 }
 
 /**
@@ -1070,24 +1063,9 @@ const reverseGeocode = async (lat, lng) => {
     }
   } catch (err) {
     if (requestId !== reverseGeocodeSequence) return
-    logger.error('Lỗi reverse geocoding:', err)
+    logger.error('Lỗi định vị địa chỉ từ tọa độ:', err)
     diaChiHienThi.value = `Tọa độ: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`
   }
-}
-
-const findMatchingProvince = (provName) => {
-  const cleanName = normalizeString(provName)
-    .replace('tinh ', '').replace('thanh pho ', '').replace('tp. ', '')
-
-  for (const region in provinces) {
-    for (const p of provinces[region]) {
-      const cleanP = normalizeString(p.value).replace('tp. ', '')
-      if (cleanName.includes(cleanP) || cleanP.includes(cleanName)) {
-        return p.value
-      }
-    }
-  }
-  return null
 }
 
 const {
@@ -1997,17 +1975,6 @@ watch(() => props.loadProjectId, async (newId) => {
     emit('project-loaded')
   }
 }, { immediate: true })
-
-const showProjectsDrawer = ref(false)
-const formNotice = ref(null)
-let formNoticeTimer = null
-const showFormNotice = (message, type = 'error') => {
-  formNotice.value = { type, message }
-  if (formNoticeTimer) clearTimeout(formNoticeTimer)
-  formNoticeTimer = setTimeout(() => {
-    formNotice.value = null
-  }, 6000)
-}
 
 onMounted(async () => {
   await fetchClassificationMetadata()

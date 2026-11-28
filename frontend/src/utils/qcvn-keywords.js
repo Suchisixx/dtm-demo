@@ -1,4 +1,4 @@
-// Từ khóa chuẩn hóa chỉ tiêu khi đọc số liệu dán vào.
+// Bảng từ khóa nhận diện nhanh các chỉ tiêu ô nhiễm khi dán kết quả phân tích phòng thí nghiệm.
 export const MAP_KEYWORDS = {
   'ph': 'pH',
   'do': 'DO',

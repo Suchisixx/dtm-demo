@@ -1,4 +1,4 @@
-// backend/services/classification-service.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Dịch vụ Phân loại Hồ sơ Môi trường & Xác định Thẩm quyền (Kiến trúc 3 bước độc lập sau Kiểm toán Pháp lý)
 const defaultDb = require('../config/db');
 const { loadClassificationCatalog, getProjectSensitiveVerification } = require('./rule-repository');
@@ -618,7 +618,7 @@ function getLawChangeWarnings(projectType) {
 }
 
 /**
- * Hàm tổng hợp đánh giá phân loại dự án và xác định thẩm quyền (độc lập nguồn dữ liệu, fail-closed)
+ * Hàm tổng hợp đánh giá phân loại dự án và xác định thẩm quyền (độc lập nguồn dữ liệu, chặn an toàn khi thiếu dữ liệu)
  */
 function evaluateClassification(formData = {}, options = {}) {
   const catalog = options.catalog || IND_DB;
@@ -1002,7 +1002,7 @@ function evaluateClassification(formData = {}, options = {}) {
 }
 
 /**
- * Thực thi phân loại bằng danh mục runtime từ PostgreSQL (tuyến API chính thức).
+ * Thực thi phân loại bằng danh mục thực thi từ PostgreSQL (tuyến API chính thức).
  */
 async function evaluateClassificationWithDb(formData = {}, { db = defaultDb, projectId = null } = {}) {
   const loaded = await loadClassificationCatalog({ db });
@@ -1107,7 +1107,7 @@ function evaluateStoredProject(projectRow = {}, options = {}) {
 }
 
 /**
- * Trả metadata ngành nghề, nhãn hiển thị, công đoạn và vùng nhạy cảm từ cơ sở dữ liệu.
+ * Trả thông tin đặc tả ngành nghề, nhãn hiển thị, công đoạn và vùng nhạy cảm từ cơ sở dữ liệu.
  */
 async function getClassificationMetadata({ db = defaultDb } = {}) {
   const loaded = await loadClassificationCatalog({ db });

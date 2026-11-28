@@ -1,4 +1,4 @@
-// frontend/src/utils/legalLabels.js
+// Từ điển chuyển đổi toàn bộ mã trạng thái, thẩm quyền, loại hồ sơ và lỗi kỹ thuật sang tiếng Việt.
 // Ánh xạ toàn bộ mã trạng thái kỹ thuật / pháp lý nội bộ sang tiếng Việt dễ hiểu cho người dùng cuối.
 
 export const RULE_SOURCE_LABELS = {
@@ -54,6 +54,7 @@ export const QCVN_OVERALL_STATUS_LABELS = {
   PASS: { label: 'Đạt quy chuẩn', tone: 'success' },
   dat: { label: 'Đạt quy chuẩn', tone: 'success' },
   PASS_WITH_WARNING: { label: 'Đạt quy chuẩn (gần chạm ngưỡng)', tone: 'warn' },
+  dat_canh_bao: { label: 'Đạt quy chuẩn (gần chạm ngưỡng)', tone: 'warn' },
   WARNING: { label: 'Cảnh báo (gần chạm ngưỡng)', tone: 'warn' },
   canh_bao: { label: 'Cảnh báo (gần chạm ngưỡng)', tone: 'warn' },
   FAIL: { label: 'Vượt ngưỡng quy chuẩn', tone: 'danger' },
@@ -170,6 +171,8 @@ export const ADMIN_EVENT_LABELS = {
   REJECT_RULE_CANDIDATE: 'Từ chối đề xuất quy tắc',
   VERIFY_RULE_CATALOG: 'Xác minh danh mục quy tắc / QCVN',
   UPDATE_RULE: 'Cập nhật quy tắc phân loại',
+  UPDATE_CRAWLER_SETTINGS: 'Cập nhật cấu hình thu thập văn bản tự động',
+  TRIGGER_MANUAL_CRAWL: 'Kích hoạt đồng bộ văn bản pháp lý thủ công',
 };
 
 export const AUDIT_SOURCE_LABELS = {

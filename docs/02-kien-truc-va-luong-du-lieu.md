@@ -1,133 +1,131 @@
-# 2. Kiến trúc và luồng dữ liệu
+# 02. Kiến trúc Hệ thống và Luồng Xử lý Dữ liệu
 
-## Sơ đồ tổng thể
+## 1. Kiến trúc Tổng thể 4 Tầng
 
 ```text
-Trình duyệt
-  └─ Vue 3 SPA / Leaflet
-       ├─ REST/JSON qua /api
-       ├─ danh mục địa giới đóng gói cùng frontend
-       └─ tile bản đồ, tìm địa điểm và dữ liệu ranh giới qua dịch vụ ngoài
-                         ↓
-Node.js + Express (backend)
-  ├─ routes: HTTP, xác thực, phân quyền, kiểm tra dữ liệu đầu vào
-  ├─ services: nghiệp vụ, chính sách runtime và điều phối kho dữ liệu
-  ├─ repositories: PostgreSQL, catalog, GIS và xác minh dự án
-  └─ middleware/utils: phiên, nhật ký, crawler, scheduler
-                         ↓
-PostgreSQL
-  └─ dữ liệu hồ sơ, văn bản, quy tắc, QCVN, GIS, nhắc hạn và kiểm toán
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 1. TẦNG GIAO DIỆN NGƯỜI DÙNG (Vue.js 3 SPA + Leaflet WebGIS)                │
+│    • 6 phân hệ chính: LawsTab, ClassifyTab, QCVNTab, DashboardTab,          │
+│      MapTab, AdminTab (+ ModerationWorkspace & LegalDetailModal dùng chung) │
+│    • Từ điển nhãn tiếng Việt tập trung (legalLabels.js)                     │
+└──────────────────────────────────────┬──────────────────────────────────────┘
+                                       │ Giao tiếp HTTP REST / JSON (/api/*)
+                                       │ Xác thực JWT qua Cookie HttpOnly
+                                       ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 2. TẦNG ĐỊNH TUYẾN & KIỂM SOÁT TRUY CẬP (Express Routes & Middleware)       │
+│    • 10 nhóm tuyến API (auth, projects, classification, qcvns, laws,        │
+│      dashboard, reminders, crawler, admin, admin-rules)                     │
+│    • Kiểm tra phân quyền (requireAuth, requireAdmin) & chuẩn hóa lỗi TV     │
+└──────────────────────────────────────┬──────────────────────────────────────┘
+                                       │
+                                       ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 3. TẦNG DỊCH VỤ NGHIỆP VỤ & ĐỘNG CƠ SUY DIỄN (Backend Services)             │
+│    • Động cơ phân loại 3 bước (classification-service.js)                   │
+│    • Động cơ chọn & đối chiếu QCVN (qcvn-service.js)                        │
+│    • Chính sách khóa an toàn (runtime-policy.js)                            │
+│    • Kiểm tra không gian PostGIS & địa giới (spatial-gis-service.js,        │
+│      administrative-boundary-service.js)                                    │
+│    • Nhắc hạn tuân thủ, kiểm duyệt 2 tầng & đồng bộ văn bản                 │
+└──────────────────────────────────────┬──────────────────────────────────────┘
+                                       │ Truy vấn qua Pool kết nối (pg)
+                                       ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 4. TẦNG LƯU TRỮ DỮ LIỆU & KHÔNG GIAN (PostgreSQL + PostGIS)                 │
+│    • 19 bảng vật lý chuẩn hóa tiếng Việt + bảng không gian spatial_ref_sys  │
+│    • Hệ thống khung nhìn (SQL Views) tương thích hai chiều                  │
+│    • Chỉ mục không gian GiST trên hình học SRID 4326                        │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-PostgreSQL là nguồn dữ liệu runtime duy nhất cho quy tắc phân loại và QCVN đã được xác minh/công bố. Dữ liệu JS tĩnh được dùng làm dữ liệu seed nền hoặc fixture; nếu bật fallback trong môi trường phù hợp, kết quả phải được đánh dấu chưa xác minh.
+**Nguyên tắc vận hành cốt lõi:** Cơ sở dữ liệu PostgreSQL là nguồn dữ liệu chuẩn duy nhất cho mọi quy tắc phân loại và bảng giới hạn QCVN đã được xác minh/công bố. Các tệp dữ liệu tĩnh phía giao diện chỉ đóng vai trò hạt giống khởi tạo ban đầu hoặc phục vụ kiểm thử; nếu hệ thống chạy ở chế độ dự phòng khi mất kết nối cơ sở dữ liệu trong môi trường phát triển, kết quả luôn được gắn cờ chưa xác minh và chuyển về trạng thái `Cần rà soát`.
 
-## Chạy ứng dụng
+---
 
-- Thư mục gốc quản lý các lệnh chạy toàn bộ dự án trong `package.json`.
-- `npm run dev` khởi chạy backend và frontend phát triển đồng thời.
-- Vite thường phục vụ giao diện tại cổng `5173`; `frontend/vite.config.js` chuyển `/api` tới `http://localhost:5000`.
-- Backend mặc định lắng nghe cổng `5000` (`PORT` có thể ghi đè).
-- `npm run build --prefix frontend` biên dịch SPA vào `backend/public`; Express phục vụ thư mục này cùng API.
+## 2. Cấu trúc Tổ chức Mã nguồn theo Tầng
 
-## Tầng giao diện
+### 2.1. Tầng Giao diện (`frontend/src/`)
+Toàn bộ các thành phần Vue đều sử dụng `<script setup>` được sắp xếp thống nhất từ trên xuống dưới theo 6 phần (*Khai báo thư viện & hằng số → Props/Emits/Refs → Computed → Hàm bổ trợ → Hàm gọi API & sự kiện → Watch/onMounted*):
 
-- `frontend/src/main.js`: nạp kiểu giao diện và mount Vue.
-- `frontend/src/App.vue`: khung trang, menu, phiên đăng nhập, phân quyền hiển thị và điều hướng giữa các phân hệ.
-- `frontend/src/components/`: màn hình nghiệp vụ chính gồm `LawsTab.vue`, `ClassifyTab.vue`, `QCVNTab.vue`, `DashboardTab.vue`, `MapTab.vue`, `AdminTab.vue` và `AuthModal.vue`.
-- `frontend/src/components/LegalDetailModal.vue`: cửa sổ modal dùng chung ở trung tâm màn hình cho chi tiết văn bản pháp luật, căn cứ pháp lý kết quả phân loại, chi tiết QCVN và nội dung kiểm duyệt.
-- `frontend/src/components/moderation/`: không gian kiểm duyệt dữ liệu pháp lý (`ModerationWorkspace.vue`, `ModerationDetailDrawer.vue`) tách rõ hàng đợi cần xử lý, lịch sử kiểm duyệt, lịch sử phiên bản và danh mục kiểm tra 5 mục.
-- `frontend/src/components/classify/SavedProjectsDrawer.vue`: danh sách dự án đã lưu, phân trang, chọn, xóa và tạo hồ sơ mới.
-- `frontend/src/components/SearchableSelect.vue`: danh sách chọn có tìm kiếm; hỗ trợ nhóm ngành với tiêu đề riêng.
-- `frontend/src/composables/useClassificationCatalog.js`: tải catalog ngành và tạo nhóm lựa chọn từ metadata API.
-- `frontend/src/composables/useAdministrativeDivisions.js`: nạp danh mục địa giới.
-- `frontend/src/composables/useAdminPagination.js`: trạng thái phân trang dùng chung trong quản trị.
-- `frontend/src/services/classification-rules.js`: tiện ích giao diện cho nhãn quy mô; không phải bộ máy kết luận pháp lý.
-- `frontend/src/utils/constants.js`: URL API, cấu hình bản đồ, danh mục và nhãn dùng chung.
-- `frontend/src/utils/legalLabels.js`: từ điển ánh xạ duy nhất toàn bộ mã trạng thái, hành động, nguồn dữ liệu, chi tiết kiểm toán và chuẩn hóa tách dòng văn bản pháp lý (`formatLegalTextLines`) sang tiếng Việt.
-- `backend/utils/error-messages.js`: bộ chuyển đổi tập trung mã lỗi nội bộ backend sang thông báo tiếng Việt thân thiện cho người dùng.
-- `frontend/src/utils/qcvn-keywords.js`: từ khóa hỗ trợ nhận diện dữ liệu QCVN nhập/dán.
-- `frontend/src/data/`: dữ liệu seed/fixture và danh mục hành chính; không thay thế catalog runtime đã xác minh trong PostgreSQL.
-- `frontend/src/assets/css/styles.css`: biến màu, bố cục và kiểu dùng chung.
+- `main.js` & `App.vue`: Điểm khởi tạo ứng dụng, thanh điều hướng trên cùng, quản lý phiên đăng nhập và điều phối chuyển trang giữ ngữ cảnh.
+- `components/`:
+  - `LawsTab.vue`: Tra cứu 140 văn bản pháp luật và tổng hợp chuẩn pháp lý hiện hành.
+  - `ClassifyTab.vue` & `classify/SavedProjectsDrawer.vue`: Biểu mẫu phân loại dự án, bản đồ chọn vị trí, kiểm tra vùng nhạy cảm và ngăn quản lý hồ sơ đã lưu.
+  - `QCVNTab.vue`: Biểu mẫu nhập mẫu quan trắc, gợi ý quy chuẩn tự động, dán nhanh số liệu và đối chiếu chi tiết từng thông số.
+  - `DashboardTab.vue`: Thống kê KPI, biểu đồ phân bố dự án/mẫu quan trắc và bảng theo dõi nhắc hạn nghĩa vụ định kỳ.
+  - `MapTab.vue`: Bản đồ số toàn màn hình hiển thị dự án, lớp Khu công nghiệp/vùng nhạy cảm và bộ lọc đa tiêu chí.
+  - `AdminTab.vue` & `moderation/` (`ModerationWorkspace.vue`, `ModerationDetailDrawer.vue`): Quản trị nhân sự, dự án, văn bản, không gian kiểm duyệt pháp lý 2 tầng, đồng bộ văn bản tự động và nhật ký kiểm toán.
+  - `LegalDetailModal.vue`: Hộp thoại trung tâm dùng chung trên toàn hệ thống để đọc điều khoản văn bản, căn cứ phân loại, bảng giới hạn QCVN và hồ sơ kiểm duyệt mà không làm mất dữ liệu đang nhập.
+  - `AuthModal.vue` & `SearchableSelect.vue`: Hộp thoại đăng nhập và bộ chọn danh mục có tìm kiếm theo nhóm.
+- `composables/`: `useClassificationCatalog.js` (nạp danh mục ngành từ API), `useAdministrativeDivisions.js` (nạp 34 tỉnh và 3.321 đơn vị cấp xã), `useAdminPagination.js` (phân trang dùng chung).
+- `utils/`: `constants.js` (đường dẫn API và cấu hình chung), `legalLabels.js` (từ điển duy nhất chuyển đổi toàn bộ mã trạng thái, nguồn dữ liệu và nhật ký kiểm toán sang tiếng Việt), `map-layers.js`, `qcvn-keywords.js`, `qcvn-evaluator.js`, `string-helpers.js`, `logger.js`.
 
-## Tầng máy chủ
+### 2.2. Tầng Máy chủ (`backend/`)
+Toàn bộ các tệp định tuyến được tổ chức theo trình tự thống nhất (*Thư viện & hằng số → Hàm bổ trợ → Các tuyến API theo nhóm → Xuất mô-đun*):
 
-- `backend/server.js`: cấu hình Express, cookie, JSON, file tĩnh, đăng ký route, bootstrap database, scheduler và cổng phục vụ.
-- `backend/routes/`: điểm vào HTTP theo nhóm nghiệp vụ; xác thực vai trò, kiểm tra request và gọi service.
-- `backend/services/`: xử lý nghiệp vụ, chính sách nguồn dữ liệu và kho dữ liệu.
-- `backend/config/db.js`: `pg.Pool` kết nối PostgreSQL.
-- `backend/middleware/auth.js`: đọc JWT cookie, xác thực người dùng và quyền admin.
-- `backend/utils/`: logger, crawler, lịch chạy, phân trang và nhật ký truy vấn/kiểm toán.
-- `backend/fixtures/`: dữ liệu phục vụ seed hoặc kiểm thử.
-- `backend/scripts/`: migration, xác minh schema, seed demo và backfill có chủ đích.
-- `backend/tests/`: kiểm thử nghiệp vụ, API, địa giới và PostgreSQL integration.
+- `server.js` & `init-db.js`: Khởi tạo Express, nạp cơ sở dữ liệu an toàn qua `db-bootstrap.js`, kích hoạt bộ lập lịch định kỳ và phục vụ giao diện đóng gói tại `backend/public`.
+- `routes/`: 10 tệp định tuyến tương ứng 10 miền nghiệp vụ (`auth.js`, `projects.js`, `classification.js`, `qcvns.js`, `laws.js`, `dashboard.js`, `reminders.js`, `crawler.js`, `admin.js`, `admin-rules.js`).
+- `services/`:
+  - **Động cơ nghiệp vụ:** `classification-service.js`, `classification-rule-helpers.js`, `qcvn-service.js`, `runtime-policy.js`.
+  - **Kho dữ liệu & Lược đồ:** `rule-repository.js`, `moderation-repository.js`, `project-verification-repository.js`, `repository-shared.js`, `vietnamese-schema.js`, `db-bootstrap.js`.
+  - **Không gian, Địa giới, Thống kê & Nhắc hạn:** `spatial-gis-service.js`, `administrative-boundary-service.js`, `dashboard-service.js`, `compliance-reminder-service.js`, `crawler-sync-service.js`.
+- `utils/`: `crawler.js`, `scheduler.js`, `audit.js`, `error-messages.js` (chuyển đổi mã lỗi nội bộ sang thông báo tiếng Việt), `helpers.js`, `logger.js`, `constants.js`.
 
-## Luồng phân loại dự án
+---
 
+## 3. Các Luồng Xử lý Dữ liệu Trọng tâm
+
+### 3.1. Luồng Phân loại Dự án và Lưu Hồ sơ Có Thẩm quyền tại Máy chủ
 ```text
 ClassifyTab.vue
-  ├─ GET /api/classification/metadata → catalog ngành từ PostgreSQL
-  ├─ POST /api/classification/evaluate → classification-service
-  └─ POST /api/projects → máy chủ đánh giá lại rồi lưu
-         classification-service
-           ├─ runtime-policy / classification-rule-helpers
-           ├─ rule-repository → catalog, ngưỡng, phụ lục pháp lý trong PostgreSQL
-           └─ project-verification-repository → bằng chứng nhạy cảm phía máy chủ
+  ├─ 1. GET /api/classification/metadata  ──► Nạp 39 ngành, công đoạn & đơn vị từ PostgreSQL
+  ├─ 2. POST /api/classification/evaluate ──► Đánh giá trực tiếp qua classification-service
+  └─ 3. POST /api/projects                ──► Máy chủ tự tính toán lại kết quả phân loại
+                                              + đối chiếu xác minh nhạy cảm trong CSDL
+                                              + lưu vào bảng du_an & sinh nghĩa vụ mặc định
 ```
+- Khi người dùng gửi yêu cầu lưu dự án, máy chủ **bỏ qua mọi kết quả phân loại tính sẵn từ trình duyệt** và chạy lại `classification-service` trực tiếp trên dữ liệu hiện hành trong PostgreSQL.
+- Cờ yếu tố nhạy cảm môi trường chỉ được kích hoạt nâng nhóm dự án khi tồn tại bản ghi xác minh hợp lệ của Quản trị viên trong bảng `xac_minh_yeu_to_nhay_cam_du_an`.
 
-`classification-service.js` điều phối đánh giá; `classification-rule-helpers.js` giữ các hàm xử lý phụ trợ; `runtime-policy.js` quyết định trạng thái hợp lệ/fallback; `rule-repository.js` truy xuất catalog đã công bố. `project-verification-repository.js` lưu và đọc hồ sơ xác minh dự án, cùng các thao tác GIS được ủy quyền. Kết quả lưu có metadata phiên bản, nguồn và tình trạng xác minh.
-
-## Luồng QCVN
-
+### 3.2. Luồng Chọn và Đối chiếu Quy chuẩn QCVN
 ```text
 QCVNTab.vue
-  ├─ GET /api/qcvns → catalog runtime từ DB
-  ├─ POST /api/qcvns/select → gợi ý quy chuẩn phù hợp
-  ├─ POST /api/qcvns/evaluate → đánh giá thử ở máy chủ
-  └─ POST /api/qcvns/samples → máy chủ đánh giá lại và lưu mẫu
-        qcvn-service → rule-repository → PostgreSQL
+  ├─ 1. GET /api/qcvns           ──► Nạp 35 bảng quy chuẩn đã xác minh từ PostgreSQL
+  ├─ 2. POST /api/qcvns/select   ──► Gợi ý mã quy chuẩn & cột giới hạn theo ngành/nguồn thải
+  ├─ 3. POST /api/qcvns/evaluate ──► Kiểm tra trước kết quả từng thông số trên máy chủ
+  └─ 4. POST /api/qcvns/samples  ──► Máy chủ đánh giá lại toàn bộ thông số & lưu vào mau_quan_trac_qcvn
 ```
+- Máy chủ kiểm tra tuần tự các cổng an toàn: tính hợp lệ của quy chuẩn chuyển tiếp → lưu lượng xả thải → xác nhận phân vùng nguồn tiếp nhận → tính đầy đủ của các chỉ tiêu bắt buộc → sự tương thích chu kỳ lấy mẫu → so sánh giá trị đo với ngưỡng QCVN và GPMT.
 
-`frontend/src/data/qcvn-db.js` còn cung cấp các loại mẫu và tiện ích giao diện; catalog dùng cho kết luận runtime được nạp qua API. Nếu API không sẵn sàng và fallback được cho phép, giao diện phải hiện nguồn fallback và kết quả không được coi là chính thức.
+### 3.3. Luồng Truy vấn Không gian PostGIS và Ranh giới Hành chính
+- **Kiểm tra đa giác không gian (`spatial-gis-service.js`):** Truy vấn trực tiếp PostGIS bằng hàm `ST_Covers` cho các lớp có ranh giới đa giác và `ST_Distance(...::geography)` cho khoảng cách thực địa trên mặt cầu (SRID 4326, chỉ mục GiST). Các lớp chỉ có tâm và bán kính tham khảo được gắn nhãn phân biệt rõ với ranh giới đa giác chính thức.
+- **Tra cứu địa giới hành chính (`administrative-boundary-service.js`):**
+  - `GET /api/classification/administrative-units/:code/boundary`: Tải và lưu đệm hình học GeoJSON theo mã đơn vị hành chính.
+  - `GET /api/classification/administrative-units/locate?lat=...&lng=...`: Xác định xã/phường/đặc khu chứa tọa độ ghim thông qua giao cắt hình học chính thức.
 
-## Luồng GIS và địa giới
-
-- `MapTab.vue` lấy dự án có tọa độ từ `GET /api/projects/geo` và lớp không gian qua API GIS.
-- `spatial-gis-service.js` gọi repository PostGIS để kiểm tra điểm trong/trên polygon bằng `ST_Covers` và đo khoảng cách bằng geography. Lớp chỉ có tọa độ tâm/bán kính được phân biệt rõ là ước lượng tham khảo; hiện seed GIS không cung cấp ranh giới polygon chính thức nên chưa thể khẳng định điểm thuộc ranh giới pháp lý.
-- PostgreSQL lưu `Point` SRID 4326 cho vị trí dự án và geometry cho lớp GIS, có chỉ mục GiST. Migration backfill từ tọa độ và GeoJSON hiện có; trigger đồng bộ geometry khi tọa độ/GeoJSON thay đổi. Nếu server chưa cài hoặc DB không có quyền bật PostGIS, bootstrap giữ schema cũ và phân tích chuyển sang `FALLBACK_UNVERIFIED`.
-- `ClassifyTab.vue` dùng `vietnam-divisions.json` để chọn tỉnh và 3.321 xã/phường/đặc khu.
-- `GET /api/classification/administrative-units/:code/boundary` tải GeoJSON theo mã địa giới qua `administrative-boundary-service.js`; backend chuẩn hóa tọa độ và cache theo mã.
-- `GET /api/classification/administrative-units/locate?lat=...&lng=...` truy vấn dịch vụ bản đồ chính thức để tìm đơn vị chứa tọa độ.
-- Mã request phía giao diện bỏ qua phản hồi cũ khi người dùng đổi tỉnh/phường liên tiếp. Chọn đơn vị chỉ tô ranh giới/điều hướng bản đồ, không tự đặt ghim. Nếu tra cứu lỗi, tọa độ không bị thay bằng vị trí suy đoán.
-- Nominatim phục vụ gợi ý địa điểm hoặc mô tả đường phố; tên gần đúng của dịch vụ này không được dùng làm căn cứ xác định phường/xã.
-
-## Luồng QCVN, dashboard và bản đồ trong lưu trữ
-
-`POST /api/qcvns/samples` đánh giá lại mẫu trên máy chủ; trạng thái `INCOMPLETE`, `NEEDS_REVIEW` và `PERIOD_MISMATCH` không được cộng thành đạt. `dashboard-service.js` tính KPI từ dữ liệu dự án và mẫu, còn `DashboardTab.vue`/`MapTab.vue` trình bày kết quả theo phạm vi quyền.
-
-## Luồng nhắc hạn
-
+### 3.4. Luồng Thu thập Văn bản Tự động và Kiểm duyệt 2 Tầng
 ```text
-ClassifyTab.vue / DashboardTab.vue
-  └─ /api/reminders → reminders route → compliance-reminder-service
-                                      ├─ PostgreSQL: nghia_vu_tuan_thu
-                                      └─ scheduler: quét hằng ngày 07:00
+Nguồn văn bản pháp luật (Sitemap XML / HTML)
+  └─► crawler.js & crawler-sync-service.js
+        ├─ Ghi nhận lịch sử thay đổi vào lich_su_cap_nhat_van_ban
+        ├─ Phát hiện quy tắc bị ảnh hưởng vào anh_huong_quy_tac_van_ban
+        └─ Sinh đề xuất chờ duyệt vào de_xuat_quy_tac (trạng thái cho_duyet)
+              │
+              ▼
+      ModerationWorkspace.vue (/admin)
+        └─ Quản trị viên kiểm tra danh mục 5 bước & phê duyệt
+              └─► Chỉ khi được phê duyệt mới cập nhật vào bảng quy tắc đang hiệu lực
+                  và lưu bản chụp lịch sử vào phien_ban_quy_tac
 ```
 
-Khi tạo/lưu dự án, `projects` route có thể đồng bộ nghĩa vụ mặc định. API nhắc hạn yêu cầu đăng nhập và kiểm tra quyền sở hữu dự án; quản trị viên có thể xem phạm vi toàn hệ thống. Hoàn tất nghĩa vụ có thể tạo kỳ tiếp theo theo chu kỳ.
+### 3.5. Luồng Nhắc hạn Nghĩa vụ Tuân thủ Định kỳ
+- Khi dự án được tạo hoặc đồng bộ, `compliance-reminder-service.js` khởi tạo các nghĩa vụ định kỳ phù hợp với loại hồ sơ môi trường vào bảng `nghia_vu_tuan_thu`.
+- Bộ lập lịch `scheduler.js` tự động chạy tác vụ quét nhắc hạn vào **07:00 sáng hằng ngày** để tính toán trạng thái (`qua_han`, `sap_den_han`, `trong_han`, `da_hoan_thanh`). Khi người dùng đánh dấu hoàn thành một kỳ nghĩa vụ lặp lại, hệ thống tự động sinh bản ghi cho kỳ tiếp theo.
 
-## Luồng văn bản và crawler
+---
 
-1. Quản trị viên cấu hình crawler và bật/tắt chạy tự động trong hệ thống.
-2. `backend/utils/crawler.js` lấy và chuẩn hóa dữ liệu từ nguồn cấu hình.
-3. `crawler-sync-service.js` ghi lịch sử thay đổi, tác động văn bản và đề xuất cần kiểm duyệt.
-4. Quản trị viên duyệt đề xuất trong `AdminTab.vue`; chỉ dữ liệu được xác minh/công bố mới đi vào tập quy tắc runtime.
+## 4. Cơ chế Ánh xạ Lược đồ Tiếng Việt Hai chiều
 
-`backend/utils/scheduler.js` kiểm tra cấu hình crawler theo lịch; crawler tự động chỉ chạy khi được bật. Cùng scheduler này, tác vụ nhắc hạn chạy mỗi ngày lúc 07:00.
-
-## Đăng nhập và bảo vệ API
-
-`AuthModal.vue` gọi `/api/auth/login`. Backend xác minh mật khẩu đã băm, tạo JWT và đặt cookie `HttpOnly`; `/api/auth/me` trả thông tin phiên, `/api/auth/logout` hủy phiên. Route dùng `requireAuth` hoặc `requireAdmin` tùy nghiệp vụ. Một số route công khai có chủ đích; trạng thái ẩn trang trên frontend không thay thế phân quyền server.
-
-## Tương thích schema và API
-
-PostgreSQL lưu bảng/cột vật lý tiếng Việt không dấu, `snake_case`. `vietnamese-schema.js` ánh xạ tên SQL tương thích mà các route/repository cũ vẫn dùng sang tên vật lý và tạo view tương thích. API giữ nguyên các key JSON hiện hành; tên cột DB không làm thay đổi hợp đồng request/response hoặc key bên trong JSONB.
+- Trong PostgreSQL, toàn bộ **19 bảng nghiệp vụ vật lý** và các cột đều được đặt tên tiếng Việt không dấu, chữ thường (`snake_case`) như `nguoi_dung`, `du_an`, `luat`, `nganh_nghe`, `nguong_phan_loai`, `quy_chuan_qcvn`, `mau_quan_trac_qcvn`...
+- Mô-đun `backend/services/vietnamese-schema.js` và `repository-shared.js` duy trì lớp khung nhìn SQL tương thích cùng bộ chuyển đổi trạng thái hai chiều, giúp cơ sở dữ liệu thuần Việt 100% trong khi vẫn giữ nguyên cấu trúc khóa JSON ổn định cho toàn bộ REST API và các bài kiểm thử tự động.

@@ -1,19 +1,127 @@
-// backend/scripts/sandbox-db-adapter.js
-// Bộ điều phối dữ liệu phục vụ chạy kịch bản thực nghiệm Chương 3 và Playwright E2E
-// trong môi trường hộp cát (khi kết nối socket tới PostgreSQL 127.0.0.1:5432 bị chặn bởi sandbox).
-// Nạp trực tiếp bản chụp dữ liệu thực tế của CSDL etc_legalhub từ backend/backups/schema-rename/.
+// Mô-đun điều phối dữ liệu dự phòng phục vụ chạy kịch bản thực nghiệm Chương 3 và Playwright E2E
+// trong môi trường hộp cát (khi kết nối mạng tới PostgreSQL 127.0.0.1:5432 bị chặn).
 
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 
-const SNAPSHOT_PATH = path.join(
-  __dirname,
-  '../backups/schema-rename/postgres-before-vietnamese-schema-20261112T104106Z.json'
-);
+const SNAPSHOT_PATH = process.env.SANDBOX_SNAPSHOT_PATH || '';
+
+function buildDatasetFromFixtures() {
+  const { IND_DB, INDUSTRY_META } = require('../fixtures/classification-catalog');
+  let qcvnMap = {};
+  try {
+    qcvnMap = require('../../frontend/src/data/qcvn-db.js').QCVN_DATA || {};
+  } catch {
+    qcvnMap = {};
+  }
+
+  const industries = Object.entries(IND_DB).map(([code, item]) => {
+    const meta = INDUSTRY_META[code] || {};
+    return {
+      code,
+      name: meta.name || code,
+      display_name: meta.name || code,
+      capacity_label: item.lbl || '',
+      unit: item.lbl || '',
+      aliases: [],
+      process_stages_meta: meta.processStages || null,
+    };
+  });
+
+  const classification_thresholds = [];
+  let thrId = 1;
+  const pushTiers = (code, tiers = [], unit = '', processStage = null) => {
+    for (const [idx, tier] of tiers.entries()) {
+      classification_thresholds.push({
+        id: thrId++,
+        industry_code: code,
+        min_value: tier.min ?? 0,
+        max_value: tier.max ?? null,
+        operator: tier.operator || '>=',
+        unit,
+        project_group: tier.projectGroup || tier.nhom,
+        capacity_scale: tier.capacityScale || null,
+        legal_doc_required: tier.hs,
+        tq: tier.tq,
+        historical_tq: tier.historicalTq || null,
+        phu_luc: tier.phu_luc || tier.pl || '',
+        legal_ref: tier.ref || tier.canCu || '',
+        process_stage: processStage,
+        effective_from: tier.effectiveFrom || '2026-01-29',
+        effective_to: tier.effectiveTo || null,
+        tier_order: idx + 1,
+        is_active_version: true,
+      });
+    }
+  };
+
+  for (const [code, item] of Object.entries(IND_DB)) {
+    if (Array.isArray(item.t)) {
+      pushTiers(code, item.t, item.lbl || '', null);
+    }
+    if (item.processRules && typeof item.processRules === 'object') {
+      for (const [stageKey, stageSpec] of Object.entries(item.processRules)) {
+        if (Array.isArray(stageSpec.t)) {
+          pushTiers(code, stageSpec.t, stageSpec.lbl || item.lbl || '', stageKey);
+        }
+      }
+    }
+  }
+
+  const qcvns = Object.entries(qcvnMap).map(([id, item]) => ({
+    id,
+    ten: item.ten || id,
+    ap_dung: item.ap_dung || item.apDung || '',
+    tham_so: item.tham_so || item.params || [],
+    standard_code: item.standardCode || id.split('_')[0].toUpperCase(),
+    status: item.status === 'transitional' ? 'chuyen_tiep' : 'hien_hanh',
+    source_type: item.sourceType || '',
+    column_code: item.columnCode || '',
+    flow_range: item.flowRange || '',
+  }));
+
+  return {
+    tables: {
+      industries: { rows: industries },
+      classification_thresholds: { rows: classification_thresholds },
+      qcvns: { rows: qcvns },
+      laws: {
+        rows: [
+          {
+            id: 'luat_72_2020',
+            type: 'luat',
+            year: 2020,
+            sort_date: 1605571200000,
+            so: '72/2020/QH14',
+            ten: 'Luật Bảo vệ môi trường năm 2020',
+            hieuluc: 'Đang có hiệu lực',
+            status: 'con_hieu_luc',
+            mo_ta: 'Luật Bảo vệ môi trường số 72/2020/QH14.',
+            dieu_khoang: [],
+          },
+          {
+            id: 'vbhn_49_2026',
+            type: 'vbhn',
+            year: 2026,
+            sort_date: 1769644800000,
+            so: '49/VBHN-BNNMT',
+            ten: 'Văn bản hợp nhất 49/VBHN-BNNMT hợp nhất Nghị định quy định chi tiết một số điều của Luật Bảo vệ môi trường',
+            hieuluc: 'Đang có hiệu lực (Hợp nhất năm 2026)',
+            status: 'con_hieu_luc',
+            mo_ta: 'Văn bản hợp nhất Nghị định 08/2022/NĐ-CP, Nghị định 05/2025/NĐ-CP và Nghị định 48/2026/NĐ-CP.',
+            dieu_khoang: [],
+          },
+        ],
+      },
+    },
+  };
+}
 
 function loadSnapshotDataset() {
-  const raw = JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'));
+  const raw = SNAPSHOT_PATH && fs.existsSync(SNAPSHOT_PATH)
+    ? JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'))
+    : buildDatasetFromFixtures();
   const t = raw.tables || {};
 
   // Chuẩn hóa danh mục ngành và ngưỡng sang trạng thái đã xác minh (VERIFIED / da_xac_minh) như DB thực tế hiện hành

@@ -1,3 +1,4 @@
+// Quản lý nạp danh mục ngành nghề, công đoạn sản xuất và nhãn công suất từ máy chủ.
 import { computed, ref, watch } from 'vue'
 import { getCapacityLabel } from '../services/classification-rules.js'
 import { API } from '../utils/constants.js'

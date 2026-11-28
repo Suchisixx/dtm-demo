@@ -1,4 +1,4 @@
-// backend/services/spatial-gis-service.js
+// Mô-đun xử lý nghiệp vụ của hệ thống
 // Dịch vụ phân tích không gian GIS phục vụ phân loại hồ sơ và giám sát môi trường
 // Căn cứ: Điều 25 Luật BVMT 2020, Nghị định 08/2022/NĐ-CP, Nghị định 48/2026/NĐ-CP (VBHN 49/2026)
 
@@ -200,7 +200,7 @@ const VIETNAM_INDUSTRIAL_PARKS = [
   // Bà Rịa - Vũng Tàu
   { id: 'kcn_phu_my', name: 'Khu công nghiệp Phú Mỹ 1 - 2 - 3 & Cái Mép', lat: 10.5820, lng: 107.0380, radiusKm: 4.2, province: 'Bà Rịa - Vũng Tàu' },
   { id: 'kcn_chau_duc', name: 'Khu công nghiệp Sonadezi Châu Đức', lat: 10.6450, lng: 107.1850, radiusKm: 3.8, province: 'Bà Rịa - Vũng Tàu' },
-  // Long An
+  // Khu vực tỉnh Long An
   { id: 'kcn_long_hau', name: 'Khu công nghiệp Long Hậu', lat: 10.6180, lng: 106.7320, radiusKm: 2.2, province: 'Long An' },
   { id: 'kcn_duc_hoa_3', name: 'Khu công nghiệp Đức Hòa III / Xuyên Á', lat: 10.9050, lng: 106.4550, radiusKm: 3.2, province: 'Long An' },
   // Cần Thơ & ĐBSCL

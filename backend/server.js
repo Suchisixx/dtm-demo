@@ -1,3 +1,5 @@
+// Điểm khởi đầu máy chủ ứng dụng: cấu hình Express, đăng ký các tuyến API và khởi chạy bộ lập lịch.
+
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const path = require('path');
@@ -10,15 +12,15 @@ const { ensureRuntimeDatabaseReady } = require('./services/db-bootstrap');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Cấu hình các lớp xử lý trung gian cơ bản
+// 1. Cấu hình các lớp xử lý trung gian cơ bản
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Phục vụ các file tĩnh trong thư mục 'public'
+// 2. Phục vụ các tệp giao diện tĩnh đã đóng gói trong thư mục 'public'
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Đăng ký các tuyến API
+// 3. Đăng ký các tuyến API nghiệp vụ
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/projects', require('./routes/projects'));
 app.use('/api/classification', require('./routes/classification'));
@@ -34,29 +36,29 @@ app.use('/api/crawler', require('./routes/crawler'));
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/reminders', require('./routes/reminders'));
 
-// Chặn các tuyến /api/* không tồn tại trả JSON 404 thay vì rơi về index.html (<!doctype html>)
+// Chặn các đường dẫn /api/* không tồn tại, trả về lỗi JSON 404 thay vì rơi về trang HTML
 app.use('/api', (req, res) => {
   return res.status(404).json({ error: `Không tìm thấy API ${req.method} ${req.originalUrl}` });
 });
 
-// Tuyến dự phòng: trả về trang chủ khi địa chỉ không khớp tuyến nào
+// Tuyến dự phòng cho ứng dụng đơn trang (SPA): trả về trang chủ index.html
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Đồng bộ schema cộng thêm an toàn trước khi mở cổng phục vụ
+// 4. Kiểm tra cấu trúc cơ sở dữ liệu an toàn trước khi mở cổng phục vụ
 async function startServer() {
   try {
     await ensureRuntimeDatabaseReady();
   } catch (err) {
-    logger.error('Lỗi khởi tạo schema runtime:', err.message);
+    logger.error('Lỗi khởi tạo cấu trúc cơ sở dữ liệu khi khởi động:', err.message);
   }
 
-  // Khởi chạy scheduler kiểm tra luật tự động hàng tháng
+  // Khởi chạy bộ lập lịch kiểm tra văn bản định kỳ và quét nhắc hạn hàng ngày
   scheduler.init();
 
   app.listen(PORT, () => {
-    logger.info(`Máy chủ LegalHub đang hoạt động tại: http://localhost:${PORT}`);
+    logger.info(`Máy chủ hệ thống đang hoạt động tại: http://localhost:${PORT}`);
   });
 }
 

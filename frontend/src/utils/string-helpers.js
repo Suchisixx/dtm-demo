@@ -1,4 +1,4 @@
-// frontend/src/utils/string-helpers.js
+// Tiện ích chuẩn hóa chuỗi tiếng Việt (bỏ dấu, chuyển chữ thường) phục vụ tìm kiếm không dấu.
 // Hàm xử lý chuỗi tiếng Việt dùng chung
 
 /**

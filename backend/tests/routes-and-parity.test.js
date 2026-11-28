@@ -41,7 +41,7 @@ function getRouteHandler(router, method, routePath) {
   return stack[stack.length - 1].handle;
 }
 
-test('Repository façade giữ nguyên API sau khi tách kho xác minh dự án và GIS', () => {
+test('Lớp giao tiếp kho dữ liệu giữ nguyên hợp đồng hàm sau khi tách mô-đun xác minh dự án và GIS', () => {
   const repository = require('../services/rule-repository');
   for (const name of [
     'ensureSensitiveVerificationSchema',
@@ -56,7 +56,7 @@ test('Repository façade giữ nguyên API sau khi tách kho xác minh dự án 
   }
 });
 
-test('Server-Authoritative Routes: POST /api/projects, POST /api/qcvns/samples, GET /api/qcvns, GET /api/dashboard/stats', async () => {
+test('Đánh giá lại có thẩm quyền tại máy chủ trên các tuyến API dự án, mẫu QCVN và thống kê Dashboard', async () => {
   const originalQuery = db.query.bind(db);
 
   // Tạo DB giả lập cho danh mục ngành, ngưỡng, QCVN, dự án, mẫu quan trắc và bảng điều khiển.
@@ -73,7 +73,7 @@ test('Server-Authoritative Routes: POST /api/projects, POST /api/qcvns/samples, 
     failQcvnSelect: false,
   };
 
-  // Seed các bảng trong bộ nhớ bằng hàm hỗ trợ của dự án.
+  // nạp dữ liệu nền các bảng trong bộ nhớ bằng hàm hỗ trợ của dự án.
   const memQuery = async (sql, params = []) => {
     const q = sql.trim().replace(/\s+/g, ' ');
     if (/^ALTER TABLE/i.test(q)) return { rows: [], rowCount: 0 };
@@ -211,7 +211,7 @@ test('Server-Authoritative Routes: POST /api/projects, POST /api/qcvns/samples, 
     assert.equal(savedClass.isOfficialConclusion, false);
     assert.equal(savedClass.conclusionStatus, 'NEEDS_LEGAL_VERIFICATION');
 
-    // 2. GET /api/qcvns giữ metadata và trả lỗi 503 cùng FALLBACK_UNVERIFIED khi DB lỗi.
+    // 2. GET /api/qcvns giữ thông tin đặc tả và trả lỗi 503 cùng FALLBACK_UNVERIFIED khi DB lỗi.
     const getQcvnsHandler = getRouteHandler(qcvnsRouter, 'get', '/');
     const qGetOk = createExpressMockRes();
     await getQcvnsHandler({}, qGetOk);
@@ -276,7 +276,7 @@ test('Server-Authoritative Routes: POST /api/projects, POST /api/qcvns/samples, 
   }
 });
 
-test('Parity UI - Backend - Seed: loai bo fallback 100/F2, loai option chet, sua MAP_KEYWORDS & khong TRUNCATE', () => {
+test('Đồng bộ Giao diện - Máy chủ - Dữ liệu nền: Loại bỏ giá trị giả định, từ khóa QCVN chuẩn và không xóa trắng bảng', () => {
   const classifyVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/ClassifyTab.vue'), 'utf8');
   const classificationCatalog = fs.readFileSync(path.join(__dirname, '../../frontend/src/composables/useClassificationCatalog.js'), 'utf8');
   const qcvnVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/QCVNTab.vue'), 'utf8');
@@ -300,6 +300,7 @@ test('Parity UI - Backend - Seed: loai bo fallback 100/F2, loai option chet, sua
   const mapVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/MapTab.vue'), 'utf8');
   const dashboardVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/DashboardTab.vue'), 'utf8');
   const adminVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/AdminTab.vue'), 'utf8');
+  const moderationWorkspaceVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/moderation/ModerationWorkspace.vue'), 'utf8');
 
   assert.ok(!mapVue.includes('value="dat_chuan"'), 'MapTab khong con option dat_chuan sai contract');
   assert.ok(mapVue.includes('value="chua_du_thong_so"'), 'MapTab phai co filter chua_du_thong_so');
@@ -322,7 +323,10 @@ test('Parity UI - Backend - Seed: loai bo fallback 100/F2, loai option chet, sua
 
   assert.ok(!adminVue.includes('IND_DB'), 'AdminTab khong duoc phu thuoc IND_DB tinh');
   assert.ok(adminVue.includes('ADMIN_RULES_IMPACTS'), 'AdminTab phai ho tro tab kiem duyet law_rule_impacts');
-  assert.ok(adminVue.includes('ADMIN_RULES_CANDIDATES'), 'AdminTab phai ho tro duyet rule_candidates');
+  assert.ok(
+    adminVue.includes('ADMIN_RULES_CANDIDATES') || moderationWorkspaceVue.includes('ADMIN_RULES_CANDIDATES'),
+    'AdminTab / ModerationWorkspace phai ho tro duyet rule_candidates'
+  );
   assert.ok(adminVue.includes('ADMIN_RULES_QCVN_TRANSITIONAL'), 'AdminTab phai ho tro nhap QCVN chuyen tiep');
 
   // Kiểm tra bản địa hóa giao diện và việc làm sạch nhật ký.
@@ -340,7 +344,7 @@ test('Parity UI - Backend - Seed: loai bo fallback 100/F2, loai option chet, sua
   );
 });
 
-test('Phase 2-3 Routes & Crawler Sync: /geo, sensitive-verification, qcvn /select+/evaluate+mismatch+IDOR, dashboard cap_xa & crawler PENDING_REVIEW', async () => {
+test('Kiểm thử tuyến API bản đồ, xác minh nhạy cảm, chọn QCVN, phân quyền dự án và đồng bộ đề xuất chờ duyệt', async () => {
   const originalQuery = db.query.bind(db);
   const { seedClassificationCatalog, seedQcvnCatalog } = require('../services/rule-repository');
   const { detectImpactedRules, extractRuleCandidatesFromLaw } = require('../services/crawler-sync-service');
@@ -673,7 +677,7 @@ test('Phase 2-3 Routes & Crawler Sync: /geo, sensitive-verification, qcvn /selec
     assert.equal(dashRes.body.kpis.needsReviewProjects >= 1, true);
     assert.equal(typeof dashRes.body.distributions.byAuthority.cap_xa, 'number');
 
-    // 6. Dịch vụ crawler nhận diện tác động và chỉ tạo đề xuất PENDING_REVIEW.
+    // 6. Dịch vụ trình thu thập văn bản nhận diện tác động và chỉ tạo đề xuất PENDING_REVIEW.
     const impacted = await detectImpactedRules({
       lawId: 'nd_08_2022',
       lawTitle: 'Nghi dinh 08/2022 QCVN 40:2025',
@@ -696,7 +700,7 @@ test('Phase 2-3 Routes & Crawler Sync: /geo, sensitive-verification, qcvn /selec
   }
 });
 
-test('UX Simplification & Vietnamese Localization Parity + DB Bootstrap Export', async () => {
+test('Đồng bộ danh mục tùy chọn ngành nghề trên giao diện và hàm khởi tạo cơ sở dữ liệu an toàn', async () => {
   const { pathToFileURL } = require('url');
   const labels = await import(pathToFileURL(path.join(__dirname, '../../frontend/src/utils/legalLabels.js')).href);
   const { evaluateClassification } = require('../services/classification-service');
@@ -705,7 +709,7 @@ test('UX Simplification & Vietnamese Localization Parity + DB Bootstrap Export',
   const classifyVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/ClassifyTab.vue'), 'utf8');
   const qcvnVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/QCVNTab.vue'), 'utf8');
 
-  // 1. Máy chủ khởi động và kiểm tra schema DB theo cách không phá hủy dữ liệu.
+  // 1. Máy chủ khởi động và kiểm tra lược đồ DB theo cách không phá hủy dữ liệu.
   assert.equal(typeof ensureRuntimeDatabaseReady, 'function');
   assert.ok(serverJs.includes('ensureRuntimeDatabaseReady'), 'server.js phai goi ensureRuntimeDatabaseReady luc khoi dong');
 
@@ -738,12 +742,12 @@ test('UX Simplification & Vietnamese Localization Parity + DB Bootstrap Export',
   assert.ok(res.cauNhom.every(c => !String(c.text || '').includes('README')));
 });
 
-test('Simplification Plan: Runtime DB Fail-Closed, Standardized Industries & Aliases, Minimal Rule Admin 3 States & QCVN Decoupling', async () => {
+test('Kiểm soát nguồn dữ liệu trực tuyến từ CSDL, bí danh ngành nghề và tách biệt trạng thái quy tắc', async () => {
   const { RuleDataUnavailableError, isStaticFallbackAllowed } = require('../services/runtime-policy');
   const { evaluateClassificationWithDb, resolveIndustryCode } = require('../services/classification-service');
   const { listThresholdRules, updateThresholdRule, verifyThresholdRule } = require('../services/rule-repository');
 
-  // 1. Chính sách runtime và cơ chế fail-closed trong môi trường production.
+  // 1. Chính sách thực thi và cơ chế chặn an toàn khi thiếu dữ liệu trong môi trường production.
   const prevAllow = process.env.ALLOW_STATIC_FALLBACK;
   try {
     process.env.ALLOW_STATIC_FALLBACK = 'false';
@@ -841,7 +845,7 @@ test('Simplification Plan: Runtime DB Fail-Closed, Standardized Industries & Ali
   assert.equal(updated.approved_by, null, 'Sua rule VERIFIED phai xoa approved_by');
   assert.equal(updated.approved_at, null, 'Sua rule VERIFIED phai xoa approved_at');
 
-  // 3b. Chặn xác minh nếu thiếu legal_ref hoặc effective_from theo nguyên tắc fail-closed.
+  // 3b. Chặn xác minh nếu thiếu legal_ref hoặc effective_from theo nguyên tắc chặn an toàn khi thiếu dữ liệu.
   await assert.rejects(
     async () => {
       await verifyThresholdRule(101, { verifiedBy: 'admin', legalRef: '', effectiveFrom: '', db: adminMockDb });
@@ -863,6 +867,7 @@ test('Simplification Plan: Runtime DB Fail-Closed, Standardized Industries & Ali
   const classifyVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/ClassifyTab.vue'), 'utf8');
   const qcvnVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/QCVNTab.vue'), 'utf8');
   const adminVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/AdminTab.vue'), 'utf8');
+  const moderationWorkspaceVue = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/moderation/ModerationWorkspace.vue'), 'utf8');
   const classRulesJs = fs.readFileSync(path.join(__dirname, '../../frontend/src/services/classification-rules.js'), 'utf8');
 
   assert.ok(classifyVue.includes('industrySelectOptions'), 'ClassifyTab phai ho tro industrySelectOptions cho SearchableSelect');
@@ -877,21 +882,27 @@ test('Simplification Plan: Runtime DB Fail-Closed, Standardized Industries & Ali
   assert.ok(adminVue.includes('SHOW_ADVANCED_RULE_TOOLS'), 'AdminTab phai ho tro an/hien cong cu mo rong');
 });
 
-test('Vietnamese PostgreSQL schema map is complete and preserves legacy API identifiers', () => {
+test('Bảng ánh xạ 19 bảng vật lý tiếng Việt trong PostgreSQL đầy đủ và tương thích định danh API', () => {
   const { TABLES } = require('../services/vietnamese-schema');
   assert.equal(Object.keys(TABLES).length, 19);
   const physicalNames = new Set();
+  const pkNames = new Set();
   for (const [legacyName, spec] of Object.entries(TABLES)) {
     assert.match(spec.table, /^[a-z][a-z0-9_]*$/);
     assert.ok(!physicalNames.has(spec.table), `Physical table name collision: ${spec.table}`);
     physicalNames.add(spec.table);
-    const hasLocalizedPrimaryKey = spec.columns.id === 'ma'
-      || spec.columns.code === 'ma_nganh'
-      || (legacyName === 'system_settings' && spec.columns.key === 'khoa');
-    assert.ok(hasLocalizedPrimaryKey, `${legacyName} must have a Vietnamese primary identifier`);
+    const pkCol = spec.columns.id || spec.columns.code || spec.columns.key;
+    const hasLocalizedPrimaryKey = Boolean(pkCol)
+      && (pkCol.startsWith('ma_') || (legacyName === 'system_settings' && pkCol === 'khoa'));
+    assert.ok(hasLocalizedPrimaryKey, `${legacyName} must have a table-specific Vietnamese primary identifier`);
+    assert.ok(!pkNames.has(pkCol), `Duplicate physical PK column across tables: ${pkCol}`);
+    pkNames.add(pkCol);
     const names = Object.values(spec.columns);
     assert.equal(new Set(names).size, names.length, `${legacyName} column name collision`);
-    for (const name of names) assert.match(name, /^[a-z][a-z0-9_]*$/);
+    for (const name of names) {
+      assert.match(name, /^[a-z][a-z0-9_]*$/);
+      assert.ok(!name.endsWith('_ma'), `${legacyName}.${name} khong duoc dat nguoc hau to _ma`);
+    }
   }
   assert.equal(TABLES.rules.table, 'quy_tac');
   assert.equal(TABLES.laws.table, 'luat');
@@ -901,11 +912,11 @@ test('Vietnamese PostgreSQL schema map is complete and preserves legacy API iden
   assert.equal(TABLES.laws.columns.mo_ta, 'mo_ta');
 });
 
-test('Vietnamese DB column values round-trip cleanly through Repository -> Engine', async () => {
+test('Chuyển đổi hai chiều các mã trạng thái tiếng Việt giữa PostgreSQL và động cơ suy diễn chính xác', async () => {
   const shared = require('../services/repository-shared');
   const { loadClassificationCatalog, loadQcvnCatalog, loadGisLayers } = require('../services/rule-repository');
 
-  // 1. Bidirectional mappers
+  // 1. Bộ ánh xạ dữ liệu hai chiều Việt - Anh
   assert.equal(shared.toDbVerificationStatus('VERIFIED'), 'da_xac_minh');
   assert.equal(shared.toDbVerificationStatus('NEEDS_LEGAL_VERIFICATION'), 'can_xac_minh_phap_ly');
   assert.equal(shared.toCanonicalVerificationStatus('da_xac_minh'), 'VERIFIED');
@@ -922,10 +933,12 @@ test('Vietnamese DB column values round-trip cleanly through Repository -> Engin
   assert.equal(shared.toCanonicalQcvnStatus('hien_hanh'), 'current');
   assert.equal(shared.toDbSampleStatus('PASS'), 'dat');
   assert.equal(shared.toCanonicalSampleStatus('dat'), 'PASS');
+  assert.equal(shared.toDbSampleStatus('PASS_WITH_WARNING'), 'dat_canh_bao');
+  assert.equal(shared.toCanonicalSampleStatus('dat_canh_bao'), 'PASS_WITH_WARNING');
   assert.equal(shared.toDbGisLayerType('INDUSTRIAL_PARK'), 'khu_cong_nghiep');
   assert.equal(shared.toCanonicalGisLayerType('khu_cong_nghiep'), 'INDUSTRIAL_PARK');
 
-  // 2. Repository loaders read Vietnamese DB values and return canonical objects for Engine
+  // 2. Bộ nạp dữ liệu đọc giá trị tiếng Việt từ CSDL và chuyển về cấu trúc chuẩn cho bộ máy tính toán
   const mockViDb = {
     query: async (sql) => {
       if (sql.includes('FROM industries')) {
@@ -1052,7 +1065,7 @@ test('Vietnamese DB column values round-trip cleanly through Repository -> Engin
   assert.equal(gisLayers.industrialParks[0].layerType, 'INDUSTRIAL_PARK');
   assert.equal(gisLayers.industrialParks[0].verificationStatus, 'VERIFIED');
 
-  // 3. Process stage round-trip & rationale formatting (processStageLabel + capacityScaleLabel)
+  // 3. Kiểm tra vòng lặp công đoạn sản xuất và định dạng lời giải thích căn cứ
   assert.equal(shared.toDbProcessStage('dyeing_washing'), 'nhuom_giat_hoan_tat');
   assert.equal(shared.toCanonicalProcessStage('nhuom_giat_hoan_tat'), 'dyeing_washing');
   const { evaluateClassification } = require('../services/classification-service');
@@ -1062,7 +1075,7 @@ test('Vietnamese DB column values round-trip cleanly through Repository -> Engin
   assert.equal(textileEval.classificationRationale.capacityScaleLabel, 'Lớn');
 });
 
-test('GET /api/admin/audit-logs: requireAdmin RBAC & unified trace from audit_logs + law_update_history', async () => {
+test('Tuyến API nhật ký kiểm toán: Phân quyền Quản trị viên và hợp nhất lịch sử thao tác + cập nhật văn bản', async () => {
   const express = require('express');
   const http = require('http');
   const jwt = require('jsonwebtoken');
@@ -1152,7 +1165,7 @@ test('GET /api/admin/audit-logs: requireAdmin RBAC & unified trace from audit_lo
   }
 });
 
-test('GET /api/laws/active-basis: dynamically synthesizes 49/VBHN-BNNMT and 55/VBHN-BNNMT from database', async () => {
+test('Tuyến API chuẩn pháp lý hiện hành: Tự động tổng hợp 49/VBHN-BNNMT và 55/VBHN-BNNMT từ cơ sở dữ liệu', async () => {
   const express = require('express');
   const http = require('http');
   const db = require('../config/db');

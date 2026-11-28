@@ -1,3 +1,5 @@
+// Tuyến API quản trị hệ thống: quản lý tài khoản nhân sự, dự án toàn hệ thống và truy vết nhật ký.
+
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
@@ -7,10 +9,147 @@ const { logAudit } = require('../utils/audit');
 const logger = require('../utils/logger');
 const { BCRYPT_SALT_ROUNDS, ACTIONS } = require('../utils/constants');
 
-// Yêu cầu phân quyền Admin cho tất cả các định tuyến dưới đây
+// 1. Hằng số và hàm bổ trợ định dạng nhật ký truy vết
+const AUDIT_ACTION_META = {
+  CREATE_LAW: { label: 'Thêm văn bản pháp lý', category: 'legal' },
+  UPDATE_LAW: { label: 'Sửa văn bản pháp lý', category: 'legal' },
+  DELETE_LAW: { label: 'Xóa văn bản pháp lý', category: 'legal' },
+  create: { label: 'Thêm văn bản pháp lý', category: 'legal' },
+  update: { label: 'Cập nhật văn bản pháp lý', category: 'legal' },
+  expire: { label: 'Hết hiệu lực / Xóa văn bản', category: 'legal' },
+  AUTO_CRAWL_CREATE: { label: 'Cập nhật tự động từ nguồn pháp lý (thêm mới)', category: 'legal' },
+  AUTO_CRAWL_UPDATE: { label: 'Cập nhật tự động từ nguồn pháp lý', category: 'legal' },
+  AUTO_CRAWL_EXPIRE: { label: 'Cập nhật tự động ghi nhận hết hiệu lực', category: 'legal' },
+  auto_crawl_insert: { label: 'Cập nhật tự động từ nguồn pháp lý (thêm mới)', category: 'legal' },
+  auto_crawl_update: { label: 'Cập nhật tự động từ nguồn pháp lý', category: 'legal' },
+  auto_crawl_expire: { label: 'Cập nhật tự động ghi nhận hết hiệu lực', category: 'legal' },
+  MANUAL_LEGAL_OVERRIDE: { label: 'Điều chỉnh pháp lý thủ công', category: 'legal' },
+  THRESHOLD_CHANGE: { label: 'Thay đổi ngưỡng phân loại', category: 'legal' },
+  TRANSITIONAL_RULE_APPLIED: { label: 'Áp dụng quy tắc chuyển tiếp', category: 'legal' },
+  UPDATE_RULE: { label: 'Sửa ngưỡng phân loại', category: 'legal' },
+  VERIFY_RULE_CATALOG: { label: 'Xác minh quy tắc / QCVN', category: 'legal' },
+  APPROVE_RULE_CANDIDATE: { label: 'Duyệt đề xuất quy tắc', category: 'legal' },
+  REJECT_RULE_CANDIDATE: { label: 'Từ chối đề xuất quy tắc', category: 'legal' },
+  RESOLVE_LAW_IMPACT: { label: 'Xử lý cảnh báo tác động pháp lý', category: 'legal' },
+  REVIEW_LAW: { label: 'Kiểm duyệt văn bản pháp luật', category: 'legal' },
+  REVIEW_RULE: { label: 'Kiểm duyệt quy tắc phân loại', category: 'legal' },
+  REVIEW_QCVN: { label: 'Kiểm duyệt quy chuẩn QCVN', category: 'legal' },
+  CREATE_MODERATION_PROPOSAL: { label: 'Tạo đề xuất thay đổi quy tắc / QCVN', category: 'legal' },
+  REVIEW_THRESHOLD_RULE: { label: 'Kiểm duyệt quy tắc phân loại', category: 'legal' },
+  REVIEW_QCVN_CATALOG: { label: 'Kiểm duyệt danh mục QCVN', category: 'legal' },
+  kiem_duyet_da_xac_minh: { label: 'Phê duyệt văn bản pháp luật', category: 'legal' },
+  kiem_duyet_tu_choi: { label: 'Từ chối văn bản pháp luật', category: 'legal' },
+  kiem_duyet_can_bo_sung: { label: 'Yêu cầu bổ sung thông tin văn bản', category: 'legal' },
+  kiem_duyet_het_hieu_luc: { label: 'Ngừng áp dụng văn bản pháp luật', category: 'legal' },
+  CREATE_PROJECT: { label: 'Tạo hồ sơ dự án', category: 'projects' },
+  UPDATE_PROJECT: { label: 'Cập nhật hồ sơ dự án', category: 'projects' },
+  DELETE_PROJECT: { label: 'Xóa hồ sơ dự án', category: 'projects' },
+  DELETE_PROJECT_ADMIN: { label: 'Quản trị viên xóa hồ sơ dự án', category: 'projects' },
+  VERIFY_SENSITIVE_CRITERIA: { label: 'Xác minh vùng nhạy cảm', category: 'projects' },
+  CREATE_QCVN_SAMPLE: { label: 'Tạo mẫu quan trắc QCVN', category: 'projects' },
+  UPDATE_QCVN_SAMPLE: { label: 'Cập nhật mẫu quan trắc QCVN', category: 'projects' },
+  DELETE_QCVN_SAMPLE: { label: 'Xóa mẫu quan trắc QCVN', category: 'projects' },
+  CREATE_USER: { label: 'Tạo tài khoản nhân sự', category: 'system' },
+  UPDATE_USER: { label: 'Cập nhật tài khoản nhân sự', category: 'system' },
+  DELETE_USER: { label: 'Xóa tài khoản nhân sự', category: 'system' },
+  LOGIN: { label: 'Đăng nhập hệ thống', category: 'system' },
+  LOGIN_FAILED: { label: 'Đăng nhập thất bại', category: 'system' },
+  LOGOUT: { label: 'Đăng xuất', category: 'system' },
+  UPDATE_CRAWLER_SETTINGS: { label: 'Cập nhật cấu hình thu thập tự động', category: 'system' },
+  TRIGGER_MANUAL_CRAWL: { label: 'Kích hoạt quét đồng bộ văn bản thủ công', category: 'legal' },
+};
+
+const AUDIT_STATUS_VI = {
+  VERIFIED: 'Đã xác minh',
+  da_xac_minh: 'Đã xác minh',
+  APPROVED: 'Đã phê duyệt',
+  da_duyet: 'Đã phê duyệt',
+  PENDING_REVIEW: 'Chờ kiểm duyệt',
+  cho_duyet: 'Chờ kiểm duyệt',
+  PENDING_VERIFICATION: 'Chờ xác minh',
+  cho_xac_minh: 'Chờ xác minh',
+  NEEDS_LEGAL_VERIFICATION: 'Cần xác minh pháp lý',
+  can_xac_minh_phap_ly: 'Cần xác minh pháp lý',
+  NEEDS_REVIEW: 'Cần rà soát',
+  can_ra_soat: 'Cần rà soát',
+  REJECTED: 'Đã từ chối',
+  tu_choi: 'Đã từ chối',
+  NEED_MORE_INFO: 'Cần bổ sung thông tin',
+  can_bo_sung: 'Cần bổ sung thông tin',
+  EXPIRED: 'Hết hiệu lực',
+  het_hieu_luc: 'Hết hiệu lực',
+  DRAFT: 'Bản nháp',
+  ban_nhap: 'Bản nháp',
+  OPEN: 'Đang chờ xử lý',
+  dang_mo: 'Đang chờ xử lý',
+  RESOLVED: 'Đã xử lý',
+  da_xu_ly: 'Đã xử lý',
+  IGNORED: 'Đã bỏ qua',
+  bo_qua: 'Đã bỏ qua',
+};
+
+function parsePayloadObject(raw) {
+  if (!raw) return {};
+  if (typeof raw === 'object') return raw;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return {};
+  }
+}
+
+function mapAuditStatusVi(val) {
+  if (!val) return '';
+  return AUDIT_STATUS_VI[val] || AUDIT_STATUS_VI[String(val).toUpperCase()] || val;
+}
+
+function summarizeAuditEntry(action, payload = {}) {
+  const target =
+    payload.so
+    || payload.law_id
+    || payload.industry_code
+    || payload.project_name
+    || (payload.project_id ? `Dự án #${payload.project_id}` : null)
+    || payload.target_username
+    || payload.username
+    || (payload.id ? `#${payload.id}` : null)
+    || 'Hệ thống';
+
+  const parts = [];
+  if (payload.so) parts.push(`Số hiệu: ${payload.so}`);
+  if (payload.changedFields && typeof payload.changedFields === 'object') {
+    const diffs = Object.entries(payload.changedFields).map(([field, diff]) => {
+      if (diff && typeof diff === 'object' && ('from' in diff || 'to' in diff)) {
+        return `${field}: "${mapAuditStatusVi(diff.from) || '—'}" → "${mapAuditStatusVi(diff.to) || '—'}"`;
+      }
+      return `${field}: ${mapAuditStatusVi(String(diff))}`;
+    });
+    if (diffs.length > 0) parts.push(`Thay đổi: ${diffs.join('; ')}`);
+  }
+  if (payload.industry_code) parts.push(`Ngành: ${payload.industry_code}`);
+  if (payload.min_value !== undefined) parts.push(`Ngưỡng tối thiểu: ${payload.min_value}`);
+  if (payload.max_value !== undefined && payload.max_value !== null) parts.push(`Ngưỡng tối đa: ${payload.max_value}`);
+  if (payload.legal_doc_required) parts.push(`Hồ sơ: ${payload.legal_doc_required}`);
+  if (payload.tq) parts.push(`Thẩm quyền: ${payload.tq}`);
+  if (payload.legalRef || payload.legal_ref) parts.push(`Căn cứ: ${payload.legalRef || payload.legal_ref}`);
+  if (payload.verification_status) parts.push(`Trạng thái: ${mapAuditStatusVi(payload.verification_status)}`);
+  if (payload.project_name || payload.name) parts.push(`Tên: ${payload.project_name || payload.name}`);
+  if (payload.target_username) parts.push(`Tài khoản: ${payload.target_username}`);
+  if (payload.impactId) parts.push(`Tác động #${payload.impactId}${payload.status ? ` (${mapAuditStatusVi(payload.status)})` : ''}`);
+  if (payload.candidateId) parts.push(`Đề xuất #${payload.candidateId}`);
+  if (payload.decision_label || payload.decision) parts.push(`Quyết định: ${payload.decision_label || mapAuditStatusVi(payload.decision)}`);
+  if (payload.reason || payload.reviewNote) parts.push(`Lý do/Ghi chú: ${payload.reason || payload.reviewNote}`);
+
+  return {
+    targetLabel: String(target),
+    summary: parts.join(' · ') || AUDIT_ACTION_META[action]?.label || 'Thao tác nghiệp vụ hệ thống',
+  };
+}
+
+// Yêu cầu quyền Quản trị viên cho toàn bộ tuyến bên dưới
 router.use(requireAdmin);
 
-// Quản lý nhân viên và tài khoản
+// 2. Quản lý nhân viên và tài khoản
 
 // GET /api/admin/users — danh sách toàn bộ tài khoản
 router.get('/users', async (req, res) => {
@@ -36,7 +175,7 @@ router.post('/users', async (req, res) => {
   const cleanUsername = username.toLowerCase().trim();
 
   try {
-    // Kiểm tra trùng lặp
+    // Kiểm tra trùng lặp tên đăng nhập
     const checkDup = await db.query('SELECT 1 FROM users WHERE username = $1', [cleanUsername]);
     if (checkDup.rowCount > 0) {
       return res.status(400).json({ error: 'Tên đăng nhập đã tồn tại trên hệ thống!' });
@@ -75,7 +214,7 @@ router.put('/users/:id', async (req, res) => {
   const cleanUsername = username.toLowerCase().trim();
 
   try {
-    // Kiểm tra trùng username với người khác
+    // Kiểm tra trùng tên đăng nhập với tài khoản khác
     const checkDup = await db.query('SELECT 1 FROM users WHERE username = $1 AND id <> $2', [cleanUsername, targetId]);
     if (checkDup.rowCount > 0) {
       return res.status(400).json({ error: 'Tên đăng nhập đã tồn tại cho tài khoản khác!' });
@@ -147,7 +286,7 @@ router.delete('/users/:id', async (req, res) => {
   }
 });
 
-// Quản lý dự án
+// 3. Quản lý dự án toàn hệ thống
 
 // GET /api/admin/projects — xem dự án của mọi tài khoản
 router.get('/projects', async (req, res) => {
@@ -182,146 +321,14 @@ router.delete('/projects/:id', async (req, res) => {
       deletedProject
     });
   } catch (error) {
-    logger.error('Lỗi xóa dự án bởi admin:', error);
+    logger.error('Lỗi xóa dự án bởi quản trị viên:', error);
     return res.status(500).json({ error: 'Không thể xóa dự án!' });
   }
 });
 
-const AUDIT_ACTION_META = {
-  CREATE_LAW: { label: 'Thêm văn bản pháp lý', category: 'legal' },
-  UPDATE_LAW: { label: 'Sửa văn bản pháp lý', category: 'legal' },
-  DELETE_LAW: { label: 'Xóa văn bản pháp lý', category: 'legal' },
-  create: { label: 'Thêm văn bản pháp lý', category: 'legal' },
-  update: { label: 'Cập nhật văn bản pháp lý', category: 'legal' },
-  expire: { label: 'Hết hiệu lực / Xóa văn bản', category: 'legal' },
-  AUTO_CRAWL_CREATE: { label: 'Cập nhật tự động từ nguồn pháp lý (thêm mới)', category: 'legal' },
-  AUTO_CRAWL_UPDATE: { label: 'Cập nhật tự động từ nguồn pháp lý', category: 'legal' },
-  AUTO_CRAWL_EXPIRE: { label: 'Cập nhật tự động ghi nhận hết hiệu lực', category: 'legal' },
-  auto_crawl_insert: { label: 'Cập nhật tự động từ nguồn pháp lý (thêm mới)', category: 'legal' },
-  auto_crawl_update: { label: 'Cập nhật tự động từ nguồn pháp lý', category: 'legal' },
-  auto_crawl_expire: { label: 'Cập nhật tự động ghi nhận hết hiệu lực', category: 'legal' },
-  MANUAL_LEGAL_OVERRIDE: { label: 'Điều chỉnh pháp lý thủ công', category: 'legal' },
-  THRESHOLD_CHANGE: { label: 'Thay đổi ngưỡng phân loại', category: 'legal' },
-  TRANSITIONAL_RULE_APPLIED: { label: 'Áp dụng quy tắc chuyển tiếp', category: 'legal' },
-  UPDATE_RULE: { label: 'Sửa ngưỡng phân loại', category: 'legal' },
-  VERIFY_RULE_CATALOG: { label: 'Xác minh quy tắc / QCVN', category: 'legal' },
-  APPROVE_RULE_CANDIDATE: { label: 'Duyệt đề xuất quy tắc', category: 'legal' },
-  REJECT_RULE_CANDIDATE: { label: 'Từ chối đề xuất quy tắc', category: 'legal' },
-  RESOLVE_LAW_IMPACT: { label: 'Xử lý cảnh báo tác động pháp lý', category: 'legal' },
-  REVIEW_LAW: { label: 'Kiểm duyệt văn bản pháp luật', category: 'legal' },
-  REVIEW_RULE: { label: 'Kiểm duyệt quy tắc phân loại', category: 'legal' },
-  REVIEW_QCVN: { label: 'Kiểm duyệt quy chuẩn QCVN', category: 'legal' },
-  CREATE_MODERATION_PROPOSAL: { label: 'Tạo đề xuất thay đổi quy tắc / QCVN', category: 'legal' },
-  REVIEW_THRESHOLD_RULE: { label: 'Kiểm duyệt quy tắc phân loại', category: 'legal' },
-  REVIEW_QCVN_CATALOG: { label: 'Kiểm duyệt danh mục QCVN', category: 'legal' },
-  kiem_duyet_da_xac_minh: { label: 'Phê duyệt văn bản pháp luật', category: 'legal' },
-  kiem_duyet_tu_choi: { label: 'Từ chối văn bản pháp luật', category: 'legal' },
-  kiem_duyet_can_bo_sung: { label: 'Yêu cầu bổ sung thông tin văn bản', category: 'legal' },
-  kiem_duyet_het_hieu_luc: { label: 'Ngừng áp dụng văn bản pháp luật', category: 'legal' },
-  CREATE_PROJECT: { label: 'Tạo hồ sơ dự án', category: 'projects' },
-  UPDATE_PROJECT: { label: 'Cập nhật hồ sơ dự án', category: 'projects' },
-  DELETE_PROJECT: { label: 'Xóa hồ sơ dự án', category: 'projects' },
-  DELETE_PROJECT_ADMIN: { label: 'Quản trị viên xóa hồ sơ dự án', category: 'projects' },
-  VERIFY_SENSITIVE_CRITERIA: { label: 'Xác minh vùng nhạy cảm', category: 'projects' },
-  CREATE_QCVN_SAMPLE: { label: 'Tạo mẫu quan trắc QCVN', category: 'projects' },
-  UPDATE_QCVN_SAMPLE: { label: 'Cập nhật mẫu quan trắc QCVN', category: 'projects' },
-  DELETE_QCVN_SAMPLE: { label: 'Xóa mẫu quan trắc QCVN', category: 'projects' },
-  CREATE_USER: { label: 'Tạo tài khoản nhân sự', category: 'system' },
-  UPDATE_USER: { label: 'Cập nhật tài khoản nhân sự', category: 'system' },
-  DELETE_USER: { label: 'Xóa tài khoản nhân sự', category: 'system' },
-  LOGIN: { label: 'Đăng nhập hệ thống', category: 'system' },
-  LOGIN_FAILED: { label: 'Đăng nhập thất bại', category: 'system' },
-  LOGOUT: { label: 'Đăng xuất', category: 'system' },
-};
+// 4. Truy vết nhật ký hệ thống và lịch sử văn bản pháp lý
 
-function parsePayloadObject(raw) {
-  if (!raw) return {};
-  if (typeof raw === 'object') return raw;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return {};
-  }
-}
-
-const AUDIT_STATUS_VI = {
-  VERIFIED: 'Đã xác minh',
-  da_xac_minh: 'Đã xác minh',
-  APPROVED: 'Đã phê duyệt',
-  da_duyet: 'Đã phê duyệt',
-  PENDING_REVIEW: 'Chờ kiểm duyệt',
-  cho_duyet: 'Chờ kiểm duyệt',
-  PENDING_VERIFICATION: 'Chờ xác minh',
-  cho_xac_minh: 'Chờ xác minh',
-  NEEDS_LEGAL_VERIFICATION: 'Cần xác minh pháp lý',
-  can_xac_minh_phap_ly: 'Cần xác minh pháp lý',
-  NEEDS_REVIEW: 'Cần rà soát',
-  can_ra_soat: 'Cần rà soát',
-  REJECTED: 'Đã từ chối',
-  tu_choi: 'Đã từ chối',
-  NEED_MORE_INFO: 'Cần bổ sung thông tin',
-  can_bo_sung: 'Cần bổ sung thông tin',
-  EXPIRED: 'Hết hiệu lực',
-  het_hieu_luc: 'Hết hiệu lực',
-  DRAFT: 'Bản nháp',
-  ban_nhap: 'Bản nháp',
-  OPEN: 'Đang chờ xử lý',
-  dang_mo: 'Đang chờ xử lý',
-  RESOLVED: 'Đã xử lý',
-  da_xu_ly: 'Đã xử lý',
-  IGNORED: 'Đã bỏ qua',
-  bo_qua: 'Đã bỏ qua',
-};
-
-function mapAuditStatusVi(val) {
-  if (!val) return '';
-  return AUDIT_STATUS_VI[val] || AUDIT_STATUS_VI[String(val).toUpperCase()] || val;
-}
-
-function summarizeAuditEntry(action, payload = {}) {
-  const target =
-    payload.so
-    || payload.law_id
-    || payload.industry_code
-    || payload.project_name
-    || (payload.project_id ? `Dự án #${payload.project_id}` : null)
-    || payload.target_username
-    || payload.username
-    || (payload.id ? `#${payload.id}` : null)
-    || 'Hệ thống';
-
-  const parts = [];
-  if (payload.so) parts.push(`Số hiệu: ${payload.so}`);
-  if (payload.changedFields && typeof payload.changedFields === 'object') {
-    const diffs = Object.entries(payload.changedFields).map(([field, diff]) => {
-      if (diff && typeof diff === 'object' && ('from' in diff || 'to' in diff)) {
-        return `${field}: "${mapAuditStatusVi(diff.from) || '—'}" → "${mapAuditStatusVi(diff.to) || '—'}"`;
-      }
-      return `${field}: ${mapAuditStatusVi(String(diff))}`;
-    });
-    if (diffs.length > 0) parts.push(`Thay đổi: ${diffs.join('; ')}`);
-  }
-  if (payload.industry_code) parts.push(`Ngành: ${payload.industry_code}`);
-  if (payload.min_value !== undefined) parts.push(`Ngưỡng tối thiểu: ${payload.min_value}`);
-  if (payload.max_value !== undefined && payload.max_value !== null) parts.push(`Ngưỡng tối đa: ${payload.max_value}`);
-  if (payload.legal_doc_required) parts.push(`Hồ sơ: ${payload.legal_doc_required}`);
-  if (payload.tq) parts.push(`Thẩm quyền: ${payload.tq}`);
-  if (payload.legalRef || payload.legal_ref) parts.push(`Căn cứ: ${payload.legalRef || payload.legal_ref}`);
-  if (payload.verification_status) parts.push(`Trạng thái: ${mapAuditStatusVi(payload.verification_status)}`);
-  if (payload.project_name || payload.name) parts.push(`Tên: ${payload.project_name || payload.name}`);
-  if (payload.target_username) parts.push(`Tài khoản: ${payload.target_username}`);
-  if (payload.impactId) parts.push(`Tác động #${payload.impactId}${payload.status ? ` (${mapAuditStatusVi(payload.status)})` : ''}`);
-  if (payload.candidateId) parts.push(`Đề xuất #${payload.candidateId}`);
-  if (payload.decision_label || payload.decision) parts.push(`Quyết định: ${payload.decision_label || mapAuditStatusVi(payload.decision)}`);
-  if (payload.reason || payload.reviewNote) parts.push(`Lý do/Ghi chú: ${payload.reason || payload.reviewNote}`);
-
-  return {
-    targetLabel: String(target),
-    summary: parts.join(' · ') || AUDIT_ACTION_META[action]?.label || 'Thao tác nghiệp vụ hệ thống',
-  };
-}
-
-// GET /api/admin/audit-logs — truy vết thao tác văn bản pháp lý & người dùng (dùng lại audit_logs + law_update_history)
+// GET /api/admin/kiểm toán-logs — hợp nhất nhật ký thao tác và lịch sử cập nhật văn bản pháp lý
 router.get('/audit-logs', async (req, res) => {
   try {
     const scope = String(req.query.scope || 'all').trim().toLowerCase();

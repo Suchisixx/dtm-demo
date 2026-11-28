@@ -1,4 +1,5 @@
 <script setup>
+// Phân hệ Bản đồ GIS dự án: trực quan hóa vị trí dự án, vùng đệm tác động và các lớp vùng nhạy cảm.
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useAdministrativeDivisions, loadDivisions } from '../composables/useAdministrativeDivisions.js'
 import {

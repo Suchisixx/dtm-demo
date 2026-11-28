@@ -20,7 +20,7 @@ function deriveExpectedGroup(tier) {
   return 'Nhóm IV';
 }
 
-test('Boundary 3-Point (X - ε, X, X + ε): Operator > vs >= and all 143 catalog thresholds', () => {
+test('Kiểm thử biên ba điểm (X - ε, X, X + ε): Đối chiếu toán tử > với >= trên toàn bộ 143 ngưỡng công suất', () => {
   // 1. Kiểm chứng trực tiếp toán tử > so với >= tại điểm biên X = 50
   assert.equal(matchesThreshold(49.999, 50, '>='), false);
   assert.equal(matchesThreshold(50, 50, '>='), true);
@@ -116,7 +116,7 @@ test('Boundary 3-Point (X - ε, X, X + ε): Operator > vs >= and all 143 catalog
   assert.ok(boundaryGroupsChecked >= 90, `Phải kiểm tra biên 3 điểm cho tất cả ngưỡng có min > 0 (thực tế: ${boundaryGroupsChecked})`);
 });
 
-test('Temporal Boundaries (5 Date Points & Overlapping Effective Windows)', () => {
+test('Kiểm thử biên thời gian hiệu lực (5 mốc ngày và các khoảng hiệu lực chồng lấn)', () => {
   const temporalCatalog = {
     demo_temporal: {
       code: 'demo_temporal',
@@ -227,7 +227,7 @@ test('Temporal Boundaries (5 Date Points & Overlapping Effective Windows)', () =
   assert.equal(overlapRes.ref, 'Rule Mới chồng lấn');
 });
 
-test('Runtime Policy Strict Fail-Closed: ALLOW_STATIC_FALLBACK=false throws 503 RuleDataUnavailableError on DB failure', async () => {
+test('Chính sách khóa an toàn nghiêm ngặt: Trả mã lỗi 503 khi mất kết nối CSDL và tắt dữ liệu dự phòng', async () => {
   const prevAllow = process.env.ALLOW_STATIC_FALLBACK;
   const prevNodeEnv = process.env.NODE_ENV;
   const brokenDb = {
@@ -256,7 +256,7 @@ test('Runtime Policy Strict Fail-Closed: ALLOW_STATIC_FALLBACK=false throws 503 
   }
 });
 
-test('Independent Legal Golden Benchmark (18 cases from docs/audit/Legal_Golden_Cases.json)', () => {
+test('Đối chiếu bộ 18 tình huống chuẩn pháp lý độc lập từ tệp Legal_Golden_Cases.json', () => {
   const goldenPath = path.join(__dirname, '../../docs/audit/Legal_Golden_Cases.json');
   const goldenCases = JSON.parse(fs.readFileSync(goldenPath, 'utf8'));
 

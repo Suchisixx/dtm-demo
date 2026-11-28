@@ -58,7 +58,7 @@ function isEffectiveOnDate(item = {}, evaluationDate = null) {
 }
 
 /**
- * Tìm tier công suất kèm chi tiết hiệu lực theo evaluationDate (fail-closed theo ngày hiệu lực).
+ * Tìm tier công suất kèm chi tiết hiệu lực theo evaluationDate (chặn an toàn khi thiếu dữ liệu theo ngày hiệu lực).
  */
 function findIndustryTierDetailed(projectType, capacity, processStage = null, catalog = IND_DB, evaluationDate = null) {
   const { resolvedCode } = resolveIndustryCode(projectType);
@@ -119,7 +119,7 @@ function formatAuditTextForUser(text) {
 }
 
 /**
- * Kiểm tra tính đầy đủ và hợp lệ của đầu vào trước khi chạy 3 bước đánh giá (fail-closed)
+ * Kiểm tra tính đầy đủ và hợp lệ của đầu vào trước khi chạy 3 bước đánh giá (chặn an toàn khi thiếu dữ liệu)
  */
 module.exports = {
   matchesThreshold,

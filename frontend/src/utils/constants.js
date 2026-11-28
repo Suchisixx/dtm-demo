@@ -1,4 +1,4 @@
-// frontend/src/utils/constants.js
+// Khai báo tập trung các đường dẫn tuyến API, tọa độ mặc định, màu nhóm dự án và cấu hình bản đồ.
 // Hằng số dùng chung cho toàn bộ frontend
 
 // Tọa độ mặc định TP.HCM
@@ -178,7 +178,7 @@ export const LANDUSE_STYLES = {
 }
 
 // Các trang và đường dẫn
-export const PAGES = ['laws', 'dashboard', 'classify', 'qcvn', 'map', 'admin']
+export const PAGES = ['laws', 'dashboard', 'classify', 'qcvn', 'map', 'guide', 'admin']
 export const PRIVATE_PAGES = ['dashboard', 'classify', 'qcvn', 'map']
 export const DEFAULT_PAGE = 'laws'
 
@@ -191,7 +191,7 @@ export const NHOM_COLORS = {
   default: '#95a5a6'
 }
 
-// Nominatim
+// Dịch vụ tìm kiếm tọa độ địa lý
 export const NOMINATIM_URL = 'https://nominatim.openstreetmap.org'
 
 // Địa chỉ gốc của trang Luật Môi trường

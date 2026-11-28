@@ -201,18 +201,18 @@ async function upsertProjectSensitiveDeclaration(
       try {
         const insRes = await client.query(
           `INSERT INTO xac_minh_yeu_to_nhay_cam_du_an (
-             du_an_ma, co_yeu_to_khai_bao, chi_tiet_khai_bao, du_lieu_khong_gian, tai_lieu_chung_minh, trang_thai_xac_minh
+             ma_du_an, co_yeu_to_khai_bao, chi_tiet_khai_bao, du_lieu_khong_gian, tai_lieu_chung_minh, trang_thai_xac_minh
            ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5, 'cho_xac_minh')
-           ON CONFLICT (du_an_ma) DO UPDATE SET
+           ON CONFLICT (ma_du_an) DO UPDATE SET
              co_yeu_to_khai_bao = EXCLUDED.co_yeu_to_khai_bao,
              chi_tiet_khai_bao = EXCLUDED.chi_tiet_khai_bao,
              du_lieu_khong_gian = EXCLUDED.du_lieu_khong_gian,
              tai_lieu_chung_minh = COALESCE(EXCLUDED.tai_lieu_chung_minh, xac_minh_yeu_to_nhay_cam_du_an.tai_lieu_chung_minh),
              cap_nhat_luc = CURRENT_TIMESTAMP
-           RETURNING ma AS id, du_an_ma AS project_id, co_yeu_to_khai_bao AS declared_flags,
+           RETURNING ma_xmytnc AS id, ma_du_an AS project_id, co_yeu_to_khai_bao AS declared_flags,
              chi_tiet_khai_bao AS declared_details, du_lieu_khong_gian AS spatial_snapshot,
              tai_lieu_chung_minh AS evidence_ref, trang_thai_xac_minh AS verification_status,
-             nguoi_xac_minh_ma AS verified_by, xac_minh_luc AS verified_at,
+             ma_nguoi_xac_minh AS verified_by, xac_minh_luc AS verified_at,
              ghi_chu_xac_minh AS verification_note, tao_luc AS created_at, cap_nhat_luc AS updated_at`,
           params
         );
@@ -322,7 +322,7 @@ async function reviewProjectSensitiveVerification(
 }
 
 /**
- * Schema và kho lớp GIS lấy từ PostgreSQL
+ * lược đồ và kho lớp GIS lấy từ PostgreSQL
  */
 async function ensureGisSchema(client) {
   const vietnamese = await isVietnamesePhysicalSchema(client);
@@ -471,7 +471,7 @@ async function ensureGisSchema(client) {
 async function evaluateSpatialLayers(lat, lng, { db = defaultDb } = {}) {
   const vietnamese = await isVietnamesePhysicalSchema(db);
   const table = vietnamese ? 'lop_ban_do' : 'gis_layers';
-  const id = vietnamese ? 'ma' : 'id';
+  const id = vietnamese ? 'ma_lbd' : 'id';
   const type = vietnamese ? 'loai_lop' : 'layer_type';
   const name = vietnamese ? 'ten_lop' : 'name';
   const category = vietnamese ? 'danh_muc' : 'category';

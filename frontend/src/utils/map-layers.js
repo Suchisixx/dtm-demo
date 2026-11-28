@@ -1,3 +1,4 @@
+// Khởi tạo các lớp nền bản đồ Leaflet và lớp ranh giới hành chính WMS.
 import {
   CARTO_VOYAGER_URL,
   CARTO_ATTRIBUTION,

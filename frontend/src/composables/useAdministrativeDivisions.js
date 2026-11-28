@@ -1,4 +1,4 @@
-// frontend/src/composables/useAdministrativeDivisions.js
+// Quản lý nạp và lưu đệm danh mục đơn vị hành chính Việt Nam (34 tỉnh/thành, 3.321 phường/xã).
 import { shallowRef, ref, onMounted } from 'vue';
 
 const divisions = shallowRef([]);

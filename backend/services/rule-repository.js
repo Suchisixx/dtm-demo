@@ -1,6 +1,6 @@
-// backend/services/rule-repository.js
-// Kho dữ liệu quản lý migration an toàn, seed không ghi đè dữ liệu đã duyệt
-// và nạp quy tắc runtime từ PostgreSQL, loại bỏ DRAFT/PENDING_REVIEW/REJECTED.
+// Mô-đun xử lý nghiệp vụ của hệ thống
+// Kho dữ liệu quản lý migration an toàn, nạp dữ liệu nền không ghi đè dữ liệu đã duyệt
+// và nạp quy tắc thực thi từ PostgreSQL, loại bỏ DRAFT/PENDING_REVIEW/REJECTED.
 
 const {
   defaultDb,
@@ -235,9 +235,9 @@ function inferQcvnMetadata(id, qcvn) {
 }
 
 /**
- * Seed QCVN an toàn, có thể chạy lặp mà không tạo dữ liệu trùng:
+ * nạp dữ liệu nền QCVN an toàn, có thể chạy lặp mà không tạo dữ liệu trùng:
  * - Không bao giờ chạy TRUNCATE.
- * - Không ghi đè bản ghi đã VERIFIED / có verified_by hoặc đang ở luồng duyệt khác ngoài cập nhật metadata thiếu khi chưa duyệt.
+ * - Không ghi đè bản ghi đã VERIFIED / có verified_by hoặc đang ở luồng duyệt khác ngoài cập nhật thông tin đặc tả thiếu khi chưa duyệt.
  */
 async function seedQcvnCatalog(client, { qcvnData = {}, ruleVersion = '2026.2-audit', force = false, defaultVerified = false } = {}) {
   await ensureQcvnSchema(client);
@@ -306,7 +306,7 @@ async function seedQcvnCatalog(client, { qcvnData = {}, ruleVersion = '2026.2-au
       continue;
     }
 
-    // Chỉ bổ sung metadata bị thiếu từ schema cũ (standard_code IS NULL) hoặc khi có cờ force (vẫn không chạm bản đã VERIFIED)
+    // Chỉ bổ sung thông tin đặc tả bị thiếu từ lược đồ cũ (standard_code IS NULL) hoặc khi có cờ force (vẫn không chạm bản đã VERIFIED)
     if (force || !existing.standard_code) {
       await client.query(
         `UPDATE qcvns
@@ -359,7 +359,7 @@ async function seedQcvnCatalog(client, { qcvnData = {}, ruleVersion = '2026.2-au
 }
 
 /**
- * Seed danh mục ngành và toàn bộ ngưỡng (bao gồm industry.t và industry.processRules).
+ * nạp dữ liệu nền danh mục ngành và toàn bộ ngưỡng (bao gồm industry.t và industry.processRules).
  * Không chạy TRUNCATE, không ghi đè bản ghi VERIFIED / có approved_by.
  */
 async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}, ruleVersion = '2026.2-audit', force = false, defaultVerified = false } = {}) {
@@ -491,7 +491,7 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
       }
 
       if (existingTiersRes.rowCount > 0 && (force || needsLegacyUpgrade)) {
-        // Chỉ xóa các dòng chưa VERIFIED của đúng bucket đang nâng cấp/force-seed (không TRUNCATE toàn bảng)
+        // Chỉ xóa các dòng chưa VERIFIED của đúng bucket đang nâng cấp/force-nạp dữ liệu nền (không TRUNCATE toàn bảng)
         await client.query(
           `DELETE FROM classification_thresholds
            WHERE industry_code = $1
@@ -520,10 +520,10 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
 
         if (await isVietnamesePhysicalSchema(client)) {
           await client.query(
-            `INSERT INTO phu_luc_phap_ly (ma, luat_ma, ten_phu_luc, so_muc, tom_tat_noi_dung)
+            `INSERT INTO phu_luc_phap_ly (ma_plpl, ma_luat, ten_phu_luc, so_muc, tom_tat_noi_dung)
              VALUES ($1, $2, $3, $4, $5)
-             ON CONFLICT (ma) DO UPDATE SET
-               luat_ma = COALESCE(EXCLUDED.luat_ma, phu_luc_phap_ly.luat_ma),
+             ON CONFLICT (ma_plpl) DO UPDATE SET
+               ma_luat = COALESCE(EXCLUDED.ma_luat, phu_luc_phap_ly.ma_luat),
                ten_phu_luc = EXCLUDED.ten_phu_luc,
                so_muc = EXCLUDED.so_muc,
                tom_tat_noi_dung = EXCLUDED.tom_tat_noi_dung`,
@@ -604,7 +604,7 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
 }
 
 /**
- * Nạp danh mục ngành nghề và ngưỡng phân loại runtime từ PostgreSQL.
+ * Nạp danh mục ngành nghề và ngưỡng phân loại thực thi từ PostgreSQL.
  * Loại bỏ các bản ghi DRAFT / PENDING_REVIEW / REJECTED / ARCHIVED.
  * Nếu DB lỗi hoặc rỗng -> trả ruleSource: 'FALLBACK_UNVERIFIED'.
  */
@@ -729,7 +729,7 @@ async function loadClassificationCatalog({ db = defaultDb } = {}) {
 }
 
 /**
- * Nạp danh mục QCVN runtime từ PostgreSQL (đầy đủ metadata và trạng thái duyệt).
+ * Nạp danh mục QCVN thực thi từ PostgreSQL (đầy đủ thông tin đặc tả và trạng thái duyệt).
  */
 async function loadQcvnCatalog({ db = defaultDb } = {}) {
   try {
@@ -795,7 +795,7 @@ const projectVerificationRepository = require('./project-verification-repository
 const moderationRepository = require('./moderation-repository');
 
 /**
- * Schema và kho đồng bộ crawler với bộ quy tắc/trung tâm kiểm duyệt
+ * lược đồ và kho đồng bộ trình thu thập văn bản với bộ quy tắc/trung tâm kiểm duyệt
  */
 async function ensureCrawlerSyncSchema(client) {
   if (await isVietnamesePhysicalSchema(client)) return;
@@ -864,7 +864,7 @@ async function listLawRuleImpacts({ status = null, limit = 100, db = defaultDb }
   }));
 }
 
-async function resolveLawRuleImpact(client, { impactId, resolvedBy, resolutionNote = null, status = 'RESOLVED' } = {}) {
+async function resolveLawRuleImpact(client, { impactId, resolvedBy, resolutionNote = null, status = 'da_xu_ly' } = {}) {
   const numericId = Number(impactId);
   if (!Number.isInteger(numericId) || numericId <= 0) throw new Error('INVALID_IMPACT_ID');
   const canonicalStatus = ['RESOLVED', 'IGNORED', 'OPEN'].includes(toCanonicalImpactStatus(status))
@@ -1000,7 +1000,7 @@ async function verifyAndPublishQcvn(client, payload = {}) {
     status,
     sourceDocument,
     verifiedBy,
-    publicationStatus = 'PUBLISHED',
+    publicationStatus = 'da_cong_bo',
     ruleVersion = '2026.2-verified',
     standardCode,
     standardVersion,

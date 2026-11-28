@@ -1,5 +1,5 @@
-// backend/services/compliance-reminder-service.js
-// Dịch vụ tính toán, theo dõi và nhắc hạn nghĩa vụ tuân thủ môi trường (Server-Authoritative)
+// Mô-đun xử lý nghiệp vụ của hệ thống
+// Dịch vụ tính toán, theo dõi và nhắc hạn nghĩa vụ tuân thủ môi trường (tính toán quyết định tại máy chủ)
 const defaultDb = require('../config/db');
 const logger = require('../utils/logger');
 

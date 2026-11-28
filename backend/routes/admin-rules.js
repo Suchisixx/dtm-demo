@@ -1,5 +1,4 @@
-// backend/routes/admin-rules.js
-// Trung tâm kiểm duyệt dữ liệu pháp lý (Văn bản pháp luật, Quy tắc phân loại, Danh mục QCVN).
+// Tuyến API trung tâm kiểm duyệt dữ liệu pháp lý (Văn bản pháp luật, Quy tắc phân loại, Danh mục QCVN).
 // Sử dụng mã trạng thái tiếng Việt thống nhất:
 //   cho_duyet             : Chờ kiểm duyệt
 //   can_xac_minh_phap_ly  : Cần xác minh pháp lý
@@ -45,6 +44,14 @@ const {
   saveModerationChecklist,
   listModerationHistory,
 } = require('../services/rule-repository');
+
+// Hàm bổ trợ chuẩn hóa chuỗi ngày YYYY-MM-DD an toàn
+function formatDateOnlySafe(val) {
+  if (!val) return null;
+  if (val instanceof Date) return val.toISOString().slice(0, 10);
+  const s = String(val).trim();
+  return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null;
+}
 
 router.use(requireAdmin);
 
@@ -140,7 +147,7 @@ router.get('/laws/:id', async (req, res) => {
   }
 });
 
-// POST /api/admin/rules/laws/:id/review — phê duyệt, từ chối, yêu cầu bổ sung thông tin, hoặc cập nhật metadata văn bản
+// POST /api/admin/rules/laws/:id/review — phê duyệt, từ chối, yêu cầu bổ sung thông tin, hoặc cập nhật thông tin đặc tả văn bản
 router.post('/laws/:id/review', async (req, res) => {
   const { decision, reviewNote = null, reason = null, metadataPatch = null } = req.body || {};
   const reviewerName = req.user.username || req.user.fullName || `admin#${req.user.id}`;
@@ -299,7 +306,7 @@ router.post('/proposals', async (req, res) => {
   }
 });
 
-// POST /api/admin/rules/candidates/:id/approve — duyệt đề xuất để đưa vào quy tắc runtime đã công bố
+// POST /api/admin/rules/candidates/:id/approve — duyệt đề xuất để đưa vào quy tắc thực thi đã công bố
 router.post('/candidates/:id/approve', async (req, res) => {
   const { reviewNote = null, sourceDocument = null, proposedData = null } = req.body || {};
   const reviewerName = req.user.username || req.user.fullName || `admin#${req.user.id}`;
@@ -754,7 +761,7 @@ router.put('/qcvns/:id/verify', async (req, res) => {
   }
 });
 
-// POST /api/admin/rules/qcvns/transitional/upsert — nhập và xác minh bảng QCVN chuyển tiếp từ tài liệu gốc
+// POST /api/admin/rules/qcvns/transitional/thêm mới hoặc cập nhật — nhập và xác minh bảng QCVN chuyển tiếp từ tài liệu gốc
 router.post('/qcvns/transitional/upsert', async (req, res) => {
   try {
     const body = req.body || {};
@@ -778,12 +785,5 @@ router.post('/qcvns/transitional/upsert', async (req, res) => {
     return res.status(500).json({ error: 'Không thể lưu bảng QCVN chuyển tiếp!' });
   }
 });
-
-function formatDateOnlySafe(val) {
-  if (!val) return null;
-  if (val instanceof Date) return val.toISOString().slice(0, 10);
-  const s = String(val).trim();
-  return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null;
-}
 
 module.exports = router;

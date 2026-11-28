@@ -35,7 +35,7 @@ const {
   reviewQcvnCatalogRecord,
 } = require('../services/rule-repository');
 const { migrateVietnameseSchema } = require('../services/vietnamese-schema');
-const { ensureComplianceReminderSchema } = require('../services/db-bootstrap');
+const { ensureComplianceReminderSchema, ensureDatabaseConstraintsAndIndexes } = require('../services/db-bootstrap');
 
 const { QCVN_DATA } = require('../../frontend/src/data/qcvn-db');
 
@@ -202,14 +202,15 @@ test.before(async () => {
     sensitiveZones: VIETNAM_SENSITIVE_ZONES,
     industrialParks: VIETNAM_INDUSTRIAL_PARKS,
   });
+  await ensureDatabaseConstraintsAndIndexes(pgPool);
 
   const uRes = await pgPool.query(
     `INSERT INTO nguoi_dung (ten_dang_nhap, ho_ten, mat_khau_bam, vai_tro)
      VALUES ('pg_admin_test', 'PG Admin Test', 'hash', 'admin')
      ON CONFLICT (ten_dang_nhap) DO UPDATE SET vai_tro = 'admin'
-     RETURNING ma`
+     RETURNING ma_nguoi_dung`
   );
-  testUserId = uRes.rows[0].ma;
+  testUserId = uRes.rows[0].ma_nguoi_dung;
 });
 
 test.after(async () => {
@@ -226,7 +227,7 @@ test.after(async () => {
   }
 });
 
-test('PG Integration: Idempotent seed preserves VERIFIED rows & filters out DRAFT/PENDING_REVIEW/REJECTED', async () => {
+test('Tích hợp PostgreSQL: Khởi tạo lặp an toàn bảo toàn bản ghi đã xác minh và lọc bỏ bản nháp/chờ duyệt', async () => {
   await pgPool.query(
     `UPDATE industries
      SET verification_status = 'VERIFIED',
@@ -244,7 +245,7 @@ test('PG Integration: Idempotent seed preserves VERIFIED rows & filters out DRAF
      WHERE industry_code = 'che_bien_go'`
   );
 
-  // Chạy lại seed và xác nhận bản ghi VERIFIED không bị ghi đè.
+  // Chạy lại nạp dữ liệu nền và xác nhận bản ghi VERIFIED không bị ghi đè.
   await seedClassificationCatalog(pgPool, { indDb: IND_DB, industryMeta: INDUSTRY_META });
   const checkInd = await pgPool.query(
     `SELECT verification_status, source_document FROM industries WHERE code = 'che_bien_go'`
@@ -252,7 +253,7 @@ test('PG Integration: Idempotent seed preserves VERIFIED rows & filters out DRAF
   assert.equal(checkInd.rows[0].verification_status, 'VERIFIED');
   assert.equal(checkInd.rows[0].source_document, 'PG_VERIFIED_TEST');
 
-  // Thêm ngành DRAFT/PENDING_REVIEW và xác nhận danh mục runtime loại bỏ chúng.
+  // Thêm ngành DRAFT/PENDING_REVIEW và xác nhận danh mục thực thi loại bỏ chúng.
   await pgPool.query(
     `INSERT INTO nganh_nghe (ma_nganh, ten_nganh, ten_hien_thi, don_vi, trang_thai_xac_minh, trang_thai_cong_bo)
      VALUES ('pg_draft_ind', 'Draft Ind', 'Draft Ind', 'm3', 'NEEDS_LEGAL_VERIFICATION', 'DRAFT'),
@@ -268,7 +269,7 @@ test('PG Integration: Idempotent seed preserves VERIFIED rows & filters out DRAF
   await pgPool.query(`DELETE FROM industries WHERE code IN ('pg_draft_ind', 'pg_pending_ind')`);
 });
 
-test('PG Integration: Real DATE effective_from/effective_to comparison & historical authority', async () => {
+test('Tích hợp PostgreSQL: So sánh kiểu DATE thực tế và chuyển đổi thẩm quyền lịch sử (01/07/2025)', async () => {
   await pgPool.query(
     `UPDATE classification_thresholds
      SET effective_from = DATE '2025-01-06'
@@ -302,7 +303,7 @@ test('PG Integration: Real DATE effective_from/effective_to comparison & histori
   assert.equal(noDateRes.errorCode, 'NO_ACTIVE_RULE_FOR_DATE');
 });
 
-test('PG Integration: PostGIS covers polygon interior and boundary, excludes exterior, and syncs project points', async (t) => {
+test('Tích hợp PostGIS: Kiểm tra điểm trong/trên biên đa giác ST_Covers và tự động đồng bộ tọa độ dự án', async (t) => {
   if (!postgisAvailable) {
     t.skip('PostGIS server files are not installed in this PostgreSQL instance');
     return;
@@ -317,10 +318,10 @@ test('PG Integration: PostGIS covers polygon interior and boundary, excludes ext
   const projectTable = vietnamese ? 'du_an' : 'projects';
   try {
     await pgPool.query(
-      `INSERT INTO ${gisTable} (${vietnamese ? 'ma, loai_lop, ten_lop, danh_muc, ma_co, vi_do, kinh_do, ban_kinh_km, hinh_hoc, tinh, trang_thai_xac_minh, trang_thai_cong_bo' : 'id, layer_type, name, category, flag_key, latitude, longitude, radius_km, geometry_json, province, verification_status, publication_status'})
+      `INSERT INTO ${gisTable} (${vietnamese ? 'ma_lbd, loai_lop, ten_lop, danh_muc, ma_co, vi_do, kinh_do, ban_kinh_km, hinh_hoc, tinh, trang_thai_xac_minh, trang_thai_cong_bo' : 'id, layer_type, name, category, flag_key, latitude, longitude, radius_km, geometry_json, province, verification_status, publication_status'})
        VALUES ($1, 'SENSITIVE_ZONE', 'PostGIS test polygon', 'test', 'bao_ton', 10, 106, 2,
                $2::jsonb, 'test', 'VERIFIED', 'PUBLISHED')
-       ON CONFLICT (${vietnamese ? 'ma' : 'id'}) DO UPDATE SET ${vietnamese ? 'hinh_hoc' : 'geometry_json'} = EXCLUDED.${vietnamese ? 'hinh_hoc' : 'geometry_json'},
+       ON CONFLICT (${vietnamese ? 'ma_lbd' : 'id'}) DO UPDATE SET ${vietnamese ? 'hinh_hoc' : 'geometry_json'} = EXCLUDED.${vietnamese ? 'hinh_hoc' : 'geometry_json'},
          ${vietnamese ? 'trang_thai_xac_minh' : 'verification_status'} = 'VERIFIED', ${vietnamese ? 'trang_thai_cong_bo' : 'publication_status'} = 'PUBLISHED'`,
       [id, JSON.stringify({ type: 'Polygon', coordinates: [[[106, 10], [106.02, 10], [106.02, 10.02], [106, 10.02], [106, 10]]] })]
     );
@@ -334,7 +335,7 @@ test('PG Integration: PostGIS covers polygon interior and boundary, excludes ext
     assert.equal(lookup(outside).covers_point, false);
 
     await pgPool.query(
-      `INSERT INTO ${projectTable} (${vietnamese ? 'nguoi_dung_ma, ten_du_an, du_lieu_bieu_mau, vi_do, kinh_do' : 'user_id, name, form_data, latitude, longitude'})
+      `INSERT INTO ${projectTable} (${vietnamese ? 'ma_nguoi_dung, ten_du_an, du_lieu_bieu_mau, vi_do, kinh_do' : 'user_id, name, form_data, latitude, longitude'})
        VALUES ($1, 'PostGIS point sync test', '{}'::jsonb, 10.01, 106.01)`,
       [testUserId]
     );
@@ -344,12 +345,12 @@ test('PG Integration: PostGIS covers polygon interior and boundary, excludes ext
     );
     assert.equal(project.rows[0].spatial_type, 'ST_Point');
   } finally {
-    await pgPool.query(`DELETE FROM ${gisTable} WHERE ${vietnamese ? 'ma' : 'id'} = $1`, [id]);
+    await pgPool.query(`DELETE FROM ${gisTable} WHERE ${vietnamese ? 'ma_lbd' : 'id'} = $1`, [id]);
     await pgPool.query(`DELETE FROM ${projectTable} WHERE ${vietnamese ? 'ten_du_an' : 'name'} = 'PostGIS point sync test'`);
   }
 });
 
-test('PG Integration: DB GIS layers & Server Sensitive Verification lifecycle (escalate + reset on edit)', async () => {
+test('Tích hợp PostgreSQL: Vòng đời xác minh yếu tố nhạy cảm phía máy chủ và tự đặt lại khi sửa hồ sơ', async () => {
   const gisData = await loadGisLayers({ db: pgPool });
   assert.equal(gisData.ok, true);
   assert.equal(gisData.gisSource, 'DATABASE');
@@ -420,7 +421,7 @@ test('PG Integration: DB GIS layers & Server Sensitive Verification lifecycle (e
   await pgPool.query('DELETE FROM projects WHERE id = $1', [project.id]);
 });
 
-test('PG Integration: Crawler sync creates PENDING_REVIEW candidates, Admin approves & QCVN transitional upsert', async () => {
+test('Tích hợp PostgreSQL: Đồng bộ đề xuất quy tắc chờ duyệt, phê duyệt quản trị và nạp QCVN chuyển tiếp', async () => {
   await detectImpactedRules({
     lawId: 'nd_08_2022',
     lawTitle: 'Nghi dinh 08/2022',
@@ -431,6 +432,11 @@ test('PG Integration: Crawler sync creates PENDING_REVIEW candidates, Admin appr
   const impacts = await listLawRuleImpacts({ status: 'OPEN', db: pgPool });
   assert.ok(impacts.length >= 1);
 
+  await pgPool.query(
+    `INSERT INTO laws (id, type, year, so, ten, status)
+     VALUES ('vb_pg_test_2026', 'tt', 2026, '88/2026/TT-BTNMT', 'Thông tư cập nhật QCVN 40:2025 và Phụ lục III', 'con_hieu_luc')
+     ON CONFLICT (id) DO NOTHING`
+  );
   const createdCands = await extractRuleCandidatesFromLaw({
     id: 'vb_pg_test_2026',
     ten: 'Thông tư cập nhật QCVN 40:2025 và Phụ lục III',
@@ -494,11 +500,63 @@ test('PG Integration: Crawler sync creates PENDING_REVIEW candidates, Admin appr
   // Dọn dữ liệu kiểm thử trong cơ sở dữ liệu riêng.
   await pgPool.query(`DELETE FROM classification_thresholds WHERE industry_code = 'che_bien_go' AND min_value = 99999999`);
   await pgPool.query(`DELETE FROM rule_candidates WHERE law_id = 'vb_pg_test_2026'`);
+  await pgPool.query(`DELETE FROM laws WHERE id = 'vb_pg_test_2026'`);
   await pgPool.query(`DELETE FROM law_rule_impacts WHERE law_id = 'nd_08_2022'`);
   await pgPool.query(`DELETE FROM qcvns WHERE id = 'qcvn40_2011_b'`);
 });
 
-test('PG Integration: Full Legal Data Moderation Workflow (Laws, Threshold Proposals & Versions, QCVN Parameter Table)', async () => {
+test('Tích hợp PostgreSQL: Kiểm chứng ràng buộc toàn vẹn (CHECK, FOREIGN KEY) và chỉ mục hiệu năng B-Tree', async () => {
+  // 1. Chặn tọa độ vĩ độ vượt biên [-90, 90] ở tầng PostgreSQL
+  await assert.rejects(
+    pgPool.query(
+      `INSERT INTO du_an (ma_nguoi_dung, ten_du_an, du_lieu_bieu_mau, trang_thai_danh_sach_ho_so, vi_do, kinh_do)
+       VALUES ($1, 'Dự án sai tọa độ', '{}'::jsonb, '{}'::jsonb, 125.5, 106.7)`,
+      [testUserId]
+    ),
+    /chk_du_an_toa_do/
+  );
+
+  // 2. Chặn khoảng ngưỡng công suất ngược (max < min) ở tầng PostgreSQL
+  await assert.rejects(
+    pgPool.query(
+      `INSERT INTO nguong_phan_loai (ma_nganh, gia_tri_toi_thieu, gia_tri_toi_da, nhom_du_an, ho_so_phap_ly)
+       VALUES ('che_bien_go', 50000, 10000, 'Nhóm II', 'DTM')`
+    ),
+    /chk_nguong_phan_loai_khoang_gia_tri/
+  );
+
+  // 3. Chặn khoảng ngày hiệu lực ngược (hieu_luc_den < hieu_luc_tu) ở tầng PostgreSQL
+  await assert.rejects(
+    pgPool.query(
+      `INSERT INTO nguong_phan_loai (ma_nganh, gia_tri_toi_thieu, nhom_du_an, ho_so_phap_ly, hieu_luc_tu, hieu_luc_den)
+       VALUES ('che_bien_go', 1000, 'Nhóm III', 'GPMT', DATE '2026-06-01', DATE '2025-01-01')`
+    ),
+    /chk_nguong_phan_loai_hieu_luc/
+  );
+
+  // 4. Chặn khóa ngoại văn bản không tồn tại trên nguong_phan_loai.ma_luat
+  await assert.rejects(
+    pgPool.query(
+      `INSERT INTO nguong_phan_loai (ma_nganh, gia_tri_toi_thieu, nhom_du_an, ho_so_phap_ly, ma_luat)
+       VALUES ('che_bien_go', 1000, 'Nhóm III', 'GPMT', 'ma_luat_khong_ton_tai_xyz')`
+    ),
+    /fk_nguong_phan_loai_luat/
+  );
+
+  // 5. Xác nhận các chỉ mục B-Tree cốt lõi đã được tạo trong pg_indexes
+  const idxRes = await pgPool.query(
+    `SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND indexname = ANY($1::text[])`,
+    [[
+      'idx_du_an_nguoi_dung_tao_luc',
+      'idx_nguong_phan_loai_tra_cuu',
+      'idx_nghia_vu_du_an_han_nop',
+      'idx_nhat_ky_kiem_toan_tao_luc',
+    ]]
+  );
+  assert.equal(idxRes.rowCount, 4);
+});
+
+test('Tích hợp PostgreSQL: Quy trình kiểm duyệt toàn trình văn bản, đề xuất ngưỡng, phiên bản và bảng QCVN', async () => {
   // 1. Tạo văn bản mới ở trạng thái cho_duyet và kiểm tra danh sách chờ duyệt
   await pgPool.query(
     `INSERT INTO laws (id, type, year, so, ten, status, hieuluc, mo_ta, dieu_khoang, link)
@@ -599,8 +657,22 @@ test('PG Integration: Full Legal Data Moderation Workflow (Laws, Threshold Propo
   const overview = await getModerationOverview({ db: pgPool });
   assert.ok(overview.stats.approvedTotalCount >= 2);
 
+  // 6. Kiểm chứng chuẩn hóa điều khoản văn bản pháp luật (0 chuỗi thô, 0 nội dung rỗng)
+  const { ensureLawClausesEnriched } = require('../services/law-clauses-enrichment');
+  await pgPool.query(
+    `INSERT INTO laws (id, type, year, so, ten, status, hieuluc, mo_ta, dieu_khoang)
+     VALUES ('vbhn_49_2026', 'vbhn', 2026, '49/VBHN-BNNMT', 'Văn bản hợp nhất 49/VBHN-BNNMT', 'con_hieu_luc', 'Đang áp dụng', 'Hợp nhất NĐ 08/2022', $1::jsonb)
+     ON CONFLICT (id) DO UPDATE SET dieu_khoang = EXCLUDED.dieu_khoang`,
+    [JSON.stringify(['Phụ lục III — Nhóm I (Bộ NNMT)', 'Phụ lục II — Ngành nghề nguy cơ ô nhiễm cao'])]
+  );
+  await ensureLawClausesEnriched(pgPool);
+  const checkVb49 = await pgPool.query(`SELECT dieu_khoang FROM laws WHERE id = 'vbhn_49_2026'`);
+  const vb49Clauses = checkVb49.rows[0].dieu_khoang;
+  assert.ok(Array.isArray(vb49Clauses) && vb49Clauses.length >= 5);
+  assert.ok(vb49Clauses.every(c => c && typeof c === 'object' && String(c.noi_dung || '').trim().length > 40));
+
   // Dọn dữ liệu kiểm thử
   await pgPool.query(`DELETE FROM rule_candidates WHERE id = $1`, [proposal.id]);
   await pgPool.query(`DELETE FROM law_update_history WHERE law_id = 'tt_kiem_duyet_pg_2026'`);
-  await pgPool.query(`DELETE FROM laws WHERE id = 'tt_kiem_duyet_pg_2026'`);
+  await pgPool.query(`DELETE FROM laws WHERE id IN ('tt_kiem_duyet_pg_2026', 'vbhn_49_2026')`);
 });

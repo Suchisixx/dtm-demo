@@ -1,4 +1,4 @@
-// frontend/src/utils/logger.js
+// Tiện ích ghi nhật ký trình duyệt trong môi trường phát triển.
 // Lớp ghi nhật ký, chỉ ghi chi tiết trong chế độ phát triển
 
 const isDev = import.meta.env.DEV
