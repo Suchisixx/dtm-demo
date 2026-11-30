@@ -288,17 +288,36 @@ router.delete('/users/:id', async (req, res) => {
 
 // 3. Quản lý dự án toàn hệ thống
 
-// GET /api/admin/projects — xem dự án của mọi tài khoản
+// GET /api/admin/projects — xem dự án của mọi tài khoản kèm trạng thái xác minh yếu tố nhạy cảm
 router.get('/projects', async (req, res) => {
   try {
-    const result = await db.query(`
-      SELECT p.id, p.name, p.form_data, p.checklist_state, p.created_at, 
-             u.username as owner_username, u.full_name as owner_name
-      FROM projects p
-      JOIN users u ON p.user_id = u.id
-      ORDER BY p.created_at DESC
-    `);
-    return res.json(result.rows);
+    let rows;
+    try {
+      const result = await db.query(`
+        SELECT p.id, p.name, p.form_data, p.checklist_state, p.classification_result, p.created_at,
+               u.username AS owner_username, u.full_name AS owner_name,
+               psv.verification_status AS sensitive_verification_status,
+               psv.evidence_ref AS sensitive_evidence_ref,
+               psv.verification_note AS sensitive_verification_note,
+               psv.declared_flags AS sensitive_declared_flags,
+               psv.declared_details AS sensitive_declared_details
+        FROM projects p
+        JOIN users u ON p.user_id = u.id
+        LEFT JOIN project_sensitive_verifications psv ON psv.project_id = p.id
+        ORDER BY p.created_at DESC
+      `);
+      rows = result.rows;
+    } catch {
+      const fallback = await db.query(`
+        SELECT p.id, p.name, p.form_data, p.checklist_state, p.created_at,
+               u.username AS owner_username, u.full_name AS owner_name
+        FROM projects p
+        JOIN users u ON p.user_id = u.id
+        ORDER BY p.created_at DESC
+      `);
+      rows = fallback.rows;
+    }
+    return res.json(rows);
   } catch (error) {
     logger.error('Lỗi lấy toàn bộ dự án:', error);
     return res.status(500).json({ error: 'Không thể tải toàn bộ danh sách dự án!' });
@@ -328,7 +347,7 @@ router.delete('/projects/:id', async (req, res) => {
 
 // 4. Truy vết nhật ký hệ thống và lịch sử văn bản pháp lý
 
-// GET /api/admin/kiểm toán-logs — hợp nhất nhật ký thao tác và lịch sử cập nhật văn bản pháp lý
+// GET /api/admin/audit-logs — hợp nhất nhật ký kiểm toán hệ thống và lịch sử cập nhật văn bản pháp lý
 router.get('/audit-logs', async (req, res) => {
   try {
     const scope = String(req.query.scope || 'all').trim().toLowerCase();

@@ -187,8 +187,8 @@ const formatCapacityScale = (scale) => {
 const displayRationale = computed(() => {
   if (!result.value) return null
   if (result.value.classificationRationale) return result.value.classificationRationale
-  const indName = selectedIndustryObj.value?.name || nganh.value || 'Chưa xác định'
-  const unit = selectedIndustryObj.value?.unit || ''
+  const indName = currentIndustryMeta.value?.name || nganh.value || 'Chưa xác định'
+  const unit = currentIndustryMeta.value?.unit || ''
   const capNum = Number(capacity.value || 0)
   const capText = `${capNum.toLocaleString('vi-VN')}${unit ? ` ${unit}` : ''}`
   const procText = result.value.hi?.label || result.value.hs || 'Chưa xác định'
@@ -313,78 +313,6 @@ let candidateLayerGroup = null
 let impactCircleInstance = null
 let gisStaticLayers = EMBEDDED_GIS_LAYERS
 
-const provinces = {
-  'Miền Bắc': [
-    { value: 'Hà Nội', label: 'Hà Nội (Thành phố)' },
-    { value: 'Hải Phòng', label: 'Hải Phòng (Thành phố)' },
-    { value: 'Hà Giang', label: 'Hà Giang' },
-    { value: 'Cao Bằng', label: 'Cao Bằng' },
-    { value: 'Bắc Kạn', label: 'Bắc Kạn' },
-    { value: 'Tuyên Quang', label: 'Tuyên Quang' },
-    { value: 'Lào Cai', label: 'Lào Cai' },
-    { value: 'Điện Biên', label: 'Điện Biên' },
-    { value: 'Lai Châu', label: 'Lai Châu' },
-    { value: 'Sơn La', label: 'Sơn La' },
-    { value: 'Yên Bái', label: 'Yên Bái' },
-    { value: 'Hòa Bình', label: 'Hòa Bình' },
-    { value: 'Thái Nguyên', label: 'Thái Nguyên' },
-    { value: 'Lạng Sơn', label: 'Lạng Sơn' },
-    { value: 'Quảng Ninh', label: 'Quảng Ninh' },
-    { value: 'Bắc Giang', label: 'Bắc Giang' },
-    { value: 'Phú Thọ', label: 'Phú Thọ' },
-    { value: 'Vĩnh Phúc', label: 'Vĩnh Phúc' },
-    { value: 'Bắc Ninh', label: 'Bắc Ninh' },
-    { value: 'Hải Dương', label: 'Hải Dương' },
-    { value: 'Hưng Yên', label: 'Hưng Yên' },
-    { value: 'Thái Bình', label: 'Thái Bình' },
-    { value: 'Hà Nam', label: 'Hà Nam' },
-    { value: 'Nam Định', label: 'Nam Định' },
-    { value: 'Ninh Bình', label: 'Ninh Bình' }
-  ],
-  'Miền Trung': [
-    { value: 'Đà Nẵng', label: 'Đà Nẵng (Thành phố)' },
-    { value: 'Huế', label: 'Huế (Thành phố)' },
-    { value: 'Thanh Hóa', label: 'Thanh Hóa' },
-    { value: 'Nghệ An', label: 'Nghệ An' },
-    { value: 'Hà Tĩnh', label: 'Hà Tĩnh' },
-    { value: 'Quảng Bình', label: 'Quảng Bình' },
-    { value: 'Quảng Trị', label: 'Quảng Trị' },
-    { value: 'Quảng Nam', label: 'Quảng Nam' },
-    { value: 'Quảng Ngãi', label: 'Quảng Ngãi' },
-    { value: 'Bình Định', label: 'Bình Định' },
-    { value: 'Phú Yên', label: 'Phú Yên' },
-    { value: 'Khánh Hòa', label: 'Khánh Hòa' },
-    { value: 'Ninh Thuận', label: 'Ninh Thuận' },
-    { value: 'Bình Thuận', label: 'Bình Thuận' },
-    { value: 'Kon Tum', label: 'Kon Tum' },
-    { value: 'Gia Lai', label: 'Gia Lai' },
-    { value: 'Đăk Lăk', label: 'Đắk Lắk' },
-    { value: 'Đăk Nông', label: 'Đắk Nông' },
-    { value: 'Lâm Đồng', label: 'Lâm Đồng' }
-  ],
-  'Miền Nam': [
-    { value: 'TP. Hồ Chí Minh', label: 'TP. Hồ Chí Minh (Thành phố)' },
-    { value: 'Cần Thơ', label: 'Cần Thơ (Thành phố)' },
-    { value: 'Bình Phước', label: 'Bình Phước' },
-    { value: 'Tây Ninh', label: 'Tây Ninh' },
-    { value: 'Bình Dương', label: 'Bình Dương' },
-    { value: 'Đồng Nai', label: 'Đồng Nai' },
-    { value: 'Bà Rịa - Vũng Tàu', label: 'Bà Rịa - Vũng Tàu' },
-    { value: 'Long An', label: 'Long An' },
-    { value: 'Tiền Giang', label: 'Tiền Giang' },
-    { value: 'Bến Tre', label: 'Bến Tre' },
-    { value: 'Trà Vinh', label: 'Trà Vinh' },
-    { value: 'Vĩnh Long', label: 'Vĩnh Long' },
-    { value: 'Đồng Tháp', label: 'Đồng Tháp' },
-    { value: 'An Giang', label: 'An Giang' },
-    { value: 'Kiên Giang', label: 'Kiên Giang' },
-    { value: 'Sóc Trăng', label: 'Sóc Trăng' },
-    { value: 'Bạc Liêu', label: 'Bạc Liêu' },
-    { value: 'Cà Mau', label: 'Cà Mau' },
-    { value: 'Hậu Giang', label: 'Hậu Giang' }
-  ]
-}
-
 const estimatedImpactRadius = computed(() => {
   if (result.value?.impactRadiusMeters) return result.value.impactRadiusMeters
   let base = 500
@@ -418,7 +346,7 @@ const fetchProjects = async (page = 1) => {
     currentPage.value = page
   } catch (err) {
     projectsLoadError.value = err instanceof TypeError
-      ? 'Không kết nối được máy chủ API. Hãy kiểm tra backend đang chạy tại cổng 3000.'
+      ? 'Không kết nối được máy chủ API. Hãy kiểm tra backend đang chạy tại cổng 5000.'
       : `Không tải được hồ sơ đã lưu: ${err.message || 'Lỗi máy chủ'}`
     logger.error('Lỗi khi fetch projects:', err)
   } finally {
@@ -758,7 +686,7 @@ const loadLanduseZonesInView = async () => {
     }
   }
 
-  // Nếu zoom >= 11, truy vấn thêm đa giác phân vùng thực tế từ Overpass API (KCN, Khu dân cư, Khu thương mại, Rừng, Nông nghiệp)
+  // Nếu zoom >= 12, truy vấn thêm đa giác phân vùng thực tế từ Overpass API (KCN, Khu dân cư, Khu thương mại, Rừng, Nông nghiệp)
   if (zoom < 12) {
     landuseZonesCount.value = count
     return
@@ -1073,6 +1001,7 @@ const {
   metadataRuleSource,
   metadataFallbackReason,
   capacityLabel,
+  currentIndustryMeta,
   availableProcessStages,
   groupedIndustryOptions,
   industrySelectOptions,
@@ -1442,9 +1371,9 @@ const handleDeleteProject = async (id) => {
     if (res.ok) {
       if (projectId.value === id) {
         createNewProject()
+        projectReminders.value = []
       }
       fetchProjects(currentPage.value)
-      fetchProjectReminders(data.project.id)
     }
   } catch (err) {
     logger.error('Lỗi khi xóa dự án:', err)
@@ -2139,7 +2068,7 @@ onUnmounted(() => {
             />
           </div>
 
-          <!-- Hàng 2: Tìm kiếm Địa chỉ / KCN / Khu đất được lọc theo Phường/Tỉnh -->
+          <!-- Hàng 3: Tìm kiếm Địa chỉ / KCN / Khu đất được lọc theo Phường/Tỉnh -->
           <div style="position:relative;margin-bottom:12px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
               <label class="form-label" style="margin-bottom:0;font-size:12px">Tìm nhanh địa điểm / KCN / phân khu</label>
@@ -2279,7 +2208,7 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <!-- Hàng 3: Khung Bản đồ chuyên nghiệp & Thanh công cụ phẳng -->
+          <!-- Hàng 4: Khung Bản đồ chuyên nghiệp & Thanh công cụ phẳng -->
           <div class="mini-map-wrapper">
             <!-- Thanh công cụ phẳng phía trên bản đồ -->
             <div class="mini-map-toolbar">
@@ -2373,7 +2302,7 @@ onUnmounted(() => {
             </button>
           </div>
 
-          <!-- Hàng 4: Địa chỉ ghi nhận trong hồ sơ (100% width, không bị chèn ép) -->
+          <!-- Hàng 5: Địa chỉ ghi nhận trong hồ sơ (100% width, không bị chèn ép) -->
           <div class="form-group" style="margin-top:12px;margin-bottom:12px">
             <label class="form-label" style="font-size:12px">
               <i class="ti ti-map-pin" style="color:var(--accent)"></i>
@@ -2386,7 +2315,7 @@ onUnmounted(() => {
             />
           </div>
 
-          <!-- Hàng 5: Tọa độ trắc địa (2 cột cân đối) -->
+          <!-- Hàng 6: Tọa độ trắc địa (2 cột cân đối) -->
           <div class="form-grid-2" style="gap:12px;margin-bottom:12px">
             <div>
               <label class="form-label" style="font-size:12px;color:var(--text2)">Vĩ độ</label>
@@ -2398,7 +2327,7 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <!-- Hàng 6: hộp phân tích không gian tự động -->
+          <!-- Hàng 7: Hộp phân tích không gian tự động -->
           <div v-if="spatialData" class="spatial-intel-box">
             <div class="spatial-intel-header">
               <div class="spatial-intel-title">
@@ -2584,7 +2513,7 @@ onUnmounted(() => {
           </div>
           <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px">Chưa có dữ liệu phân loại</div>
           <div style="font-size:13px;color:var(--text3);max-width:340px;margin:0 auto">
-            Điền thông số dự án và chọn vị trí trên bản đồ ở cột bên trái, sau đó nhấn <strong>Phân loại &amp; Xác định hồ sơ</strong>.
+            Điền thông số dự án và chọn vị trí trên bản đồ ở cột bên trái, sau đó nhấn <strong>Phân loại &amp; Lưu dự án</strong>.
           </div>
         </div>
 

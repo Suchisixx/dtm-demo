@@ -1,6 +1,5 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
-// Đồng bộ sự kiện trình thu thập văn bản, phát hiện quy tắc bị tác động (law_rule_impacts)
-// và tạo đề xuất quy tắc ở trạng thái PENDING_REVIEW, không tự công bố.
+// Dịch vụ đồng bộ sự kiện từ trình thu thập văn bản: ghi nhận cảnh báo quy tắc bị tác động (law_rule_impacts: 'dang_mo')
+// và trích xuất đề xuất quy tắc vào hàng đợi chờ kiểm duyệt (rule_candidates: 'cho_duyet'), không tự công bố.
 
 const defaultDb = require('../config/db');
 
@@ -130,7 +129,7 @@ async function detectImpactedRules(lawEvent = {}, { db = defaultDb } = {}) {
 
 /**
  * Tạo đề xuất quy tắc có kiểm soát từ văn bản mới/cập nhật.
- * Luôn tạo ở trạng thái PENDING_REVIEW, tuyệt đối không ghi thẳng vào quy tắc thực thi đã công bố.
+ * Luôn tạo ở trạng thái chờ kiểm duyệt ('cho_duyet' / PENDING_REVIEW), tuyệt đối không ghi thẳng vào quy tắc thực thi đã công bố.
  */
 async function extractRuleCandidatesFromLaw(docData = {}, { db = defaultDb } = {}) {
   const lawId = docData.id || docData.lawId;

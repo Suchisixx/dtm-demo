@@ -211,7 +211,7 @@ test('Đánh giá lại có thẩm quyền tại máy chủ trên các tuyến A
     assert.equal(savedClass.isOfficialConclusion, false);
     assert.equal(savedClass.conclusionStatus, 'NEEDS_LEGAL_VERIFICATION');
 
-    // 2. GET /api/qcvns giữ thông tin đặc tả và trả lỗi 503 cùng FALLBACK_UNVERIFIED khi DB lỗi.
+    // 2. GET /api/qcvns giữ nguyên siêu dữ liệu và trả lỗi 503 cùng FALLBACK_UNVERIFIED khi DB lỗi.
     const getQcvnsHandler = getRouteHandler(qcvnsRouter, 'get', '/');
     const qGetOk = createExpressMockRes();
     await getQcvnsHandler({}, qGetOk);
@@ -879,7 +879,10 @@ test('Kiểm soát nguồn dữ liệu trực tuyến từ CSDL, bí danh ngành
     adminVue.includes('ModerationWorkspace') && modWorkspaceVue.includes('Kiểm duyệt dữ liệu pháp lý'),
     'AdminTab phai nhung ModerationWorkspace cho khu vuc kiem duyet quy tac phan loai'
   );
-  assert.ok(adminVue.includes('SHOW_ADVANCED_RULE_TOOLS'), 'AdminTab phai ho tro an/hien cong cu mo rong');
+  assert.ok(
+    adminVue.includes('<details') && adminVue.includes('Công cụ chuyên sâu'),
+    'AdminTab phai ho tro thu gon/mo rong cong cu chuyen sau bang the <details>'
+  );
 });
 
 test('Bảng ánh xạ 19 bảng vật lý tiếng Việt trong PostgreSQL đầy đủ và tương thích định danh API', () => {

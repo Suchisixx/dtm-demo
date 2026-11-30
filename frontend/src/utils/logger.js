@@ -1,5 +1,4 @@
-// Tiện ích ghi nhật ký trình duyệt trong môi trường phát triển.
-// Lớp ghi nhật ký, chỉ ghi chi tiết trong chế độ phát triển
+// Tiện ích ghi nhật ký trình duyệt (chỉ hiển thị chi tiết trong môi trường phát triển).
 
 const isDev = import.meta.env.DEV
 

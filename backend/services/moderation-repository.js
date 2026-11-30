@@ -1,4 +1,3 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
 // Kho dữ liệu kiểm duyệt dữ liệu pháp lý (Văn bản pháp luật, Quy tắc phân loại, Danh mục QCVN).
 // Sử dụng mã trạng thái tiếng Việt thống nhất:
 //   cho_duyet             : Chờ kiểm duyệt
@@ -758,9 +757,9 @@ async function createModerationProposal(
  * 3.2. Kiểm duyệt trực tiếp một quy tắc phân loại (`nguong_phan_loai` / `classification_thresholds`)
  * Hỗ trợ:
  *   - Phê duyệt (`da_xac_minh`): Bắt buộc căn cứ pháp lý (`legalRef`) & ngày bắt đầu hiệu lực (`effectiveFrom`), lưu bản chụp trạng thái vào `phien_ban_quy_tac`.
- *   - Từ chối (`tu_choi`): Bắt buộc lý do (`reviewNote`), chuyển `publication_status = 'ban_nhap'` để loại khỏi thực thi.
+ *   - Từ chối (`tu_choi`): Bắt buộc lý do (`reviewNote`), chuyển `publication_status = 'tu_choi'` để loại khỏi tập quy tắc thực thi.
  *   - Yêu cầu bổ sung thông tin (`can_bo_sung`): Bắt buộc lý do (`reviewNote`).
- *   - Đánh dấu cần xác minh (`can_xac_minh_phap_ly`).
+ *   - Đánh dấu cần xác minh (`can_xac_minh_phap_ly`) hoặc đưa về chờ duyệt (`cho_duyet`).
  */
 async function reviewThresholdRuleRecord(
   db,
@@ -1094,7 +1093,7 @@ async function reviewQcvnCatalogRecord(
 }
 
 /**
- * 5.1. Tổng quan kiểm duyệt dữ liệu pháp lý (6 chỉ số KPI & danh sách cần xử lý gần đây)
+ * 5.1. Tổng quan kiểm duyệt dữ liệu pháp lý (3 nhóm chỉ số KPI Chờ xử lý / Đã phê duyệt / Đã từ chối & hàng đợi công việc cần xử lý)
  */
 async function getModerationOverview({ db = defaultDb } = {}) {
   await ensureModerationSchema(db);

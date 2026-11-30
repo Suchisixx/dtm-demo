@@ -1,4 +1,3 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
 // Kiểm thử toàn diện 12 kịch bản bắt buộc cho chức năng Kiểm duyệt dữ liệu pháp lý
 // (Văn bản pháp luật, Quy tắc phân loại, Danh mục QCVN, Phân quyền Admin/Staff, Lịch sử phiên bản & Nhật ký kiểm toán).
 

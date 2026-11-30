@@ -1,3 +1,5 @@
+// Tuyến API tra cứu kho văn bản pháp luật công khai, tổng hợp chuẩn pháp lý hiện hành và quản trị văn bản (CRUD).
+
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const router = express.Router();
@@ -109,7 +111,7 @@ router.get('/active-basis', async (req, res) => {
   }
 });
 
-// GET /api/laws — mặc định chỉ trả các văn bản đã phê duyệt (da_xac_minh); Admin có thể truyền ?includeUnverified=1
+// GET /api/laws — mặc định chỉ trả các văn bản đã xác minh hợp lệ (ẩn bản chờ duyệt/từ chối/cần bổ sung/bản nháp); Admin có thể truyền ?includeUnverified=1
 router.get('/', async (req, res) => {
   try {
     const wantUnverified = req.query.includeUnverified === '1' || req.query.includeUnverified === 'true';

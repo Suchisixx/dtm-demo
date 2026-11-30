@@ -1,10 +1,9 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
 // Kịch bản thực nghiệm toàn diện Chương 3:
 // 1. Khảo sát môi trường phần cứng, phần mềm & thống kê 19 bảng vật lý PostgreSQL
 // 2. Thực nghiệm Chức năng (10 kịch bản Phân loại hồ sơ, 6 kịch bản QCVN, 4 kịch bản GIS & Nhắc hạn)
 // 3. Thực nghiệm Phi chức năng / Hiệu năng (Đo độ trễ Min, Avg, P95, Max qua 20 lần gọi mỗi API)
-// 4. Thực nghiệm Bảo mật & Phân quyền (JWT, RBAC, Client Spoofing, kiểm toán Trace)
-// 5. Thực nghiệm Biên dữ liệu & Cổng an toàn pháp lý (Boundary & chặn an toàn khi thiếu dữ liệu)
+// 4. Thực nghiệm Bảo mật & Phân quyền (JWT, RBAC, chống giả mạo từ client, truy vết nhật ký kiểm toán)
+// 5. Thực nghiệm Giá trị biên & Cổng chặn an toàn pháp lý (Fail-Closed khi thiếu dữ liệu)
 // 6. Xuất dữ liệu JSON tại docs/testing-evidence/chapter3-empirical-results.json
 
 const os = require('os');
@@ -629,7 +628,7 @@ async function runEvaluation() {
     await new Promise(resolve => server.close(resolve));
   }
 
-  // 6. Thực nghiệm 6 kịch bản Biên & Cổng an toàn pháp lý (Boundary & chặn an toàn khi thiếu dữ liệu)
+  // 6. Thực nghiệm 6 kịch bản Giá trị biên & Cổng chặn an toàn pháp lý (Fail-Closed)
   const boundaryCases = [
     {
       id: 'TC-BD-01',

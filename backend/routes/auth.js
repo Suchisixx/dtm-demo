@@ -1,3 +1,5 @@
+// Tuyến API xác thực người dùng: đăng nhập, đăng xuất và kiểm tra phiên làm việc qua HttpOnly Cookie.
+
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
@@ -42,7 +44,7 @@ router.post('/login', async (req, res) => {
     
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRY });
 
-    // Gửi Token qua cookie HttpOnly để bảo mật tuyệt đối chống XSS
+    // Gửi JWT qua cookie HttpOnly (hiệu lực 24 giờ) để ngăn truy cập token từ JavaScript phía trình duyệt
     res.cookie(COOKIE_NAME, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',

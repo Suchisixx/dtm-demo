@@ -751,7 +751,7 @@ const printDashboard = () => {
         </div>
       </div>
 
-      <!-- Hàng 4: tình trạng hồ sơ và danh sách dự án gần đây -->
+      <!-- Hàng 5: danh sách toàn bộ dự án và theo dõi trạng thái hồ sơ -->
       <div class="card" style="margin-top:16px;padding:0;overflow:hidden">
         <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
           <div>

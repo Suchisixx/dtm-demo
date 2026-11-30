@@ -54,7 +54,7 @@ async function startServer() {
     logger.error('Lỗi khởi tạo cấu trúc cơ sở dữ liệu khi khởi động:', err.message);
   }
 
-  // Khởi chạy bộ lập lịch kiểm tra văn bản định kỳ và quét nhắc hạn hàng ngày
+  // Khởi chạy bộ lập lịch quét nhắc hạn nghĩa vụ tuân thủ hàng ngày lúc 07:00 sáng
   scheduler.init();
 
   app.listen(PORT, () => {

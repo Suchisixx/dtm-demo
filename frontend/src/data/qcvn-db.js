@@ -1,5 +1,4 @@
-// Dữ liệu danh mục 35 bảng giới hạn quy chuẩn QCVN dùng làm dữ liệu nền ban đầu.
-// Dữ liệu nền/kiểm thử cho Quy chuẩn Kỹ thuật Quốc gia về Môi trường (QCVN).
+// Dữ liệu danh mục 35 bảng giới hạn Quy chuẩn Kỹ thuật Quốc gia về Môi trường (QCVN) dùng làm dữ liệu nền ban đầu và kiểm thử.
 // Thuật toán đối chiếu nằm tại frontend/src/utils/qcvn-evaluator.js, dùng chung cho giao diện và máy chủ.
 // Lưu ý kiểm toán pháp lý: Các giá trị giới hạn chưa đối chiếu trực tiếp từ bản PDF đóng dấu chính thức
 // được gắn cờ verificationStatus: 'NEEDS_LEGAL_VERIFICATION'.
@@ -163,7 +162,7 @@ const QCVN14_TRANSITION_RULES = [
 ];
 
 export const QCVN_DATA = {
-  // ── 1. QCVN 08:2023/BTNMT — CHẤT LƯỢNG NƯỚC MẶT (Q01) ──
+  // ── 1. QCVN 08:2023/BTNMT — CHẤT LƯỢNG NƯỚC MẶT ──
   qcvn08_a: {
     ten: 'QCVN 08:2023/BTNMT — Mức A',
     ap_dung: 'Nước mặt chất lượng tốt; sử dụng cho mục đích cấp nước sinh hoạt (sau khử trùng/xử lý thông thường) và bảo tồn động thực vật thủy sinh',
@@ -323,7 +322,7 @@ export const QCVN_DATA = {
     ],
   },
 
-  // ── 2. QCVN 40:2025/BTNMT — NƯỚC THẢI CÔNG NGHIỆP (Q03) ──
+  // ── 2. QCVN 40:2025/BTNMT — NƯỚC THẢI CÔNG NGHIỆP ──
   qcvn40_a_f1: {
     ten: 'QCVN 40:2025/BTNMT — Cột A (F1: F ≤ 50 m³/ngày)',
     ap_dung: 'Nước thải công nghiệp xả vào nguồn nước dùng cho mục đích cấp nước sinh hoạt (Cột A), lưu lượng F ≤ 50 m³/ngày',
@@ -433,7 +432,7 @@ export const QCVN_DATA = {
     tham_so: buildQcvn40Params('C', 'F3'),
   },
 
-  // ── 3. QCVN 14:2025/BTNMT — NƯỚC THẢI SINH HOẠT & ĐÔ THỊ (Q04) ──
+  // ── 3. QCVN 14:2025/BTNMT — NƯỚC THẢI SINH HOẠT & ĐÔ THỊ ──
   qcvn14_a: {
     ten: 'QCVN 14:2025/BTNMT — Bảng 2 (Dự án/Cơ sở) — Cột A',
     ap_dung: 'Nước thải sinh hoạt của dự án đầu tư, cơ sở xả vào nguồn nước dùng cho mục đích cấp nước sinh hoạt (Cột A)',
@@ -501,7 +500,7 @@ export const QCVN_DATA = {
     tham_so: buildQcvn14Params('C', true),
   },
 
-  // ── 4. QCVN 19:2024/BTNMT — KHÍ THẢI CÔNG NGHIỆP (Q07) ──
+  // ── 4. QCVN 19:2024/BTNMT — KHÍ THẢI CÔNG NGHIỆP ──
   qcvn19_2024_a: {
     ten: 'QCVN 19:2024/BTNMT — Khí thải công nghiệp — Cột A',
     ap_dung: 'Khí thải công nghiệp xả vào vùng bảo vệ nghiêm ngặt / khu vực nhạy cảm',
@@ -577,7 +576,7 @@ export const QCVN_DATA = {
     ],
   },
 
-  // ── 5. QCVN 09:2023/BTNMT — NƯỚC DƯỚI ĐẤT (Q02) ──
+  // ── 5. QCVN 09:2023/BTNMT — NƯỚC DƯỚI ĐẤT ──
   qcvn09: {
     ten: 'QCVN 09:2023/BTNMT — Chất lượng nước dưới đất',
     ap_dung: 'Đánh giá và giám sát chất lượng nước dưới đất (thay thế QCVN 09-MT:2015/BTNMT từ 12/09/2023)',
@@ -628,8 +627,8 @@ export const QCVN_DATA = {
     ],
   },
 
-  // ── 6. QCVN 05:2023/BTNMT — CHẤT LƯỢNG KHÔNG KHÍ XUNG QUANH (Q05, Q11) ──
-  // Đã sửa PM10 24 giờ từ 150 thành 100 µg/Nm³ và tách CO 8 giờ sang chu kỳ averagingPeriod: '8h'
+  // ── 6. QCVN 05:2023/BTNMT — CHẤT LƯỢNG KHÔNG KHÍ XUNG QUANH ──
+  // Áp dụng giới hạn PM10 trung bình 24 giờ là 100 µg/Nm³ và tách riêng CO trung bình 8 giờ theo chu kỳ averagingPeriod: '8h'
   qcvn05_24h: {
     ten: 'QCVN 05:2023/BTNMT — Trung bình 24 giờ',
     ap_dung: 'Chất lượng không khí xung quanh — giá trị giới hạn trung bình 24 giờ (Bảng 1 QCVN 05:2023/BTNMT)',
@@ -692,7 +691,7 @@ export const QCVN_DATA = {
     ],
   },
 
-  // ── 7. QCVN 03:2023/BTNMT — CHẤT LƯỢNG ĐẤT (Q06) ──
+  // ── 7. QCVN 03:2023/BTNMT — CHẤT LƯỢNG ĐẤT ──
   qcvn03_type1: {
     ten: 'QCVN 03:2023/BTNMT — Đất Nhóm 1',
     ap_dung: 'Đất nông nghiệp, đất rừng, đất khu bảo tồn thiên nhiên, đất di sản',

@@ -85,6 +85,12 @@ const getStatusLabel = (status) => {
   }[status] || status
 }
 
+const getProvisionTitle = (clause) => {
+  if (!clause) return ''
+  if (typeof clause === 'string') return clause.slice(0, 72)
+  return clause.tieu_de || clause.title || String(clause.noi_dung || '').slice(0, 72)
+}
+
 // 4. Thuộc tính tính toán tự động (Lọc danh sách và phân trang)
 const filteredLaws = computed(() => {
   const term = normalizeString(searchQuery.value.trim())

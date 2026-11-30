@@ -1,4 +1,3 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
 // Ánh xạ tập trung các mã lỗi kỹ thuật nội bộ sang thông báo tiếng Việt thân thiện cho người dùng cuối.
 // Log lỗi gốc vẫn được ghi đầy đủ qua logger.error ở backend để phục vụ gỡ lỗi kỹ thuật.
 

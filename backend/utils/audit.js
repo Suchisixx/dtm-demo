@@ -1,3 +1,5 @@
+// Tiện ích ghi nhật ký kiểm toán hệ thống (audit_logs) và lịch sử cập nhật văn bản pháp lý (law_update_history).
+
 const db = require('../config/db');
 const logger = require('./logger');
 

@@ -1,3 +1,5 @@
+// Lớp trung gian xác thực JWT từ HttpOnly Cookie và kiểm tra phân quyền Quản trị viên (RBAC).
+
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 const { JWT_SECRET, COOKIE_NAME, ROLES } = require('../utils/constants');
@@ -11,7 +13,7 @@ function requireAuth(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    req.user = decoded; // { id, username, fullName }
+    req.user = decoded; // { id, username, fullName, role }
     next();
   } catch (error) {
     res.clearCookie(COOKIE_NAME);

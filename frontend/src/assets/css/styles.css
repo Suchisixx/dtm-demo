@@ -560,7 +560,7 @@ body {
   flex-wrap: wrap;
 }
 
-/* ── Ngăn trượt (chi tiết văn bản, dự án đã lưu, mẫu đã lưu) ── */
+/* ── Ngăn trượt (dự án đã lưu, mẫu quan trắc đã lưu) ── */
 .drawer-overlay {
   position: fixed;
   inset: 0;
@@ -2263,7 +2263,7 @@ input:disabled {
 }
 
 /* ============================================================================
-   REDESIGN: TRUNG TÂM KIỂM DUYỆT DỮ LIỆU PHÁP LÝ (.mod-*)
+   TRUNG TÂM KIỂM DUYỆT DỮ LIỆU PHÁP LÝ (.mod-*)
    Phong cách quản trị doanh nghiệp tối giản, xanh lá thương hiệu ETC LegalHub
    ============================================================================ */
 .mod-shell {
@@ -2699,7 +2699,7 @@ input:disabled {
 }
 
 /* ============================================================================
-   DRAWER CHI TIẾT KIỂM DUYỆT 2 CỘT (MỤC 8, 9, 10)
+   KHUNG CHI TIẾT KIỂM DUYỆT 2 CỘT
    ============================================================================ */
 .mod-drawer-overlay {
   position: fixed;

@@ -1,5 +1,4 @@
 // Từ điển chuyển đổi toàn bộ mã trạng thái, thẩm quyền, loại hồ sơ và lỗi kỹ thuật sang tiếng Việt.
-// Ánh xạ toàn bộ mã trạng thái kỹ thuật / pháp lý nội bộ sang tiếng Việt dễ hiểu cho người dùng cuối.
 
 export const RULE_SOURCE_LABELS = {
   DATABASE: 'Dữ liệu quy chuẩn hệ thống',

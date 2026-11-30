@@ -47,7 +47,7 @@ const backendOutdatedWarning = ref(false)
 const feedbackSuccess = ref('')
 const feedbackError = ref('')
 
-// Bộ lọc 1 hàng gọn + Bộ lọc nâng cao (Mục 6)
+// Bộ lọc nhanh 1 hàng và khung bộ lọc nâng cao
 const keyword = ref('')
 const statusFilter = ref('tat_ca')
 const sourceFilter = ref('tat_ca')
@@ -63,7 +63,7 @@ const advReviewer = ref('')
 const sortKey = ref('thoi_gian')
 const sortDir = ref('desc')
 
-// Drawer chi tiết kiểm duyệt 2 cột
+// Hộp thoại (Modal) chi tiết kiểm duyệt 2 cột
 const drawerOpen = ref(false)
 const drawerRecordType = ref('') // 'law' | 'threshold' | 'qcvn' | 'candidate'
 const drawerDetail = ref(null)
@@ -172,7 +172,7 @@ const fetchAllModerationData = async () => {
   }
 }
 
-// Click 3 thẻ KPI để lọc nhanh (Mục 3.2)
+// Nhấn 3 thẻ thống kê tổng quan để lọc nhanh danh sách
 const selectKpiCard = (cardType) => {
   resetFilters(false)
   if (cardType === 'pending') {
@@ -588,7 +588,7 @@ const {
   resetOn: [activeMode, activeQueueGroup, historySubView, keyword, statusFilter, sourceFilter, advDateFrom, advDateTo, advIssuedDate, advEffectiveDate, advProposer, advReviewer],
 })
 
-// Mở Drawer chi tiết 2 cột
+// Mở hộp thoại chi tiết kiểm duyệt 2 cột
 const openReviewDrawer = async (subType, id) => {
   drawerOpen.value = true
   drawerLoading.value = true
@@ -635,7 +635,7 @@ const handleDrawerProcessed = async ({ message }) => {
   await fetchAllModerationData()
 }
 
-// Mở modal tạo đề xuất sửa đổi quy tắc từ Drawer
+// Mở hộp thoại tạo đề xuất sửa đổi quy tắc từ màn hình chi tiết
 const openProposalFromRule = (rule) => {
   proposalForm.value = {
     targetId: rule.id,
@@ -716,7 +716,7 @@ defineExpose({ refresh: fetchAllModerationData })
 
 <template>
   <div class="mod-shell" id="admin-rules">
-    <!-- Mục 3.1: Phần tiêu đề gọn gàng -->
+    <!-- Tiêu đề trang Kiểm duyệt dữ liệu pháp lý -->
     <div class="mod-header">
       <div>
         <h3 class="mod-title">Kiểm duyệt dữ liệu pháp lý</h3>
@@ -746,7 +746,7 @@ defineExpose({ refresh: fetchAllModerationData })
       <button type="button" class="btn-secondary btn-sm" @click="fetchAllModerationData">Thử lại</button>
     </div>
 
-    <!-- Mục 3.2: Chỉ giữ 3 thẻ thống kê chính (nhấn được để lọc danh sách tương ứng) -->
+    <!-- Ba thẻ thống kê tổng quan (nhấn để lọc nhanh danh sách tương ứng) -->
     <div class="mod-stats-grid">
       <button
         type="button"
@@ -813,7 +813,7 @@ defineExpose({ refresh: fetchAllModerationData })
       <span><i class="ti ti-info-circle"></i> Máy chủ nền đang chạy phiên bản cũ. Giao diện đã tự tổng hợp dữ liệu chờ xử lý để bạn xem ngay; vui lòng khởi động lại máy chủ (<code>npm start</code>) để đồng bộ đầy đủ lịch sử phiên bản và lưu danh mục kiểm tra.</span>
     </div>
 
-    <!-- Mục 4 & 5: Tách rõ 2 Tab — Cần xử lý (Hàng đợi) & Lịch sử kiểm duyệt -->
+    <!-- Chuyển đổi giữa 2 thẻ: Cần xử lý (Hàng đợi) và Lịch sử kiểm duyệt -->
     <div class="mod-workspace-card">
       <div class="mod-mode-bar">
         <div class="mod-mode-tabs">
@@ -858,7 +858,7 @@ defineExpose({ refresh: fetchAllModerationData })
         </div>
       </div>
 
-      <!-- Mục 4: Hàng chọn nhóm hàng đợi (Tất cả / Văn bản / Quy tắc / QCVN) -->
+      <!-- Thanh chọn nhóm hàng đợi (Tất cả / Văn bản / Quy tắc / QCVN) -->
       <div v-if="activeMode === 'can_xu_ly'" class="mod-group-bar">
         <button type="button" class="mod-group-pill" :class="{ active: activeQueueGroup === 'tat_ca' }" @click="activeQueueGroup = 'tat_ca'">
           <span>Tất cả cần xử lý</span>
@@ -878,7 +878,7 @@ defineExpose({ refresh: fetchAllModerationData })
         </button>
       </div>
 
-      <!-- Mục 6: Thanh bộ lọc 1 hàng gọn + Popover bộ lọc nâng cao -->
+      <!-- Thanh bộ lọc 1 hàng gọn và khung bộ lọc nâng cao -->
       <div v-if="!(activeMode === 'lich_su' && historySubView === 'phien_ban')" class="mod-filter-wrap">
         <div class="mod-filter-row">
           <div class="mod-search-box">
@@ -926,7 +926,7 @@ defineExpose({ refresh: fetchAllModerationData })
           </button>
         </div>
 
-        <!-- Popover Bộ lọc nâng cao -->
+        <!-- Khung bộ lọc nâng cao -->
         <div v-if="showAdvancedFilters" class="mod-adv-popover">
           <div class="mod-adv-field">
             <label>Từ ngày</label>
@@ -956,7 +956,7 @@ defineExpose({ refresh: fetchAllModerationData })
       </div>
 
       <!-- ================================================================== -->
-      <!-- KHU VỰC BẢNG DỮ LIỆU (MỤC 7: TỐI ƯU 7 CỘT THEO TỪNG LOẠI DỮ LIỆU) -->
+      <!-- KHU VỰC BẢNG DỮ LIỆU (7 CỘT THEO TỪNG LOẠI DỮ LIỆU)                -->
       <!-- ================================================================== -->
       <div v-if="loading && activeDataset.length === 0" class="mod-empty-state">
         <i class="ti ti-loader"></i>
@@ -1007,7 +1007,7 @@ defineExpose({ refresh: fetchAllModerationData })
           </tbody>
         </table>
 
-        <!-- BẢNG 7.1: VĂN BẢN PHÁP LUẬT (7 cột) -->
+        <!-- BẢNG VĂN BẢN PHÁP LUẬT (7 cột) -->
         <table v-else-if="activeMode === 'can_xu_ly' && activeQueueGroup === 'van_ban'" class="mod-table">
           <thead>
             <tr>
@@ -1044,7 +1044,7 @@ defineExpose({ refresh: fetchAllModerationData })
           </tbody>
         </table>
 
-        <!-- BẢNG 7.2: QUY TẮC PHÂN LOẠI (7 cột) -->
+        <!-- BẢNG QUY TẮC PHÂN LOẠI (7 cột) -->
         <table v-else-if="activeMode === 'can_xu_ly' && activeQueueGroup === 'quy_tac'" class="mod-table">
           <thead>
             <tr>
@@ -1083,7 +1083,7 @@ defineExpose({ refresh: fetchAllModerationData })
           </tbody>
         </table>
 
-        <!-- BẢNG 7.3: QCVN (7 cột) -->
+        <!-- BẢNG QUY CHUẨN QCVN (7 cột) -->
         <table v-else-if="activeMode === 'can_xu_ly' && activeQueueGroup === 'qcvn'" class="mod-table">
           <thead>
             <tr>
@@ -1126,7 +1126,7 @@ defineExpose({ refresh: fetchAllModerationData })
           </tbody>
         </table>
 
-        <!-- TAB 2: LỊCH SỬ KIỂM DUYỆT — BẢN GHI ĐÃ XỬ LÝ (Nút Xem chi tiết, không hiện Xem & Duyệt) -->
+        <!-- THẺ LỊCH SỬ KIỂM DUYỆT — BẢN GHI ĐÃ XỬ LÝ (Chỉ xem chi tiết, không hiện nút Xem xét/Phê duyệt) -->
         <table v-else-if="activeMode === 'lich_su' && historySubView === 'ban_ghi'" class="mod-table">
           <thead>
             <tr>
@@ -1213,7 +1213,7 @@ defineExpose({ refresh: fetchAllModerationData })
       </div>
     </div>
 
-    <!-- Drawer chi tiết kiểm duyệt 2 cột -->
+    <!-- Hộp thoại chi tiết kiểm duyệt 2 cột -->
     <ModerationDetailDrawer
       :open="drawerOpen"
       :record-type="drawerRecordType"

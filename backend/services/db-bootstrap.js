@@ -1,6 +1,5 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
-// Đồng bộ lược đồ cộng thêm & bổ sung dữ liệu danh mục còn thiếu khi khởi động server.
-// An toàn tuyệt đối: không TRUNCATE, không ghi đè các bản ghi đã VERIFIED / PUBLISHED.
+// Dịch vụ khởi tạo và đồng bộ an toàn lược đồ cơ sở dữ liệu, danh mục quy tắc nền, điều khoản pháp lý và ràng buộc toàn vẹn khi khởi động máy chủ.
+// Bảo toàn dữ liệu: không TRUNCATE, không ghi đè các bản ghi đã được Quản trị viên xác minh (da_xac_minh / VERIFIED).
 
 const defaultDb = require('../config/db');
 const logger = require('../utils/logger');
@@ -655,9 +654,8 @@ async function loadQcvnSeedModule() {
 }
 
 /**
- * Kiểm tra và nâng cấp lược đồ an toàn khi khởi động máy chủ.
- * Tự động bổ sung cột mới (như display_name, verification_status, ...) và điền thông tin đặc tả nền còn thiếu
- * cho các bản ghi chưa duyệt mà không bao giờ ghi đè bản ghi đã VERIFIED/PUBLISHED.
+ * Kiểm tra, đồng bộ lược đồ tiếng Việt, ràng buộc toàn vẹn và nạp danh mục nền an toàn khi khởi động máy chủ.
+ * Tự động bổ sung cột/bảng mới, chuẩn hóa mã trạng thái tiếng Việt, làm giàu điều khoản văn bản và không ghi đè các bản ghi đã xác minh.
  */
 async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true } = {}) {
   try {

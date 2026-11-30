@@ -41,6 +41,7 @@ const sidebarCollapsed = ref(false)
 const mobileMenuOpen = ref(false)
 const activePage = ref(getPageFromUrl())
 const pendingTargetPage = ref(null)
+const pendingAdminSubpage = ref('')
 const pendingProjectId = ref(null)
 const pendingSampleId = ref(null)
 const pendingLawId = ref(null)
@@ -122,6 +123,13 @@ const checkAuth = async () => {
     } else {
       activePage.value = 'admin'
     }
+  } else if (initialPage === 'guide') {
+    if (!currentUser.value) {
+      activePage.value = DEFAULT_PAGE
+      window.history.replaceState({ page: DEFAULT_PAGE }, '', `/${DEFAULT_PAGE}`)
+    } else {
+      activePage.value = 'guide'
+    }
   } else if (PRIVATE_PAGES.includes(initialPage)) {
     if (!currentUser.value) {
       pendingTargetPage.value = initialPage
@@ -173,8 +181,11 @@ const handleLogout = async () => {
   }
 }
 
-const handlePageChange = (page) => {
+const handlePageChange = (page, subpage = null) => {
   mobileMenuOpen.value = false
+  if (page === 'admin' && subpage) {
+    pendingAdminSubpage.value = subpage
+  }
   if (page === 'admin') {
     if (!currentUser.value || currentUser.value.role !== 'admin') {
       pendingTargetPage.value = 'admin'
@@ -226,6 +237,12 @@ watch(currentUser, (newUser) => {
 onMounted(() => {
   window.addEventListener('popstate', () => {
     const page = getPageFromUrl()
+    if ((page === 'admin' && (!currentUser.value || currentUser.value.role !== 'admin'))
+        || (PRIVATE_PAGES.includes(page) && !currentUser.value)) {
+      activePage.value = DEFAULT_PAGE
+      window.history.replaceState({ page: DEFAULT_PAGE }, '', `/${DEFAULT_PAGE}`)
+      return
+    }
     activePage.value = page
   })
 
@@ -294,7 +311,7 @@ onMounted(() => {
           <i v-if="!currentUser" class="ti ti-lock sidebar-lock-icon"></i>
         </a>
 
-        <a href="/guide" class="sidebar-link" :class="{ active: activePage === 'guide' }"
+        <a v-if="currentUser" href="/guide" class="sidebar-link" :class="{ active: activePage === 'guide' }"
            title="Tài liệu hướng dẫn sử dụng" @click.prevent="handlePageChange('guide')">
           <i class="ti ti-book-2"></i>
           <span class="sidebar-link-label">Tài liệu hướng dẫn</span>
@@ -365,9 +382,10 @@ onMounted(() => {
         <DashboardTab v-else-if="activePage === 'dashboard'" :currentUser="currentUser" :legalBasis="legalBasis" @view-project="handleViewProject" @view-qcvn-sample="handleViewQcvnSample" @navigate="handlePageChange" />
         <ClassifyTab v-else-if="activePage === 'classify'" :currentUser="currentUser" :legalBasis="legalBasis" :loadProjectId="pendingProjectId" @project-loaded="pendingProjectId = null" @view-qcvn-sample="handleViewQcvnSample" @view-law="handleViewLaw" />
         <QCVNTab v-else-if="activePage === 'qcvn'" :loadSampleId="pendingSampleId" @sample-loaded="pendingSampleId = null" />
-        <MapTab v-else-if="activePage === 'map'" @view-project="handleViewProject" />
-        <GuideTab v-else-if="activePage === 'guide'" :currentUser="currentUser" @navigate="handlePageChange" />
-        <AdminTab v-else-if="activePage === 'admin'" :currentUser="currentUser" />
+        <MapTab v-else-if="activePage === 'map' && currentUser" @view-project="handleViewProject" />
+        <GuideTab v-else-if="activePage === 'guide' && currentUser" :currentUser="currentUser" @navigate="handlePageChange" />
+        <AdminTab v-else-if="activePage === 'admin' && currentUser && currentUser.role === 'admin'" :currentUser="currentUser" :initialSubpage="pendingAdminSubpage" @subpage-applied="pendingAdminSubpage = ''" />
+        <LawsTab v-else :loadLawId="pendingLawId" :legalBasis="legalBasis" @law-loaded="pendingLawId = null" />
       </main>
 
       <!-- Chân trang -->

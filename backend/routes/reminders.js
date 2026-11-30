@@ -1,4 +1,3 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
 // Tuyến API Giám sát nhắc hạn nghĩa vụ tuân thủ môi trường
 const express = require('express');
 const router = express.Router();
@@ -171,7 +170,7 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
-// POST /api/reminders/scan — Chạy quét hạn tuân thủ ngay (dùng cho Admin / kiểm tra trực tiếp)
+// POST /api/reminders/scan — Chạy quét cập nhật mức cảnh báo hạn tuân thủ ngay lập tức (yêu cầu đăng nhập)
 router.post('/scan', async (req, res) => {
   try {
     const summary = await runComplianceDeadlineScan({ db });

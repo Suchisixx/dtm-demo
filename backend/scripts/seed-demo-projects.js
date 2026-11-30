@@ -1,6 +1,5 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
 // Kịch bản khởi tạo 3 dự án thực tế và các mẫu quan trắc QCVN phục vụ thực nghiệm hệ thống.
-// Tuân thủ nguyên tắc Single Database Source of Truth và tính toán quyết định tại máy chủ Evaluation.
+// Tuân thủ nguyên tắc một nguồn dữ liệu chuẩn duy nhất từ PostgreSQL và đánh giá có thẩm quyền tại máy chủ (Server-Authoritative Evaluation).
 
 const { pool } = require('../config/db');
 const { evaluateClassificationWithDb } = require('../services/classification-service');

@@ -1,3 +1,5 @@
+// Bộ thu thập văn bản pháp luật từ luatmoitruong.vn: đọc sitemap, bóc tách điều khoản, chống trùng lặp, bảo toàn bản đã xác minh và đồng bộ đề xuất rà soát.
+
 const cheerio = require('cheerio');
 const defaultDb = require('../config/db');
 const logger = require('./logger');

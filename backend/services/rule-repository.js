@@ -1,6 +1,5 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
-// Kho dữ liệu quản lý migration an toàn, nạp dữ liệu nền không ghi đè dữ liệu đã duyệt
-// và nạp quy tắc thực thi từ PostgreSQL, loại bỏ DRAFT/PENDING_REVIEW/REJECTED.
+// Kho dữ liệu quản lý lược đồ, nạp dữ liệu nền an toàn (bảo toàn bản ghi đã xác minh)
+// và truy xuất quy tắc thực thi từ PostgreSQL (loại bỏ các bản ghi nháp, chờ duyệt, trích xuất thô, từ chối hoặc lưu trữ).
 
 const {
   defaultDb,
@@ -235,9 +234,9 @@ function inferQcvnMetadata(id, qcvn) {
 }
 
 /**
- * nạp dữ liệu nền QCVN an toàn, có thể chạy lặp mà không tạo dữ liệu trùng:
+ * Nạp dữ liệu nền danh mục QCVN an toàn (idempotent):
  * - Không bao giờ chạy TRUNCATE.
- * - Không ghi đè bản ghi đã VERIFIED / có verified_by hoặc đang ở luồng duyệt khác ngoài cập nhật thông tin đặc tả thiếu khi chưa duyệt.
+ * - Không ghi đè bản ghi đã xác minh (VERIFIED / da_xac_minh), đã có verified_by hoặc không còn ở trạng thái công bố; chỉ bổ sung siêu dữ liệu còn thiếu cho bản ghi chưa duyệt.
  */
 async function seedQcvnCatalog(client, { qcvnData = {}, ruleVersion = '2026.2-audit', force = false, defaultVerified = false } = {}) {
   await ensureQcvnSchema(client);
@@ -306,7 +305,7 @@ async function seedQcvnCatalog(client, { qcvnData = {}, ruleVersion = '2026.2-au
       continue;
     }
 
-    // Chỉ bổ sung thông tin đặc tả bị thiếu từ lược đồ cũ (standard_code IS NULL) hoặc khi có cờ force (vẫn không chạm bản đã VERIFIED)
+    // Chỉ bổ sung siêu dữ liệu bị thiếu từ lược đồ cũ (standard_code IS NULL) hoặc khi có cờ force (vẫn bảo toàn bản đã xác minh)
     if (force || !existing.standard_code) {
       await client.query(
         `UPDATE qcvns
@@ -359,7 +358,7 @@ async function seedQcvnCatalog(client, { qcvnData = {}, ruleVersion = '2026.2-au
 }
 
 /**
- * nạp dữ liệu nền danh mục ngành và toàn bộ ngưỡng (bao gồm industry.t và industry.processRules).
+ * Nạp dữ liệu nền danh mục ngành nghề và toàn bộ ngưỡng công suất (bao gồm industry.t và industry.processRules).
  * Không chạy TRUNCATE, không ghi đè bản ghi VERIFIED / có approved_by.
  */
 async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}, ruleVersion = '2026.2-audit', force = false, defaultVerified = false } = {}) {
@@ -491,7 +490,7 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
       }
 
       if (existingTiersRes.rowCount > 0 && (force || needsLegacyUpgrade)) {
-        // Chỉ xóa các dòng chưa VERIFIED của đúng bucket đang nâng cấp/force-nạp dữ liệu nền (không TRUNCATE toàn bảng)
+        // Chỉ xóa các dòng chưa xác minh của đúng nhóm ngưỡng đang nâng cấp hoặc chạy lại với cờ force (không TRUNCATE toàn bảng)
         await client.query(
           `DELETE FROM classification_thresholds
            WHERE industry_code = $1
@@ -605,7 +604,7 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
 
 /**
  * Nạp danh mục ngành nghề và ngưỡng phân loại thực thi từ PostgreSQL.
- * Loại bỏ các bản ghi DRAFT / PENDING_REVIEW / REJECTED / ARCHIVED.
+ * Loại bỏ các bản ghi chưa công bố hợp lệ (ban_nhap, cho_duyet, da_trich_xuat, tho, tu_choi, luu_tru) và phiên bản cũ (is_active_version = false).
  * Nếu DB lỗi hoặc rỗng -> trả ruleSource: 'FALLBACK_UNVERIFIED'.
  */
 async function loadClassificationCatalog({ db = defaultDb } = {}) {
@@ -729,7 +728,7 @@ async function loadClassificationCatalog({ db = defaultDb } = {}) {
 }
 
 /**
- * Nạp danh mục QCVN thực thi từ PostgreSQL (đầy đủ thông tin đặc tả và trạng thái duyệt).
+ * Nạp danh mục QCVN thực thi từ PostgreSQL (đầy đủ siêu dữ liệu hiệu lực và trạng thái xác minh).
  */
 async function loadQcvnCatalog({ db = defaultDb } = {}) {
   try {
@@ -795,7 +794,7 @@ const projectVerificationRepository = require('./project-verification-repository
 const moderationRepository = require('./moderation-repository');
 
 /**
- * lược đồ và kho đồng bộ trình thu thập văn bản với bộ quy tắc/trung tâm kiểm duyệt
+ * Khởi tạo bảng cảnh báo tác động (law_rule_impacts) và đề xuất quy tắc (rule_candidates) cho cơ chế đồng bộ Crawler.
  */
 async function ensureCrawlerSyncSchema(client) {
   if (await isVietnamesePhysicalSchema(client)) return;

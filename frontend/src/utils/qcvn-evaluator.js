@@ -1,6 +1,5 @@
-// Bộ hàm kiểm tra, đối chiếu thông số quan trắc với bảng giới hạn quy chuẩn QCVN.
-// Thuật toán dùng chung cho giao diện và API máy chủ để chọn QCVN, đánh giá mẫu quan trắc.
-// Không dùng QCVN_DATA viết sẵn làm nguồn thực thi chính thức khi thiếu cơ sở dữ liệu.
+// Bộ hàm chọn QCVN áp dụng và đánh giá mẫu quan trắc dùng chung giữa giao diện và máy chủ.
+// Không dùng QCVN_DATA tĩnh làm nguồn kết luận chính thức khi chưa có dữ liệu từ cơ sở dữ liệu.
 
 export const QCVN_STATUS_TO_DB = {
   PASS: 'dat',
@@ -102,7 +101,7 @@ export function parsePermitLimit(rawValue, paramType = 'max') {
 
 /**
  * Chọn QCVN, Cột (A/B/C), khoảng lưu lượng (F1/F2/F3) và kiểm tra giai đoạn chuyển tiếp.
- * Luôn chặn an toàn khi thiếu dữ liệu khi thiếu dữ liệu hoặc danh mục không có bảng chuyển tiếp.
+ * Luôn chặn an toàn khi thiếu dữ liệu đầu vào hoặc danh mục chưa có bảng chuyển tiếp.
  */
 export function selectApplicableQcvn({
   sourceType = 'nuoc_thai_cn',

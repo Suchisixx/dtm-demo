@@ -1,5 +1,4 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
-// Danh mục ngành nghề và ngưỡng phân loại dùng làm dữ liệu nền/dự phòng
+// Dữ liệu nền danh mục 39 ngành nghề, 12 công đoạn, 143 ngưỡng phân loại, checklist và vùng nhạy cảm (phục vụ seed DB và dự phòng kiểm thử).
 const TWO_TIER_GOV_EFFECTIVE_DATE = '2025-07-01';
 const VBHN_49_EFFECTIVE_DATE = '2026-01-29';
 
@@ -517,7 +516,7 @@ const IND_DB = {
     note: 'Cơ sở y tế có phát sinh chất thải lây nhiễm/CTNH và nước thải y tế phải xử lý đạt QCVN trước khi xả thải (NEEDS_LEGAL_VERIFICATION).',
   },
 
-  // ── 29. NUÔI TRỒNG THỦY SẢN ──
+  // ── 29. NUÔI TRỒNG THỦY SẢN NƯỚC NGỌT / NƯỚC LỢ ──
   nuoi_thuy_san: {
     lbl: 'Nuôi trồng thuỷ sản nước ngọt / nước lợ (ha mặt nước)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
@@ -530,6 +529,7 @@ const IND_DB = {
     ],
   },
 
+  // ── 30. NUÔI TRỒNG THỦY SẢN TRÊN BIỂN / LỒNG BÈ ──
   nuoi_ts_bien: {
     lbl: 'Nuôi trồng thuỷ sản trên biển / lồng bè (ha mặt nước biển)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
@@ -542,6 +542,7 @@ const IND_DB = {
     note: 'Nuôi trồng thủy sản trên biển cần kiểm tra ranh giới khu bảo tồn biển và thẩm quyền giao khu vực biển (NEEDS_LEGAL_VERIFICATION).',
   },
 
+  // ── 31. XỬ LÝ, TIÊU HỦY CHẤT THẢI NGUY HẠI ──
   xu_ly_ctnh: {
     lbl: 'Xử lý, tiêu huỷ chất thải nguy hại (tấn/ngày)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
@@ -552,6 +553,7 @@ const IND_DB = {
     note: 'Dự án thực hiện dịch vụ xử lý chất thải nguy hại thuộc Nhóm I thẩm quyền Bộ Nông nghiệp và Môi trường (NEEDS_LEGAL_VERIFICATION).',
   },
 
+  // ── 32. XỬ LÝ CHẤT THẢI RẮN SINH HOẠT / CÔNG NGHIỆP THÔNG THƯỜNG ──
   xu_ly_ctr: {
     lbl: 'Xử lý chất thải rắn sinh hoạt / công nghiệp thông thường (tấn/ngày)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
@@ -562,6 +564,7 @@ const IND_DB = {
     ],
   },
 
+  // ── 33. BÃI CHÔN LẤP CHẤT THẢI, KHU LIÊN HỢP XLCT ──
   bai_rac: {
     lbl: 'Bãi chôn lấp chất thải, khu liên hợp XLCT (ha)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
@@ -572,7 +575,7 @@ const IND_DB = {
     ],
   },
 
-  // ── 30. CHĂN NUÔI GIA SÚC, GIA CẦM TẬP TRUNG ──
+  // ── 34. CHĂN NUÔI GIA SÚC, GIA CẦM TẬP TRUNG ──
   chan_nuoi: {
     lbl: 'Quy mô chăn nuôi (đơn vị vật nuôi — ĐVVN)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
@@ -586,7 +589,7 @@ const IND_DB = {
     note: 'Quy mô chăn nuôi phải quy đổi ra Đơn vị vật nuôi (ĐVVN) theo quy định của pháp luật về chăn nuôi và Phụ lục II, III, IV VBHN 49/VBHN-BNNMT (NEEDS_LEGAL_VERIFICATION).',
   },
 
-  // ── 31. THỦY ĐIỆN ──
+  // ── 35. THỦY ĐIỆN ──
   thuy_dien: {
     lbl: 'Công suất lắp máy (MW)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
@@ -598,7 +601,7 @@ const IND_DB = {
     ],
   },
 
-  // ── 32. ĐIỆN MẶT TRỜI, ĐIỆN GIÓ ──
+  // ── 36. NHÀ MÁY ĐIỆN MẶT TRỜI ──
   dien_mat_troi: {
     lbl: 'Công suất lắp đặt (MWp)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
@@ -610,6 +613,7 @@ const IND_DB = {
     ],
   },
 
+  // ── 37. NHÀ MÁY ĐIỆN GIÓ ──
   dien_gio: {
     lbl: 'Công suất lắp đặt (MW)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
@@ -621,7 +625,7 @@ const IND_DB = {
     ],
   },
 
-  // ── 33. NẠO VÉT LUỒNG, HỒ CHỨA ──
+  // ── 38. NẠO VÉT LUỒNG HÀNG HẢI, KÊNH RẠCH ──
   nao_vet: {
     lbl: 'Khối lượng nạo vét (m³/năm)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
@@ -633,6 +637,7 @@ const IND_DB = {
     ],
   },
 
+  // ── 39. HỒ CHỨA NƯỚC, CÔNG TRÌNH THỦY LỢI ──
   ho_chua: {
     lbl: 'Dung tích hồ chứa (triệu m³)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',

@@ -1,3 +1,5 @@
+// Tuyến API phân loại hồ sơ môi trường, tra cứu danh mục ngành nghề, ranh giới hành chính và phân tích không gian GIS.
+
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
@@ -130,7 +132,7 @@ router.get('/gis-layers', async (req, res) => {
   }
 });
 
-// GET /api/classification/thông tin đặc tả — lấy ngành nghề, công đoạn và vùng nhạy cảm từ cơ sở dữ liệu
+// GET /api/classification/metadata — lấy danh mục ngành nghề, công đoạn và vùng nhạy cảm từ cơ sở dữ liệu
 router.get('/metadata', async (req, res) => {
   try {
     const metadata = await getClassificationMetadata({ db });
@@ -147,7 +149,7 @@ router.get('/metadata', async (req, res) => {
   }
 });
 
-// GET /api/classification/industries — danh sách ngành nghề chuẩn hóa từ PostgreSQL
+// GET /api/classification/industries (và GET /api/industries) — danh sách ngành nghề chuẩn hóa từ PostgreSQL
 router.get('/industries', async (req, res) => {
   try {
     const meta = await getClassificationMetadata({ db });

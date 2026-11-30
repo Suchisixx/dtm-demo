@@ -322,7 +322,7 @@ async function reviewProjectSensitiveVerification(
 }
 
 /**
- * lược đồ và kho lớp GIS lấy từ PostgreSQL
+ * Khởi tạo phần mở rộng PostGIS, cột hình học không gian, chỉ mục GiST và trigger đồng bộ cho bảng lớp bản đồ và dự án.
  */
 async function ensureGisSchema(client) {
   const vietnamese = await isVietnamesePhysicalSchema(client);

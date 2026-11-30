@@ -1,5 +1,4 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
-// Dịch vụ Phân loại Hồ sơ Môi trường & Xác định Thẩm quyền (Kiến trúc 3 bước độc lập sau Kiểm toán Pháp lý)
+// Dịch vụ Phân loại Hồ sơ Môi trường & Xác định Thẩm quyền (Kiến trúc 3 bước độc lập sau Kiểm toán Pháp lý).
 const defaultDb = require('../config/db');
 const { loadClassificationCatalog, getProjectSensitiveVerification } = require('./rule-repository');
 const { calculateImpactRadius, analyzeSpatialContext, analyzeSpatialContextWithDb } = require('./spatial-gis-service');
@@ -31,9 +30,6 @@ const {
   HS_INFO,
 } = require('../fixtures/classification-catalog');
 
-/**
- * So sánh công suất với ngưỡng tier theo đúng toán tử >= hoặc > (T01, T02, T03)
- */
 const {
   matchesThreshold,
   resolveIndustryCode,
@@ -44,6 +40,10 @@ const {
   findIndustryTier,
   formatAuditTextForUser,
 } = require('./classification-rule-helpers');
+
+/**
+ * Kiểm tra tính đầy đủ và hợp lệ của đầu vào trước khi chạy 3 bước đánh giá (chặn an toàn khi thiếu dữ liệu).
+ */
 function validateClassificationInput(formData = {}, catalog = IND_DB) {
   const { resolvedCode, aliasedFrom } = resolveIndustryCode(formData.nganh);
   const industry = resolvedCode ? catalog?.[resolvedCode] : null;
@@ -1107,7 +1107,7 @@ function evaluateStoredProject(projectRow = {}, options = {}) {
 }
 
 /**
- * Trả thông tin đặc tả ngành nghề, nhãn hiển thị, công đoạn và vùng nhạy cảm từ cơ sở dữ liệu.
+ * Trả danh mục ngành nghề, nhãn hiển thị, công đoạn sản xuất và vùng nhạy cảm từ cơ sở dữ liệu.
  */
 async function getClassificationMetadata({ db = defaultDb } = {}) {
   const loaded = await loadClassificationCatalog({ db });

@@ -1,3 +1,5 @@
+// Dịch vụ tra cứu ranh giới hành chính (GeoJSON) và xác định đơn vị cấp tỉnh/cấp xã theo tọa độ từ danh mục 34 tỉnh/thành.
+
 const divisions = require('../../frontend/src/data/vietnam-divisions.json');
 
 const BASE_URL = 'https://sapnhap.bando.com.vn';

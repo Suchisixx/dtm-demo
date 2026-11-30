@@ -1,5 +1,5 @@
 <script setup>
-// Ngăn kéo quản lý danh sách hồ sơ dự án đã lưu (tìm kiếm, lọc, mở lại hoặc xóa).
+// Ngăn trượt quản lý danh sách hồ sơ dự án đã lưu (khởi tạo mới, phân trang, mở lại hoặc xóa).
 import { onMounted, onUnmounted } from 'vue'
 
 const props = defineProps({

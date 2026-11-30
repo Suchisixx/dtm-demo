@@ -156,7 +156,7 @@ function loadSnapshotDataset() {
     publication_status: 'da_cong_bo',
   }));
 
-  // Chuẩn hóa bảng luat với 3 văn bản VBHN (49, 54, 55/VBHN-BNNMT) và trạng thái tiếng Việt con_hieu_luc / da_sua_doi
+  // Chuẩn hóa các văn bản hợp nhất (49, 54, 55/VBHN-BNNMT nếu có trong snapshot; đảm bảo luôn có 49 & 55/VBHN-BNNMT) và trạng thái tiếng Việt
   const laws = (t.laws?.rows || []).map(r => {
     let status = r.status;
     if (status === 'valid') status = 'con_hieu_luc';

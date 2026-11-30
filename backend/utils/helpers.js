@@ -1,4 +1,3 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
 // Các hàm hỗ trợ dùng chung giữa các tuyến API
 
 const db = require('../config/db')

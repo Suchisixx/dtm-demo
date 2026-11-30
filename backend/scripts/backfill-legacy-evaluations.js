@@ -1,3 +1,5 @@
+// Kịch bản rà soát và bổ sung siêu dữ liệu truy xuất quy tắc cho dự án cũ; hạ trạng thái mẫu QCVN cũ thiếu metadata về cần rà soát.
+
 const db = require('../config/db');
 const { evaluateClassificationWithDb } = require('../services/classification-service');
 

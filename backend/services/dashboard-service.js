@@ -1,4 +1,3 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
 // Dịch vụ tổng hợp số liệu thống kê và chỉ số bảng điều khiển
 const defaultDb = require('../config/db');
 const { ROLES } = require('../utils/constants');
@@ -106,7 +105,7 @@ async function loadSensitiveVerifMap() {
   }
 }
 
-// GET /api/dashboard/stats — tổng hợp số liệu thống kê cho bảng điều khiển
+// Tổng hợp toàn bộ chỉ số KPI, phân bố hồ sơ, tải lượng môi trường và nhắc hạn tuân thủ cho Dashboard
 
 async function getDashboardStats({ userId, isAdmin = false, filterUserId = null, db = defaultDb }) {
   const targetUserId = isAdmin ? filterUserId : userId;

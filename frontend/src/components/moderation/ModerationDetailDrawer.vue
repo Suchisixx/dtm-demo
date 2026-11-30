@@ -21,7 +21,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'processed', 'open-proposal'])
 
-// Định nghĩa Checklist 5 mục theo từng loại dữ liệu (Mục 9)
+// Định nghĩa danh mục kiểm tra 5 bước theo từng loại dữ liệu
 const CHECKLIST_DEFINITIONS = {
   law: [
     { key: 'nguon_chinh_thuc', label: 'Đã kiểm tra nguồn chính thức của văn bản' },
@@ -129,7 +129,7 @@ const reviewerName = computed(() => {
   return 'Chưa có'
 })
 
-// Mục 8.1: Bảng so sánh Trước & Sau cho Quy tắc phân loại / Đề xuất quy tắc
+// Bảng so sánh Trước & Sau cho Quy tắc phân loại / Đề xuất quy tắc
 const ruleDiffRows = computed(() => {
   if (semanticType.value !== 'rule' || !props.detail) return []
   let before = {}
@@ -206,7 +206,7 @@ const ruleDiffRows = computed(() => {
   }))
 })
 
-// Mục 8.2: Danh sách thông số môi trường cho QCVN (có hỗ trợ so sánh cũ / đề xuất nếu là bản cập nhật)
+// Danh sách thông số môi trường cho QCVN (có hỗ trợ so sánh cũ / đề xuất nếu là bản cập nhật)
 const qcvnParamRows = computed(() => {
   if (semanticType.value !== 'qcvn' || !props.detail) return []
   const formatLimit = (p) => {
@@ -484,7 +484,7 @@ const isReviewAlertCandidate = computed(() => {
         <!-- CỘT TRÁI: NỘI DUNG DỮ LIỆU                                       -->
         <!-- ================================================================ -->
         <div>
-          <!-- 8.3. CHI TIẾT VĂN BẢN PHÁP LUẬT -->
+          <!-- CHI TIẾT VĂN BẢN PHÁP LUẬT -->
           <template v-if="recordType === 'law' && detail.law">
             <div class="mod-col-card">
               <div class="mod-col-title">
@@ -605,7 +605,7 @@ const isReviewAlertCandidate = computed(() => {
             </div>
           </template>
 
-          <!-- 8.1. CHI TIẾT QUY TẮC PHÂN LOẠI & BẢNG SO SÁNH TRƯỚC / SAU -->
+          <!-- CHI TIẾT QUY TẮC PHÂN LOẠI & BẢNG SO SÁNH TRƯỚC / SAU -->
           <template v-else-if="semanticType === 'rule'">
             <!-- Trường hợp 1: Cảnh báo rà soát từ trình thu thập tự động (chưa có ngưỡng định lượng) -->
             <div v-if="isReviewAlertCandidate" class="mod-col-card">
@@ -726,7 +726,7 @@ const isReviewAlertCandidate = computed(() => {
             </div>
           </template>
 
-          <!-- 8.2. CHI TIẾT QCVN & BẢNG CON DANH SÁCH THÔNG SỐ MÔI TRƯỜNG -->
+          <!-- CHI TIẾT QCVN & BẢNG DANH SÁCH THÔNG SỐ MÔI TRƯỜNG -->
           <template v-else-if="semanticType === 'qcvn'">
             <div class="mod-col-card">
               <div class="mod-col-title"><span>Thông tin quy chuẩn kỹ thuật (QCVN)</span></div>
@@ -824,7 +824,7 @@ const isReviewAlertCandidate = computed(() => {
             </div>
           </div>
 
-          <!-- Mục 9: Danh mục kiểm tra hỗ trợ người kiểm duyệt (Lưu thật vào PostgreSQL) -->
+          <!-- Danh mục kiểm tra 5 bước hỗ trợ người kiểm duyệt (Lưu trực tiếp vào PostgreSQL) -->
           <div class="mod-col-card">
             <div class="mod-col-title">
               <span>Danh mục kiểm tra xác minh ({{ checkedCount }}/{{ checklistItems.length }})</span>
@@ -853,7 +853,7 @@ const isReviewAlertCandidate = computed(() => {
             </div>
           </div>
 
-          <!-- Mục 10: Nhận xét & 3 Hành động kiểm duyệt -->
+          <!-- Nhận xét & 3 hành động quyết định kiểm duyệt -->
           <div class="mod-col-card">
             <div class="mod-col-title"><span>Quyết định kiểm duyệt</span></div>
 
@@ -935,7 +935,7 @@ const isReviewAlertCandidate = computed(() => {
         </div>
       </div>
 
-    <!-- HỘP THOẠI XÁC NHẬN PHÊ DUYỆT (Mục 10: Không phê duyệt chỉ bằng 1 cú nhấn) -->
+    <!-- HỘP THOẠI XÁC NHẬN PHÊ DUYỆT (Chặn phê duyệt chỉ bằng 1 cú nhấn) -->
     <div v-if="showApproveConfirm" class="modal-overlay" style="z-index:1300" @click.self="showApproveConfirm = false">
       <div class="modal-card fade-up" style="width:520px;max-width:94vw">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">

@@ -1,5 +1,5 @@
 <script setup>
-// Hộp thoại hiển thị chi tiết văn bản pháp luật, điều khoản và bảng quy chuẩn QCVN ở giữa màn hình.
+// Hộp thoại trung tâm hiển thị chi tiết văn bản pháp luật, căn cứ phân loại, bảng QCVN và nội dung kiểm duyệt.
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { API, LAW_BASE_URL } from '../utils/constants.js'
 import { normalizeString } from '../utils/string-helpers.js'

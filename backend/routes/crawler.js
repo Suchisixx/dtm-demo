@@ -1,3 +1,5 @@
+// Tuyến API quản trị trình thu thập văn bản pháp luật: xem trạng thái tiến trình, kích hoạt quét thủ công theo yêu cầu và tra cứu lịch sử đồng bộ.
+
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
@@ -8,14 +10,13 @@ const logger = require('../utils/logger');
 const { CRAWLER_SETTING_KEY, ACTIONS } = require('../utils/constants');
 const { isVietnamesePhysicalSchema } = require('../services/repository-shared');
 
-// 1. GET settings — xem trạng thái thu thập tự động
+// 1. GET /api/crawler/settings — xem chế độ vận hành (thủ công theo yêu cầu) và trạng thái tiến trình hiện tại (Admin)
 router.get('/settings', requireAdmin, async (req, res) => {
   try {
-    const settingRes = await db.query('SELECT value FROM system_settings WHERE key = $1', [CRAWLER_SETTING_KEY]);
-    const isEnabled = settingRes.rowCount > 0 && settingRes.rows[0].value === 'true';
     return res.json({
       success: true,
-      autoCrawlEnabled: isEnabled,
+      mode: 'manual_only',
+      autoCrawlEnabled: false,
       isRunning: getCrawlerRunningState(),
     });
   } catch (err) {
@@ -24,7 +25,7 @@ router.get('/settings', requireAdmin, async (req, res) => {
   }
 });
 
-// 2. POST settings — bật/tắt thu thập tự động
+// 2. POST /api/crawler/settings — lưu cấu hình trạng thái đồng bộ vào bảng cài đặt hệ thống (Admin)
 router.post('/settings', requireAdmin, async (req, res) => {
   const { enabled } = req.body;
 
@@ -65,7 +66,7 @@ router.post('/settings', requireAdmin, async (req, res) => {
   }
 });
 
-// 3. POST run — chạy trình thu thập văn bản thủ công ngay lập tức
+// 3. POST /api/crawler/run — kích hoạt chạy trình thu thập và đồng bộ văn bản thủ công ngay lập tức (Admin)
 router.post('/run', requireAdmin, async (req, res) => {
   if (getCrawlerRunningState()) {
     return res.status(409).json({
@@ -103,7 +104,7 @@ router.post('/run', requireAdmin, async (req, res) => {
   }
 });
 
-// 4. GET history — xem lịch sử cập nhật văn bản
+// 4. GET /api/crawler/history — xem 100 bản ghi lịch sử cập nhật văn bản gần nhất (Admin)
 router.get('/history', requireAdmin, async (req, res) => {
   try {
     const historyRes = await db.query(`

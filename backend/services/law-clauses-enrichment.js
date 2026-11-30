@@ -1,4 +1,3 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
 // Chuẩn hóa và bổ sung đầy đủ nội dung chi tiết { tieu_de, noi_dung } cho cột dieu_khoan của toàn bộ văn bản trong bảng luat.
 // Tuyệt đối không suy đoán ngưỡng pháp lý ngoài dữ liệu chuẩn đã lưu trong PostgreSQL (luat, quy_chuan_qcvn, nguong_phan_loai).
 

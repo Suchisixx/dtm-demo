@@ -1,8 +1,7 @@
 // Tiện ích chuẩn hóa chuỗi tiếng Việt (bỏ dấu, chuyển chữ thường) phục vụ tìm kiếm không dấu.
-// Hàm xử lý chuỗi tiếng Việt dùng chung
 
 /**
- * Xóa dấu tiếng Việt và chuẩn hóa chuỗi
+ * Xóa dấu tiếng Việt và chuyển ký tự đ/Đ thành d/D
  */
 export function removeAccents(str) {
   return str

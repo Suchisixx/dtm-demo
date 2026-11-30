@@ -2,11 +2,12 @@
 // Phân hệ Quản trị hệ thống: quản lý nhân sự, dự án, văn bản, kiểm duyệt pháp lý, đồng bộ và truy vết.
 
 // 1. Khai báo thư viện, thành phần con và hằng số
-import { ref, computed, onMounted } from 'vue'
-import { API } from '../utils/constants.js'
+import { ref, computed, watch, onMounted } from 'vue'
+import { API, projectSensitiveVerification } from '../utils/constants.js'
 import { logger } from '../utils/logger.js'
 import { useAdminPagination } from '../composables/useAdminPagination.js'
 import {
+  SENSITIVE_STATUS_LABELS,
   getAdminStatusLabel,
   getAuditSourceLabel,
   formatAuditDetailsForUser,
@@ -15,11 +16,12 @@ import ModerationWorkspace from './moderation/ModerationWorkspace.vue'
 
 // 2. Thuộc tính đầu vào (Props) và Trạng thái giao diện (Ref)
 const props = defineProps({
-  currentUser: Object
+  currentUser: Object,
+  initialSubpage: { type: String, default: '' },
 })
+const emit = defineEmits(['subpage-applied'])
 
 const currentSubpage = ref('users')
-const SHOW_ADVANCED_RULE_TOOLS = ref(true)
 
 // Danh mục ngành nghề và dữ liệu quản trị cơ bản
 const industriesMeta = ref({})
@@ -91,8 +93,15 @@ const transitionalForm = ref({
   thamSoText: ''
 })
 
+// Trạng thái hộp thoại xác minh yếu tố nhạy cảm dự án
+const showSensitiveModal = ref(false)
+const sensitiveModalProject = ref(null)
+const sensitiveEvidenceRef = ref('')
+const sensitiveNote = ref('')
+const sensitiveSubmitting = ref(false)
+const sensitiveModalError = ref('')
+
 // Trạng thái đồng bộ dữ liệu pháp lý (Web Crawler)
-const autoCrawlEnabled = ref(false)
 const crawlHistory = ref([])
 const isCrawling = ref(false)
 const crawlerMessage = ref('')
@@ -342,7 +351,6 @@ const fetchCrawlerSettings = async () => {
     const res = await fetch(API.CRAWLER_SETTINGS)
     if (res.ok) {
       const data = await res.json()
-      autoCrawlEnabled.value = data.autoCrawlEnabled
       if (data.isRunning) {
         isCrawling.value = true
       }
@@ -366,7 +374,7 @@ const fetchCrawlHistory = async () => {
 
 const triggerCrawlNow = async () => {
   if (isCrawling.value) return
-  if (!confirm('Bạn có chắc chắn muốn kích hoạt quét tự động từ luatmoitruong.vn ngay bây giờ?\nQuá trình này có thể mất từ vài giây đến một phút.')) return
+  if (!confirm('Bạn có chắc chắn muốn kích hoạt kiểm tra & đồng bộ dữ liệu pháp lý từ luatmoitruong.vn ngay bây giờ?\nQuá trình này có thể mất từ vài giây đến một phút.')) return
 
   isCrawling.value = true
   crawlerMessage.value = 'Hệ thống đang kết nối danh mục nguồn văn bản pháp lý, đối chiếu thời gian cập nhật và kiểm tra hiệu lực văn bản...'
@@ -513,7 +521,62 @@ const handleDeleteUser = async (id, username) => {
   }
 }
 
-// Thao tác quản lý dự án
+// Thao tác quản lý dự án & xác minh yếu tố nhạy cảm
+const getProjectSensitiveMeta = (p) => {
+  const raw = String(
+    p?.sensitive_verification_status
+    || p?.classification_result?.sensitiveVerificationStatus
+    || ''
+  ).trim().toLowerCase()
+  if (raw === 'da_xac_minh' || raw === 'verified') {
+    return { label: SENSITIVE_STATUS_LABELS.VERIFIED, cls: 'valid' }
+  }
+  if (raw === 'tu_choi' || raw === 'rejected') {
+    return { label: SENSITIVE_STATUS_LABELS.REJECTED, cls: 'expired' }
+  }
+  if (raw === 'cho_xac_minh' || raw === 'pending_verification' || raw === 'pending_server_verification' || raw === 'unverified') {
+    return { label: SENSITIVE_STATUS_LABELS.PENDING_VERIFICATION, cls: 'amended' }
+  }
+  return { label: SENSITIVE_STATUS_LABELS.NOT_REQUIRED, cls: '' }
+}
+
+const openSensitiveVerifyModal = (project) => {
+  sensitiveModalProject.value = project
+  sensitiveEvidenceRef.value = project.sensitive_evidence_ref || project.form_data?.sensitiveDetails?.evidenceRef || ''
+  sensitiveNote.value = project.sensitive_verification_note || ''
+  sensitiveModalError.value = ''
+  showSensitiveModal.value = true
+}
+
+const submitSensitiveVerification = async (status) => {
+  if (!sensitiveModalProject.value || sensitiveSubmitting.value) return
+  sensitiveSubmitting.value = true
+  sensitiveModalError.value = ''
+  try {
+    const res = await fetch(projectSensitiveVerification(sensitiveModalProject.value.id), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        verificationStatus: status,
+        evidenceRef: sensitiveEvidenceRef.value.trim() || null,
+        verificationNote: sensitiveNote.value.trim() || null,
+      }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      sensitiveModalError.value = data.error || 'Không thể cập nhật trạng thái xác minh yếu tố nhạy cảm!'
+      return
+    }
+    showSensitiveModal.value = false
+    await fetchAllProjects()
+    alert(data.message || 'Đã cập nhật kết quả xác minh yếu tố nhạy cảm!')
+  } catch (err) {
+    sensitiveModalError.value = err.message || 'Lỗi kết nối máy chủ!'
+  } finally {
+    sensitiveSubmitting.value = false
+  }
+}
+
 const handleDeleteProject = async (id, name) => {
   if (!confirm(`Bạn có chắc chắn muốn XÓA dự án "${name}" của nhân viên không?\nHành động này không thể hoàn tác!`)) {
     return
@@ -636,11 +699,22 @@ const handleDeleteLaw = async (id, so) => {
   }
 }
 
-// 6. Khởi tạo khi gắn kết (onMounted)
+// 6. Theo dõi điều hướng trang con từ bên ngoài và khởi tạo khi gắn kết (onMounted)
+watch(() => props.initialSubpage, (sub) => {
+  if (sub && ['users', 'projects', 'laws', 'rules', 'crawler', 'audit'].includes(sub)) {
+    switchSubpage(sub)
+    emit('subpage-applied')
+  }
+})
+
 onMounted(() => {
   fetchUsers()
   fetchAdminIndustriesMeta()
   fetchModerationOverview()
+  if (props.initialSubpage && ['users', 'projects', 'laws', 'rules', 'crawler', 'audit'].includes(props.initialSubpage)) {
+    switchSubpage(props.initialSubpage)
+    emit('subpage-applied')
+  }
 })
 </script>
 
@@ -779,28 +853,46 @@ onMounted(() => {
                 <th>Tên dự án</th>
                 <th>Chuyên viên phụ trách</th>
                 <th>Ngành nghề</th>
+                <th>Xác minh nhạy cảm</th>
                 <th>Thời gian tạo</th>
-                <th style="width:110px;text-align:right">Thao tác</th>
+                <th style="width:220px;text-align:right">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="projects.length === 0">
-                <td colspan="5" style="text-align:center;color:var(--text3);padding:32px">Chưa có dự án nào trên hệ thống.</td>
+                <td colspan="6" style="text-align:center;color:var(--text3);padding:32px">Chưa có dự án nào trên hệ thống.</td>
               </tr>
               <tr v-for="p in paginatedProjects" :key="p.id">
-                <td><strong style="color:var(--text)">{{ p.name }}</strong></td>
+                <td>
+                  <strong style="color:var(--text)">{{ p.name }}</strong>
+                  <div v-if="p.classification_result?.nhom" style="font-size:11.5px;color:var(--text3);margin-top:2px">
+                    {{ p.classification_result.nhom }} · {{ p.classification_result.hs || '—' }}
+                  </div>
+                </td>
                 <td style="color:var(--text2)">{{ p.owner_name }} ({{ p.owner_username }})</td>
                 <td>
                   <span class="chip chip-gray">
                     {{ industriesMeta[p.form_data?.nganh]?.lbl || p.form_data?.nganh || 'Chưa xác định' }}
                   </span>
                 </td>
+                <td>
+                  <span v-if="getProjectSensitiveMeta(p).cls" class="chip-status" :class="getProjectSensitiveMeta(p).cls">
+                    {{ getProjectSensitiveMeta(p).label }}
+                  </span>
+                  <span v-else style="font-size:12px;color:var(--text3)">{{ getProjectSensitiveMeta(p).label }}</span>
+                </td>
                 <td style="color:var(--text2)">{{ new Date(p.created_at).toLocaleString('vi-VN') }}</td>
                 <td style="text-align:right">
-                  <button type="button" class="btn-action-delete" @click="handleDeleteProject(p.id, p.name)">
-                    <i class="ti ti-trash"></i>
-                    <span>Xóa</span>
-                  </button>
+                  <div style="display:flex;gap:6px;justify-content:flex-end">
+                    <button type="button" class="btn-action-edit" @click="openSensitiveVerifyModal(p)">
+                      <i class="ti ti-map-pin-check"></i>
+                      <span>Xác minh nhạy cảm</span>
+                    </button>
+                    <button type="button" class="btn-action-delete" @click="handleDeleteProject(p.id, p.name)">
+                      <i class="ti ti-trash"></i>
+                      <span>Xóa</span>
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -1041,7 +1133,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Trang con: Kiểm duyệt dữ liệu pháp lý (Redesign tối giản, phân cấp trực quan) -->
+      <!-- Trang con: Kiểm duyệt dữ liệu pháp lý -->
       <div v-if="currentSubpage === 'rules'" class="admin-subpage">
         <ModerationWorkspace
           @stats-updated="(n) => { if (moderationOverview.stats) moderationOverview.stats.totalPendingCount = n }"
@@ -1268,7 +1360,61 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- Hộp thoại thêm/sửa quy chuẩn -->
+    <!-- Hộp thoại xác minh yếu tố nhạy cảm môi trường của dự án -->
+    <div v-if="showSensitiveModal && sensitiveModalProject" class="modal-overlay" @click.self="showSensitiveModal = false">
+      <div class="modal-card fade-up" style="width:520px;max-height:90vh;overflow-y:auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+          <h3 style="font-size:16px;font-weight:600;color:var(--text);margin:0">
+            Xác minh yếu tố nhạy cảm: {{ sensitiveModalProject.name }}
+          </h3>
+          <button type="button" class="drawer-close-btn" @click="showSensitiveModal = false">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+
+        <div style="padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);font-size:12.5px;color:var(--text2);margin-bottom:14px;display:flex;flex-direction:column;gap:5px">
+          <div><strong>Trạng thái hiện tại:</strong> {{ getProjectSensitiveMeta(sensitiveModalProject).label }}</div>
+          <div>
+            <strong>Vùng lõi bảo tồn khai báo:</strong>
+            {{ (sensitiveModalProject.sensitive_declared_details?.inCoreProtectedZone || sensitiveModalProject.form_data?.sensitiveDetails?.inCoreProtectedZone) ? 'Có nằm trong vùng lõi / phân khu bảo vệ nghiêm ngặt' : 'Không khai báo' }}
+          </div>
+          <div>
+            <strong>Diện tích chuyển đổi đất lúa 2 vụ:</strong>
+            {{ sensitiveModalProject.sensitive_declared_details?.riceLandAreaHa ?? sensitiveModalProject.form_data?.sensitiveDetails?.riceLandAreaHa ?? 0 }} ha
+            · <strong>Đất rừng:</strong>
+            {{ sensitiveModalProject.sensitive_declared_details?.forestLandAreaHa ?? sensitiveModalProject.form_data?.sensitiveDetails?.forestLandAreaHa ?? 0 }} ha
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Số hiệu tài liệu / văn bản chứng cứ đã thẩm tra</label>
+          <input type="text" v-model="sensitiveEvidenceRef" placeholder="VD: Trích lục bản đồ địa chính số 18/TL-TNMT..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Ghi chú xác minh của Quản trị viên</label>
+          <textarea v-model="sensitiveNote" rows="3" placeholder="Nhập nhận xét đối chiếu ranh giới PostGIS và hồ sơ chứng minh..."></textarea>
+        </div>
+
+        <div v-if="sensitiveModalError" style="color:var(--red);background:var(--red-bg);padding:8px 12px;border-radius:var(--radius);font-size:12.5px;margin-bottom:12px">
+          {{ sensitiveModalError }}
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap">
+          <button type="button" class="btn-secondary" :disabled="sensitiveSubmitting" @click="showSensitiveModal = false">Đóng</button>
+          <button type="button" class="btn-action-delete" :disabled="sensitiveSubmitting" @click="submitSensitiveVerification('REJECTED')">
+            <i class="ti ti-circle-x"></i>
+            <span>Từ chối xác minh</span>
+          </button>
+          <button type="button" class="btn-primary" :disabled="sensitiveSubmitting" @click="submitSensitiveVerification('VERIFIED')">
+            <i class="ti ti-circle-check"></i>
+            <span>Xác minh hợp lệ</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hộp thoại thêm/sửa văn bản pháp lý & quy chuẩn -->
     <div v-if="showLawModal" class="modal-overlay" @click.self="showLawModal = false">
       <div class="modal-card fade-up" style="width:580px;max-height:90vh;overflow-y:auto">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)">

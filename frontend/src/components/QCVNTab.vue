@@ -1,4 +1,5 @@
 <script setup>
+// Phân hệ Đối chiếu quy chuẩn QCVN: chọn quy chuẩn, nhập/dán nhanh số liệu quan trắc, đánh giá và lưu mẫu.
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { SUB_TYPES, selectApplicableQcvn, evaluateQcvnSample } from '../data/qcvn-db.js'
 import { API } from '../utils/constants.js'
@@ -107,7 +108,7 @@ const parsePastedText = (text) => {
     if (parts.length >= 2) {
       let nameStr = parts[0].trim()
       let valStr = parts[1].trim()
-      nameStr = nameStr.replace(/^\d+[\.\/\)\-]\s*/, '') // Strip numbers
+      nameStr = nameStr.replace(/^\d+[\.\/\)\-]\s*/, '') // Loại bỏ số thứ tự đầu dòng
 
       let val = parseFloat(valStr.replace(',', '.'))
       if (isNaN(val)) {
@@ -154,7 +155,7 @@ const fetchSamples = async (page = 1) => {
 }
 
 // Phân trang bảng thông số quy chuẩn
-const paramPageSize = ref(20) // Options: 10, 20, 50, hoặc 999 (Tất cả)
+const paramPageSize = ref(20) // Tùy chọn: 10, 20, 50, hoặc 999 (Tất cả)
 const paramCurrentPage = ref(1)
 
 const totalParamPages = computed(() => {
@@ -875,7 +876,7 @@ onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside)
 })
 
-// Nhận yêu cầu mở một mẫu cụ thể từ màn hình Phân loại
+// Nhận yêu cầu mở một mẫu cụ thể từ Bảng điều khiển hoặc màn hình Phân loại dự án
 watch(() => props.loadSampleId, async (newId) => {
   if (newId) {
     try {

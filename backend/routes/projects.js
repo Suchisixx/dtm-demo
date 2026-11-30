@@ -1,3 +1,5 @@
+// Tuyến API quản lý hồ sơ dự án, truy vấn dữ liệu bản đồ GIS, lịch sử quan trắc dự án và xác minh yếu tố nhạy cảm.
+
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
@@ -42,10 +44,9 @@ async function loadSensitiveVerificationMap() {
   }
 }
 
-// ── API GIS (đặt trước requireAuth vì /geo dùng cách xác thực khác) ──
+// ── Các tuyến đường dẫn tĩnh (/geo, /search) đặt trước GET '/:id' để tránh bị khớp nhầm vào tham số động :id ──
 
-// GET /api/projects/geo — lấy toàn bộ dự án có tọa độ cho bản đồ GIS
-// Route này PHẢI đặt TRƯỚC router.use(requireAuth) và trước GET '/'
+// GET /api/projects/geo — lấy toàn bộ dự án có tọa độ phục vụ bản đồ GIS (yêu cầu đăng nhập)
 router.get('/geo', requireAuth, async (req, res) => {
   try {
     const geoRes = await db.query(`
@@ -221,7 +222,7 @@ router.get('/:id/qcvn-samples', requireAuth, async (req, res) => {
   }
 });
 
-// PATCH /api/projects/:id/location - Cập nhật vị trí cho dự án
+// PATCH /api/projects/:id/location — cập nhật tọa độ và địa chỉ hiển thị cho dự án
 router.patch('/:id/location', requireAuth, async (req, res) => {
   const userId = req.user.id;
   const projectId = req.params.id;
@@ -357,8 +358,9 @@ router.put('/:id/sensitive-verification', requireAdmin, async (req, res) => {
       resultingGroup: evaluatedResult.nhom,
     });
 
+    const statusLabelVi = targetStatus === 'VERIFIED' ? 'Đã xác minh hợp lệ' : (targetStatus === 'REJECTED' ? 'Từ chối xác minh' : 'Chờ xác minh');
     return res.json({
-      message: `Đã cập nhật trạng thái xác minh vùng nhạy cảm: ${targetStatus}`,
+      message: `Đã cập nhật kết quả xác minh yếu tố nhạy cảm (${statusLabelVi})!`,
       sensitiveVerification: verificationRow,
       project: updatedProjRes.rows[0],
       classification: evaluatedResult,

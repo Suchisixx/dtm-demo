@@ -1,4 +1,3 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
 // Dịch vụ đối chiếu QCVN phía máy chủ: nạp danh mục từ PostgreSQL qua kho quy tắc
 // và dùng chung hàm đánh giá với giao diện thông qua qcvn-evaluator.
 
@@ -73,7 +72,7 @@ function getFallbackQcvnFixture() {
 }
 
 /**
- * Nạp danh mục QCVN từ cơ sở dữ liệu. Nếu lỗi hoặc rỗng, dùng dữ liệu dự phòng kèm cờ FALLBACK_UNVERIFIED.
+ * Nạp danh mục QCVN từ PostgreSQL. Khi DB lỗi/rỗng: ném RuleDataUnavailableError (503) ở production, hoặc trả dữ liệu dự phòng gắn cờ FALLBACK_UNVERIFIED ở môi trường phát triển/kiểm thử.
  */
 async function getRuntimeQcvnCatalog({ db = defaultDb } = {}) {
   const loaded = await loadQcvnCatalog({ db });
@@ -144,7 +143,7 @@ function getIndustryQcvnMapping(industryCode) {
 
 /**
  * Xác định QCVN hoàn toàn ở máy chủ từ projectId hoặc ngữ cảnh nguồn thải.
- * Trả kết quả theo nguyên tắc chặn an toàn khi thiếu dữ liệu, kèm thông tin đặc tả danh mục và ruleSource.
+ * Trả kết quả theo nguyên tắc chặn an toàn khi thiếu dữ liệu, kèm chi tiết quy chuẩn áp dụng (applicableCatalogItem) và ruleSource.
  */
 async function selectQcvnForProjectWithDb(options = {}, { db = defaultDb } = {}) {
   const {

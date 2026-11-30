@@ -1,7 +1,6 @@
 // Quản lý phân trang dùng chung cho các bảng dữ liệu trong trang Quản trị hệ thống.
 import { computed, ref, watch } from 'vue'
 
-// Tạo trạng thái phân trang dùng chung cho các danh sách quản trị.
 export function useAdminPagination(items, { pageSize = 10, resetOn = [] } = {}) {
   const currentPage = ref(1)
   const pageSizeValue = ref(pageSize)

@@ -1,4 +1,4 @@
-// Cẩm nang hướng dẫn sử dụng toàn diện hệ thống ETC LegalHub cho Chuyên viên nghiệp vụ và Quản trị viên.
+// Cẩm nang hướng dẫn sử dụng toàn diện hệ thống ETC LegalHub cho Chuyên viên nghiệp vụ và Quản trị viên (đồng bộ 1-1 với giao diện thực tế).
 
 export const STAFF_WORKFLOW_STEPS = [
   {
@@ -33,7 +33,7 @@ export const STAFF_WORKFLOW_STEPS = [
     step: 5,
     sectionId: 'staff-qcvn',
     shortTitle: 'Đối chiếu mẫu QCVN',
-    caption: 'Đánh giá thông số nước & khí thải',
+    caption: 'Đánh giá thông số quan trắc',
     icon: 'ti-flask-2',
   },
   {
@@ -49,15 +49,15 @@ export const ADMIN_WORKFLOW_STEPS = [
   {
     step: 1,
     sectionId: 'admin-crawler',
-    shortTitle: 'Đồng bộ văn bản',
-    caption: 'Quét tự động & bảo toàn bản gốc',
+    shortTitle: 'Đồng bộ pháp lý',
+    caption: 'Kiểm tra theo yêu cầu & bảo toàn bản gốc',
     icon: 'ti-refresh',
   },
   {
     step: 2,
     sectionId: 'admin-moderation',
     shortTitle: 'Kiểm duyệt 5 bước',
-    caption: 'Thẩm định văn bản, quy tắc & QCVN',
+    caption: 'Xem xét văn bản, quy tắc & QCVN',
     icon: 'ti-shield-check',
   },
   {
@@ -71,14 +71,14 @@ export const ADMIN_WORKFLOW_STEPS = [
     step: 4,
     sectionId: 'admin-catalog',
     shortTitle: 'Quản trị quy tắc',
-    caption: 'Cập nhật ngưỡng & QCVN chuyển tiếp',
+    caption: 'Tạo đề xuất ngưỡng & QCVN chuyển tiếp',
     icon: 'ti-adjustments-horizontal',
   },
   {
     step: 5,
     sectionId: 'admin-users-audit',
-    shortTitle: 'Nhân sự & Nhật ký',
-    caption: 'Phân quyền & truy vết kiểm toán',
+    shortTitle: 'Nhân viên & Truy vết',
+    caption: 'Phân quyền & nhật ký hệ thống',
     icon: 'ti-history',
   },
 ]
@@ -90,17 +90,17 @@ export const STAFF_GUIDE_SECTIONS = [
     icon: 'ti-user-check',
     moduleBadge: 'Tổng quan & Tài khoản',
     targetPage: 'laws',
-    targetLabel: 'Mở Thư viện văn bản',
+    targetLabel: 'Mở Văn bản pháp lý',
     title: 'Đăng nhập, phân quyền và nhận diện thanh trạng thái pháp lý',
     summary: 'Hiểu rõ phạm vi quyền của Chuyên viên, thanh Chuẩn pháp lý hiện hành và huy hiệu nhắc việc trên thanh bên.',
     steps: [
       {
         title: 'Đăng nhập phiên làm việc cá nhân',
-        detail: 'Nhấn nút "Đăng nhập" ở góc trên bên phải và nhập tài khoản do Quản trị viên cấp. Các phân hệ tra cứu chung (Văn bản pháp lý, Tài liệu hướng dẫn) mở tự do; các phân hệ nghiệp vụ có biểu tượng ổ khóa yêu cầu đăng nhập để bảo mật hồ sơ dự án.',
+        detail: 'Nhấn nút "Đăng nhập" ở góc trên bên phải và nhập tài khoản do Quản trị viên cấp. Thư viện Văn bản pháp lý mở tra cứu cho khách vãng lai; các phân hệ nghiệp vụ và Tài liệu hướng dẫn nội bộ chỉ mở khi nhân sự đã đăng nhập để bảo mật quy trình và hồ sơ dự án.',
       },
       {
         title: 'Kiểm tra huy hiệu Chuẩn pháp lý hiện hành trên thanh tiêu đề',
-        detail: 'Góc trên màn hình luôn hiển thị chuẩn pháp lý đang áp dụng từ cơ sở dữ liệu (ví dụ: NĐ 48/2026 • 49/VBHN-BNNMT & 55/VBHN-BNNMT) giúp chuyên viên nắm ngay hệ quy chiếu pháp luật hiện hành trước khi tư vấn.',
+        detail: 'Góc trên màn hình luôn hiển thị chuẩn pháp lý đang áp dụng trực tiếp từ cơ sở dữ liệu (ví dụ: NĐ 48/2026 • 49/VBHN-BNNMT & 55/VBHN-BNNMT) giúp chuyên viên nắm ngay hệ quy chiếu pháp luật hiện hành trước khi tư vấn.',
       },
       {
         title: 'Theo dõi huy hiệu số đỏ tại mục Bảng điều khiển',
@@ -108,7 +108,7 @@ export const STAFF_GUIDE_SECTIONS = [
       },
       {
         title: 'Phạm vi dữ liệu độc lập theo từng chuyên viên',
-        detail: 'Tài khoản Chuyên viên chỉ xem, chỉnh sửa và xóa các dự án hoặc biên bản mẫu quan trắc do chính mình tạo lập, đảm bảo không chồng chéo hồ sơ giữa các nhóm tư vấn.',
+        detail: 'Tài khoản Chuyên viên chỉ xem, chỉnh sửa và xóa các dự án hoặc kết quả mẫu quan trắc do chính mình tạo lập, đảm bảo không chồng chéo hồ sơ giữa các nhóm tư vấn.',
       },
     ],
     notes: [
@@ -127,30 +127,30 @@ export const STAFF_GUIDE_SECTIONS = [
     targetPage: 'laws',
     targetLabel: 'Mở Văn bản pháp lý',
     title: 'Tra cứu kho văn bản pháp luật và đọc điều khoản chi tiết',
-    summary: 'Tìm kiếm nhanh trong 140 văn bản đã xác minh, lọc theo loại hình và tra cứu từng điều khoản, phụ lục ngay tại chỗ.',
+    summary: 'Tìm kiếm nhanh kho văn bản pháp luật đã xác minh, lọc theo loại hình hoặc hiệu lực và tra cứu từng điều khoản ngay tại chỗ.',
     steps: [
       {
-        title: 'Lọc nhanh theo nhóm văn bản quy phạm',
-        detail: 'Sử dụng thanh thẻ phân loại (Luật, Nghị định, Văn bản hợp nhất, Thông tư, Quy chuẩn QCVN, Quyết định) kết hợp bộ lọc tình trạng hiệu lực để thu hẹp phạm vi tra cứu.',
+        title: 'Chọn nút lọc theo loại văn bản hoặc tình trạng hiệu lực',
+        detail: 'Sử dụng dải nút lọc nhanh (Tất cả, Luật, Nghị định, VBHN, Thông tư, QCVN) hoặc lọc theo tình trạng hiệu lực (Còn hiệu lực, Đã sửa đổi) để thu hẹp danh sách văn bản.',
       },
       {
         title: 'Tìm kiếm theo số hiệu hoặc từ khóa chuyên môn',
-        detail: 'Gõ số hiệu (ví dụ: 72/2020/QH14, 49/VBHN-BNNMT, 09/2026/TT-BNNMT) hoặc từ khóa nghiệp vụ (đánh giá tác động môi trường, chất thải nguy hại, nước thải công nghiệp) vào ô tìm kiếm.',
+        detail: 'Gõ số hiệu (ví dụ: 72/2020/QH14, 49/VBHN-BNNMT, 09/2026/TT-BNNMT) hoặc từ khóa tên/mô tả văn bản (đánh giá tác động môi trường, chất thải nguy hại, nước thải công nghiệp) vào ô tìm kiếm.',
       },
       {
-        title: 'Xem chi tiết điều khoản trong hộp thoại trung tâm',
-        detail: 'Nhấn vào thẻ văn bản để mở hộp thoại ở giữa màn hình mà không làm mất vị trí cuộn trang. Sử dụng ô tìm nhanh điều khoản bên trong hộp thoại để lọc tức thời Điều 28, Điều 35, Phụ lục II, Phụ lục III...',
+        title: 'Xem chi tiết điều khoản trong chế độ Bảng hoặc Thẻ',
+        detail: 'Mặc định danh sách hiển thị ở chế độ "Bảng" — nhấn vào dòng văn bản hoặc nút "Chi tiết" (hoặc chuyển sang chế độ "Thẻ" và nhấn "Xem chi tiết") để mở hộp thoại ở giữa màn hình mà không mất vị trí cuộn trang; dùng ô lọc nhanh điều khoản bên trong hộp thoại để tìm Điều 28, Phụ lục II, Phụ lục III...',
       },
       {
-        title: 'Đối chiếu toàn văn và tệp biểu mẫu gốc',
-        detail: 'Khi cần tải tệp biểu mẫu đính kèm hoặc đối chiếu bản đăng công báo, nhấn nút "Mở văn bản gốc" ở góc phải hộp thoại.',
+        title: 'Đối chiếu toàn văn tại nguồn công bố',
+        detail: 'Khi cần đối chiếu toàn văn hoặc tải biểu mẫu đính kèm gốc, nhấn liên kết mở tài liệu gốc ở phần thông tin văn bản trong hộp thoại.',
       },
     ],
     notes: [
       {
         tone: 'success',
         title: 'Chỉ hiển thị văn bản đã qua kiểm duyệt',
-        text: 'Thư viện tra cứu công khai tự động loại bỏ các văn bản mới thu thập chưa được Quản trị viên thẩm định, giúp chuyên viên yên tâm không viện dẫn nhầm dự thảo hoặc văn bản hết hiệu lực.',
+        text: 'Thư viện tra cứu công khai tự động ẩn các văn bản mới thu thập đang ở trạng thái chờ duyệt, từ chối, cần bổ sung hoặc bản nháp, giúp chuyên viên không viện dẫn nhầm văn bản chưa thẩm định.',
       },
     ],
   },
@@ -165,27 +165,27 @@ export const STAFF_GUIDE_SECTIONS = [
     summary: 'Quy trình chuẩn xác định Nhóm dự án (I, II, III, IV), thủ tục môi trường (ĐTM, GPMT, ĐKMT) và cấp thẩm quyền giải quyết.',
     steps: [
       {
-        title: 'Chọn đúng ngành nghề và công đoạn sản xuất (nếu có)',
-        detail: 'Tìm và chọn ngành nghề từ danh mục 39 ngành chuẩn hóa. Với các ngành có phân nhánh quy trình (như dệt nhuộm, chế biến thực phẩm, luyện kim, điện năng...), hệ thống sẽ hiển thị thêm ô "Công đoạn / Loại nhiên liệu" bắt buộc phải chọn để không áp nhầm bậc ngưỡng chung.',
+        title: 'Nhập Tên dự án đầu tư và chọn Ngành nghề / Công đoạn sản xuất',
+        detail: 'Nhập "Tên dự án đầu tư *" và chọn ngành từ danh mục 39 ngành chuẩn hóa. Với 6 ngành có phân nhánh quy trình (dệt nhuộm, giấy và bột giấy, hóa chất, luyện kim, nhiệt điện, điện tử), hệ thống sẽ hiển thị thêm ô "Công đoạn / Công nghệ / Nhiên liệu *" bắt buộc phải chọn để không áp nhầm bậc ngưỡng chung.',
       },
       {
         title: 'Nhập quy mô công suất theo đúng đơn vị định danh',
-        detail: 'Nhập con số công suất thiết kế (lớn hơn hoặc bằng 0) theo đúng đơn vị hệ thống gợi ý bên cạnh ô nhập; kê khai bổ sung lưu lượng nước thải, khí thải và các đặc điểm dự án mở rộng, chất thải nguy hại hoặc trách nhiệm tái chế bao bì nếu có.',
+        detail: 'Nhập con số công suất thiết kế (lớn hơn hoặc bằng 0) theo đúng đơn vị hệ thống gợi ý; kê khai bổ sung lưu lượng nước thải, khí thải và các đặc điểm dự án mở rộng, chất thải nguy hại hoặc trách nhiệm tái chế bao bì nếu có.',
       },
       {
-        title: 'Kiểm tra Ngày đánh giá hồ sơ (xử lý chuyển tiếp thẩm quyền)',
-        detail: 'Mặc định hệ thống lấy ngày hiện tại (áp dụng mô hình chính quyền địa phương 02 cấp tỉnh – xã từ 01/07/2025). Nếu cần tra cứu phục vụ rà soát hồ sơ lịch sử trước 01/07/2025, chọn lại ngày tương ứng để hệ thống đối chiếu đúng quy tắc và thẩm quyền thời kỳ đó.',
+        title: 'Cơ chế áp dụng mốc thời gian đánh giá hồ sơ (chuyển tiếp thẩm quyền)',
+        detail: 'Các hồ sơ lập mới tự động áp dụng ngày hiện hành theo mô hình chính quyền địa phương 02 cấp tỉnh – xã (từ 01/07/2025). Khi mở lại các hồ sơ lịch sử qua ngăn "Dự án đã lưu", hệ thống tự động bảo toàn "Ngày áp dụng đánh giá" gốc của hồ sơ đó (xem tại mục "Chi tiết kỹ thuật & Nguồn dữ liệu quy chuẩn").',
       },
       {
-        title: 'Đọc kết quả phân loại, xem căn cứ pháp lý và lưu dự án',
-        detail: 'Nhấn "Phân loại hồ sơ" để nhận kết quả 3 bước: (1) Nhóm dự án -> (2) Hồ sơ phải lập -> (3) Cơ quan tiếp nhận & thẩm định. Nhấn "Xem căn cứ pháp lý" để mở trực tiếp điều khoản/phụ lục viện dẫn, sau đó đặt tên và nhấn "Lưu dự án" để quản lý lâu dài.',
+        title: 'Phân loại, lưu hồ sơ, xem căn cứ pháp lý và in kết luận',
+        detail: 'Nhấn nút "Phân loại & Lưu dự án" (hoặc "Cập nhật dự án" khi sửa hồ sơ cũ) để máy chủ tính toán kết quả 3 bước: (1) Nhóm dự án -> (2) Hồ sơ phải lập -> (3) Cơ quan có thẩm quyền. Sau đó nhấn "Xem căn cứ pháp lý" để đọc điều khoản viện dẫn hoặc nhấn "In kết luận chính thức" khi hồ sơ đủ điều kiện.',
       },
     ],
     notes: [
       {
         tone: 'warn',
-        title: 'Cơ chế khóa an toàn khi thiếu thông tin hoặc chờ xác minh',
-        text: 'Hệ thống tuyệt đối không tự gán mặc định Nhóm IV / Đăng ký môi trường khi thiếu công đoạn hoặc sai công suất. Nếu bậc ngưỡng đang gắn trạng thái "Cần xác minh pháp lý", kết quả sẽ hiển thị ở chế độ sơ bộ tham khảo và tạm khóa nút xuất báo cáo chính thức cho đến khi Quản trị viên phê duyệt quy tắc.',
+        title: 'Cơ chế khóa an toàn khi thiếu thông tin hoặc chờ xác minh quy định',
+        text: 'Hệ thống tuyệt đối không tự gán mặc định Nhóm IV / Đăng ký môi trường khi thiếu công đoạn hoặc sai công suất. Nếu bậc ngưỡng đang ở trạng thái "Chờ xác minh quy định", hệ thống sẽ hiển thị nhãn "Kết quả tham khảo sơ bộ — Chờ xác minh quy định ngành" và chuyển nút in sang "Đã khóa xuất chính thức".',
       },
     ],
   },
@@ -205,22 +205,22 @@ export const STAFF_GUIDE_SECTIONS = [
       },
       {
         title: 'Đọc kết quả phân tích không gian tự động (PostGIS)',
-        detail: 'Ngay khi có tọa độ, máy chủ đối chiếu hình học với các lớp Khu công nghiệp và Vùng nhạy cảm môi trường trong cơ sở dữ liệu để cảnh báo nếu vị trí dự án nằm trong đa giác bảo vệ hoặc bán kính ảnh hưởng.',
+        detail: 'Ngay khi có tọa độ, máy chủ đối chiếu hình học với các lớp Khu công nghiệp và Vùng nhạy cảm môi trường trong cơ sở dữ liệu để cảnh báo nếu vị trí dự án nằm trong đa giác bảo vệ hoặc vùng đệm ảnh hưởng.',
       },
       {
-        title: 'Kê khai diện tích đất nhạy cảm và tài liệu chứng minh',
-        detail: 'Nếu dự án có sử dụng đất rừng, chuyển đổi đất trồng lúa nước từ 02 vụ trở lên hoặc nằm gần khu bảo tồn, tích chọn tiêu chí tương ứng, nhập số diện tích (ha) và số hiệu văn bản chứng cứ trước khi lưu dự án để gửi Quản trị viên thẩm định.',
+        title: 'Mở mục khai báo diện tích và văn bản chứng minh vùng nhạy cảm',
+        detail: 'Nếu dự án liên quan yếu tố nhạy cảm, mở mục "Khai báo diện tích & văn bản chứng minh vùng nhạy cảm (nếu có)", tích chọn vùng lõi bảo tồn hoặc nhập diện tích chuyển đổi đất lúa 2 vụ (ha), đất rừng (ha) kèm số văn bản trích lục tọa độ rồi lưu dự án.',
       },
       {
         title: 'Quan sát tổng thể trên phân hệ Bản đồ dự án toàn màn hình',
-        detail: 'Mở mục "Bản đồ dự án" trên thanh bên để bật/tắt các lớp bản đồ nền (Giao thông, Vệ tinh, Sử dụng đất, Hành chính), lọc dự án theo Nhóm I–IV hoặc cấp thẩm quyền và nhấp vào từng điểm ghim để mở lại hồ sơ gốc.',
+        detail: 'Mở mục "Bản đồ dự án" để chuyển đổi nền bản đồ (Phân vùng đất, Tinh gọn, Vệ tinh), bật/tắt các lớp phủ (Ranh giới hành chính, Vùng đệm tác động, Lớp KCN & Vùng bảo tồn), lọc theo Nhóm, Hồ sơ, Quan trắc hoặc Địa phương và nhấn "Mở chi tiết hồ sơ dự án" trên điểm ghim.',
       },
     ],
     notes: [
       {
         tone: 'info',
         title: 'Nguyên tắc nâng nhóm dự án do yếu tố nhạy cảm',
-        text: 'Khai báo vùng nhạy cảm của chuyên viên được hệ thống ghi nhận ở trạng thái "Chờ xác minh". Dự án chỉ chính thức nâng nhóm (ví dụ từ Nhóm II lên Nhóm I, hoặc Nhóm III lên Nhóm II) sau khi Quản trị viên kiểm tra chứng cứ và phê duyệt xác minh trên máy chủ.',
+        text: 'Khai báo vùng nhạy cảm của chuyên viên được hệ thống gắn nhãn "Chờ quản trị viên xác minh". Dự án chỉ chính thức nâng nhóm trên máy chủ sau khi Quản trị viên kiểm tra chứng cứ và bấm xác minh hợp lệ.',
       },
     ],
   },
@@ -231,31 +231,31 @@ export const STAFF_GUIDE_SECTIONS = [
     moduleBadge: 'So sánh QCVN',
     targetPage: 'qcvn',
     targetLabel: 'Mở So sánh QCVN',
-    title: 'Đối chiếu kết quả quan trắc nước thải, khí thải với quy chuẩn QCVN',
-    summary: 'Tự động chọn quy chuẩn áp dụng, dán nhanh phiếu kết quả thử nghiệm và kiểm tra từng chỉ tiêu vượt ngưỡng.',
+    title: 'Đối chiếu kết quả quan trắc môi trường với 35 bảng quy chuẩn QCVN',
+    summary: 'Chọn quy chuẩn phù hợp trong 7 lĩnh vực môi trường, dán nhanh số liệu phòng thí nghiệm và kiểm tra từng chỉ tiêu vượt ngưỡng.',
     steps: [
       {
-        title: 'Chọn dự án liên kết hoặc sử dụng bộ gợi ý QCVN tự động',
-        detail: 'Chọn loại mẫu (Nước thải / Khí thải), ngành nghề và giai đoạn vận hành của cơ sở (mới đầu tư hay đang vận hành trong giai đoạn chuyển tiếp) để máy chủ gợi ý đúng quy chuẩn kỹ thuật quốc gia (QCVN 40:2025, QCVN 14:2025, QCVN 19:2009...).',
+        title: 'Liên kết hồ sơ dự án hoặc chọn Loại hình quy chuẩn (QCVN)',
+        detail: 'Chọn dự án trong ô "Liên kết với hồ sơ dự án (tùy chọn)" để tự suy ngành nghề, hoặc chọn trực tiếp 1 trong 7 lĩnh vực tại ô "Loại hình quy chuẩn (QCVN)" (Nước mặt, Nước thải công nghiệp, Nước thải sinh hoạt & đô thị, Khí thải công nghiệp, Nước dưới đất, Không khí xung quanh, Chất lượng đất). Với nhóm nước, có thể tích "Cơ sở hiện hữu / chuyển tiếp" nếu thuộc diện áp dụng lộ trình chuyển tiếp.',
       },
       {
-        title: 'Nhập đầy đủ Lưu lượng xả thải và Xác nhận nguồn tiếp nhận',
-        detail: 'Với mẫu nước thải, bắt buộc nhập lưu lượng xả thải thực tế/thiết kế và tích xác nhận mục đích sử dụng nguồn nước tiếp nhận (có dùng cho cấp nước sinh hoạt hay không) để hệ thống xác định chính xác Cột A hay Cột B và hệ số lưu lượng.',
+        title: 'Chọn Cột / Phân vùng, nhập Lưu lượng F và xác nhận nguồn tiếp nhận',
+        detail: 'Chọn "Cột / Phân vùng" (Cột A, B hoặc C), nhập "Lưu lượng F (m³/ngày)" để hệ thống xác định dải lưu lượng (F1, F2, F3), tích chọn "Đã xác nhận nguồn tiếp nhận & Cột áp dụng" và có thể nhấn "Đối chiếu quy chuẩn phù hợp" để máy chủ gợi ý bảng chuẩn xác.',
       },
       {
-        title: 'Nhập thông số hoặc dùng công cụ "Dán nhanh kết quả phân tích"',
-        detail: 'Bạn có thể nhập trực tiếp từng chỉ tiêu (hỗ trợ cả dấu chấm hoặc dấu phẩy thập phân, chu kỳ lấy mẫu 1 giờ / 24 giờ và khoảng pH cấp phép riêng trong GPMT) hoặc sao chép bảng số liệu từ tệp Excel/Word dán vào hộp thoại "Dán nhanh" để điền tự động.',
+        title: 'Nhập thông số đo hoặc dùng công cụ "Dán nhanh từ Excel / Lab"',
+        detail: 'Nhập giá trị từng chỉ tiêu (hỗ trợ dấu chấm/phẩy thập phân, chọn "Chu kỳ lấy mẫu / trung bình" và tích "Nhập giới hạn GPMT riêng" nếu giấy phép quy định ngưỡng chặt hơn), hoặc nhấn nút "Dán nhanh từ Excel / Lab" -> dán văn bản kết quả thử nghiệm -> nhấn "Tự động nhận diện & điền bảng".',
       },
       {
-        title: 'Đối chiếu kết quả, lưu biên bản mẫu và kiểm tra tỷ lệ vượt ngưỡng',
-        detail: 'Nhấn "Đánh giá mẫu" để xem bảng kết luận từng chỉ tiêu kèm phần trăm so với giới hạn quy định, sau đó nhấn "Lưu biên bản mẫu" để gắn vào hồ sơ dự án và tổng hợp lên Bảng điều khiển.',
+        title: 'Đối chiếu quy chuẩn, lưu kết quả mẫu và xuất phiếu in',
+        detail: 'Nhấn "Đối chiếu quy chuẩn" để kiểm tra tỷ lệ phần trăm từng chỉ tiêu so với ngưỡng cho phép, nhấn "Lưu kết quả mẫu" để lưu vào cơ sở dữ liệu (xem lại tại ngăn "Mẫu đã lưu") và dùng nút "Xuất PDF / In" hoặc "Xuất Text" khi mẫu đủ điều kiện.',
       },
     ],
     notes: [
       {
         tone: 'warn',
-        title: 'Phân biệt rõ 5 trạng thái đánh giá mẫu quan trắc',
-        text: 'Mẫu thiếu thông số bắt buộc sẽ nhận trạng thái "Chưa đủ thông số", mẫu lấy sai thời gian trung bình nhận "Sai lệch chu kỳ đo" — hệ thống tuyệt đối không tính các mẫu chưa hoàn chỉnh này vào nhóm mẫu "Đạt quy chuẩn".',
+        title: 'Phân biệt rõ trạng thái thiếu chỉ tiêu và sai chu kỳ đo',
+        text: 'Mẫu khuyết thông số bắt buộc sẽ mang trạng thái "Chưa đủ thông số bắt buộc", còn mẫu lấy sai thời gian trung bình quy định sẽ báo "Sai chu kỳ đo" (trạng thái mẫu "Cần rà soát thêm") — hệ thống tuyệt đối không đếm gộp các mẫu này vào nhóm mẫu Đạt.',
       },
     ],
   },
@@ -267,30 +267,30 @@ export const STAFF_GUIDE_SECTIONS = [
     targetPage: 'dashboard',
     targetLabel: 'Mở Bảng điều khiển',
     title: 'Giám sát chỉ số tuân thủ KPI và quản lý lịch nhắc hạn định kỳ',
-    summary: 'Theo dõi tổng quan tiến độ hồ sơ, tỷ lệ đạt QCVN và hoàn thành nghĩa vụ báo cáo để tự động sinh kỳ tiếp theo.',
+    summary: 'Theo dõi tổng quan tiến độ hồ sơ, tỷ lệ mẫu đạt QCVN và hoàn thành nghĩa vụ báo cáo để tự động sinh kỳ tiếp theo.',
     steps: [
       {
-        title: 'Theo dõi các thẻ chỉ số KPI và biểu đồ phân bố',
-        detail: 'Xem nhanh tổng số dự án theo Nhóm I–IV, tỷ lệ hồ sơ đã đủ điều kiện kết luận chính thức so với hồ sơ cần rà soát, và biểu đồ tỷ lệ mẫu quan trắc Đạt / Vượt ngưỡng / Chưa đủ thông số.',
+        title: 'Theo dõi 4 thẻ chỉ số KPI và biểu đồ phân bố tuân thủ',
+        detail: 'Xem nhanh 4 thẻ tổng hợp (Tổng số dự án, Dự án Nhóm I & II, Tỷ lệ mẫu đạt QCVN, Tiến độ hoàn thiện hồ sơ) cùng biểu đồ phân bố nhóm dự án và kết quả quan trắc tách bạch 5 nhóm (Đạt, Cảnh báo, Vượt ngưỡng, Thiếu chỉ tiêu, Cần rà soát).',
       },
       {
-        title: 'Đồng bộ danh mục nghĩa vụ mặc định cho dự án mới',
-        detail: 'Khi dự án được lưu kết quả phân loại (ĐTM, GPMT hoặc ĐKMT), hệ thống tự động tạo các nghĩa vụ định kỳ tương ứng như Báo cáo công tác bảo vệ môi trường hằng năm và Quan trắc chất thải định kỳ.',
+        title: 'Khởi tạo hoặc bổ sung mốc nghĩa vụ định kỳ cho dự án',
+        detail: 'Khi tạo mới dự án, máy chủ tự động sinh các nghĩa vụ định kỳ tương ứng loại hồ sơ; với dự án đã lưu hoặc cần thêm mốc riêng, mở chi tiết dự án tại màn hình Phân loại và nhấn "Tạo lịch theo hồ sơ" hoặc "Thêm mốc hạn".',
       },
       {
-        title: 'Lọc các nghĩa vụ Quá hạn và Sắp đến hạn xử lý trước',
-        detail: 'Sử dụng bộ lọc trạng thái trong bảng Nhắc hạn tuân thủ để ưu tiên xử lý các hạng mục có nhãn đỏ "Quá hạn" hoặc nhãn vàng "Sắp đến hạn" (trong vòng số ngày cảnh báo trước hạn nộp).',
+        title: 'Quét cập nhật hạn và lọc nhanh các dự án có cảnh báo',
+        detail: 'Tại khối "Giám sát Nhắc hạn Tuân thủ Môi trường", xem số lượng nghĩa vụ Quá hạn / Sắp đến hạn (có thể nhấn "Quét hạn ngay" để làm mới tức thời), hoặc nhấn nút lọc "Quá hạn / Sắp đến hạn" ở bảng "Danh sách Dự án & Trạng thái Hồ sơ" bên dưới.',
       },
       {
-        title: 'Đánh dấu hoàn thành và tự động tạo kỳ báo cáo kế tiếp',
-        detail: 'Sau khi nộp báo cáo hoặc hoàn tất đợt quan trắc, nhấn nút "Hoàn thành" trên dòng nghĩa vụ và nhập ghi chú lưu vết. Với các nghĩa vụ lặp lại (Hàng quý, 6 tháng, Hàng năm), hệ thống tự động sinh ngay bản ghi nhắc hạn cho kỳ kế tiếp.',
+        title: 'Đánh dấu hoàn thành để tự động tạo kỳ báo cáo kế tiếp',
+        detail: 'Sau khi hoàn tất đợt báo cáo hoặc quan trắc, nhấn nút "Hoàn thành" ngay trên dòng nghĩa vụ. Với các nghĩa vụ có chu kỳ lặp lại (Hàng quý, 6 tháng / lần, Hàng năm), máy chủ tự động sinh ngay bản ghi nhắc hạn cho kỳ kế tiếp.',
       },
     ],
     notes: [
       {
         tone: 'success',
         title: 'Tự động quét nhắc hạn lúc 07:00 sáng hằng ngày',
-        text: 'Bộ lập lịch chạy ngầm trên máy chủ tự động cập nhật lại mức độ cảnh báo của toàn bộ nghĩa vụ vào mỗi buổi sáng để huy hiệu thông báo luôn phản ánh đúng thực tế.',
+        text: 'Bộ lập lịch chạy ngầm trên máy chủ tự động quét cập nhật mức độ cảnh báo của toàn bộ nghĩa vụ vào lúc 07:00 sáng mỗi ngày để huy hiệu thông báo luôn phản ánh đúng thực tế.',
       },
     ],
   },
@@ -301,34 +301,35 @@ export const ADMIN_GUIDE_SECTIONS = [
     id: 'admin-crawler',
     order: '01',
     icon: 'ti-refresh',
-    moduleBadge: 'Quản trị · Đồng bộ tự động',
+    moduleBadge: 'Quản trị · Đồng bộ pháp lý',
     targetPage: 'admin',
-    targetLabel: 'Mở Quản trị hệ thống',
-    title: 'Vận hành trình thu thập văn bản pháp luật tự động (Web Crawler)',
-    summary: 'Quét cập nhật văn bản mới từ nguồn pháp luật, kiểm soát lịch chạy định kỳ và bảo toàn dữ liệu đã xác minh.',
+    targetSubpage: 'crawler',
+    targetLabel: 'Mở Đồng bộ dữ liệu pháp lý',
+    title: 'Vận hành trình kiểm tra & đồng bộ văn bản pháp lý theo yêu cầu',
+    summary: 'Chủ động kích hoạt quét danh mục văn bản từ nguồn pháp luật, đối chiếu bộ nhớ đệm PostgreSQL và bảo toàn bản đã xác minh.',
     steps: [
       {
-        title: 'Truy cập phân hệ Quản trị hệ thống -> Thẻ Đồng bộ tự động',
-        detail: 'Đăng nhập bằng tài khoản Quản trị viên, chọn mục "Quản trị hệ thống" ở thanh bên trái và chuyển sang trang con "Đồng bộ tự động (Web Crawler)".',
+        title: 'Truy cập Quản trị hệ thống -> Thẻ "Đồng bộ dữ liệu pháp lý"',
+        detail: 'Đăng nhập bằng tài khoản Quản trị viên, chọn mục "Quản trị hệ thống" ở thanh bên trái và chuyển sang thẻ "Đồng bộ dữ liệu pháp lý".',
       },
       {
-        title: 'Bật hoặc tắt chế độ tự động quét định kỳ hàng tháng',
-        detail: 'Gạt công tắc cấu hình để cho phép hoặc tạm dừng tác vụ chạy ngầm định kỳ (mặc định kích hoạt vào ngày 01 hằng tháng). Mọi thao tác bật/tắt đều được ghi vào Nhật ký kiểm toán.',
+        title: 'Nắm vững chế độ kích hoạt thủ công theo yêu cầu (không chạy ngầm)',
+        detail: 'Trình thu thập văn bản pháp luật được thiết kế ở chế độ kích hoạt thủ công theo yêu cầu của Quản trị viên (không tự chạy lịch quét ngầm), giúp kiểm soát chặt thời điểm đồng bộ và tránh phát sinh biến động dữ liệu ngoài ý muốn.',
       },
       {
-        title: 'Kích hoạt quét đồng bộ thủ công khi có đợt ban hành văn bản mới',
-        detail: 'Nhấn nút "Chạy quét cập nhật ngay" để hệ thống đọc sơ đồ trang nguồn, đối chiếu dấu thời gian cập nhật, bóc tách điều khoản và tự suy cơ quan ban hành. Hệ thống có khóa chống chạy chồng nếu đang có phiên quét khác diễn ra.',
+        title: 'Nhấn nút "Chạy kiểm tra & cập nhật ngay" và xác nhận thực thi',
+        detail: 'Nhấn nút "Chạy kiểm tra & cập nhật ngay" để hệ thống đọc sơ đồ trang nguồn (luatmoitruong.vn), bỏ qua nhanh các văn bản không đổi dấu thời gian, bóc tách điều khoản văn bản mới và tự suy cơ quan ban hành. Hệ thống có khóa chống chạy chồng nếu đang có tiến trình đồng bộ khác diễn ra.',
       },
       {
-        title: 'Kiểm tra kết quả tại bảng Lịch sử đồng bộ và chuyển sang Kiểm duyệt',
-        detail: 'Xem thống kê số lượng văn bản mới đưa vào hàng đợi duyệt, số văn bản ghi nhận cập nhật và cảnh báo hết hiệu lực, sau đó mở thẻ "Kiểm duyệt dữ liệu pháp lý" để thẩm định.',
+        title: 'Xem 4 thẻ thống kê phiên quét và bảng "Nhật ký cập nhật cơ sở dữ liệu pháp lý"',
+        detail: 'Kiểm tra ngay số liên kết đã quét, số văn bản bỏ qua không đổi, tổng biến động pháp lý ghi nhận (mới / sửa đổi / hết hiệu lực) trong bảng "Nhật ký cập nhật cơ sở dữ liệu pháp lý", sau đó chuyển sang thẻ "Kiểm duyệt dữ liệu pháp lý" để xem xét.',
       },
     ],
     notes: [
       {
         tone: 'success',
         title: 'Chốt chặn bảo toàn tuyệt đối văn bản đã phê duyệt',
-        text: 'Văn bản mới thu thập luôn nằm ở trạng thái "Chờ kiểm duyệt" (ẩn khỏi thư viện công khai). Nếu trang nguồn thay đổi đối với một văn bản đã được Quản trị viên phê duyệt trước đó, hệ thống tuyệt đối không tự ý ghi đè xóa điều khoản gốc mà chuyển thành Cảnh báo tác động và Đề xuất rà soát.',
+        text: 'Văn bản mới thu thập luôn nằm ở trạng thái "Chờ kiểm duyệt" (ẩn khỏi thư viện công khai). Nếu trang nguồn thay đổi đối với một văn bản đã được Quản trị viên phê duyệt trước đó, hệ thống tuyệt đối không tự ý ghi đè xóa điều khoản gốc mà chuyển thành Cảnh báo tác động và Đề xuất quy tắc chờ duyệt.',
       },
     ],
   },
@@ -338,32 +339,33 @@ export const ADMIN_GUIDE_SECTIONS = [
     icon: 'ti-shield-check',
     moduleBadge: 'Quản trị · Kiểm duyệt 5 bước',
     targetPage: 'admin',
-    targetLabel: 'Mở Không gian kiểm duyệt',
-    title: 'Thẩm định hàng đợi Kiểm duyệt văn bản, quy tắc phân loại và QCVN',
-    summary: 'Quy trình thẩm định 2 cột kèm Danh mục kiểm tra 5 bước trước khi công bố dữ liệu pháp lý vào động cơ suy diễn.',
+    targetSubpage: 'rules',
+    targetLabel: 'Mở Kiểm duyệt dữ liệu pháp lý',
+    title: 'Xem xét hàng đợi Kiểm duyệt văn bản, quy tắc phân loại và QCVN',
+    summary: 'Quy trình đối chiếu 2 cột kèm Danh mục kiểm tra xác minh 5 mục và xác nhận phê duyệt 2 bước trước khi công bố.',
     steps: [
       {
-        title: 'Theo dõi thẻ Cần xử lý trong Không gian kiểm duyệt dữ liệu pháp lý',
-        detail: 'Tại mục "Kiểm duyệt dữ liệu pháp lý", xem các thẻ thống kê tổng số mục đang chờ duyệt chia theo 3 nhóm: Văn bản pháp luật, Quy tắc / Đề xuất phân loại, và Quy chuẩn QCVN, cùng các Cảnh báo tác động đang mở.',
+        title: 'Theo dõi 3 thẻ KPI và lọc nhóm dữ liệu trong mục "Cần xử lý"',
+        detail: 'Tại thẻ "Kiểm duyệt dữ liệu pháp lý", quan sát 3 thẻ thống kê (Chờ xử lý, Đã phê duyệt, Đã từ chối — tách rõ Văn bản · Quy tắc · QCVN) và chọn các nút lọc nhóm hàng đợi (Tất cả cần xử lý, Văn bản pháp luật, Quy tắc phân loại, QCVN).',
       },
       {
-        title: 'Mở hộp thoại thẩm định chi tiết 2 cột',
-        detail: 'Nhấn "Thẩm định" vào một mục trong danh sách để mở cửa sổ đối chiếu: cột bên trái hiển thị toàn bộ thông tin nguồn, điều khoản trích xuất hoặc bảng thông số QCVN; cột bên phải là khu vực kiểm tra và ra quyết định.',
+        title: 'Nhấn nút "Xem xét" để mở hộp thoại kiểm duyệt chi tiết 2 cột',
+        detail: 'Nhấn nút "Xem xét" trên dòng bản ghi để mở hộp thoại đối chiếu trung tâm: cột trái hiển thị thông tin nguồn, điều khoản trích xuất hoặc bảng so sánh trước – sau; cột phải là khu vực danh mục kiểm tra và ra quyết định.',
       },
       {
-        title: 'Thực hiện và lưu Danh mục kiểm tra xác minh 5 bước',
-        detail: 'Đối chiếu văn bản gốc (số hiệu, ngày hiệu lực, đơn vị đo, toán tử so sánh ngưỡng, điều khoản chuyển tiếp) và tích lần lượt 5 tiêu chí kiểm tra. Trạng thái tích chọn được lưu thật vào PostgreSQL để phục vụ bàn giao giữa các ca rà soát.',
+        title: 'Tích chọn và lưu "Danh mục kiểm tra xác minh (0/5)"',
+        detail: 'Đối chiếu văn bản gốc (nguồn chính thức, số hiệu, điều khoản/phụ lục, ngưỡng & đơn vị tính, thời gian hiệu lực) và tích lần lượt 5 tiêu chí kiểm tra. Mỗi thao tác tích đều được lưu trực tiếp vào PostgreSQL.',
       },
       {
-        title: 'Ra quyết định Phê duyệt, Yêu cầu bổ sung hoặc Từ chối kèm lý do',
-        detail: 'Nhập căn cứ pháp lý chuẩn, ngày bắt đầu hiệu lực và ghi chú thẩm định rồi chọn quyết định. Khi bấm "Phê duyệt", quy tắc/văn bản lập tức có hiệu lực chính thức và tự động lưu một bản chụp vào thẻ "Phiên bản quy tắc".',
+        title: 'Ra quyết định và bấm "Xác nhận phê duyệt chính thức"',
+        detail: 'Nhập căn cứ pháp lý, khoảng hiệu lực và nhận xét kiểm duyệt rồi chọn "Phê duyệt" (hoặc "Yêu cầu bổ sung" / "Từ chối" kèm lý do). Khi chọn "Phê duyệt", kiểm tra lại hộp thoại cảnh báo và nhấn "Xác nhận phê duyệt chính thức" để công bố và lưu vết vào mục "Lịch sử kiểm duyệt -> Lịch sử phiên bản".',
       },
     ],
     notes: [
       {
         tone: 'warn',
-        title: 'Xử lý dứt điểm Cảnh báo tác động văn bản',
-        text: 'Khi một Nghị định hoặc Thông tư gốc sửa đổi/hết hiệu lực, hệ thống tự liệt kê các ngành nghề và bảng QCVN bị ảnh hưởng trong danh sách Cảnh báo tác động. Quản trị viên cần rà soát cập nhật ngưỡng mới rồi đánh dấu "Đã xử lý" kèm ghi chú.',
+        title: 'Xử lý Cảnh báo tác động văn bản trong khung Công cụ chuyên sâu',
+        text: 'Mở khung thu gọn "Công cụ chuyên sâu: Nhập bảng QCVN chuyển tiếp (40:2011 / 14:2008) & Cảnh báo tác động văn bản" ở cuối trang Kiểm duyệt để rà soát các quy tắc bị ảnh hưởng khi văn bản gốc sửa đổi/hết hiệu lực, nhập ghi chú rồi nhấn "Đã xử lý" hoặc "Bỏ qua".',
       },
     ],
   },
@@ -371,34 +373,35 @@ export const ADMIN_GUIDE_SECTIONS = [
     id: 'admin-sensitive',
     order: '03',
     icon: 'ti-map-pin-check',
-    moduleBadge: 'Quản trị · Xác minh dự án',
+    moduleBadge: 'Quản trị · Dự án & Nhạy cảm',
     targetPage: 'admin',
-    targetLabel: 'Mở Quản lý dự án toàn cục',
+    targetSubpage: 'projects',
+    targetLabel: 'Mở Dự án toàn hệ thống',
     title: 'Xác minh yếu tố nhạy cảm môi trường và phê duyệt nâng nhóm dự án',
-    summary: 'Thẩm định chứng cứ diện tích rừng, đất lúa 2 vụ và ranh giới bảo tồn để hợp thức hóa kết luận nâng nhóm.',
+    summary: 'Thẩm định chứng cứ vùng lõi bảo tồn, đất rừng, đất lúa 2 vụ trên thẻ Dự án toàn hệ thống để hợp thức hóa kết luận nâng nhóm.',
     steps: [
       {
-        title: 'Rà soát danh sách dự án có khai báo yếu tố nhạy cảm',
-        detail: 'Trong trang Quản trị dự án (hoặc khi mở chi tiết hồ sơ dự án của chuyên viên), nhận diện các dự án đang gắn nhãn "Chờ xác minh yếu tố nhạy cảm".',
+        title: 'Mở thẻ "Dự án toàn hệ thống" và nhận diện hồ sơ chờ xác minh',
+        detail: 'Trong phân hệ Quản trị hệ thống, chọn thẻ "Dự án toàn hệ thống" để xem danh sách dự án của toàn bộ chuyên viên kèm cột trạng thái xác minh nhạy cảm (nhãn "Chờ quản trị viên xác minh").',
       },
       {
-        title: 'Đối chiếu vị trí bản đồ PostGIS và tài liệu chứng cứ kê khai',
-        detail: 'Kiểm tra kết quả giao cắt không gian với các vùng bảo tồn/nguồn nước sinh hoạt trên bản đồ, đồng thời rà soát số liệu diện tích chuyển đổi đất lúa 2 vụ, đất rừng và số hiệu văn bản chấp thuận do chuyên viên đính kèm.',
+        title: 'Nhấn nút "Xác minh nhạy cảm" để đối chiếu dữ liệu khai báo',
+        detail: 'Nhấn nút "Xác minh nhạy cảm" trên dòng dự án để xem chi tiết các tiêu chí vùng nhạy cảm chuyên viên đã kê khai (phân khu bảo vệ nghiêm ngặt, diện tích chuyển đổi đất lúa 2 vụ, diện tích đất rừng và số hiệu văn bản chứng minh).',
       },
       {
-        title: 'Cập nhật quyết định Xác minh hợp lệ hoặc Từ chối xác minh',
-        detail: 'Nhập mã văn bản chứng cứ đã thẩm tra và ghi chú thẩm định rồi chọn "Xác minh hợp lệ" (hoặc "Từ chối" nếu dự án không nằm trong vùng lõi nhạy cảm / chưa tới ngưỡng diện tích phải nâng nhóm).',
+        title: 'Nhập văn bản chứng cứ, ghi chú và chọn quyết định xác minh',
+        detail: 'Cập nhật số hiệu tài liệu chứng cứ đã thẩm tra, nhập ghi chú xác minh rồi nhấn "Xác minh hợp lệ" (hoặc "Từ chối xác minh" nếu chưa đủ điều kiện pháp lý để nâng nhóm).',
       },
       {
-        title: 'Hệ thống tự động tính toán lại kết quả phân loại trên máy chủ',
-        detail: 'Ngay sau khi lưu quyết định xác minh, máy chủ tự động chạy lại động cơ phân loại 3 bước cho dự án đó để nâng nhóm chính thức (nếu đủ điều kiện) và mở khóa xuất báo cáo kết luận.',
+        title: 'Máy chủ tự động đánh giá lại kết quả phân loại dự án',
+        detail: 'Ngay khi lưu quyết định, máy chủ tự động chạy lại động cơ phân loại 3 bước cho dự án đó để nâng nhóm chính thức (nếu đủ điều kiện), ghi nhận vào nhật ký kiểm toán và mở khóa xuất kết luận chính thức.',
       },
     ],
     notes: [
       {
         tone: 'info',
         title: 'Tự động đặt lại trạng thái nếu chuyên viên sửa lại tọa độ/quy mô',
-        text: 'Nếu sau khi đã được duyệt mà chuyên viên chỉnh sửa lại tọa độ vị trí hoặc thông số nhạy cảm của dự án, hệ thống sẽ tự động đưa hồ sơ về lại trạng thái "Chờ xác minh" để đảm bảo tính toàn vẹn pháp lý.',
+        text: 'Nếu sau khi đã được duyệt mà chuyên viên chỉnh sửa lại tọa độ vị trí hoặc thông số khai báo nhạy cảm của dự án, máy chủ sẽ tự động đưa hồ sơ về lại trạng thái "Chờ quản trị viên xác minh" để bảo toàn tính toàn vẹn pháp lý.',
       },
     ],
   },
@@ -406,23 +409,24 @@ export const ADMIN_GUIDE_SECTIONS = [
     id: 'admin-catalog',
     order: '04',
     icon: 'ti-adjustments-horizontal',
-    moduleBadge: 'Quản trị · Danh mục quy tắc',
+    moduleBadge: 'Quản trị · Đề xuất & QCVN cũ',
     targetPage: 'admin',
-    targetLabel: 'Mở Công cụ quy tắc',
-    title: 'Cập nhật ngưỡng công suất phân loại và nạp bảng QCVN chuyển tiếp',
-    summary: 'Điều chỉnh bậc ngưỡng theo từng thời kỳ hiệu lực và bổ sung quy chuẩn thế hệ cũ cho cơ sở đang vận hành.',
+    targetSubpage: 'rules',
+    targetLabel: 'Mở Công cụ quy tắc & QCVN',
+    title: 'Tạo đề xuất điều chỉnh ngưỡng công suất và nạp bảng QCVN chuyển tiếp',
+    summary: 'Đề xuất cập nhật bậc ngưỡng phân loại vào hàng đợi duyệt và bổ sung quy chuẩn thế hệ cũ cho cơ sở đang vận hành.',
     steps: [
       {
-        title: 'Bật Công cụ quản trị quy tắc nâng cao khi cần tạo đề xuất mới',
-        detail: 'Trong khu vực Kiểm duyệt dữ liệu pháp lý, sử dụng công cụ tạo đề xuất chỉnh sửa ngưỡng phân loại cho từng ngành nghề, công đoạn sản xuất, toán tử so sánh (>= hoặc >), nhóm dự án và cấp thẩm quyền.',
+        title: 'Tạo đề xuất điều chỉnh ngưỡng phân loại từ hộp thoại quy tắc',
+        detail: 'Tại thẻ "Kiểm duyệt dữ liệu pháp lý", mở một quy tắc phân loại bằng nút "Xem xét" (hoặc "Xem chi tiết" trong Lịch sử kiểm duyệt), nhấn nút "Tạo đề xuất điều chỉnh mới", điền công đoạn, toán tử (>=, >, <=, <), ngưỡng tối thiểu/tối đa, nhóm dự án, loại hồ sơ, căn cứ pháp lý, ngày hiệu lực, lý do thay đổi rồi nhấn "Gửi đề xuất vào hàng đợi".',
       },
       {
-        title: 'Thiết lập khoảng ngày hiệu lực để giữ lịch sử pháp lý',
-        detail: 'Khai báo rõ "Hiệu lực từ ngày" và "Hiệu lực đến ngày" (nếu văn bản hết hiệu lực) để hệ thống vừa áp dụng quy tắc mới cho hồ sơ hiện tại, vừa tra cứu đúng quy tắc lịch sử cho các hồ sơ nộp trước thời điểm sửa đổi.',
+        title: 'Thiết lập khoảng ngày hiệu lực khi phê duyệt quy tắc hoặc QCVN',
+        detail: 'Khi xem xét phê duyệt quy tắc hoặc QCVN trong hộp thoại kiểm duyệt, khai báo rõ "Hiệu lực từ" và "Hiệu lực đến" (nếu có ngày hết hiệu lực) để hệ thống vừa áp dụng quy tắc mới cho hồ sơ hiện hành, vừa bảo toàn quy tắc lịch sử.',
       },
       {
-        title: 'Nạp bổ sung bảng giới hạn QCVN giai đoạn chuyển tiếp',
-        detail: 'Đối với các cơ sở đang vận hành được phép tiếp tục áp dụng QCVN 40:2011/BTNMT hoặc QCVN 14:2008/BTNMT theo lộ trình chuyển tiếp, sử dụng biểu mẫu nạp bảng QCVN chuyển tiếp để cung cấp đủ giới hạn Cột A/B vào cơ sở dữ liệu.',
+        title: 'Nạp bảng giới hạn QCVN chuyển tiếp (40:2011 / 14:2008)',
+        detail: 'Mở mục thu gọn "Công cụ chuyên sâu: Nhập bảng QCVN chuyển tiếp (40:2011 / 14:2008) & Cảnh báo tác động văn bản" ở cuối trang Kiểm duyệt, chọn mã QCVN chuyển tiếp, nhập số hiệu thông tư ban hành, ngày hiệu lực, danh sách thông số JSON rồi nhấn "Lưu & Xác nhận Bảng Chuyển tiếp".',
       },
     ],
     notes: [
@@ -437,34 +441,35 @@ export const ADMIN_GUIDE_SECTIONS = [
     id: 'admin-users-audit',
     order: '05',
     icon: 'ti-history',
-    moduleBadge: 'Quản trị · Nhân sự & Kiểm toán',
+    moduleBadge: 'Quản trị · Nhân viên & Truy vết',
     targetPage: 'admin',
-    targetLabel: 'Mở Quản trị nhân sự & Nhật ký',
-    title: 'Quản lý tài khoản nhân sự, phân quyền và tra cứu Nhật ký kiểm toán',
-    summary: 'Cấp phát tài khoản Chuyên viên / Quản trị viên và truy vết đầy đủ mọi thao tác nghiệp vụ trên toàn hệ thống.',
+    targetSubpage: 'audit',
+    targetLabel: 'Mở Truy vết dữ liệu',
+    title: 'Quản lý tài khoản nhân viên, phân quyền và tra cứu Truy vết dữ liệu',
+    summary: 'Cấp phát tài khoản Chuyên viên / Quản trị viên và tra cứu nhật ký hợp nhất mọi thao tác trên toàn hệ thống.',
     steps: [
       {
-        title: 'Tạo mới tài khoản và gán đúng vai trò (Chuyên viên / Quản trị viên)',
-        detail: 'Mở thẻ "Quản lý người dùng", nhập tên đăng nhập duy nhất, họ và tên, mật khẩu khởi tạo (được băm bảo mật một chiều) và chọn vai trò phù hợp. Chỉ cấp quyền Quản trị viên cho cán bộ phụ trách phê duyệt pháp lý.',
+        title: 'Tạo mới tài khoản tại thẻ "Quản lý Nhân viên"',
+        detail: 'Mở thẻ "Quản lý Nhân viên", nhấn nút "Thêm nhân viên", nhập tên đăng nhập duy nhất, họ và tên, mật khẩu khởi tạo (băm bảo mật một chiều), chọn vai trò (Chuyên viên / Quản trị viên) rồi nhấn "Lưu thông tin".',
       },
       {
-        title: 'Cập nhật thông tin hoặc đặt lại mật khẩu khi nhân sự yêu cầu',
-        detail: 'Nhấn nút "Sửa" trên dòng nhân sự để cập nhật họ tên, thay đổi vai trò hoặc nhập mật khẩu mới (nếu để trống ô mật khẩu khi sửa, hệ thống sẽ giữ nguyên mật khẩu hiện tại của người dùng).',
+        title: 'Cập nhật thông tin hoặc đặt lại mật khẩu nhân viên',
+        detail: 'Nhấn nút "Sửa" trên dòng tài khoản để đổi họ tên, vai trò hoặc nhập mật khẩu mới (nếu để trống ô mật khẩu khi sửa, hệ thống giữ nguyên mật khẩu hiện tại của nhân viên).',
       },
       {
-        title: 'Tra cứu Nhật ký kiểm toán hợp nhất theo danh mục và từ khóa',
-        detail: 'Mở thẻ "Nhật ký kiểm toán" để xem dòng thời gian hợp nhất gồm cả thao tác người dùng, quyết định kiểm duyệt quy tắc và lịch sử quét văn bản tự động; lọc nhanh theo nhóm Hệ thống, Pháp lý hoặc Hồ sơ dự án.',
+        title: 'Lọc và tìm kiếm trên thẻ "Truy vết dữ liệu"',
+        detail: 'Chuyển sang thẻ "Truy vết dữ liệu" để xem dòng thời gian hợp nhất từ bảng nhat_ky_kiem_toan và lich_su_cap_nhat_van_ban; lọc nhanh theo 4 phạm vi (Tất cả thao tác, Văn bản pháp lý & Quy tắc, Hồ sơ dự án & Quan trắc, Tài khoản & Hệ thống).',
       },
       {
-        title: 'Xem chi tiết dữ liệu trước và sau mỗi thay đổi quan trọng',
-        detail: 'Mỗi bản ghi kiểm toán lưu rõ người thực hiện, địa chỉ mạng, thời điểm chính xác và tóm tắt tiếng Việt dễ đọc của dữ liệu trước – sau khi phê duyệt hoặc chỉnh sửa.',
+        title: 'Nhấn nút "Chi tiết" để xem nguồn ghi nhận, IP và dữ liệu thay đổi',
+        detail: 'Trên từng dòng nhật ký có dữ liệu đính kèm, nhấn nút "Chi tiết" để mở rộng xem nguồn ghi nhận, địa chỉ IP và các trường thông tin chi tiết đã được chuyển đổi sang tiếng Việt rõ ràng.',
       },
     ],
     notes: [
       {
         tone: 'info',
         title: 'Bảo vệ tài khoản quản trị đang đăng nhập',
-        text: 'Hệ thống tự động chặn thao tác tự xóa chính tài khoản Quản trị viên đang trong phiên làm việc để tránh mất quyền quản trị hệ thống ngoài ý muốn.',
+        text: 'Nút "Xóa" tự động bị vô hiệu hóa đối với chính tài khoản Quản trị viên đang đăng nhập để tránh mất quyền quản trị hệ thống ngoài ý muốn.',
       },
     ],
   },
@@ -473,32 +478,32 @@ export const ADMIN_GUIDE_SECTIONS = [
 export const GUIDE_FAQS = [
   {
     id: 'faq-1',
-    question: 'Vì sao kết quả phân loại dự án hiện nhãn "Cần xác minh pháp lý" và khóa nút xuất báo cáo chính thức?',
-    answer: 'Theo nguyên tắc an toàn pháp lý của hệ thống, bất kỳ ngành nghề, bậc ngưỡng công suất hoặc khai báo vùng nhạy cảm nào chưa được Quản trị viên hoàn tất thẩm định 5 bước đều chỉ trả về "Kết quả sơ bộ tham khảo". Sau khi Quản trị viên kiểm tra đối chiếu phụ lục gốc và nhấn Phê duyệt trong Không gian kiểm duyệt, các hồ sơ thuộc bậc ngưỡng đó sẽ tự động mở khóa kết luận chính thức.',
+    question: 'Vì sao kết quả phân loại dự án hiện nhãn "Chờ xác minh quy định" và nút in chuyển sang "Đã khóa xuất chính thức"?',
+    answer: 'Theo nguyên tắc an toàn pháp lý của hệ thống, bất kỳ ngành nghề, bậc ngưỡng công suất hoặc khai báo vùng nhạy cảm nào chưa được Quản trị viên hoàn tất kiểm duyệt đều chỉ trả về "Kết quả tham khảo sơ bộ — Chờ xác minh quy định ngành". Sau khi Quản trị viên đối chiếu phụ lục gốc và nhấn "Xác nhận phê duyệt chính thức" trong mục Kiểm duyệt dữ liệu pháp lý, hồ sơ thuộc bậc ngưỡng đó sẽ tự động mở khóa nút "In kết luận chính thức".',
   },
   {
     id: 'faq-2',
     question: 'Vì sao khi để trống công đoạn sản xuất hoặc lưu lượng nước thải, hệ thống không tự chọn giá trị mặc định?',
-    answer: 'Hệ thống áp dụng cơ chế chặn an toàn khi thiếu dữ liệu đầu vào: không tự ý rơi về Nhóm IV / Đăng ký môi trường khi thiếu công đoạn, không tự giả định lưu lượng 100 m³/ngày và không tự gán Cột B khi chưa xác nhận nguồn nước tiếp nhận. Cách thiết kế này ngăn chặn triệt để sai sót tư vấn do dùng giá trị ngầm định.',
+    answer: 'Hệ thống áp dụng cơ chế chặn an toàn khi thiếu dữ liệu đầu vào: không tự ý rơi về Nhóm IV / Đăng ký môi trường khi thiếu "Công đoạn / Công nghệ / Nhiên liệu", không tự giả định lưu lượng 100 m³/ngày và không tự gán Cột B khi chưa tích xác nhận nguồn tiếp nhận. Cách thiết kế này ngăn chặn triệt để sai sót tư vấn do dùng giá trị ngầm định.',
   },
   {
     id: 'faq-3',
-    question: 'Khi nào tích chọn vùng nhạy cảm môi trường mới thực sự làm nâng nhóm dự án (ví dụ từ Nhóm II lên Nhóm I)?',
-    answer: 'Việc chuyên viên tích chọn cờ vùng nhạy cảm trên biểu mẫu chỉ mới là bước khai báo ban đầu. Dự án chỉ được nâng nhóm chính thức trên máy chủ khi Quản trị viên đã kiểm tra tọa độ không gian PostGIS, đối chiếu văn bản chứng cứ (như diện tích chuyển mục đích đất lúa 2 vụ, đất rừng hoặc vị trí vùng lõi bảo tồn) và bấm xác nhận hợp lệ.',
+    question: 'Khi nào khai báo vùng nhạy cảm môi trường mới thực sự làm nâng nhóm dự án (ví dụ từ Nhóm II lên Nhóm I)?',
+    answer: 'Việc chuyên viên kê khai vùng nhạy cảm trên biểu mẫu mới tạo bản ghi ở trạng thái "Chờ quản trị viên xác minh". Dự án chỉ được nâng nhóm chính thức trên máy chủ khi Quản trị viên vào thẻ "Dự án toàn hệ thống", kiểm tra tọa độ không gian PostGIS cùng số hiệu văn bản chứng cứ (đất rừng, đất lúa 2 vụ, vùng lõi bảo tồn) và nhấn "Xác minh hợp lệ".',
   },
   {
     id: 'faq-4',
     question: 'Mẫu quan trắc có tất cả chỉ tiêu đã đo đều nằm dưới ngưỡng giới hạn nhưng vì sao vẫn không được tính là "Đạt"?',
-    answer: 'Nếu biên bản mẫu còn khuyết bất kỳ thông số bắt buộc nào của quy chuẩn đang chọn (trạng thái "Chưa đủ thông số") hoặc có chỉ tiêu lấy sai thời gian trung bình quy định như đo 24 giờ thay vì 1 giờ (trạng thái "Sai lệch chu kỳ đo"), hệ thống sẽ tách riêng để yêu cầu bổ sung chứ không đếm gộp vào số mẫu Đạt trên Bảng điều khiển.',
+    answer: 'Nếu mẫu quan trắc còn khuyết bất kỳ chỉ tiêu bắt buộc nào của quy chuẩn đang chọn (trạng thái "Chưa đủ thông số bắt buộc") hoặc có chỉ tiêu lấy sai thời gian trung bình quy định như đo 24 giờ thay vì 1 giờ (báo "Sai chu kỳ đo", trạng thái mẫu "Cần rà soát thêm"), hệ thống sẽ tách riêng để yêu cầu bổ sung chứ không đếm gộp vào số mẫu Đạt trên Bảng điều khiển.',
   },
   {
     id: 'faq-5',
-    question: 'Văn bản mới do trình thu thập tự động (Web Crawler) tải về có làm thay đổi ngay kết quả phân loại đang chạy không?',
-    answer: 'Không. Mọi văn bản mới từ trình thu thập đều được đưa vào hàng đợi "Chờ kiểm duyệt" và ẩn khỏi thư viện công khai; đồng thời với các văn bản đã duyệt trước đó, trình thu thập tuyệt đối không tự ghi đè điều khoản mà chỉ tạo Cảnh báo tác động và Đề xuất quy tắc chờ Quản trị viên xét duyệt.',
+    question: 'Văn bản mới từ trình đồng bộ dữ liệu pháp lý (Web Crawler) có tự chạy ngầm hay làm thay đổi ngay kết quả phân loại không?',
+    answer: 'Không. Trình đồng bộ văn bản chỉ chạy khi Quản trị viên chủ động nhấn "Chạy kiểm tra & cập nhật ngay" (không tự chạy lịch ngầm). Mọi văn bản mới tải về đều nằm ở trạng thái "Chờ kiểm duyệt" (ẩn khỏi thư viện công khai); đồng thời với các văn bản đã duyệt trước đó, hệ thống tuyệt đối không tự ghi đè điều khoản mà chỉ tạo Cảnh báo tác động và Đề xuất quy tắc chờ Quản trị viên xét duyệt.',
   },
   {
     id: 'faq-6',
-    question: 'Hệ thống xử lý sự thay đổi thẩm quyền từ cấp huyện sang chính quyền địa phương 02 cấp (tỉnh – xã) từ 01/07/2025 như thế nào?',
-    answer: 'Động cơ xác định thẩm quyền tự động dựa vào "Ngày đánh giá hồ sơ": mọi hồ sơ từ ngày 01/07/2025 trở đi áp dụng mô hình 02 cấp (Bộ NN&MT, UBND cấp tỉnh / Sở NN&MT và UBND cấp xã, không còn cấp huyện); nếu chuyên viên chọn ngày đánh giá trước 01/07/2025 để rà soát hồ sơ cũ, hệ thống tự động tra cứu thẩm quyền lịch sử tương ứng.',
+    question: 'Hệ thống xử lý việc chuyển giao thẩm quyền từ cấp huyện sang chính quyền địa phương 02 cấp (tỉnh – xã) từ 01/07/2025 như thế nào?',
+    answer: 'Động cơ xác định thẩm quyền dựa trên "Ngày áp dụng đánh giá" gắn với từng hồ sơ: mọi hồ sơ dự án lập mới hiện nay tự động áp dụng ngày hiện hành theo mô hình 02 cấp (Bộ NN&MT, UBND cấp tỉnh / Sở NN&MT và UBND cấp xã, không còn cấp huyện); còn các hồ sơ lịch sử tạo trước mốc 01/07/2025 khi mở lại từ ngăn "Dự án đã lưu" vẫn giữ nguyên ngày đánh giá gốc và thẩm quyền lịch sử tương ứng.',
   },
 ]

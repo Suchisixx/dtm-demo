@@ -1,7 +1,10 @@
+// Kịch bản khởi tạo cơ sở dữ liệu PostgreSQL ban đầu, di cư lược đồ tiếng Việt và nạp dữ liệu nền.
+
 const { Client } = require('pg');
 const bcrypt = require('bcryptjs');
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const {
@@ -301,7 +304,7 @@ async function initDatabase() {
     await targetClient.query('ALTER TABLE law_update_history DROP CONSTRAINT IF EXISTS law_update_history_law_id_fkey;');
     console.log('✔ Bảng "law_update_history" đã sẵn sàng.');
 
-    // Tạo bảng system_settings để lưu trữ các thiết lập hệ thống như tự động quét trình thu thập văn bản
+    // Tạo bảng system_settings để lưu trữ các thiết lập cấu hình hệ thống
     const createSystemSettingsTable = `
       CREATE TABLE IF NOT EXISTS system_settings (
         key VARCHAR(100) PRIMARY KEY,
@@ -311,7 +314,7 @@ async function initDatabase() {
     await targetClient.query(createSystemSettingsTable);
     console.log('✔ Bảng "system_settings" đã sẵn sàng.');
 
-    // Tạo cấu hình ban đầu cho tác vụ quét tự động
+    // Đặt cấu hình mặc định tắt quét tự động ngầm (auto_crawl_enabled = 'false'; Crawler chạy theo yêu cầu thủ công)
     await targetClient.query(`
       INSERT INTO system_settings (key, value)
       VALUES ('auto_crawl_enabled', 'false')
@@ -426,7 +429,7 @@ async function initDatabase() {
       return `https://www.luatmoitruong.vn/${cleanNum}`;
     }
 
-    // 4. Đồng bộ văn bản pháp lý từ dữ liệu nền (nếu có) vào cơ sở dữ liệu
+    // 4. Đồng bộ văn bản pháp lý từ tệp dữ liệu nền tĩnh (nếu tồn tại) hoặc giữ nguyên dữ liệu bảng laws hiện có
     try {
       const lawsPath = path.join(__dirname, '../frontend/src/data/laws.js');
       if (fs.existsSync(lawsPath)) {
@@ -526,7 +529,7 @@ async function initDatabase() {
 
     // 6. Bổ sung ngành nghề và ngưỡng phân loại, gồm các quy tắc theo công đoạn; không TRUNCATE
     try {
-      console.log('Đang seed Ngành nghề & Ngưỡng phân loại từ classification-service.js...');
+      console.log('Đang seed Ngành nghề & Ngưỡng phân loại từ danh mục chuẩn (classification-catalog)...');
       const { IND_DB: indDb, INDUSTRY_META, RULE_SCHEMA_VERSION } = require('./services/classification-service');
       const classStats = await seedClassificationCatalog(targetClient, {
         indDb: indDb || {},
@@ -536,7 +539,7 @@ async function initDatabase() {
       });
       console.log(`✔ Seed phân loại hoàn tất: thêm ${classStats.industriesInserted} ngành, cập nhật ${classStats.industriesEnriched}, chèn ${classStats.thresholdsInserted} ngưỡng (gồm processRules), giữ nguyên ${classStats.skippedVerified} nhóm ngưỡng đã duyệt.`);
     } catch (e) {
-      console.error('⚠️ Không thể đồng bộ ngành nghề từ classification-service.js:', e.message);
+      console.error('⚠️ Không thể đồng bộ danh mục ngành nghề & ngưỡng phân loại:', e.message);
     }
 
     // 6b. Bổ sung lớp GIS vùng nhạy cảm và KCN, bảo toàn bản ghi VERIFIED
@@ -553,7 +556,7 @@ async function initDatabase() {
       console.error('⚠️ Không thể seed lớp GIS:', e.message);
     }
 
-    // 7. Đồng bộ các quy tắc mẫu vào cơ sở dữ liệu (A01, A04, Q10)
+    // 7. Đồng bộ 2 quy tắc cốt lõi vào bảng rules (rule_project_classification, rule_qcvn_monitoring_check)
     try {
       console.log('Đang đồng bộ Quy tắc mẫu của Rule Engine...');
       const sampleRules = [

@@ -1,3 +1,5 @@
+// Tuyến API tổng hợp số liệu thống kê và chỉ số giám sát cho Bảng điều khiển (Dashboard).
+
 const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');

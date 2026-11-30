@@ -1,5 +1,4 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
-// Hằng số dùng chung cho toàn bộ backend
+// Các hằng số cấu hình xác thực, phân trang, cài đặt hệ thống và mã hành động kiểm toán dùng chung cho toàn bộ backend.
 
 const JWT_SECRET = process.env.JWT_SECRET || 'etc_legalhub_jwt_secret_key_2026'
 const JWT_EXPIRY = '24h'
@@ -13,7 +12,6 @@ const ROLES = { ADMIN: 'admin', STAFF: 'staff' }
 const DEFAULT_PAGE_SIZE = 5
 
 const CRAWLER_SETTING_KEY = 'auto_crawl_enabled'
-const CRON_SCHEDULE = '0 0 1 * *' // Hàng tháng, ngày 1
 
 const ACTIONS = {
   LOGIN: 'LOGIN',
@@ -53,5 +51,5 @@ const ACTIONS = {
 module.exports = {
   JWT_SECRET, JWT_EXPIRY, COOKIE_NAME, COOKIE_MAX_AGE,
   BCRYPT_SALT_ROUNDS, ROLES, DEFAULT_PAGE_SIZE,
-  CRAWLER_SETTING_KEY, CRON_SCHEDULE, ACTIONS
+  CRAWLER_SETTING_KEY, ACTIONS
 }

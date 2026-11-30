@@ -360,13 +360,13 @@ watch(() => props.currentUser?.role, (newRole) => {
                 <p class="guide-note-text">{{ note.text }}</p>
               </div>
 
-              <div v-if="sec.targetPage" class="guide-action-box">
+              <div v-if="sec.targetPage && (sec.targetPage !== 'admin' || currentUser?.role === 'admin')" class="guide-action-box">
                 <div style="font-size:12px;color:var(--text3)">Thực hành trực tiếp trên hệ thống:</div>
                 <button
                   type="button"
                   class="btn-primary btn-sm"
                   style="width:100%;justify-content:center"
-                  @click="emit('navigate', sec.targetPage)"
+                  @click="emit('navigate', sec.targetPage, sec.targetSubpage || null)"
                 >
                   <span>{{ sec.targetLabel }}</span>
                   <i class="ti ti-arrow-right"></i>

@@ -1,3 +1,5 @@
+// Định nghĩa ánh xạ 19 bảng vật lý tiếng Việt (chuẩn khóa ma_*), cột tương ứng và hàm di cư tạo lớp VIEW tương thích SQL.
+
 const TABLES = {
   users: { table: 'nguoi_dung', columns: { id: 'ma_nguoi_dung', username: 'ten_dang_nhap', password_hash: 'mat_khau_bam', reset_token_hash: 'ma_dat_lai_mat_khau_bam', reset_token_expires: 'ma_dat_lai_het_han_luc', full_name: 'ho_ten', role: 'vai_tro', created_at: 'tao_luc' } },
   laws: {

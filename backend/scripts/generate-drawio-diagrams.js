@@ -1,5 +1,4 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
-// Kịch bản sinh bộ 9 sơ đồ kiến trúc draw.io (.drawio) và ảnh vector (.svg) theo phong cách tối giản,
+// Kịch bản sinh bộ 10 sơ đồ kiến trúc draw.io (.drawio) và ảnh vector (.svg) theo phong cách tối giản,
 // chuẩn học thuật, thoáng đãng, tuyệt đối không có dây nối chồng chéo (Zero Line Crossing).
 
 const fs = require('fs');
@@ -707,9 +706,9 @@ const ALL_DIAGRAMS = [
 // XUẤT BẢN CÁC TỆP
 // --------------------------------------------------------------------------------------------------
 
-console.log('--- BẮT ĐẦU TẠO LẠI BỘ 9 SƠ ĐỒ TINH GIẢN, KHÔNG DÂY CHỒNG CHÉO ---');
+console.log('--- BẮT ĐẦU TẠO LẠI BỘ 10 SƠ ĐỒ TINH GIẢN, KHÔNG DÂY CHỒNG CHÉO ---');
 
-// 1. Tệp sơ đồ tổng hợp (9 trang)
+// 1. Tệp sơ đồ tổng hợp (10 trang)
 const masterDrawioXml = buildDrawioXml(ALL_DIAGRAMS);
 const masterFilePath = path.join(OUTPUT_DIR, 'ETC_LegalHub_All_Diagrams.drawio');
 fs.writeFileSync(masterFilePath, masterDrawioXml, 'utf8');

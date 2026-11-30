@@ -6,6 +6,7 @@
 //   tu_choi               : Từ chối
 //   can_bo_sung           : Cần bổ sung thông tin
 //   het_hieu_luc          : Ngừng áp dụng / Hết hiệu lực
+//   ban_nhap              : Bản nháp
 
 const express = require('express');
 const router = express.Router();
@@ -147,7 +148,7 @@ router.get('/laws/:id', async (req, res) => {
   }
 });
 
-// POST /api/admin/rules/laws/:id/review — phê duyệt, từ chối, yêu cầu bổ sung thông tin, hoặc cập nhật thông tin đặc tả văn bản
+// POST /api/admin/rules/laws/:id/review — phê duyệt, từ chối, yêu cầu bổ sung, ngừng áp dụng hoặc cập nhật thông tin văn bản
 router.post('/laws/:id/review', async (req, res) => {
   const { decision, reviewNote = null, reason = null, metadataPatch = null } = req.body || {};
   const reviewerName = req.user.username || req.user.fullName || `admin#${req.user.id}`;
@@ -550,7 +551,7 @@ router.post('/thresholds/:id/verify', async (req, res) => {
   }
 });
 
-// POST /api/admin/rules/thresholds/:id/review — kiểm duyệt quy tắc phân loại (da_xac_minh / tu_choi / can_bo_sung / can_xac_minh_phap_ly)
+// POST /api/admin/rules/thresholds/:id/review — kiểm duyệt quy tắc phân loại (da_xac_minh / tu_choi / can_bo_sung / can_xac_minh_phap_ly / cho_duyet)
 router.post('/thresholds/:id/review', async (req, res) => {
   const { decision, legalRef = null, sourceRef = null, effectiveFrom = null, effectiveTo = null, reviewNote = null, reason = null, patch = null } = req.body || {};
   const reviewerName = req.user.username || req.user.fullName || `admin#${req.user.id}`;
@@ -660,7 +661,7 @@ router.get('/qcvns/:id', async (req, res) => {
   }
 });
 
-// POST /api/admin/rules/qcvns/:id/review — kiểm duyệt hoặc chỉnh sửa thông số QCVN (da_xac_minh / tu_choi / can_bo_sung / can_xac_minh_phap_ly)
+// POST /api/admin/rules/qcvns/:id/review — kiểm duyệt hoặc chỉnh sửa thông số QCVN (da_xac_minh / tu_choi / can_bo_sung / can_xac_minh_phap_ly / cho_duyet / het_hieu_luc)
 router.post('/qcvns/:id/review', async (req, res) => {
   const { decision, sourceDocument = null, effectiveFrom = null, effectiveTo = null, reviewNote = null, reason = null, patch = null } = req.body || {};
   const reviewerName = req.user.username || req.user.fullName || `admin#${req.user.id}`;
@@ -761,7 +762,7 @@ router.put('/qcvns/:id/verify', async (req, res) => {
   }
 });
 
-// POST /api/admin/rules/qcvns/transitional/thêm mới hoặc cập nhật — nhập và xác minh bảng QCVN chuyển tiếp từ tài liệu gốc
+// POST /api/admin/rules/qcvns/transitional/upsert — thêm mới hoặc cập nhật và xác minh bảng QCVN chuyển tiếp từ tài liệu gốc
 router.post('/qcvns/transitional/upsert', async (req, res) => {
   try {
     const body = req.body || {};

@@ -1,5 +1,9 @@
 // Tiện ích xác định ngành, ngưỡng và ngày hiệu lực cho bộ phân loại.
 const { INDUSTRY_ALIASES, INDUSTRY_META, IND_DB } = require('../fixtures/classification-catalog');
+
+/**
+ * So sánh công suất với ngưỡng tier theo đúng toán tử >= hoặc > (T01, T02, T03).
+ */
 function matchesThreshold(value, min, operator = '>=') {
   if (operator === '>') return value > min;
   return value >= min;
@@ -118,9 +122,6 @@ function formatAuditTextForUser(text) {
     .trim();
 }
 
-/**
- * Kiểm tra tính đầy đủ và hợp lệ của đầu vào trước khi chạy 3 bước đánh giá (chặn an toàn khi thiếu dữ liệu)
- */
 module.exports = {
   matchesThreshold,
   resolveIndustryCode,

@@ -1,5 +1,4 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
-// Kiểm thử tự động Việt hóa toàn bộ giao diện & thông báo ETC LegalHub (Mục 9).
+// Kiểm thử tự động Việt hóa giao diện, đồng bộ chú thích mã nguồn và Tài liệu hướng dẫn ETC LegalHub.
 // Phân biệt rõ:
 // - Mã kỹ thuật nội bộ (Loại A) vẫn được bảo toàn trong DB/API/Logic.
 // - Nội dung hiển thị trên giao diện (Loại B) tuyệt đối không hiển thị nguyên mã kỹ thuật tiếng Anh.
@@ -185,7 +184,7 @@ test('Cơ chế hiển thị chi tiết pháp lý dùng chung ở trung tâm mà
   assert.ok(modDrawerVue.includes('<LegalDetailModal') && !modDrawerVue.includes('mod-drawer-overlay'));
   assert.ok(lawsVue.includes('<LegalDetailModal') && !lawsVue.includes('class="drawer-overlay"'));
 
-  // 3. Phân loại dự án mở modal căn cứ tại chỗ, không emit('khung nhìn-law') điều hướng sang trang khác
+  // 3. Phân loại dự án mở modal căn cứ tại chỗ, không emit('view-law') điều hướng sang trang khác
   assert.ok(classifyVue.includes('<LegalDetailModal') && classifyVue.includes('openLegalBasisModal'));
   assert.ok(!classifyVue.includes("emit('view-law'"), 'ClassifyTab không được điều hướng sang /laws khi xem căn cứ pháp lý');
 
@@ -285,11 +284,76 @@ test('Phân hệ Tài liệu hướng dẫn (/guide) tích hợp đầy đủ qu
   const guideDataUrl = pathToFileURL(path.join(__dirname, '../../frontend/src/data/user-guide-data.js')).href;
   const guideData = await import(guideDataUrl);
 
-  assert.ok(constantsJs.includes("'guide'"), 'PAGES phải khai báo tuyến guide');
-  assert.ok(appVue.includes('href="/guide"') && appVue.includes('Tài liệu hướng dẫn'), 'App.vue phải có mục Tài liệu hướng dẫn trong Phân hệ nghiệp vụ');
-  assert.ok(appVue.includes('<GuideTab'), 'App.vue phải gắn thành phần GuideTab');
+  assert.ok(constantsJs.includes("'guide'"), 'PAGES và PRIVATE_PAGES phải khai báo tuyến guide');
+  assert.ok(/PRIVATE_PAGES\s*=\s*\[[^\]]*'guide'/.test(constantsJs), 'Tuyến guide phải nằm trong PRIVATE_PAGES để chặn khách vãng lai');
+  assert.ok(appVue.includes('v-if="currentUser" href="/guide"') && appVue.includes('Tài liệu hướng dẫn'), 'App.vue phải ẩn mục Tài liệu hướng dẫn đối với khách vãng lai');
+  assert.ok(appVue.includes('<GuideTab v-else-if="activePage === \'guide\' && currentUser"'), 'App.vue chỉ kết xuất GuideTab khi đã đăng nhập');
   assert.ok(guideVue.includes('toggleExpandAll') && guideVue.includes('jumpToWorkflowStep'), 'GuideTab phải hỗ trợ đóng/mở từng mục và nhảy theo bước quy trình');
   assert.equal(guideData.STAFF_GUIDE_SECTIONS.length, 6, 'Phải có đủ 6 quy trình hướng dẫn chi tiết cho Chuyên viên');
   assert.equal(guideData.ADMIN_GUIDE_SECTIONS.length, 5, 'Phải có đủ 5 quy trình hướng dẫn chi tiết cho Quản trị viên');
   assert.ok(guideData.GUIDE_FAQS.length >= 5, 'Phải có danh sách giải đáp tình huống thường gặp');
+});
+
+test('Đồng bộ 1-1 giữa mã nguồn, chú thích và Tài liệu hướng dẫn (Crawler thủ công, nhãn nút UI, không còn chú thích mẫu dư thừa)', () => {
+  const rootDir = path.join(__dirname, '../..');
+  const collectCodeFiles = (dir, out = []) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (['node_modules', 'dist', '.git', 'coverage'].includes(entry.name)) continue;
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        collectCodeFiles(fullPath, out);
+      } else if (/\.(js|mjs|vue)$/.test(entry.name) && fullPath !== __filename) {
+        out.push(fullPath);
+      }
+    }
+    return out;
+  };
+
+  const allFiles = [
+    ...collectCodeFiles(path.join(rootDir, 'backend')),
+    ...collectCodeFiles(path.join(rootDir, 'frontend/src')),
+  ];
+
+  const FORBIDDEN_COMMENTS = [
+    '// Mô-đun xử lý nghiệp vụ của hệ thống',
+    '/kiểm toán-logs',
+    '/thông tin đặc tả',
+    '/thêm mới hoặc cập nhật',
+  ];
+
+  for (const filePath of allFiles) {
+    const content = fs.readFileSync(filePath, 'utf8');
+    const relPath = path.relative(rootDir, filePath);
+    for (const bad of FORBIDDEN_COMMENTS) {
+      assert.ok(!content.includes(bad), `${relPath} vẫn còn chú thích cũ/lỗi dịch máy: "${bad}"`);
+    }
+  }
+
+  // 1. Scheduler chỉ lập lịch quét nhắc hạn 07:00, không lập lịch tự động Crawler
+  const schedulerJs = fs.readFileSync(path.join(rootDir, 'backend/utils/scheduler.js'), 'utf8');
+  assert.ok(schedulerJs.includes('runComplianceDeadlineScan'), 'scheduler.js phải duy trì lịch quét nhắc hạn tuân thủ');
+  assert.ok(!schedulerJs.includes('runCrawler'), 'scheduler.js không được chứa mã lập lịch tự động Crawler đã ngưng dùng');
+
+  // 2. Tài liệu hướng dẫn khớp cơ chế kích hoạt thủ công Crawler và nhãn nút thực tế trên giao diện
+  const guideDataRaw = fs.readFileSync(path.join(rootDir, 'frontend/src/data/user-guide-data.js'), 'utf8');
+  assert.ok(!/tự động quét định kỳ|công tắc cấu hình.*chạy ngầm định kỳ|lập lịch tự động theo tuần/i.test(guideDataRaw),
+    'user-guide-data.js không được mô tả tính năng bật/tắt lịch tự động Crawler không tồn tại trong code');
+  assert.ok(guideDataRaw.includes('Đồng bộ dữ liệu pháp lý') && guideDataRaw.includes('Chạy kiểm tra & cập nhật ngay'),
+    'user-guide-data.js phải hướng dẫn đúng tên thẻ và nút kích hoạt Crawler hiện tại');
+
+  // 3. Đối chiếu các nhãn nút/thẻ cốt lõi giữa Tài liệu hướng dẫn và template Vue thực tế (chuẩn hóa &amp; -> &)
+  const decodeHtmlAmp = (s) => s.replace(/&amp;/g, '&');
+  const adminVue = decodeHtmlAmp(fs.readFileSync(path.join(rootDir, 'frontend/src/components/AdminTab.vue'), 'utf8'));
+  const classifyVue = decodeHtmlAmp(fs.readFileSync(path.join(rootDir, 'frontend/src/components/ClassifyTab.vue'), 'utf8'));
+  const qcvnVue = decodeHtmlAmp(fs.readFileSync(path.join(rootDir, 'frontend/src/components/QCVNTab.vue'), 'utf8'));
+  const modWorkspaceVue = decodeHtmlAmp(fs.readFileSync(path.join(rootDir, 'frontend/src/components/moderation/ModerationWorkspace.vue'), 'utf8'));
+  const modDrawerVue = decodeHtmlAmp(fs.readFileSync(path.join(rootDir, 'frontend/src/components/moderation/ModerationDetailDrawer.vue'), 'utf8'));
+
+  for (const label of ['Đồng bộ dữ liệu pháp lý', 'Chạy kiểm tra & cập nhật ngay', 'Xác minh nhạy cảm', 'Quản lý Nhân viên', 'Truy vết dữ liệu']) {
+    assert.ok(adminVue.includes(label) && guideDataRaw.includes(label), `Nhãn "${label}" phải khớp giữa AdminTab.vue và user-guide-data.js`);
+  }
+  assert.ok(classifyVue.includes('Phân loại & Lưu dự án') && guideDataRaw.includes('Phân loại & Lưu dự án'));
+  assert.ok(qcvnVue.includes('Đối chiếu quy chuẩn') && qcvnVue.includes('Lưu kết quả mẫu'));
+  assert.ok(modWorkspaceVue.includes('Xem xét') && guideDataRaw.includes('Xem xét'));
+  assert.ok(modDrawerVue.includes('Xác nhận phê duyệt chính thức') && guideDataRaw.includes('Xác nhận phê duyệt chính thức'));
 });

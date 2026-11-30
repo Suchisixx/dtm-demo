@@ -1,5 +1,4 @@
-// Mô-đun xử lý nghiệp vụ của hệ thống
-// Lớp ghi nhật ký gọn, thay cho các lệnh console.log rải rác
+// Tiện ích ghi nhật ký hệ thống kèm dấu thời gian múi giờ Việt Nam (+07:00) theo mức LOG_LEVEL.
 
 const LOG_LEVELS = { debug: 0, info: 1, warn: 2, error: 3 }
 const CURRENT_LEVEL = LOG_LEVELS[process.env.LOG_LEVEL || 'info']

@@ -1,3 +1,5 @@
+// Kịch bản sao lưu dữ liệu JSON và di cư 19 bảng vật lý sang lược đồ tiếng Việt kèm các VIEW tương thích ngược.
+
 const fs = require('fs/promises');
 const path = require('path');
 const db = require('../config/db');
