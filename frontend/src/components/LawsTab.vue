@@ -35,9 +35,9 @@ const formatLawNoteText = (note) => {
     .replace(/\bEPR\b/g, 'trách nhiệm tái chế, xử lý của nhà sản xuất, nhập khẩu')
     .replace(/^Thay\s+QCVN\s+/i, 'Thay thế QCVN ')
     .replace(/^Mới\s+2025,\s*thay\s+/i, 'Ban hành mới năm 2025, thay thế ')
-    .replace(/^Mới\s*—\s*hiệu lực\s*01\/08\/2025\.\s*Rà soát trước khi lập hồ sơ dự án từ\s*8\/2025\./i, 'Mới ban hành — có hiệu lực từ 01/08/2025. Cần rà soát trước khi lập hồ sơ dự án từ tháng 08/2025.')
-    .replace(/^QUAN TRỌNG NHẤT\s*—/i, 'Quan trọng nhất —')
-    .replace(/^QUAN TRỌNG\s*—/i, 'Quan trọng —')
+    .replace(/^Mới\s*—\s*hiệu lực\s*01\/08\/2025\.\s*Rà soát trước khi lập hồ sơ dự án từ\s*8\/2025\./i, 'Mới ban hành, có hiệu lực từ 01/08/2025. Cần rà soát trước khi lập hồ sơ dự án từ tháng 08/2025.')
+    .replace(/^QUAN TRỌNG NHẤT\s*—/i, 'Quan trọng nhất:')
+    .replace(/^QUAN TRỌNG\s*—/i, 'Quan trọng:')
     .replace(/\s{2,}/g, ' ')
     .trim()
 }

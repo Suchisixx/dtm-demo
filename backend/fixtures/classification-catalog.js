@@ -75,14 +75,14 @@ const INDUSTRY_META = {
   cang_bien: { name: 'Cảng biển, bến cảng nước sâu', groupLabel: 'Hạ tầng Kỹ thuật, Giao thông & Môi trường' },
   cang_hang_khong: { name: 'Cảng hàng không, sân bay', groupLabel: 'Hạ tầng Kỹ thuật, Giao thông & Môi trường' },
   trung_tam_tm: { name: 'Trung tâm thương mại, siêu thị, văn phòng', groupLabel: 'Hạ tầng Kỹ thuật, Giao thông & Môi trường' },
-  khach_san: { name: 'Khách sạn, resort, khu du lịch sinh thái', groupLabel: 'Y tế, Du lịch & Nông — Lâm — Thủy sản' },
-  benh_vien: { name: 'Bệnh viện, phòng khám, cơ sở y tế', groupLabel: 'Y tế, Du lịch & Nông — Lâm — Thủy sản' },
-  nuoi_thuy_san: { name: 'Nuôi trồng thủy sản nước ngọt / nước lợ', groupLabel: 'Y tế, Du lịch & Nông — Lâm — Thủy sản' },
-  nuoi_ts_bien: { name: 'Nuôi trồng thủy sản trên biển / lồng bè', groupLabel: 'Y tế, Du lịch & Nông — Lâm — Thủy sản' },
+  khach_san: { name: 'Khách sạn, resort, khu du lịch sinh thái', groupLabel: 'Y tế, Du lịch & Nông - Lâm - Thủy sản' },
+  benh_vien: { name: 'Bệnh viện, phòng khám, cơ sở y tế', groupLabel: 'Y tế, Du lịch & Nông - Lâm - Thủy sản' },
+  nuoi_thuy_san: { name: 'Nuôi trồng thủy sản nước ngọt / nước lợ', groupLabel: 'Y tế, Du lịch & Nông - Lâm - Thủy sản' },
+  nuoi_ts_bien: { name: 'Nuôi trồng thủy sản trên biển / lồng bè', groupLabel: 'Y tế, Du lịch & Nông - Lâm - Thủy sản' },
   xu_ly_ctnh: { name: 'Xử lý, tiêu hủy chất thải nguy hại (CTNH)', groupLabel: 'Hạ tầng Kỹ thuật, Giao thông & Môi trường' },
   xu_ly_ctr: { name: 'Xử lý chất thải rắn sinh hoạt / CN thông thường', groupLabel: 'Hạ tầng Kỹ thuật, Giao thông & Môi trường' },
   bai_rac: { name: 'Bãi chôn lấp chất thải, khu liên hợp XLCT', groupLabel: 'Hạ tầng Kỹ thuật, Giao thông & Môi trường' },
-  chan_nuoi: { name: 'Chăn nuôi gia súc, gia cầm tập trung', groupLabel: 'Y tế, Du lịch & Nông — Lâm — Thủy sản' },
+  chan_nuoi: { name: 'Chăn nuôi gia súc, gia cầm tập trung', groupLabel: 'Y tế, Du lịch & Nông - Lâm - Thủy sản' },
   thuy_dien: { name: 'Thủy điện', groupLabel: 'Khai thác Khoáng sản & Năng lượng' },
   dien_mat_troi: { name: 'Nhà máy điện mặt trời', groupLabel: 'Khai thác Khoáng sản & Năng lượng' },
   dien_gio: { name: 'Nhà máy điện gió', groupLabel: 'Khai thác Khoáng sản & Năng lượng' },
@@ -577,7 +577,7 @@ const IND_DB = {
 
   // ── 34. CHĂN NUÔI GIA SÚC, GIA CẦM TẬP TRUNG ──
   chan_nuoi: {
-    lbl: 'Quy mô chăn nuôi (đơn vị vật nuôi — ĐVVN)',
+    lbl: 'Quy mô chăn nuôi (đơn vị vật nuôi: ĐVVN)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
     auditNote: 'Mục 4.1 README: Chăn nuôi gia súc đã được đối chiếu sơ bộ theo Đơn vị vật nuôi (ĐVVN): lớn >= 3.000; trung bình 300 đến dưới 3.000; nhỏ 10 đến dưới 300 ĐVVN (mã nguồn cũ đặt sai 100.000 / 10.000 / 1.000 đầu vật nuôi).',
     t: [

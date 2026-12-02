@@ -489,6 +489,68 @@ async function sanitizeLawTextFieldsInDb(db) {
   }
 }
 
+async function migrateQcvn40Official2025InDb(db, { qcvnData = {}, ruleVersion = '2026.6-tt06-2025' } = {}) {
+  const targetVersion = ruleVersion || '2026.6-tt06-2025';
+  const legacyF1Ids = ['qcvn40_a_f1', 'qcvn40_b_f1', 'qcvn40_c_f1'];
+  let archivedCount = 0;
+  let updatedCount = 0;
+
+  // Chuyển 3 bảng F1 cũ sang trạng thái lưu trữ để không còn xuất hiện ở runtime nhưng giữ nguyên khóa ngoại mẫu lịch sử
+  const archiveRes = await db.query(
+    `UPDATE qcvns
+     SET publication_status = 'luu_tru',
+         status = 'het_hieu_luc',
+         rule_version = $2,
+         updated_at = CURRENT_TIMESTAMP
+     WHERE id = ANY($1::text[])
+       AND publication_status <> 'luu_tru'`,
+    [legacyF1Ids, targetVersion]
+  );
+  archivedCount = archiveRes.rowCount || 0;
+
+  const officialIds = [
+    'qcvn40_a_low', 'qcvn40_a_high',
+    'qcvn40_b_low', 'qcvn40_b_high',
+    'qcvn40_c_low', 'qcvn40_c_high',
+  ];
+
+  for (const id of officialIds) {
+    const qcvn = qcvnData[id];
+    if (!qcvn) continue;
+    const existingRes = await db.query('SELECT id, rule_version FROM qcvns WHERE id = $1', [id]);
+    if (existingRes.rowCount === 0) continue;
+    if (existingRes.rows[0].rule_version === targetVersion) continue;
+
+    const flowRange = id.endsWith('_high') ? 'F > 2.000 m³/ngày' : 'F <= 2.000 m³/ngày';
+    await db.query(
+      `UPDATE qcvns
+       SET ten = $1,
+           ap_dung = $2,
+           tham_so = $3::jsonb,
+           flow_range = $4,
+           source_document = $5,
+           rule_version = $6,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $7`,
+      [
+        qcvn.ten,
+        qcvn.ap_dung || null,
+        JSON.stringify(qcvn.tham_so || []),
+        flowRange,
+        qcvn.ap_dung || null,
+        targetVersion,
+        id,
+      ]
+    );
+    updatedCount++;
+  }
+
+  if (archivedCount > 0 || updatedCount > 0) {
+    logger.info(`Đã đồng bộ QCVN 40:2025/BTNMT (Thông tư 06/2025) trực tiếp trong PostgreSQL: cập nhật ${updatedCount} bảng, lưu trữ ${archivedCount} bảng F1 cũ.`);
+  }
+  return { archivedCount, updatedCount };
+}
+
 async function sanitizeQcvnTextFieldsInDb(db) {
   const {
     stripInternalVerificationTags,
@@ -715,9 +777,14 @@ async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true
 
     const qcvnStats = await seedQcvnCatalog(db, {
       qcvnData: QCVN_DATA || {},
-      ruleVersion: QCVN_SCHEMA_VERSION || '2026.2-audit',
+      ruleVersion: QCVN_SCHEMA_VERSION || '2026.6-tt06-2025',
       force: false,
       defaultVerified: true,
+    });
+
+    await migrateQcvn40Official2025InDb(db, {
+      qcvnData: QCVN_DATA || {},
+      ruleVersion: QCVN_SCHEMA_VERSION || '2026.6-tt06-2025',
     });
 
     const classStats = await seedClassificationCatalog(db, {
@@ -767,5 +834,6 @@ module.exports = {
   ensureRuntimeDatabaseReady,
   ensureComplianceReminderSchema,
   ensureDatabaseConstraintsAndIndexes,
+  migrateQcvn40Official2025InDb,
   ensureLawClausesEnriched: require('./law-clauses-enrichment').ensureLawClausesEnriched,
 };

@@ -63,6 +63,7 @@ const isSelectingQcvn = ref(false)
 const isEvaluatingServer = ref(false)
 const selectionMismatchWarning = ref('')
 const showQcvnNotice = ref(false)
+const actionFeedback = ref(null)
 let evaluateServerTimer = null
 
 const loadedSamples = ref([])
@@ -183,6 +184,10 @@ const fetchQcvnCatalog = async () => {
         runtimeQcvnData.value = dbData
         qcvnRuleSource.value = headerSource || 'DATABASE'
         qcvnCatalogError.value = ''
+        const validOpts = getSubTypesForSource(selectedType.value)
+        if (validOpts.length > 0 && !validOpts.some((opt) => opt.value === selectedSubType.value)) {
+          selectedSubType.value = validOpts[0].value
+        }
         return
       }
     }
@@ -197,6 +202,23 @@ const fetchQcvnCatalog = async () => {
     qcvnCatalogError.value = err.message || 'NETWORK_ERROR'
   }
 }
+
+const getSubTypesForSource = (sourceType) => {
+  const dbCatalog = runtimeQcvnData.value || {}
+  const dbKeys = Object.keys(dbCatalog).filter((id) => dbCatalog[id]?.sourceType === sourceType)
+  if (dbKeys.length > 0) {
+    const orderMap = new Map((SUB_TYPES[sourceType] || []).map((item, idx) => [item.value, idx]))
+    return dbKeys
+      .sort((a, b) => (orderMap.get(a) ?? 999) - (orderMap.get(b) ?? 999) || a.localeCompare(b))
+      .map((id) => ({
+        value: id,
+        text: dbCatalog[id]?.ten || id,
+      }))
+  }
+  return SUB_TYPES[sourceType] || []
+}
+
+const availableSubTypes = computed(() => getSubTypesForSource(selectedType.value))
 
 const currentQcvn = computed(() => {
   return runtimeQcvnData.value[selectedSubType.value] || null
@@ -221,7 +243,7 @@ const buildQcvnSelectionPayload = (projectOverride = null) => {
     nganh: proj?.nganh || proj?.form_data?.nganh || null,
     sourceType: selectedType.value || null,
     receivingWaterClass: receivingWaterClass.value || null,
-    receivingWaterConfirmed: Boolean(receivingWaterConfirmed.value && (!needsReceivingConfirmation.value || receivingWaterClass.value || selectedType.value === 'nuoc_mat')),
+    receivingWaterConfirmed: Boolean(receivingWaterConfirmed.value),
     flowRate: parsedFlow !== null && !Number.isNaN(parsedFlow) ? parsedFlow : null,
     isUrbanArea: Boolean(isUrbanArea.value),
     isExistingFacility: Boolean(isExistingFacility.value),
@@ -265,6 +287,10 @@ const requestServerQcvnSelection = async ({ projectOverride = null, clearSourceT
       } else if (data.sourceType && clearSourceType) {
         isAutoMatching.value = true
         selectedType.value = data.sourceType
+        const validOpts = getSubTypesForSource(data.sourceType)
+        if (!validOpts.some(opt => opt.value === selectedSubType.value)) {
+          selectedSubType.value = validOpts[0]?.value || ''
+        }
         await nextTick()
         isAutoMatching.value = false
       }
@@ -286,7 +312,7 @@ const requestServerQcvnSelection = async ({ projectOverride = null, clearSourceT
     serverSelection.value = {
       status: 'NEEDS_REVIEW',
       reason: 'SERVER_UNREACHABLE',
-      message: 'Không kết nối được API chọn QCVN phía máy chủ — kết luận hạ xuống Cần rà soát.',
+      message: 'Không kết nối được API chọn QCVN phía máy chủ, kết luận hạ xuống Cần rà soát.',
       isOfficialConclusion: false,
       ruleSource: 'FALLBACK_UNVERIFIED',
     }
@@ -360,6 +386,45 @@ const requestServerQcvnEvaluation = async () => {
     return null
   } finally {
     isEvaluatingServer.value = false
+  }
+}
+
+const handleManualEvaluate = async () => {
+  const ev = await requestServerQcvnEvaluation()
+  if (!ev) {
+    actionFeedback.value = { type: 'warn', message: 'Không thể kết nối máy chủ đối chiếu, đang hiển thị đánh giá tạm tính.' }
+    return
+  }
+  const statusLabel = getQcvnOverallStatusMeta(ev.overallStatus).label
+  if (ev.reason === 'MISSING_RECEIVING_SOURCE') {
+    actionFeedback.value = {
+      type: 'warn',
+      message: 'Kết quả đang giữ ở "Cần rà soát thêm": vui lòng tick ô "Đã xác nhận nguồn tiếp nhận & Cột áp dụng" để máy chủ mở kết luận chính thức.'
+    }
+  } else {
+    const s = ev.summary || {}
+    actionFeedback.value = {
+      type: ev.isOfficialConclusion ? 'success' : 'warn',
+      message: `Đã đối chiếu trên máy chủ (${currentQcvn.value?.ten || selectedSubType.value}): ${statusLabel} (${s.pass || 0} đạt, ${s.near || 0} cảnh báo, ${s.fail || 0} vượt ngưỡng).`
+    }
+  }
+}
+
+const handleManualSelectQcvn = async () => {
+  const sel = await requestServerQcvnSelection({ clearSourceType: false })
+  await requestServerQcvnEvaluation()
+  if (!sel) return
+  if (sel.status === 'OK' && sel.qcvnId) {
+    const label = runtimeQcvnData.value[sel.qcvnId]?.ten || sel.applicableStandard || sel.qcvnId
+    actionFeedback.value = {
+      type: 'success',
+      message: `Đã chọn bảng quy chuẩn phù hợp: ${label}.`
+    }
+  } else {
+    actionFeedback.value = {
+      type: 'warn',
+      message: formatReasonForEndUser(sel.message) || 'Chưa đủ điều kiện chọn bảng QCVN tự động, vui lòng kiểm tra Cột, Lưu lượng F và ô xác nhận nguồn tiếp nhận.'
+    }
   }
 }
 
@@ -555,6 +620,7 @@ const clearValues = () => {
   serverSelection.value = null
   serverEvaluation.value = null
   selectionMismatchWarning.value = ''
+  actionFeedback.value = null
   unsavedChanges.value = false
   linkedProject.value = null
   projectSearchQuery.value = ''
@@ -781,7 +847,7 @@ const exportTxt = () => {
     `Nguồn quy chuẩn: ${getRuleSourceLabel(sampleEvaluation.value.ruleSource)} | Phiên bản: ${sampleEvaluation.value.ruleVersion || '—'}`,
     ...(linkedProject.value ? [
       `Dự án liên kết: ${linkedProject.value.ten_du_an}`,
-      ...(linkedProject.value.loai_ho_so ? [`Loại hồ sơ: ${linkedProject.value.loai_ho_so} — ${linkedProject.value.nhom_du_an || ''}`] : []),
+      ...(linkedProject.value.loai_ho_so ? [`Loại hồ sơ: ${linkedProject.value.loai_ho_so}, ${linkedProject.value.nhom_du_an || ''}`] : []),
       ...(linkedProject.value.dia_chi_hien_thi || linkedProject.value.tinh_thanh ? [`Địa chỉ: ${linkedProject.value.dia_chi_hien_thi || linkedProject.value.tinh_thanh}`] : [])
     ] : []),
     '═══════════════════════════════════════════════════════',
@@ -816,7 +882,7 @@ const exportPDF = () => {
 // Đặt lại loại con khi người dùng đổi loại chính
 watch(selectedType, (newType) => {
   if (isAutoMatching.value) return
-  const list = SUB_TYPES[newType] || []
+  const list = getSubTypesForSource(newType)
   if (list.length > 0) {
     selectedSubType.value = list[0].value
   }
@@ -826,7 +892,17 @@ watch(selectedType, (newType) => {
   serverSelection.value = null
   serverEvaluation.value = null
   selectionMismatchWarning.value = ''
+  actionFeedback.value = null
   unsavedChanges.value = false
+})
+
+// Đồng bộ ngược Cột (A/B/C) ở hàng dưới khi người dùng chọn trực tiếp bảng QCVN ở hàng trên
+watch(selectedSubType, (newSub) => {
+  if (isAutoMatching.value) return
+  const m = String(newSub || '').match(/_([abc])(?:_|$)/i)
+  if (m && needsReceivingConfirmation.value) {
+    receivingWaterClass.value = m[1].toUpperCase()
+  }
 })
 
 watch(
@@ -835,7 +911,7 @@ watch(
     if (isAutoMatching.value || isSelectingQcvn.value) return
     clearTimeout(evaluateServerTimer)
     evaluateServerTimer = setTimeout(async () => {
-      if (['nuoc_thai_cn', 'nuoc_thai_sh', 'nuoc_mat'].includes(selectedType.value) && (receivingWaterClass.value || flowRate.value !== null || isExistingFacility.value || receivingWaterConfirmed.value)) {
+      if (['nuoc_thai_cn', 'nuoc_thai_sh', 'nuoc_mat', 'khi_thai_cn'].includes(selectedType.value) && (receivingWaterClass.value || flowRate.value !== null || isExistingFacility.value || receivingWaterConfirmed.value)) {
         await requestServerQcvnSelection({ clearSourceType: false })
       }
       await requestServerQcvnEvaluation()
@@ -913,7 +989,7 @@ watch(() => props.loadSampleId, async (newId) => {
     <!-- Tiêu đề chỉ hiển thị khi in -->
     <div class="print-only-header" v-if="currentQcvn">
       <div style="text-align: center; margin-bottom: 24px; font-family: 'Be Vietnam Pro', sans-serif;">
-        <h2 style="font-size: 22px; font-weight: 700; color: #286B4F; margin-bottom: 4px;">ETC LEGALHUB — BÁO CÁO QUAN TRẮC MÔI TRƯỜNG</h2>
+        <h2 style="font-size: 22px; font-weight: 700; color: #286B4F; margin-bottom: 4px;">ETC LEGALHUB: BÁO CÁO QUAN TRẮC MÔI TRƯỜNG</h2>
         <h3 style="font-size: 15px; font-weight: 600; color: #192A21; margin-bottom: 16px; text-transform: uppercase;">BẢNG ĐỐI CHIẾU KẾT QUẢ QUAN TRẮC VỚI QUY CHUẨN KỸ THUẬT QUỐC GIA (QCVN)</h3>
         <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; margin-bottom: 20px;">
           <tbody>
@@ -935,7 +1011,7 @@ watch(() => props.loadSampleId, async (newId) => {
             </tr>
             <tr v-if="linkedProject && linkedProject.loai_ho_so">
               <th style="padding: 4px 0; color: #526158;">Loại hồ sơ / Nhóm:</th>
-              <td style="padding: 4px 0; color: #192A21;">{{ linkedProject.loai_ho_so }} — {{ linkedProject.nhom_du_an || '' }}</td>
+              <td style="padding: 4px 0; color: #192A21;">{{ linkedProject.loai_ho_so }}, {{ linkedProject.nhom_du_an || '' }}</td>
             </tr>
             <tr v-if="linkedProject && (linkedProject.tinh_thanh || linkedProject.dia_chi_hien_thi)">
               <th style="padding: 4px 0; color: #526158;">Địa chỉ dự án:</th>
@@ -1100,10 +1176,10 @@ watch(() => props.loadSampleId, async (newId) => {
           </select>
         </div>
 
-        <div class="form-group" style="min-width:220px" v-show="SUB_TYPES[selectedType] && SUB_TYPES[selectedType].length > 1">
+        <div class="form-group" style="min-width:220px" v-show="availableSubTypes.length > 1">
           <label class="form-label">Cột / Phân vùng tiếp nhận</label>
           <select v-model="selectedSubType">
-            <option v-for="item in (SUB_TYPES[selectedType] || [])" :key="item.value" :value="item.value">{{ item.text }}</option>
+            <option v-for="item in availableSubTypes" :key="item.value" :value="item.value">{{ item.text }}</option>
           </select>
         </div>
 
@@ -1113,7 +1189,7 @@ watch(() => props.loadSampleId, async (newId) => {
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button type="button" class="btn-secondary" @click="requestServerQcvnEvaluation" :disabled="isEvaluatingServer" title="Đối chiếu số liệu theo danh mục quy chuẩn trong hệ thống">
+          <button type="button" class="btn-secondary" @click="handleManualEvaluate" :disabled="isEvaluatingServer" title="Gửi số liệu đo hiện tại lên máy chủ để đối chiếu và cập nhật kết luận">
             <i class="ti ti-server"></i>
             <span>{{ isEvaluatingServer ? 'Đang đối chiếu...' : 'Đối chiếu quy chuẩn' }}</span>
           </button>
@@ -1144,41 +1220,40 @@ watch(() => props.loadSampleId, async (newId) => {
         </div>
       </div>
 
-      <!-- Hàng 3: kiểm tra dữ liệu đủ, nguồn tiếp nhận, lưu lượng và chu kỳ lấy mẫu -->
+      <!-- Hàng 3: thông số điều kiện theo đúng quy chuẩn đang chọn -->
       <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
-        <template v-if="needsReceivingConfirmation">
-          <div style="display:flex;align-items:center;gap:6px;font-size:12.5px">
-            <label class="form-label" style="margin:0;white-space:nowrap">Cột / Phân vùng:</label>
-            <select v-model="receivingWaterClass" style="width:118px;height:34px;font-size:12.5px">
-              <option value="">Chưa chọn</option>
-              <option value="A">Cột A</option>
-              <option value="B">Cột B</option>
-              <option value="C" v-if="selectedType === 'nuoc_mat' || selectedType === 'nuoc_thai_cn'">Cột C</option>
-            </select>
-          </div>
+        <div v-if="['nuoc_mat', 'nuoc_thai_cn', 'nuoc_thai_sh', 'khi_thai_cn'].includes(selectedType)" style="display:flex;align-items:center;gap:6px;font-size:12.5px">
+          <label class="form-label" style="margin:0;white-space:nowrap">Cột / Phân vùng:</label>
+          <select v-model="receivingWaterClass" style="width:118px;height:34px;font-size:12.5px">
+            <option value="">Chưa chọn</option>
+            <option value="A">{{ selectedType === 'nuoc_mat' ? 'Mức A' : 'Cột A' }}</option>
+            <option value="B">{{ selectedType === 'nuoc_mat' ? 'Mức B' : 'Cột B' }}</option>
+            <option value="C" v-if="['nuoc_mat', 'nuoc_thai_cn', 'nuoc_thai_sh'].includes(selectedType)">{{ selectedType === 'nuoc_mat' ? 'Mức C' : 'Cột C' }}</option>
+            <option value="D" v-if="selectedType === 'nuoc_mat'">Mức D</option>
+          </select>
+        </div>
 
-          <div v-if="selectedType === 'nuoc_thai_cn' || selectedType === 'nuoc_thai_sh'" style="display:flex;align-items:center;gap:6px;font-size:12.5px">
-            <label class="form-label" style="margin:0;white-space:nowrap">Lưu lượng F (m³/ngày):</label>
-            <input type="number" v-model="flowRate" min="0" step="any" placeholder="VD: 120" style="width:105px;height:34px;font-size:12.5px" />
-          </div>
+        <div v-if="selectedType === 'nuoc_thai_cn'" style="display:flex;align-items:center;gap:6px;font-size:12.5px" title="F = Lưu lượng nước thải xả ra (m³/ngày đêm). Theo QCVN 40:2025/BTNMT (Thông tư 06/2025/TT-BTNMT) chia 2 ngưỡng: F ≤ 2.000 và F > 2.000 m³/ngày (bãi bỏ hệ số Kq, Kf của QCVN 40:2011 cũ).">
+          <label class="form-label" style="margin:0;white-space:nowrap">Lưu lượng xả thải F (m³/ngày):</label>
+          <input type="number" v-model="flowRate" min="0" step="any" placeholder="VD: 120" style="width:105px;height:34px;font-size:12.5px" />
+        </div>
 
-          <label v-if="selectedType === 'nuoc_thai_sh'" style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer">
-            <input type="checkbox" v-model="isUrbanArea" />
-            <span>Khu đô thị</span>
-          </label>
+        <label v-if="selectedType === 'nuoc_thai_sh'" style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer">
+          <input type="checkbox" v-model="isUrbanArea" />
+          <span>Khu đô thị</span>
+        </label>
 
-          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer">
-            <input type="checkbox" v-model="isExistingFacility" />
-            <span>Cơ sở hiện hữu / chuyển tiếp</span>
-          </label>
+        <label v-if="['nuoc_thai_cn', 'nuoc_thai_sh', 'khi_thai_cn'].includes(selectedType)" style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer" title="Áp dụng lộ trình chuyển tiếp đến 31/12/2031 cho cơ sở đang vận hành trước 2025 (QCVN 40:2011, QCVN 14:2008, QCVN 19:2009)">
+          <input type="checkbox" v-model="isExistingFacility" />
+          <span>Cơ sở hiện hữu / chuyển tiếp</span>
+        </label>
 
-          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer">
-            <input type="checkbox" v-model="receivingWaterConfirmed" />
-            <span>Đã xác nhận nguồn tiếp nhận &amp; Cột áp dụng</span>
-          </label>
-        </template>
+        <label v-if="needsReceivingConfirmation" style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer">
+          <input type="checkbox" v-model="receivingWaterConfirmed" />
+          <span>Đã xác nhận nguồn tiếp nhận &amp; Cột áp dụng</span>
+        </label>
 
-        <div style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+        <div v-if="['khong_khi', 'khi_thai_cn'].includes(selectedType)" style="display:flex;align-items:center;gap:8px;font-size:12.5px">
           <label class="form-label" style="margin:0;white-space:nowrap">Chu kỳ lấy mẫu / trung bình:</label>
           <select v-model="samplingPeriods._default" style="width:175px;height:34px;font-size:12.5px">
             <option value="">Theo quy định từng chỉ tiêu</option>
@@ -1189,9 +1264,9 @@ watch(() => props.loadSampleId, async (newId) => {
           </select>
         </div>
 
-        <button type="button" class="btn-secondary btn-sm" :disabled="isSelectingQcvn" @click="requestServerQcvnSelection({ clearSourceType: false })" title="Tự động đối chiếu quy chuẩn phù hợp từ thông số đầu vào">
-          <i class="ti ti-check"></i>
-          <span>{{ isSelectingQcvn ? 'Đang kiểm tra...' : 'Đối chiếu quy chuẩn phù hợp' }}</span>
+        <button v-if="['nuoc_mat', 'nuoc_thai_cn', 'nuoc_thai_sh', 'khi_thai_cn'].includes(selectedType)" type="button" class="btn-secondary btn-sm" :disabled="isSelectingQcvn" @click="handleManualSelectQcvn" title="Dựa vào Cột/Mức áp dụng, Lưu lượng xả thải F (nếu có) và chế độ chuyển tiếp để máy chủ tự chọn đúng bảng QCVN">
+          <i class="ti ti-wand"></i>
+          <span>{{ isSelectingQcvn ? 'Đang chọn bảng...' : 'Gợi ý / Chọn bảng QCVN theo F & Cột' }}</span>
         </button>
 
         <button v-if="currentQcvn" type="button" class="btn-secondary btn-sm" @click="qcvnDetailOpen = true" title="Xem căn cứ ban hành và bảng ngưỡng thông số quy chuẩn">
@@ -1207,6 +1282,21 @@ watch(() => props.loadSampleId, async (newId) => {
             ruleVersion: serverSelection?.ruleVersion
           }) }}
         </span>
+      </div>
+
+      <!-- Phản hồi tức thời khi người dùng bấm nút đối chiếu hoặc chọn bảng QCVN -->
+      <div v-if="actionFeedback"
+           style="margin-top:12px;padding:9px 12px;border-radius:var(--radius);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid"
+           :style="{
+             background: actionFeedback.type === 'success' ? '#ECFDF5' : '#FFFBEB',
+             color: actionFeedback.type === 'success' ? '#065F46' : '#92400E',
+             borderColor: actionFeedback.type === 'success' ? '#A7F3D0' : '#FCD34D'
+           }">
+        <span>
+          <i class="ti" :class="actionFeedback.type === 'success' ? 'ti-circle-check' : 'ti-info-circle'" style="margin-right:6px"></i>
+          {{ actionFeedback.message }}
+        </span>
+        <button type="button" @click="actionFeedback = null" style="background:none;border:none;cursor:pointer;color:inherit;font-weight:700;padding:0 4px" aria-label="Đóng thông báo">×</button>
       </div>
     </div>
 
@@ -1240,7 +1330,7 @@ watch(() => props.loadSampleId, async (newId) => {
         </span>
       </div>
       <div v-if="qcvnCatalogError" style="margin-top:4px;font-weight:600">
-        Chưa tải được danh mục quy chuẩn từ cơ sở dữ liệu — kết quả hiện tại chỉ mang tính tham khảo và cần rà soát.
+        Chưa tải được danh mục quy chuẩn từ cơ sở dữ liệu, kết quả hiện tại chỉ mang tính tham khảo và cần rà soát.
       </div>
       <ul v-if="sampleEvaluation.unverifiedReasons && sampleEvaluation.unverifiedReasons.length"
           style="margin:6px 0 0 18px;padding:0;line-height:1.5">
@@ -1391,7 +1481,7 @@ watch(() => props.loadSampleId, async (newId) => {
 
       <!-- Ghi chú cuối bảng -->
       <div style="padding:12px 20px;border-top:1px solid var(--border);background:var(--bg);font-size:12px;color:var(--text3);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-        <span class="no-print">Nhập giá trị vào cột "Kết quả đo" — kết luận đối chiếu được tính toán theo thời gian thực.</span>
+        <span class="no-print">Nhập giá trị vào cột "Kết quả đo", kết luận đối chiếu được tính toán theo thời gian thực.</span>
         <span>Áp dụng: {{ cleanQcvnDisplayText(currentQcvn.ap_dung) }}</span>
       </div>
     </div>

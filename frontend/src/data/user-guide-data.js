@@ -139,7 +139,7 @@ export const STAFF_GUIDE_SECTIONS = [
       },
       {
         title: 'Xem chi tiết điều khoản trong chế độ Bảng hoặc Thẻ',
-        detail: 'Mặc định danh sách hiển thị ở chế độ "Bảng" — nhấn vào dòng văn bản hoặc nút "Chi tiết" (hoặc chuyển sang chế độ "Thẻ" và nhấn "Xem chi tiết") để mở hộp thoại ở giữa màn hình mà không mất vị trí cuộn trang; dùng ô lọc nhanh điều khoản bên trong hộp thoại để tìm Điều 28, Phụ lục II, Phụ lục III...',
+        detail: 'Mặc định danh sách hiển thị ở chế độ "Bảng", nhấn vào dòng văn bản hoặc nút "Chi tiết" (hoặc chuyển sang chế độ "Thẻ" và nhấn "Xem chi tiết") để mở hộp thoại ở giữa màn hình mà không mất vị trí cuộn trang; dùng ô lọc nhanh điều khoản bên trong hộp thoại để tìm Điều 28, Phụ lục II, Phụ lục III...',
       },
       {
         title: 'Đối chiếu toàn văn tại nguồn công bố',
@@ -185,7 +185,7 @@ export const STAFF_GUIDE_SECTIONS = [
       {
         tone: 'warn',
         title: 'Cơ chế khóa an toàn khi thiếu thông tin hoặc chờ xác minh quy định',
-        text: 'Hệ thống tuyệt đối không tự gán mặc định Nhóm IV / Đăng ký môi trường khi thiếu công đoạn hoặc sai công suất. Nếu bậc ngưỡng đang ở trạng thái "Chờ xác minh quy định", hệ thống sẽ hiển thị nhãn "Kết quả tham khảo sơ bộ — Chờ xác minh quy định ngành" và chuyển nút in sang "Đã khóa xuất chính thức".',
+        text: 'Hệ thống tuyệt đối không tự gán mặc định Nhóm IV / Đăng ký môi trường khi thiếu công đoạn hoặc sai công suất. Nếu bậc ngưỡng đang ở trạng thái "Chờ xác minh quy định", hệ thống sẽ hiển thị nhãn "Kết quả tham khảo sơ bộ: Chờ xác minh quy định ngành" và chuyển nút in sang "Đã khóa xuất chính thức".',
       },
     ],
   },
@@ -231,16 +231,16 @@ export const STAFF_GUIDE_SECTIONS = [
     moduleBadge: 'So sánh QCVN',
     targetPage: 'qcvn',
     targetLabel: 'Mở So sánh QCVN',
-    title: 'Đối chiếu kết quả quan trắc môi trường với 35 bảng quy chuẩn QCVN',
+    title: 'Đối chiếu kết quả quan trắc môi trường với 32 bảng quy chuẩn QCVN',
     summary: 'Chọn quy chuẩn phù hợp trong 7 lĩnh vực môi trường, dán nhanh số liệu phòng thí nghiệm và kiểm tra từng chỉ tiêu vượt ngưỡng.',
     steps: [
       {
         title: 'Liên kết hồ sơ dự án hoặc chọn Loại hình quy chuẩn (QCVN)',
-        detail: 'Chọn dự án trong ô "Liên kết với hồ sơ dự án (tùy chọn)" để tự suy ngành nghề, hoặc chọn trực tiếp 1 trong 7 lĩnh vực tại ô "Loại hình quy chuẩn (QCVN)" (Nước mặt, Nước thải công nghiệp, Nước thải sinh hoạt & đô thị, Khí thải công nghiệp, Nước dưới đất, Không khí xung quanh, Chất lượng đất). Với nhóm nước, có thể tích "Cơ sở hiện hữu / chuyển tiếp" nếu thuộc diện áp dụng lộ trình chuyển tiếp.',
+        detail: 'Chọn dự án trong ô "Liên kết với hồ sơ dự án (tùy chọn)" để tự suy ngành nghề, hoặc chọn trực tiếp 1 trong 7 lĩnh vực tại ô "Loại hình quy chuẩn (QCVN)" (Nước mặt, Nước thải công nghiệp, Nước thải sinh hoạt & đô thị, Khí thải công nghiệp, Nước dưới đất, Không khí xung quanh, Chất lượng đất). Hệ thống chỉ hiển thị các ô điều kiện đúng theo từng loại quy chuẩn (ví dụ: "Cơ sở hiện hữu / chuyển tiếp" cho Nước thải & Khí thải CN; "Khu đô thị" cho Nước thải sinh hoạt; "Chu kỳ lấy mẫu / trung bình" cho Không khí & Khí thải CN).',
       },
       {
-        title: 'Chọn Cột / Phân vùng, nhập Lưu lượng F và xác nhận nguồn tiếp nhận',
-        detail: 'Chọn "Cột / Phân vùng" (Cột A, B hoặc C), nhập "Lưu lượng F (m³/ngày)" để hệ thống xác định dải lưu lượng (F1, F2, F3), tích chọn "Đã xác nhận nguồn tiếp nhận & Cột áp dụng" và có thể nhấn "Đối chiếu quy chuẩn phù hợp" để máy chủ gợi ý bảng chuẩn xác.',
+        title: 'Chọn Cột / Phân vùng, nhập Lưu lượng xả thải F (nếu có) và xác nhận nguồn tiếp nhận',
+        detail: 'Với Nước mặt chọn Mức A/B/C/D; với Nước thải CN chọn Cột A/B/C và nhập "Lưu lượng xả thải F (m³/ngày)" (QCVN 40:2025/BTNMT chia 2 ngưỡng F ≤ 2.000 và F > 2.000 m³/ngày); với Nước thải sinh hoạt chọn Cột A/B/C (không dùng F); với Khí thải CN chọn Cột A/B. Tích "Đã xác nhận nguồn tiếp nhận & Cột áp dụng" (cho nhóm nước) rồi nhấn "Gợi ý / Chọn bảng QCVN theo F & Cột" để máy chủ chọn đúng bảng chuẩn.',
       },
       {
         title: 'Nhập thông số đo hoặc dùng công cụ "Dán nhanh từ Excel / Lab"',
@@ -255,7 +255,7 @@ export const STAFF_GUIDE_SECTIONS = [
       {
         tone: 'warn',
         title: 'Phân biệt rõ trạng thái thiếu chỉ tiêu và sai chu kỳ đo',
-        text: 'Mẫu khuyết thông số bắt buộc sẽ mang trạng thái "Chưa đủ thông số bắt buộc", còn mẫu lấy sai thời gian trung bình quy định sẽ báo "Sai chu kỳ đo" (trạng thái mẫu "Cần rà soát thêm") — hệ thống tuyệt đối không đếm gộp các mẫu này vào nhóm mẫu Đạt.',
+        text: 'Mẫu khuyết thông số bắt buộc sẽ mang trạng thái "Chưa đủ thông số bắt buộc", còn mẫu lấy sai thời gian trung bình quy định sẽ báo "Sai chu kỳ đo" (trạng thái mẫu "Cần rà soát thêm"), hệ thống tuyệt đối không đếm gộp các mẫu này vào nhóm mẫu Đạt.',
       },
     ],
   },
@@ -346,7 +346,7 @@ export const ADMIN_GUIDE_SECTIONS = [
     steps: [
       {
         title: 'Theo dõi 3 thẻ KPI và lọc nhóm dữ liệu trong mục "Cần xử lý"',
-        detail: 'Tại thẻ "Kiểm duyệt dữ liệu pháp lý", quan sát 3 thẻ thống kê (Chờ xử lý, Đã phê duyệt, Đã từ chối — tách rõ Văn bản · Quy tắc · QCVN) và chọn các nút lọc nhóm hàng đợi (Tất cả cần xử lý, Văn bản pháp luật, Quy tắc phân loại, QCVN).',
+        detail: 'Tại thẻ "Kiểm duyệt dữ liệu pháp lý", quan sát 3 thẻ thống kê (Chờ xử lý, Đã phê duyệt, Đã từ chối; tách rõ Văn bản · Quy tắc · QCVN) và chọn các nút lọc nhóm hàng đợi (Tất cả cần xử lý, Văn bản pháp luật, Quy tắc phân loại, QCVN).',
       },
       {
         title: 'Nhấn nút "Xem xét" để mở hộp thoại kiểm duyệt chi tiết 2 cột',
@@ -479,7 +479,7 @@ export const GUIDE_FAQS = [
   {
     id: 'faq-1',
     question: 'Vì sao kết quả phân loại dự án hiện nhãn "Chờ xác minh quy định" và nút in chuyển sang "Đã khóa xuất chính thức"?',
-    answer: 'Theo nguyên tắc an toàn pháp lý của hệ thống, bất kỳ ngành nghề, bậc ngưỡng công suất hoặc khai báo vùng nhạy cảm nào chưa được Quản trị viên hoàn tất kiểm duyệt đều chỉ trả về "Kết quả tham khảo sơ bộ — Chờ xác minh quy định ngành". Sau khi Quản trị viên đối chiếu phụ lục gốc và nhấn "Xác nhận phê duyệt chính thức" trong mục Kiểm duyệt dữ liệu pháp lý, hồ sơ thuộc bậc ngưỡng đó sẽ tự động mở khóa nút "In kết luận chính thức".',
+    answer: 'Theo nguyên tắc an toàn pháp lý của hệ thống, bất kỳ ngành nghề, bậc ngưỡng công suất hoặc khai báo vùng nhạy cảm nào chưa được Quản trị viên hoàn tất kiểm duyệt đều chỉ trả về "Kết quả tham khảo sơ bộ: Chờ xác minh quy định ngành". Sau khi Quản trị viên đối chiếu phụ lục gốc và nhấn "Xác nhận phê duyệt chính thức" trong mục Kiểm duyệt dữ liệu pháp lý, hồ sơ thuộc bậc ngưỡng đó sẽ tự động mở khóa nút "In kết luận chính thức".',
   },
   {
     id: 'faq-2',

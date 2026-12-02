@@ -296,7 +296,7 @@ router.post('/proposals', async (req, res) => {
     });
 
     return res.status(201).json({
-      message: `Đã tạo đề xuất thay đổi #${proposal.id} (trạng thái: Chờ kiểm duyệt — quy tắc đang áp dụng vẫn được giữ nguyên)!`,
+      message: `Đã tạo đề xuất thay đổi #${proposal.id} (trạng thái: Chờ kiểm duyệt, quy tắc đang áp dụng vẫn được giữ nguyên)!`,
       proposal,
     });
   } catch (error) {

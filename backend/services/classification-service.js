@@ -282,7 +282,7 @@ function determineProjectGroup(formData = {}, options = {}) {
           cauNhom.push({
             icon: area.key === 'bg' ? 'ℹ️' : '⚠️',
             type: area.key === 'bg' ? 'info' : 'warn',
-            text: `${area.label}: ${area.requiresLegalCriteria} Chưa có xác minh hợp lệ từ quản trị viên — hệ thống chưa tự động nâng lên Nhóm I.`,
+            text: `${area.label}: ${area.requiresLegalCriteria} Chưa có xác minh hợp lệ từ quản trị viên, hệ thống chưa tự động nâng lên Nhóm I.`,
             ref: area.ref,
           });
         });
@@ -545,14 +545,14 @@ function determineCompetentAuthority(formData = {}, groupResult, obligationsResu
     competentAgency = tinh
       ? `Ban Quản lý các KCN/KKT ${tinh}`
       : 'Ban Quản lý các KCN/KKT cấp tỉnh';
-    receivingAgency = `Bộ phận Một cửa — ${competentAgency}`;
-    processingUnit = `Phòng Quản lý Tài nguyên và Môi trường — ${competentAgency}`;
+    receivingAgency = `Bộ phận Một cửa, ${competentAgency}`;
+    processingUnit = `Phòng Quản lý Tài nguyên và Môi trường, ${competentAgency}`;
     legalBasis = ['Điều 35, Điều 41 Luật BVMT 2020 & Văn bản phân cấp/ủy quyền của UBND cấp tỉnh'];
     coQuanLabel = `${competentAgency} (theo ủy quyền/phân cấp)`;
   } else if (tierTq === 'cap_bo') {
     competentPerson = `Bộ trưởng ${ministryName}`;
     competentAgency = ministryName;
-    receivingAgency = `Bộ phận Một cửa — ${ministryName}`;
+    receivingAgency = `Bộ phận Một cửa, ${ministryName}`;
     processingUnit = `Cơ quan chuyên môn về BVMT thuộc ${ministryName}`;
     legalBasis = hs === 'DTM'
       ? ['Khoản 1, Điều 35, Luật BVMT 2020']

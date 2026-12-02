@@ -81,7 +81,12 @@ async function runServerQcvnEvaluationWithSelection({
       : [];
 
     if (serverSelection.status !== 'OK') {
-      unverifiedReasons.push(serverSelection.message || 'Chưa đủ điều kiện xác định QCVN áp dụng phía máy chủ.');
+      const selMsg = serverSelection.message || 'Chưa đủ điều kiện xác định QCVN áp dụng phía máy chủ.';
+      const isDuplicateReceivingMsg = serverEvaluation.reason === 'MISSING_RECEIVING_SOURCE'
+        && serverSelection.reason === 'MISSING_RECEIVING_SOURCE';
+      if (!isDuplicateReceivingMsg && !unverifiedReasons.includes(selMsg)) {
+        unverifiedReasons.push(selMsg);
+      }
       Object.assign(serverEvaluation, {
         overallStatus: 'NEEDS_REVIEW',
         conclusionStatus: 'NEEDS_REVIEW',

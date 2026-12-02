@@ -354,6 +354,28 @@ test('Đồng bộ 1-1 giữa mã nguồn, chú thích và Tài liệu hướng 
   }
   assert.ok(classifyVue.includes('Phân loại & Lưu dự án') && guideDataRaw.includes('Phân loại & Lưu dự án'));
   assert.ok(qcvnVue.includes('Đối chiếu quy chuẩn') && qcvnVue.includes('Lưu kết quả mẫu'));
+  assert.ok(qcvnVue.includes('Lưu lượng xả thải F (m³/ngày):') && guideDataRaw.includes('Lưu lượng xả thải F (m³/ngày)'));
+  assert.ok(qcvnVue.includes('Gợi ý / Chọn bảng QCVN theo F & Cột') && guideDataRaw.includes('Gợi ý / Chọn bảng QCVN theo F & Cột'));
   assert.ok(modWorkspaceVue.includes('Xem xét') && guideDataRaw.includes('Xem xét'));
   assert.ok(modDrawerVue.includes('Xác nhận phê duyệt chính thức') && guideDataRaw.includes('Xác nhận phê duyệt chính thức'));
+
+  // Không dùng dấu dash dài (" — ") để ngắt câu/tiêu đề trên giao diện và tài liệu hướng dẫn
+  for (const [name, content] of [
+    ['AdminTab.vue', adminVue],
+    ['ClassifyTab.vue', classifyVue],
+    ['QCVNTab.vue', qcvnVue],
+    ['ModerationWorkspace.vue', modWorkspaceVue],
+    ['ModerationDetailDrawer.vue', modDrawerVue],
+    ['user-guide-data.js', guideDataRaw],
+  ]) {
+    const nonCommentLines = content.split(/\r?\n/).filter((l) => {
+      const t = l.trim();
+      return t && !t.startsWith('//') && !t.startsWith('<!--') && !t.startsWith('*');
+    });
+    assert.equal(
+      nonCommentLines.some((l) => l.includes(' — ')),
+      false,
+      `${name} không được chứa dấu dash dài (" — ") trong nội dung hiển thị`
+    );
+  }
 });

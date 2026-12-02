@@ -1030,7 +1030,7 @@ onMounted(() => {
           <p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.6">
             Hệ thống vận hành theo cơ chế <strong>Đồng bộ 2 tầng theo yêu cầu (Chủ động kích hoạt &amp; Quản trị viên kiểm duyệt)</strong>:
             Tầng 1 chạy khi Quản trị viên kích hoạt kiểm tra, quét danh mục văn bản từ nguồn pháp lý và đối chiếu thời gian cập nhật với bộ nhớ đệm PostgreSQL (bỏ qua nhanh văn bản không đổi), đồng thời bóc tách điều khoản và phát hiện văn bản hết hiệu lực.
-            Tầng 2 ghi nhận nhật ký biến động, cảnh báo tác động và đề xuất quy tắc chờ duyệt để Quản trị viên rà soát — không tự động ghi đè ngưỡng phân loại hay QCVN đang hiệu lực.
+            Tầng 2 ghi nhận nhật ký biến động, cảnh báo tác động và đề xuất quy tắc chờ duyệt để Quản trị viên rà soát, không tự động ghi đè ngưỡng phân loại hay QCVN đang hiệu lực.
           </p>
 
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding-top:10px;border-top:1px solid var(--border)">
@@ -1150,7 +1150,7 @@ onMounted(() => {
               <div style="display:flex;flex-direction:column;gap:8px">
                 <div v-for="imp in lawImpacts" :key="imp.id" style="padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);font-size:12.5px">
                   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                    <strong>{{ imp.law_id }} — {{ imp.law_title || imp.target_label }}</strong>
+                    <strong>{{ imp.law_id }}: {{ imp.law_title || imp.target_label }}</strong>
                     <span class="chip chip-gray" style="font-size:11px">{{ getAdminStatusLabel(imp.status) }}</span>
                   </div>
                   <div style="color:var(--text2);margin:4px 0">{{ imp.impact_reason }}</div>
@@ -1181,7 +1181,7 @@ onMounted(() => {
                 </div>
                 <div class="form-group">
                   <label class="form-label">Tên quy chuẩn *</label>
-                  <input type="text" v-model="transitionalForm.ten" placeholder="VD: QCVN 40:2011/BTNMT — Nước thải công nghiệp (Cột B)" />
+                  <input type="text" v-model="transitionalForm.ten" placeholder="VD: QCVN 40:2011/BTNMT, Nước thải công nghiệp (Cột B)" />
                 </div>
                 <div class="form-group">
                   <label class="form-label">Phạm vi áp dụng</label>

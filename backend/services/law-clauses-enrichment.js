@@ -16,7 +16,7 @@ const VBHN_49_CORE_PROVISIONS = [
     ].join('\n'),
   },
   {
-    tieu_de: 'Phụ lục II — Danh mục loại hình sản xuất, kinh doanh, dịch vụ có nguy cơ gây ô nhiễm môi trường',
+    tieu_de: 'Phụ lục II: Danh mục loại hình sản xuất, kinh doanh, dịch vụ có nguy cơ gây ô nhiễm môi trường',
     noi_dung: [
       '1. Phụ lục II quy định 17 nhóm loại hình sản xuất, kinh doanh, dịch vụ có nguy cơ gây ô nhiễm môi trường kèm theo 03 mức quy mô công suất (Lớn, Trung bình, Nhỏ) làm căn cứ phân loại dự án đầu tư và tăng cường kiểm soát ô nhiễm:',
       'a) Nhóm I (Kim loại & Vật liệu nặng): Làm giàu, chế biến khoáng sản độc hại/kim loại; luyện gang, thép, luyện kim màu; sản xuất clinker, xi măng; sản xuất thủy tinh, gạch ốp lát công suất lớn.',
@@ -26,7 +26,7 @@ const VBHN_49_CORE_PROVISIONS = [
     ].join('\n'),
   },
   {
-    tieu_de: 'Phụ lục III — Danh mục dự án đầu tư Nhóm I có nguy cơ tác động xấu đến môi trường mức độ cao (Bộ NNMT)',
+    tieu_de: 'Phụ lục III: Danh mục dự án đầu tư Nhóm I có nguy cơ tác động xấu đến môi trường mức độ cao (Bộ NNMT)',
     noi_dung: [
       '1. Phụ lục III quy định danh mục chi tiết các dự án đầu tư Nhóm I theo khoản 3 Điều 28 Luật Bảo vệ môi trường, bao gồm:',
       'a) Dự án thuộc loại hình sản xuất, kinh doanh, dịch vụ có nguy cơ gây ô nhiễm môi trường (Phụ lục II) với quy mô, công suất lớn; dự án thực hiện dịch vụ xử lý chất thải nguy hại; dự án có nhập khẩu phế liệu từ nước ngoài làm nguyên liệu sản xuất.',
@@ -36,7 +36,7 @@ const VBHN_49_CORE_PROVISIONS = [
     ].join('\n'),
   },
   {
-    tieu_de: 'Phụ lục IV — Danh mục dự án đầu tư Nhóm II có nguy cơ tác động xấu đến môi trường (UBND cấp tỉnh)',
+    tieu_de: 'Phụ lục IV: Danh mục dự án đầu tư Nhóm II có nguy cơ tác động xấu đến môi trường (UBND cấp tỉnh)',
     noi_dung: [
       '1. Phụ lục IV quy định danh mục chi tiết các dự án đầu tư Nhóm II theo khoản 4 Điều 28 Luật Bảo vệ môi trường, bao gồm:',
       'a) Dự án thuộc loại hình sản xuất, kinh doanh, dịch vụ có nguy cơ gây ô nhiễm môi trường (Phụ lục II) với quy mô, công suất trung bình (không có yếu tố nhạy cảm môi trường).',
@@ -46,7 +46,7 @@ const VBHN_49_CORE_PROVISIONS = [
     ].join('\n'),
   },
   {
-    tieu_de: 'Phụ lục V — Danh mục dự án đầu tư Nhóm III và quy định đối chiếu yếu tố nhạy cảm môi trường',
+    tieu_de: 'Phụ lục V: Danh mục dự án đầu tư Nhóm III và quy định đối chiếu yếu tố nhạy cảm môi trường',
     noi_dung: [
       '1. Phụ lục V quy định danh mục dự án đầu tư Nhóm III ít có nguy cơ tác động xấu đến môi trường theo khoản 5 Điều 28 Luật Bảo vệ môi trường, bao gồm dự án thuộc Phụ lục II có quy mô, công suất nhỏ (không có yếu tố nhạy cảm môi trường) và các dự án sản xuất, kinh doanh, dịch vụ khác không thuộc Nhóm I, Nhóm II nhưng có cấu phần phát sinh chất thải theo danh mục.',
       '2. Nghĩa vụ & Thẩm quyền áp dụng: Dự án Nhóm III không phải thực hiện ĐTM; trường hợp có phát sinh nước thải, bụi, khí thải xả ra môi trường phải được xử lý hoặc phát sinh chất thải nguy hại phải được quản lý theo Điều 39 Luật BVMT thì phải đề nghị cấp Giấy phép môi trường tại UBND cấp tỉnh (áp dụng thống nhất theo mô hình chính quyền địa phương 02 cấp từ 01/07/2025); trường hợp không thuộc diện cấp GPMT và không thuộc danh mục miễn đăng ký môi trường thì thực hiện Đăng ký môi trường tại UBND cấp xã theo Điều 49 Luật BVMT.',
@@ -59,28 +59,28 @@ const VBHN_49_CORE_PROVISIONS = [
  */
 const TT_09_2026_PROVISIONS = [
   {
-    tieu_de: 'Điều 1 & Phụ lục biểu mẫu ĐTM — Cập nhật Mẫu 01/ĐTM và cấu trúc Báo cáo đánh giá tác động môi trường',
+    tieu_de: 'Điều 1 & Phụ lục biểu mẫu ĐTM: Cập nhật Mẫu 01/ĐTM và cấu trúc Báo cáo đánh giá tác động môi trường',
     noi_dung: [
       '1. Chuẩn hóa hệ thống biểu mẫu lập, thẩm định và phê duyệt kết quả thẩm định Báo cáo đánh giá tác động môi trường (ĐTM) trên cơ sở sửa đổi, bổ sung Phụ lục II Thông tư số 02/2022/TT-BTNMT và Thông tư số 07/2025/TT-BTNMT.',
       '2. Báo cáo ĐTM phải thể hiện đầy đủ: Xuất xứ dự án, sự phù hợp quy hoạch bảo vệ môi trường quốc gia/tỉnh và phân vùng môi trường; đánh giá lựa chọn công nghệ sản xuất và công trình bảo vệ môi trường; nhận dạng, dự báo tác động môi trường từng giai đoạn xây dựng – vận hành – đóng cửa/phục hồi môi trường; chương trình quản lý, giám sát môi trường và kết quả tham vấn cộng đồng/cổng thông tin điện tử.',
     ].join('\n'),
   },
   {
-    tieu_de: 'Mẫu 02/GPMT — Cấu trúc Báo cáo đề xuất cấp Giấy phép môi trường đối với dự án đầu tư mới',
+    tieu_de: 'Mẫu 02/GPMT: Cấu trúc Báo cáo đề xuất cấp Giấy phép môi trường đối với dự án đầu tư mới',
     noi_dung: [
       '1. Áp dụng đối với dự án đầu tư Nhóm I, Nhóm II, Nhóm III chưa đi vào vận hành (bao gồm dự án đã có quyết định phê duyệt kết quả thẩm định ĐTM và dự án không thuộc đối tượng phải thực hiện ĐTM nhưng thuộc diện phải có GPMT theo Điều 39 Luật Bảo vệ môi trường).',
       '2. Nội dung bắt buộc gồm: Thông tin chung và quy mô công suất dự án; nguồn phát sinh, lưu lượng và quy chuẩn kỹ thuật quốc gia (QCVN) áp dụng đối với từng dòng nước thải, khí thải, tiếng ồn, độ rung; thuyết minh sơ đồ công nghệ hệ thống xử lý chất thải; phương án phân loại, thu gom, lưu giữ chất thải rắn thông thường, chất thải nguy hại và kế hoạch vận hành thử nghiệm công trình xử lý chất thải.',
     ].join('\n'),
   },
   {
-    tieu_de: 'Mẫu 03/GPMT — Cấu trúc Báo cáo đề xuất cấp Giấy phép môi trường đối với cơ sở đang vận hành',
+    tieu_de: 'Mẫu 03/GPMT: Cấu trúc Báo cáo đề xuất cấp Giấy phép môi trường đối với cơ sở đang vận hành',
     noi_dung: [
       '1. Áp dụng đối với cơ sở sản xuất, kinh doanh, dịch vụ, khu sản xuất tập trung, cụm công nghiệp đang hoạt động có tiêu chí về môi trường tương đương dự án Nhóm I, II, III thực hiện cấp mới, cấp đổi hoặc cấp lại Giấy phép môi trường.',
       '2. Ngoài hồ sơ kỹ thuật công trình xử lý chất thải hiện hữu, cơ sở đang vận hành phải đính kèm kết quả quan trắc chất thải định kỳ gần nhất, đối chiếu điều khoản chuyển tiếp của các QCVN hiện hành (QCVN 40:2025/BTNMT, QCVN 14:2025/BTNMT, QCVN 19:2009/BTNMT...) và báo cáo tình hình chấp hành pháp luật bảo vệ môi trường.',
     ].join('\n'),
   },
   {
-    tieu_de: 'Mẫu 01/ĐKMT — Văn bản Đăng ký môi trường của chủ dự án đầu tư, cơ sở tại UBND cấp xã',
+    tieu_de: 'Mẫu 01/ĐKMT: Văn bản Đăng ký môi trường của chủ dự án đầu tư, cơ sở tại UBND cấp xã',
     noi_dung: [
       '1. Áp dụng cho dự án đầu tư, cơ sở thuộc đối tượng phải đăng ký môi trường theo Điều 49 Luật Bảo vệ môi trường (có phát sinh chất thải nhưng không thuộc đối tượng phải có Giấy phép môi trường và không thuộc danh mục được miễn đăng ký môi trường).',
       '2. Văn bản đăng ký môi trường kê khai rõ loại hình, công suất, khối lượng nước thải, khí thải, chất thải rắn sinh hoạt, chất thải rắn công nghiệp thông thường, chất thải nguy hại và cam kết biện pháp thu gom, xử lý đạt quy chuẩn kỹ thuật môi trường; gửi trực tiếp, qua bưu chính hoặc dịch vụ công trực tuyến đến Ủy ban nhân dân cấp xã nơi triển khai dự án, cơ sở.',
@@ -211,7 +211,7 @@ function buildQcvnProvisionsFromCatalog(lawRow, matchingQcvnRows) {
 
     const provisions = [
       {
-        tieu_de: `1. Phạm vi điều chỉnh và phân cột áp dụng — ${lawRow.so || lawRow.ten}`,
+        tieu_de: `1. Phạm vi điều chỉnh và phân cột áp dụng: ${lawRow.so || lawRow.ten}`,
         noi_dung: scopeLines.join('\n'),
       },
     ];
@@ -236,7 +236,7 @@ function buildQcvnProvisionsFromCatalog(lawRow, matchingQcvnRows) {
         return `• ${name}${unit}: ${limitStr}${period}`;
       });
       provisions.push({
-        tieu_de: `${idx + 2}. Giá trị giới hạn thông số ô nhiễm — ${q.ten}`,
+        tieu_de: `${idx + 2}. Giá trị giới hạn thông số ô nhiễm: ${q.ten}`,
         noi_dung: `Danh mục giá trị giới hạn cho phép đối với các thông số ô nhiễm áp dụng tại ${q.ten}:\n${paramLines.join('\n')}`,
       });
     });
@@ -432,7 +432,7 @@ async function ensureLawClausesEnriched(db) {
               const title = item.replace(/[⭐⚠️🌟]/g, '').trim() || `Mục ${idx + 1}`;
               return {
                 tieu_de: title,
-                noi_dung: `${title} — Quy định thuộc ${row.ten || row.so} (${row.mo_ta || 'văn bản quy phạm pháp luật lĩnh vực môi trường'}). Áp dụng đối chiếu trực tiếp khi thẩm định hồ sơ pháp lý và kiểm tra tuân thủ bảo vệ môi trường.`,
+                noi_dung: `${title}: Quy định thuộc ${row.ten || row.so} (${row.mo_ta || 'văn bản quy phạm pháp luật lĩnh vực môi trường'}). Áp dụng đối chiếu trực tiếp khi thẩm định hồ sơ pháp lý và kiểm tra tuân thủ bảo vệ môi trường.`,
               };
             }
             if (item && typeof item === 'object') {
@@ -440,7 +440,7 @@ async function ensureLawClausesEnriched(db) {
               if (!String(fixed.noi_dung || '').trim()) {
                 return {
                   tieu_de: String(fixed.tieu_de || `Điều khoản ${idx + 1}`).trim(),
-                  noi_dung: `${String(fixed.tieu_de || '').trim()} — Nội dung quy định thuộc ${row.ten || row.so} (${row.mo_ta || 'đang có hiệu lực thi hành'}).`,
+                  noi_dung: `${String(fixed.tieu_de || '').trim()}: Nội dung quy định thuộc ${row.ten || row.so} (${row.mo_ta || 'đang có hiệu lực thi hành'}).`,
                 };
               }
               return fixed;

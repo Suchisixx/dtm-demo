@@ -106,10 +106,10 @@ test('Độ phủ danh mục 100%: Toàn bộ 39 ngành nghề, 12 công đoạn
   assert.equal(checkedTiers, 143, 'Must verify 100% of 143 thresholds');
 });
 
-test('Độ phủ danh mục 100%: Toàn bộ 35 bảng giới hạn QCVN xử lý nhất quán 4 trạng thái đánh giá', async () => {
+test('Độ phủ danh mục 100%: Toàn bộ 32 bảng giới hạn QCVN xử lý nhất quán 4 trạng thái đánh giá', async () => {
   const { QCVN_DATA } = await loadQcvnFixture();
   const qcvnIds = Object.keys(QCVN_DATA);
-  assert.equal(qcvnIds.length, 35, 'Catalog must contain all 35 QCVN tables');
+  assert.equal(qcvnIds.length, 32, 'Catalog must contain all 32 QCVN tables');
 
   for (const id of qcvnIds) {
     const qcvn = QCVN_DATA[id];

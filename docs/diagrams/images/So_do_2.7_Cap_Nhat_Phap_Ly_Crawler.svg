@@ -1,72 +1,198 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 750" width="1050" height="750">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1130" viewBox="0 0 1120 1130" font-family="'Segoe UI', Inter, Arial, sans-serif">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#334155"/>
+    <filter id="soft-shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#334155"/>
     </marker>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563EB"/>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#DC2626"/>
     </marker>
-    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#16A34A"/>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#16A34A"/>
     </marker>
-    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#DC2626"/>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#D97706"/>
     </marker>
-    <marker id="generalization" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <polygon points="2,2 10,6 2,10" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#2563EB"/>
     </marker>
-    <style>
-      text { font-family: 'Segoe UI', Arial, sans-serif; }
-    </style>
   </defs>
-  <rect width="100%" height="100%" fill="#FFFFFF" />
-  <rect x="80" y="20" width="900" height="35" fill="none" stroke="none" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="none" />
-  <text x="530" y="43.5" text-anchor="middle" font-size="15" font-weight="800" fill="#0F172A">SƠ ĐỒ 2.7: SƠ ĐỒ HOẠT ĐỘNG TIẾN TRÌNH CẬP NHẬT PHÁP LÝ TỰ ĐỘNG (WEB CRAWLER)</text>
-  <rect x="60" y="70" width="280" height="650" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" rx="0" ry="0" stroke-dasharray="none" />
-  <text x="76" y="94" text-anchor="start" font-size="12" font-weight="700" fill="#D97706">QUẢN TRỊ VIÊN / LẬP LỊCH</text>
-  <rect x="340" y="70" width="370" height="650" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5" rx="0" ry="0" stroke-dasharray="none" />
-  <text x="356" y="94" text-anchor="start" font-size="12" font-weight="700" fill="#0284C7">ĐỘNG CƠ CRAWLER (BACKEND)</text>
-  <rect x="710" y="70" width="280" height="650" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5" rx="0" ry="0" stroke-dasharray="none" />
-  <text x="726" y="94" text-anchor="start" font-size="12" font-weight="700" fill="#7C3AED">CƠ SỞ DỮ LIỆU POSTGRESQL</text>
-  <ellipse cx="200" cy="147.5" rx="100" ry="27.5" fill="#D97706" stroke="#334155" stroke-width="1.5" stroke-dasharray="none" />
-  <text x="200" y="144.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Kích hoạt quét:</text>
-  <text x="200" y="159.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">node-cron hoặc bấm nút</text>
-  <rect x="410" y="120" width="230" height="55" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="none" />
-  <text x="525" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Gửi HTTP Request tải trang</text>
-  <text x="525" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">(luatmoitruong.vn)</text>
-  <rect x="410" y="220" width="230" height="55" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="none" />
-  <text x="525" y="245" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Bóc tách số hiệu, điều khoản</text>
-  <text x="525" y="260" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">&amp; Tính mã băm SHA-256</text>
-  <rect x="750" y="220" width="200" height="55" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="none" />
-  <text x="850" y="245" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Truy vấn băm cũ</text>
-  <text x="850" y="260" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">trong bảng laws</text>
-  <polygon points="525,320 600,355 525,390 450,355" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" stroke-dasharray="none" />
-  <text x="525" y="352" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">Băm SHA-256</text>
-  <text x="525" y="366" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">khác biệt?</text>
-  <rect x="750" y="330" width="180" height="45" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="none" />
-  <text x="840" y="357.5" text-anchor="middle" font-size="11" font-weight="400" fill="#0F172A">Bỏ qua (Không đổi)</text>
-  <rect x="410" y="440" width="230" height="55" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="none" />
-  <text x="525" y="465" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Lưu bản ghi chờ duyệt</text>
-  <text x="525" y="480" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">(crawler_candidates: PENDING)</text>
-  <rect x="100" y="530" width="200" height="55" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" rx="6" ry="6" stroke-dasharray="none" />
-  <text x="200" y="555" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Quản trị viên rà soát</text>
-  <text x="200" y="570" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">&amp; Bấm Xác nhận công bố</text>
-  <rect x="410" y="530" width="230" height="55" fill="#ECFDF5" stroke="#059669" stroke-width="2" rx="6" ry="6" stroke-dasharray="none" />
-  <text x="525" y="555" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Chuyển trạng thái VERIFIED</text>
-  <text x="525" y="570" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">(Chính thức tham gia runtime)</text>
-  <ellipse cx="525" cy="655" rx="100" ry="25" fill="#286B4F" stroke="#334155" stroke-width="1.5" stroke-dasharray="none" />
-  <text x="525" y="659" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Hoàn tất phiên đồng bộ</text>
-  <line x1="300" y1="147.5" x2="410" y2="147.5" stroke="#334155" stroke-width="1.5"  marker-end="url(#arrow)" />
-  <line x1="525" y1="175" x2="525" y2="220" stroke="#334155" stroke-width="1.5"  marker-end="url(#arrow)" />
-  <line x1="640" y1="247.5" x2="750" y2="247.5" stroke="#334155" stroke-width="1.5"  marker-end="url(#arrow)" />
-  <line x1="750" y1="247.5" x2="600" y2="355" stroke="#334155" stroke-width="1.5"  marker-end="url(#arrow)" />
-  <line x1="600" y1="355" x2="750" y2="352.5" stroke="#334155" stroke-width="1.5"  marker-end="url(#arrow)" />
-  <text x="675" y="352.75" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Trùng (0)</text>
-  <line x1="525" y1="390" x2="525" y2="440" stroke="#334155" stroke-width="1.5"  marker-end="url(#arrow)" />
-  <rect x="493" y="402" width="64" height="16" fill="#FFFFFF" rx="2" />
-  <text x="525" y="414" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">Khác (!=)</text>
-  <line x1="410" y1="467.5" x2="300" y2="557.5" stroke="#334155" stroke-width="1.5"  marker-end="url(#arrow)" />
-  <line x1="300" y1="557.5" x2="410" y2="557.5" stroke="#16A34A" stroke-width="1.5"  marker-end="url(#arrow-green)" />
-  <line x1="525" y1="585" x2="525" y2="630" stroke="#334155" stroke-width="1.5"  marker-end="url(#arrow)" />
+  <rect width="100%" height="100%" fill="#FFFFFF"/>
+  
+  <g>
+    <polyline points="325,72 325,98" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    
+  </g>
+  <g>
+    <polyline points="515,139 640,139" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+    
+    <rect x="559.0" y="130.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+    <text x="576" y="142.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">Có</text>
+  </g>
+  <g>
+    <polyline points="1005,139 1082,139 1082,1088 930,1088" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+    
+  </g>
+  <g>
+    <polyline points="325,180 325,206" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    
+    <rect x="302.8" y="185.5" width="44.5" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+    <text x="325" y="197.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Không</text>
+  </g>
+  <g>
+    <polyline points="325,272 325,298" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    
+  </g>
+  <g>
+    <polyline points="325,356 325,382" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    
+  </g>
+  <g>
+    <polyline points="515,423 640,423" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+    
+    <rect x="559.0" y="414.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+    <text x="576" y="426.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">Sai</text>
+  </g>
+  <g>
+    <polyline points="1005,423 1082,423" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1082" cy="423" r="3.2" fill="#DC2626"/>
+  </g>
+  <g>
+    <polyline points="325,464 325,490" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    
+    <rect x="306.0" y="467.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+    <text x="325" y="479.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Đúng</text>
+  </g>
+  <g>
+    <polyline points="535,534 640,534" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    
+    <rect x="531.3" y="525.5" width="109.5" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+    <text x="586" y="537.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">Sai (Không đổi)</text>
+  </g>
+  <g>
+    <polyline points="1005,534 1044,534 1044,1014 572,1014" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    
+  </g>
+  <g>
+    <polyline points="325,578 325,604" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    
+    <rect x="306.0" y="581.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+    <text x="325" y="593.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Đúng</text>
+  </g>
+  <g>
+    <polyline points="325,664 325,690" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    
+  </g>
+  <g>
+    <polyline points="530,734 640,734" fill="none" stroke="#059669" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    
+    <rect x="565.0" y="725.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+    <text x="584" y="737.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">Đúng</text>
+  </g>
+  <g>
+    <polyline points="822,766 822,923 570,923" fill="none" stroke="#059669" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    
+  </g>
+  <g>
+    <polyline points="325,778 325,804" fill="none" stroke="#D97706" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
+    
+    <rect x="308.0" y="781.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+    <text x="325" y="793.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">Sai</text>
+  </g>
+  <g>
+    <polyline points="325,864 325,890" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    
+  </g>
+  <g>
+    <polyline points="325,956 325,982" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    
+  </g>
+  <g>
+    <polyline points="325,1046 325,1088 720,1088" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    
+  </g>
+  <g id="start" filter="url(#soft-shadow)">
+    <rect x="75" y="20" width="500" height="52" rx="26" ry="26" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.7"/>
+    <text x="325" y="41.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0F172A">Bắt đầu: Quản trị viên bấm &quot;Chạy kiểm tra &amp; cập nhật ngay&quot;</text>
+    <text x="325" y="58.2" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0F172A">(POST /api/crawler/run — kích hoạt thủ công, không chạy cron ngầm)</text>
+  </g>
+  <g id="dec_busy" filter="url(#soft-shadow)">
+    <polygon points="325,98 515,139 325,180 135,139" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
+    <text x="325" y="135.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Đang có phiên quét khác chạy?</text>
+    <text x="325" y="150.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">(isCrawlerRunning = true)</text>
+  </g>
+  <g id="warn_busy" filter="url(#soft-shadow)">
+    <rect x="640" y="109" width="365" height="60" rx="7" ry="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+    <text x="822.5" y="134.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#7F1D1D">Từ chối chạy chồng (409 CRAWLER_BUSY)</text>
+    <text x="822.5" y="151.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#7F1D1D">&amp; thông báo chờ phiên hiện tại hoàn tất</text>
+  </g>
+  <g id="db_cache" filter="url(#soft-shadow)">
+    <path d="M 85 215 L 85 263 A 240 9 0 0 0 565 263 L 565 215 Z" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
+    <ellipse cx="325" cy="215" rx="240" ry="9" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
+    <text x="325" y="238.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Nạp bộ nhớ đệm đối chiếu kép từ bảng luat</text>
+    <text x="325" y="255.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">(ma_luat, so_hieu chuẩn hóa, duong_dan, crawler_cap_nhat_luc)</text>
+  </g>
+  <g id="proc_sitemap" filter="url(#soft-shadow)">
+    <rect x="85" y="298" width="480" height="58" rx="7" ry="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+    <text x="325" y="322.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">Tải Sitemap XML (luatmoitruong.vn/sitemap.xml) qua fetchWithTimeout(15s)</text>
+    <text x="325" y="339.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">&amp; lọc tách danh sách URL văn bản gốc / trang điều khoản con</text>
+  </g>
+  <g id="dec_net" filter="url(#soft-shadow)">
+    <polygon points="325,382 515,423 325,464 135,423" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
+    <text x="325" y="419.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Kết nối &amp; phân tích</text>
+    <text x="325" y="434.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Sitemap XML thành công?</text>
+  </g>
+  <g id="warn_net" filter="url(#soft-shadow)">
+    <rect x="640" y="393" width="365" height="60" rx="7" ry="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+    <text x="822.5" y="418.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#7F1D1D">Ghi nhật ký lỗi kết nối / quá thời gian chờ</text>
+    <text x="822.5" y="435.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#7F1D1D">&amp; trả thông báo lỗi cho Quản trị viên</text>
+  </g>
+  <g id="dec_lastmod" filter="url(#soft-shadow)">
+    <polygon points="325,490 535,534 325,578 115,534" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
+    <text x="325" y="530.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Văn bản mới HOẶC dấu thời gian lastmod</text>
+    <text x="325" y="545.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">khác crawler_cap_nhat_luc trong CSDL?</text>
+  </g>
+  <g id="proc_skip" filter="url(#soft-shadow)">
+    <rect x="640" y="504" width="365" height="60" rx="7" ry="7" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
+    <text x="822.5" y="529.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">Bỏ qua nhanh (Fast-Skip): Giữ nguyên dữ liệu,</text>
+    <text x="822.5" y="546.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">không tải lại HTML (tăng skippedExistingCount)</text>
+  </g>
+  <g id="proc_cheerio" filter="url(#soft-shadow)">
+    <rect x="85" y="604" width="480" height="60" rx="7" ry="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+    <text x="325" y="629.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">Tải HTML trang chính &amp; trang con, dùng Cheerio bóc tách</text>
+    <text x="325" y="646.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">số hiệu, cơ quan ban hành, hiệu lực &amp; mảng điều khoản</text>
+  </g>
+  <g id="dec_verified" filter="url(#soft-shadow)">
+    <polygon points="325,690 530,734 325,778 120,734" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
+    <text x="325" y="730.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Bản ghi trong bảng luat đã được</text>
+    <text x="325" y="745.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Quản trị viên xác minh (VERIFIED)?</text>
+  </g>
+  <g id="proc_protect" filter="url(#soft-shadow)">
+    <rect x="640" y="702" width="365" height="64" rx="7" ry="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
+    <text x="822.5" y="729.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#064E3B">Bảo toàn tuyệt đối nội dung bản gốc đã duyệt;</text>
+    <text x="822.5" y="746.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#064E3B">chỉ cập nhật crawler_cap_nhat_luc &amp; tạo cảnh báo rà soát</text>
+  </g>
+  <g id="proc_stage" filter="url(#soft-shadow)">
+    <rect x="85" y="804" width="480" height="60" rx="7" ry="7" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+    <text x="325" y="829.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#78350F">Văn bản mới: lưu vào bảng luat ở trạng thái cho_duyet (ẩn công khai)</text>
+    <text x="325" y="846.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#78350F">Bản nháp chờ duyệt cũ: làm mới điều khoản / trạng thái hiệu lực</text>
+  </g>
+  <g id="db_sync" filter="url(#soft-shadow)">
+    <path d="M 80 899 L 80 947 A 245 9 0 0 0 570 947 L 570 899 Z" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
+    <ellipse cx="325" cy="899" rx="245" ry="9" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
+    <text x="325" y="922.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Ghi lich_su_cap_nhat_van_ban; đồng bộ cảnh báo</text>
+    <text x="325" y="939.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">anh_huong_quy_tac_van_ban &amp; de_xuat_quy_tac (cho_duyet)</text>
+  </g>
+  <g id="io_out" filter="url(#soft-shadow)">
+    <polygon points="86,982 580,982 564,1046 70,1046" fill="#FEF3C7" stroke="#B45309" stroke-width="1.6"/>
+    <text x="325" y="1009.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Trả thống kê phiên quét; Quản trị viên kiểm duyệt 5 bước</text>
+    <text x="325" y="1026.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">tại Trung tâm kiểm duyệt trước khi áp dụng chính thức</text>
+  </g>
+  <g id="end" filter="url(#soft-shadow)">
+    <rect x="720" y="1066" width="210" height="44" rx="22" ry="22" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.7"/>
+    <text x="825" y="1092.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Kết thúc</text>
+  </g>
 </svg>

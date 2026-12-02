@@ -536,7 +536,7 @@ async function runCrawler(updatedByUserId = null, options = {}) {
               await db.query(
                 `INSERT INTO law_update_history (law_id, action, updated_by, description)
                  VALUES ($1, 'AUTO_CRAWL_EXPIRE', $2, $3)`,
-                [targetLawId, updatedByUserId, `Phát hiện dấu hiệu hết hiệu lực trên trang nguồn đối với "${docData.docTitle || existingRecord.ten}" — giữ nguyên bản đã xác minh và chuyển cảnh báo để Quản trị viên thẩm định.`]
+                [targetLawId, updatedByUserId, `Phát hiện dấu hiệu hết hiệu lực trên trang nguồn đối với "${docData.docTitle || existingRecord.ten}", giữ nguyên bản đã xác minh và chuyển cảnh báo để Quản trị viên thẩm định.`]
               );
               existingRecord.last_crawled_mod = doc.lastmod;
               protectedVerifiedCount++;
@@ -664,7 +664,7 @@ async function runCrawler(updatedByUserId = null, options = {}) {
             [
               targetLawId,
               updatedByUserId,
-              `Phát hiện thay đổi trên nguồn thu thập đối với văn bản đã xác minh "${existingRecord.so || targetLawId}" — giữ nguyên bản chính thức và chuyển cảnh báo/đề xuất rà soát cho Quản trị viên.`,
+              `Phát hiện thay đổi trên nguồn thu thập đối với văn bản đã xác minh "${existingRecord.so || targetLawId}", giữ nguyên bản chính thức và chuyển cảnh báo/đề xuất rà soát cho Quản trị viên.`,
             ]
           );
 

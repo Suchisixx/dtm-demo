@@ -84,7 +84,7 @@ async function detectImpactedRules(lawEvent = {}, { db = defaultDb } = {}) {
       await recordImpact({
         targetType: 'CLASSIFICATION_THRESHOLD',
         targetId: `${r.industry_code}${r.process_stage ? `:${r.process_stage}` : ''}`,
-        targetLabel: `Ngành ${r.industry_code}${r.process_stage ? ` (${r.process_stage})` : ''} — ${r.project_group || ''}`,
+        targetLabel: `Ngành ${r.industry_code}${r.process_stage ? ` (${r.process_stage})` : ''}: ${r.project_group || ''}`,
         impactReason: isExpired
           ? `Văn bản căn cứ "${lawTitle || lawId}" đã hết hiệu lực (${eventAction}); cần rà soát ngày effective_to và thay thế rule.`
           : `Văn bản căn cứ "${lawTitle || lawId}" vừa có cập nhật nội dung (${eventAction}); cần đối chiếu lại ngưỡng/thẩm quyền.`,

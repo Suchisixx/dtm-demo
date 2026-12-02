@@ -508,7 +508,7 @@ test('Tính tỷ lệ vượt ngưỡng từng thông số, chuẩn hóa số th
       Temp: 32,
       pH: '7,2',
       Color: 42,
-      BOD5: 22,
+      BOD5: 35,
       COD: 52,
       TSS: 36,
       NH4N: '3,5',
@@ -532,7 +532,7 @@ test('Tính tỷ lệ vượt ngưỡng từng thông số, chuẩn hóa số th
   assert.equal(phItem.status, 'pass');
   assert.equal(nh4Item.value, 3.5);
   assert.equal(nh4Item.status, 'pass');
-  assert.equal(bodItem.value, 22);
+  assert.equal(bodItem.value, 35);
   assert.equal(bodItem.status, 'near');
 
   // Không còn nhãn tiếng Anh [NEEDS_LEGAL_VERIFICATION] trong nhom hoặc ap_dung
@@ -544,4 +544,106 @@ test('Tính tỷ lệ vượt ngưỡng từng thông số, chuẩn hóa số th
       }
     }
   }
+});
+
+test('QV-12: Nước mặt (QCVN 08:2023), Nước thải sinh hoạt (QCVN 14:2025) & Khí thải CN (QCVN 19) theo đúng điều kiện luật', async () => {
+  const db = createMockQcvnDb();
+  await seedQcvnCatalog(db, { qcvnData: QCVN_DATA });
+
+  // 1. Nước mặt chưa xác nhận phân vùng -> MISSING_RECEIVING_SOURCE
+  const nmUnconfirmed = await selectApplicableQcvnWithDb(
+    { sourceType: 'nuoc_mat', receivingWaterClass: 'A', receivingWaterConfirmed: false },
+    { db }
+  );
+  assert.equal(nmUnconfirmed.status, 'NEEDS_REVIEW');
+  assert.equal(nmUnconfirmed.reason, 'MISSING_RECEIVING_SOURCE');
+  assert.equal(nmUnconfirmed.qcvnId, null);
+
+  // 2. Nước mặt đã tick xác nhận nhưng thiếu mức A/B/C/D -> MISSING_RECEIVING_WATER_CLASS
+  const nmMissingClass = await selectApplicableQcvnWithDb(
+    { sourceType: 'nuoc_mat', receivingWaterClass: null, receivingWaterConfirmed: true },
+    { db }
+  );
+  assert.equal(nmMissingClass.status, 'NEEDS_REVIEW');
+  assert.equal(nmMissingClass.reason, 'MISSING_RECEIVING_WATER_CLASS');
+
+  // 3. Nước mặt xác nhận Mức C & D -> chọn đúng qcvn08_c / qcvn08_d
+  const nmC = await selectApplicableQcvnWithDb(
+    { sourceType: 'nuoc_mat', receivingWaterClass: 'C', receivingWaterConfirmed: true },
+    { db }
+  );
+  assert.equal(nmC.qcvnId, 'qcvn08_c');
+  assert.equal(nmC.column, 'C');
+
+  const nmD = await selectApplicableQcvnWithDb(
+    { sourceType: 'nuoc_mat', receivingWaterClass: 'D', receivingWaterConfirmed: true },
+    { db }
+  );
+  assert.equal(nmD.qcvnId, 'qcvn08_d');
+  assert.equal(nmD.column, 'D');
+
+  // 4. Nước thải sinh hoạt đã tick xác nhận nhưng chưa chọn Cột -> MISSING_RECEIVING_WATER_CLASS (không báo nhầm MISSING_RECEIVING_SOURCE)
+  const shMissingClass = await selectApplicableQcvnWithDb(
+    { sourceType: 'nuoc_thai_sh', receivingWaterClass: null, receivingWaterConfirmed: true, flowRate: null },
+    { db }
+  );
+  assert.equal(shMissingClass.status, 'NEEDS_REVIEW');
+  assert.equal(shMissingClass.reason, 'MISSING_RECEIVING_WATER_CLASS');
+
+  // 5. Nước thải sinh hoạt Cột C không cần F -> chọn đúng qcvn14_c hoặc qcvn14_urban_c
+  const shC = await selectApplicableQcvnWithDb(
+    { sourceType: 'nuoc_thai_sh', receivingWaterClass: 'C', receivingWaterConfirmed: true, isUrbanArea: false, flowRate: null },
+    { db }
+  );
+  assert.equal(shC.qcvnId, 'qcvn14_c');
+
+  const shUrbanC = await selectApplicableQcvnWithDb(
+    { sourceType: 'nuoc_thai_sh', receivingWaterClass: 'C', receivingWaterConfirmed: true, isUrbanArea: true, flowRate: null },
+    { db }
+  );
+  assert.equal(shUrbanC.qcvnId, 'qcvn14_urban_c');
+
+  // 6. Khí thải công nghiệp cơ sở hiện hữu chuyển tiếp -> chọn qcvn19_2009_b
+  const ktTransition = await selectApplicableQcvnWithDb(
+    { sourceType: 'khi_thai_cn', receivingWaterClass: 'B', isExistingFacility: true, evaluationDate: '2026-06-01' },
+    { db }
+  );
+  assert.equal(ktTransition.qcvnId, 'qcvn19_2009_b');
+  assert.equal(ktTransition.inTransition, true);
+});
+
+test('QV-13: QCVN 40:2025/BTNMT (Thông tư 06/2025) chia 2 ngưỡng lưu lượng F <= 2.000 và F > 2.000 và đúng bảng giới hạn công bố', async () => {
+  const db = createMockQcvnDb();
+  await seedQcvnCatalog(db, { qcvnData: QCVN_DATA });
+
+  const f50 = await selectApplicableQcvnWithDb(
+    { sourceType: 'nuoc_thai_cn', receivingWaterClass: 'B', receivingWaterConfirmed: true, flowRate: 50 },
+    { db }
+  );
+  assert.equal(f50.qcvnId, 'qcvn40_b_low');
+
+  const f2000 = await selectApplicableQcvnWithDb(
+    { sourceType: 'nuoc_thai_cn', receivingWaterClass: 'B', receivingWaterConfirmed: true, flowRate: 2000 },
+    { db }
+  );
+  assert.equal(f2000.qcvnId, 'qcvn40_b_low');
+
+  const f2001 = await selectApplicableQcvnWithDb(
+    { sourceType: 'nuoc_thai_cn', receivingWaterClass: 'B', receivingWaterConfirmed: true, flowRate: 2001 },
+    { db }
+  );
+  assert.equal(f2001.qcvnId, 'qcvn40_b_high');
+
+  const loaded = await loadQcvnCatalog({ db });
+  const getParam = (id, key) => (loaded.catalog[id].tham_so || []).find(p => p.key === key);
+  assert.equal(getParam('qcvn40_a_low', 'BOD5').gioi_han, 40);
+  assert.equal(getParam('qcvn40_b_low', 'BOD5').gioi_han, 60);
+  assert.equal(getParam('qcvn40_c_low', 'BOD5').gioi_han, 80);
+  assert.equal(getParam('qcvn40_a_high', 'COD').gioi_han, 60);
+  assert.equal(getParam('qcvn40_b_high', 'TSS').gioi_han, 60);
+  assert.equal(getParam('qcvn40_b_low', 'pH').min, 6);
+  assert.equal(getParam('qcvn40_b_low', 'Color').gioi_han, 100);
+  assert.equal(getParam('qcvn40_c_low', 'NH4N').gioi_han, 12);
+  assert.equal(getParam('qcvn40_a_low', 'Hg').gioi_han, 0.001);
+  assert.equal(getParam('qcvn40_b_low', 'Oil').gioi_han, 5);
 });

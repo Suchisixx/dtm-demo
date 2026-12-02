@@ -547,7 +547,7 @@ async function reviewLawRecord(
 
   const afterLaw = normalizeLawModerationRow(updRes.rows[0]);
 
-  const actionDesc = `[Kiểm duyệt văn bản: ${getVietnameseStatusLabel(normDecision)}] ${afterLaw.so || afterLaw.id}${cleanNote ? ` — Lý do/Ghi chú: ${cleanNote}` : ''}`;
+  const actionDesc = `[Kiểm duyệt văn bản: ${getVietnameseStatusLabel(normDecision)}] ${afterLaw.so || afterLaw.id}${cleanNote ? `, Lý do/Ghi chú: ${cleanNote}` : ''}`;
   await db.query(
     `INSERT INTO law_update_history (law_id, action, updated_by, description)
      VALUES ($1, $2, $3, $4)`,
@@ -672,7 +672,7 @@ async function createModerationProposal(
     resolvedTargetCode = beforeSnapshot.industry_code;
     resolvedLawId = String(lawId || proposedData.law_id || beforeSnapshot.law_id || 'vbhn_49_2026').trim();
     if (!resolvedTitle) {
-      resolvedTitle = `Đề xuất điều chỉnh quy tắc #${beforeSnapshot.id} — Ngành ${beforeSnapshot.industry_name}`;
+      resolvedTitle = `Đề xuất điều chỉnh quy tắc #${beforeSnapshot.id}: Ngành ${beforeSnapshot.industry_name}`;
     }
   } else if (isQcvn && resolvedTargetCode) {
     const qRes = await db.query('SELECT * FROM qcvns WHERE id = $1', [resolvedTargetCode]);
@@ -682,7 +682,7 @@ async function createModerationProposal(
         tham_so: parseJsonSafe(qRes.rows[0].tham_so, []),
       };
       if (!resolvedTitle) {
-        resolvedTitle = `Đề xuất cập nhật quy chuẩn ${beforeSnapshot.id} — ${beforeSnapshot.ten}`;
+        resolvedTitle = `Đề xuất cập nhật quy chuẩn ${beforeSnapshot.id}: ${beforeSnapshot.ten}`;
       }
     }
   }
@@ -1203,7 +1203,7 @@ async function getModerationOverview({ db = defaultDb } = {}) {
       sub_type: 'threshold',
       ma: String(t.id),
       so_hieu: `#${t.id}`,
-      tieu_de: `${t.industry_name || t.industry_code} — ${t.project_group} (${t.legal_doc_required})`,
+      tieu_de: `${t.industry_name || t.industry_code}, ${t.project_group} (${t.legal_doc_required})`,
       nguon: 'he_thong',
       nguon_label: 'Danh mục hệ thống',
       nguoi_de_xuat: 'Danh mục quy tắc',
@@ -1430,7 +1430,7 @@ async function listModerationHistory({
       sub_type: 'threshold',
       ma: String(t.id),
       so_hieu: `#${t.id}`,
-      tieu_de: `${t.industry_name || t.industry_code} — ${t.project_group} (${t.legal_doc_required})`,
+      tieu_de: `${t.industry_name || t.industry_code}, ${t.project_group} (${t.legal_doc_required})`,
       can_cu: t.legal_ref || '—',
       hieu_luc: formatDateOnly(t.effective_from) || '—',
       trang_thai: st,

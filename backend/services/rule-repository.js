@@ -211,9 +211,9 @@ function inferQcvnMetadata(id, qcvn) {
     else if (/_b2$/.test(id)) columnCode = 'B2';
   }
   if (!flowRange) {
-    if (id.endsWith('_f1')) flowRange = 'F1 (<= 50 m³/ngày)';
-    else if (id.endsWith('_low')) flowRange = 'F2 (50 - 2000 m³/ngày)';
-    else if (id.endsWith('_high')) flowRange = 'F3 (>= 2000 m³/ngày)';
+    if (id.endsWith('_f1')) flowRange = 'F <= 50 m³/ngày (Lịch sử F1)';
+    else if (id.endsWith('_low')) flowRange = 'F <= 2.000 m³/ngày';
+    else if (id.endsWith('_high')) flowRange = 'F > 2.000 m³/ngày';
   }
 
   return {

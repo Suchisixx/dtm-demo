@@ -92,10 +92,10 @@ const isActionable = computed(() => ['cho_duyet', 'can_xac_minh_phap_ly', 'can_b
 
 const recordHeaderTitle = computed(() => {
   if (!props.detail) return 'Chi tiết kiểm duyệt'
-  if (props.recordType === 'law') return `${props.detail.law?.so || ''} — ${props.detail.law?.ten || ''}`
-  if (props.recordType === 'threshold') return `Quy tắc #${props.detail.rule?.id} — ${props.detail.rule?.industry_name || props.detail.rule?.industry_code || ''}`
-  if (props.recordType === 'qcvn') return `${props.detail.qcvn?.standard_code || props.detail.qcvn?.id} — ${props.detail.qcvn?.ten || ''}`
-  if (props.recordType === 'candidate') return `Đề xuất #${props.detail.candidate?.id} — ${props.detail.candidate?.title || props.detail.candidate?.target_code}`
+  if (props.recordType === 'law') return `${props.detail.law?.so || ''}: ${props.detail.law?.ten || ''}`
+  if (props.recordType === 'threshold') return `Quy tắc #${props.detail.rule?.id}: ${props.detail.rule?.industry_name || props.detail.rule?.industry_code || ''}`
+  if (props.recordType === 'qcvn') return `${props.detail.qcvn?.standard_code || props.detail.qcvn?.id}: ${props.detail.qcvn?.ten || ''}`
+  if (props.recordType === 'candidate') return `Đề xuất #${props.detail.candidate?.id}: ${props.detail.candidate?.title || props.detail.candidate?.target_code}`
   return 'Chi tiết kiểm duyệt'
 })
 
@@ -277,7 +277,7 @@ const timelineItems = computed(() => {
     const c = props.detail.candidate
     const list = [{ time: c.created_at, actor: proposerName.value, text: `Khởi tạo đề xuất #${c.id}` }]
     if (c.reviewed_at) {
-      list.unshift({ time: c.reviewed_at, actor: reviewerName.value, text: `${getStatusMeta(c.status_vi || c.status).label}${c.review_note ? ` — ${c.review_note}` : ''}` })
+      list.unshift({ time: c.reviewed_at, actor: reviewerName.value, text: `${getStatusMeta(c.status_vi || c.status).label}${c.review_note ? `, ${c.review_note}` : ''}` })
     }
     return list
   }

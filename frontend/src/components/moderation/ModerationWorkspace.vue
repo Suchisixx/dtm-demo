@@ -313,7 +313,7 @@ const effectiveQueueItems = computed(() => {
       sub_type: 'threshold',
       ma: String(t.id),
       so_hieu: `#${t.id}`,
-      tieu_de: `${t.industry_name || t.industry_code} — ${t.project_group} (${getProcedureShortLabel(t.legal_doc_required)})`,
+      tieu_de: `${t.industry_name || t.industry_code}, ${t.project_group} (${getProcedureShortLabel(t.legal_doc_required)})`,
       nguon: 'he_thong',
       nguon_label: 'Danh mục hệ thống',
       nguoi_de_xuat: 'Danh mục quy tắc',
@@ -415,7 +415,7 @@ const effectiveHistoryItems = computed(() => {
       sub_type: 'threshold',
       ma: String(t.id),
       so_hieu: `#${t.id}`,
-      tieu_de: `${t.industry_name || t.industry_code} — ${t.project_group} (${getProcedureShortLabel(t.legal_doc_required)})`,
+      tieu_de: `${t.industry_name || t.industry_code}, ${t.project_group} (${getProcedureShortLabel(t.legal_doc_required)})`,
       can_cu: t.legal_ref || '—',
       hieu_luc: t.effective_from || '—',
       trang_thai: st,
@@ -671,7 +671,7 @@ const submitRuleProposal = async () => {
         targetType: 'nguong_phan_loai',
         targetId: f.targetId,
         targetCode: f.targetCode,
-        title: `Đề xuất điều chỉnh Quy tắc #${f.targetId} — ${f.industry_name}`,
+        title: `Đề xuất điều chỉnh Quy tắc #${f.targetId}: ${f.industry_name}`,
         reason: f.reason.trim(),
         sourceExcerpt: f.legal_ref,
         proposedData: {
@@ -1229,7 +1229,7 @@ defineExpose({ refresh: fetchAllModerationData })
       <div class="modal-card fade-up" style="width:600px;max-width:95vw;max-height:90vh;overflow-y:auto">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">
           <h3 style="font-size:16px;font-weight:700;margin:0">
-            Tạo đề xuất điều chỉnh Quy tắc #{{ proposalForm.targetId }} — {{ proposalForm.industry_name }}
+            Tạo đề xuất điều chỉnh Quy tắc #{{ proposalForm.targetId }}: {{ proposalForm.industry_name }}
           </h3>
           <button type="button" class="drawer-close-btn" @click="proposalModalOpen = false"><i class="ti ti-x"></i></button>
         </div>

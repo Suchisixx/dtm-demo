@@ -245,7 +245,7 @@ const renderStaticGisOverlays = () => {
     circle.bindTooltip(
       `<div style="font-family:'Be Vietnam Pro',sans-serif;font-size:12px">
         <strong style="color:#D65B5B">Vùng bảo vệ: ${sz.name}</strong><br/>
-        <span>Bán kính nhạy cảm: ${sz.radiusKm} km — ${sz.ref}</span>
+        <span>Bán kính nhạy cảm: ${sz.radiusKm} km (${sz.ref})</span>
       </div>`,
       { sticky: true }
     )

@@ -489,7 +489,7 @@ export const IND_DB = {
 
   // ── 34. CHĂN NUÔI GIA SÚC, GIA CẦM TẬP TRUNG ──
   chan_nuoi: {
-    lbl: 'Quy mô chăn nuôi (đơn vị vật nuôi — ĐVVN)',
+    lbl: 'Quy mô chăn nuôi (đơn vị vật nuôi: ĐVVN)',
     verificationStatus: 'NEEDS_LEGAL_VERIFICATION',
     auditNote: 'Mục 4.1 README: Chăn nuôi gia súc đã được đối chiếu sơ bộ theo Đơn vị vật nuôi (ĐVVN): lớn >= 3.000; trung bình 300 đến dưới 3.000; nhỏ 10 đến dưới 300 ĐVVN (mã nguồn cũ đặt sai 100.000 / 10.000 / 1.000 đầu vật nuôi).',
     t: [

@@ -8,7 +8,7 @@ const INDUSTRY_GROUP_ORDER = [
   'Công nghiệp chế biến & Chế tạo',
   'Khai thác Khoáng sản & Năng lượng',
   'Hạ tầng Kỹ thuật, Giao thông & Môi trường',
-  'Y tế, Du lịch & Nông — Lâm — Thủy sản',
+  'Y tế, Du lịch & Nông - Lâm - Thủy sản',
   'Ngành nghề khác'
 ]
 

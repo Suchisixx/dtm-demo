@@ -1,72 +1,113 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<mxfile host="app.diagrams.net" modified="2026-11-14T16:14:33.556Z" agent="Mozilla/5.0" version="24.0.0" type="device">
-  <diagram id="sd29_gis_spatial" name="Sơ đồ 2.9: Luồng truy vấn và hiển thị dữ liệu không gian GIS">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1050" pageHeight="600" math="0" shadow="0">
+<mxfile host="Electron" agent="ETC-LegalHub-Diagram-Sync">
+  <diagram id="sd29_gis_spatial" name="Sơ đồ 2.9: Lưu đồ Truy vấn, xác thực và hiển thị dữ liệu không gian GIS">
+    <mxGraphModel dx="602" dy="366" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="1090" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="t9" value="SƠ ĐỒ 2.9: LUỒNG TRUY VẤN VÀ HIỂN THỊ DỮ LIỆU KHÔNG GIAN GIS (POSTGIS -&gt; LEAFLET)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=18;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="75" y="20" width="900" height="35" as="geometry" />
+        <mxCell id="2" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.6;" value="Bắt đầu" vertex="1">
+          <mxGeometry height="44" width="110" x="270" y="22" as="geometry" />
         </mxCell>
-        <mxCell id="col_client" value="CLIENT: GIAO DIỆN LEAFLET.JS" style="shape=rect;rounded=0;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="50" y="70" width="280" height="500" as="geometry" />
+        <mxCell id="3" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=1.5;fontStyle=1;" value="Thao tác trên Leaflet.js: Lọc bản đồ dự án&lt;div&gt;&amp;nbsp;hoặc chấm theo tọa độ / chọn ranh giới Tỉnh Phường/Xã (2 cấp)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="400" x="125" y="92" as="geometry" />
         </mxCell>
-        <mxCell id="col_server" value="SERVER: EXPRESS API &amp; GIS SERVICE" style="shape=rect;rounded=0;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="380" y="70" width="300" height="500" as="geometry" />
+        <mxCell id="4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#0F172A;" value="Gửi REST API: (dữ liệu dự án toàn hệ thống)" vertex="1">
+          <mxGeometry height="34" width="255" x="197.5" y="200" as="geometry" />
         </mxCell>
-        <mxCell id="col_db" value="DATABASE: POSTGRESQL &amp; POSTGIS" style="shape=rect;rounded=0;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;verticalAlign=top;spacingTop=8;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="730" y="70" width="270" height="500" as="geometry" />
+        <mxCell id="5" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#C2410C;strokeWidth=1.5;fontStyle=1;" value="Tuyến yêu cầu đăng nhập:&amp;nbsp;&lt;div&gt;Cookie HttpOnly chứa JWT hợp lệ ?&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="330" x="160" y="276" as="geometry" />
         </mxCell>
-        <mxCell id="g_step1" value="Người dùng chọn bộ lọc
-(Tỉnh, Nhóm I/II/III, Trạng thái)" style="shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#16A34A;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="80" y="120" width="220" height="60" as="geometry" />
+        <mxCell id="6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;fontColor=#7F1D1D;" value="Từ chối truy cập (401 Unauthorized), xóa cookie hết hạn&amp;nbsp;&lt;div&gt;&amp;nbsp;và yêu cầu người dùng đăng nhập lại&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="640" y="281" as="geometry" />
         </mxCell>
-        <mxCell id="g_step2" value="Nhận GET /api/projects/geo
-Xác thực phiên đăng nhập JWT" style="shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#0284C7;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="420" y="120" width="220" height="60" as="geometry" />
+        <mxCell id="7" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#C2410C;strokeWidth=1.5;fontStyle=1;" value="Tham số tọa độ WGS84&amp;nbsp;&lt;div&gt;hợp lệ trong phạm vi lãnh thổ Việt Nam?&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="365" x="142.5" y="401" as="geometry" />
         </mxCell>
-        <mxCell id="g_step3" value="PostGIS truy vấn Point/Polygon:
-ST_Covers, ST_Distance, GiST" style="shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#7C3AED;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="760" y="120" width="210" height="60" as="geometry" />
+        <mxCell id="8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;fontColor=#7F1D1D;" value="Từ chối tọa độ ngoài phạm vi / sai định dạng (400) kèm&lt;div&gt;&amp;nbsp;hiển thị thông báo cảnh báo trên giao diện&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="320" x="640" y="401" as="geometry" />
         </mxCell>
-        <mxCell id="g_step4" value="Phân tích bán kính tác động R
-&amp; Đóng gói mảng GeoJSON" style="shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#0284C7;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="420" y="250" width="220" height="60" as="geometry" />
+        <mxCell id="9" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=10;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.5;fontStyle=1;" value="Truy vấn CSDL: các dự án và mẫu quan trắc&amp;nbsp;&lt;div&gt;và các lớp không gian&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="275" x="187.5" y="510" as="geometry" />
         </mxCell>
-        <mxCell id="g_step5" value="Dựng ghim Marker theo màu:
-🟢 Đạt · 🟡 Cảnh báo · 🔴 Vượt" style="shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#16A34A;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="80" y="250" width="220" height="60" as="geometry" />
+        <mxCell id="10" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#C2410C;strokeWidth=1.5;fontStyle=1;" value="Lớp bản đồ có hình học Polygon hợp lệ ?" vertex="1">
+          <mxGeometry height="70" width="295" x="177.5" y="604" as="geometry" />
         </mxCell>
-        <mxCell id="g_step6" value="Hiển thị polygon khi có dữ liệu nguồn;
-tâm/bán kính là cảnh báo ước lượng" style="shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#16A34A;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="80" y="370" width="220" height="60" as="geometry" />
+        <mxCell id="11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.5;fontColor=#78350F;" value="Tính khoảng cách Haversine tâm đến bán kính và&lt;div&gt;gắn nhãn ước lượng tham khảo (không coi là ranh giới pháp lý)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="350" x="640" y="610" as="geometry" />
         </mxCell>
-        <mxCell id="g_step7" value="Gắn Popup thông tin dự án &amp;
-Nút xem chi tiết hồ sơ" style="shape=rect;rounded=1;fillColor=#FFFFFF;strokeColor=#16A34A;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="80" y="480" width="220" height="60" as="geometry" />
+        <mxCell id="12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#0F172A;" value="Thực thi truy vấn PostGIS :&amp;nbsp;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));&quot;&gt;Kiểm tra có giao cắt nằm trong vùng nhạy cảm&amp;nbsp;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(15, 23, 42), rgb(211, 218, 234));&quot;&gt;hoặc khoảng cách thực địa gần vùng nhạy cảm không&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="44" width="410" x="120" y="730" as="geometry" />
         </mxCell>
-        <mxCell id="e_g_1" value="1. Gọi API" style="endArrow=classic;html=1;strokeColor=#16A34A;strokeWidth=1.5;" edge="1" parent="1" source="g_step1" target="g_step2">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;fontColor=#0F172A;" value="Đánh giá lại phân loại tại máy chủ, tính bán kính ảnh hưởng&amp;nbsp;&lt;div&gt;R (200m–2.000m + theo Nhóm và lưu lượng thải)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="330" x="160" y="811" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=1.5;fontStyle=1;" value="Leaflet.js hiển thị đa lớp: Ghim cụm Marker tô màu theo&amp;nbsp;&lt;div&gt;Nhóm dự án, vòng đệm R, Polygon / vòng tham khảo KCN, nhạy cảm,&amp;nbsp;&lt;/div&gt;&lt;div&gt;ranh giới P/X và Popup QCVN&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="435" x="107.5" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.6;" value="Kết thúc" vertex="1">
+          <mxGeometry height="34" width="120" x="720" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="16" edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="17" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="18" edge="1" parent="1" source="4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="19" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="6" value="Sai (401)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="20" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="15" value="">
+          <mxGeometry relative="1" x="0.1017" as="geometry">
+            <Array as="points">
+              <mxPoint x="1020" y="315" />
+              <mxPoint x="1020" y="997" />
+            </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_g_2" value="2. SQL Query" style="endArrow=classic;html=1;strokeColor=#0284C7;strokeWidth=1.5;" edge="1" parent="1" source="g_step2" target="g_step3">
+        <mxCell id="21" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#16A34A;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="7" value="Hợp lệ / Công khai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="22" edge="1" parent="1" source="7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="8" value="Sai (400)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="23" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=1.6;endArrow=none;labelBackgroundColor=#FFFFFF;fontStyle=1;" value="">
           <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1020" y="431" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_g_3" value="3. Trả tọa độ" style="endArrow=classic;html=1;strokeColor=#7C3AED;strokeWidth=1.5;" edge="1" parent="1" source="g_step3" target="g_step4">
+        <mxCell id="24" edge="1" parent="1" source="7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#16A34A;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="9" value="Đúng">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="25" edge="1" parent="1" source="9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="26" edge="1" parent="1" source="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#D97706;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="11" value="Chưa có Polygon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="27" edge="1" parent="1" source="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#D97706;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="13" value="">
           <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="822" y="837" />
+            </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_g_4" value="4. GeoJSON" style="endArrow=classic;html=1;strokeColor=#0284C7;strokeWidth=1.5;" edge="1" parent="1" source="g_step4" target="g_step5">
-          <mxGeometry relative="1" as="geometry">
-          </mxGeometry>
+        <mxCell id="28" edge="1" parent="1" source="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2563EB;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="12" value="Có Polygon">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_g_5" value="" style="endArrow=classic;html=1;strokeColor=#16A34A;strokeWidth=1.5;" edge="1" parent="1" source="g_step5" target="g_step6">
-          <mxGeometry relative="1" as="geometry">
-          </mxGeometry>
+        <mxCell id="29" edge="1" parent="1" source="12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2563EB;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="13" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e_g_6" value="" style="endArrow=classic;html=1;strokeColor=#16A34A;strokeWidth=1.5;" edge="1" parent="1" source="g_step6" target="g_step7">
+        <mxCell id="30" edge="1" parent="1" source="13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="14" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="31" edge="1" parent="1" source="14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#16A34A;strokeWidth=1.6;endArrow=classic;labelBackgroundColor=#FFFFFF;fontStyle=1;" target="15" value="">
           <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="325" y="1000" />
+              <mxPoint x="825" y="1000" />
+            </Array>
           </mxGeometry>
         </mxCell>
       </root>

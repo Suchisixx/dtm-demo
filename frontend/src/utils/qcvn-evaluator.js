@@ -167,7 +167,7 @@ export function selectApplicableQcvn({
         return {
           status: 'NEEDS_REVIEW',
           reason: 'MISSING_FLOW_RATE',
-          message: 'Thiếu lưu lượng xả thải F (m³/ngày đêm) để xác định khoảng lưu lượng F1 (≤50), F2 (50–2.000) hay F3 (≥2.000).',
+          message: 'Thiếu lưu lượng xả thải F (m³/ngày đêm) để xác định ngưỡng lưu lượng F ≤ 2.000 hay F > 2.000 m³/ngày.',
           qcvnId: null,
           isOfficialConclusion: false,
           ruleSource,
@@ -175,15 +175,9 @@ export function selectApplicableQcvn({
       }
 
       const f = Number(flowRate);
-      let flowKey = 'low';
-      let flowCode = 'F2';
-      if (f <= 50) {
-        flowKey = 'f1';
-        flowCode = 'F1';
-      } else if (f >= 2000) {
-        flowKey = 'high';
-        flowCode = 'F3';
-      }
+      const isHighFlow = f > 2000;
+      const flowKey = isHighFlow ? 'high' : 'low';
+      const flowCode = isHighFlow ? 'F > 2.000' : 'F ≤ 2.000';
 
       const qcvnId2025 = `qcvn40_${col.toLowerCase()}_${flowKey}`;
       const qcvnObj2025 = catalog[qcvnId2025];
@@ -341,6 +335,55 @@ export function selectApplicableQcvn({
       column: colKey.toUpperCase(),
       inTransition,
       applicableStandard: inTransition ? 'QCVN 19:2009/BTNMT (Chuyển tiếp)' : 'QCVN 19:2024/BTNMT',
+      verificationStatus: verified ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION',
+      isOfficialConclusion: verified,
+      ruleSource,
+    };
+  }
+
+  if (sourceType === 'nuoc_mat') {
+    if (!receivingWaterConfirmed) {
+      return {
+        status: 'NEEDS_REVIEW',
+        reason: 'MISSING_RECEIVING_SOURCE',
+        qcvnId: null,
+        message: 'Chưa xác nhận mục đích sử dụng / phân vùng chất lượng nước mặt (Mức A, B, C hoặc D). Hệ thống không tự động chọn mức quy chuẩn.',
+        isOfficialConclusion: false,
+        ruleSource,
+      };
+    }
+    const col = String(receivingWaterClass || '').trim().toUpperCase();
+    if (!['A', 'B', 'C', 'D'].includes(col)) {
+      return {
+        status: 'NEEDS_REVIEW',
+        reason: 'MISSING_RECEIVING_WATER_CLASS',
+        qcvnId: null,
+        message: 'Thiếu thông tin phân vùng chất lượng nước mặt (Mức A, B, C hoặc D) theo QCVN 08:2023/BTNMT.',
+        isOfficialConclusion: false,
+        ruleSource,
+      };
+    }
+    const qcvnId = `qcvn08_${col.toLowerCase()}`;
+    if (!catalog[qcvnId]) {
+      return {
+        status: 'NEEDS_REVIEW',
+        reason: 'QCVN_NOT_FOUND_IN_CATALOG',
+        qcvnId: null,
+        column: col,
+        message: `Không tìm thấy bảng giới hạn ${qcvnId} trong CSDL.`,
+        isOfficialConclusion: false,
+        ruleSource,
+      };
+    }
+    const obj = catalog[qcvnId];
+    const verified = ruleSource === 'DATABASE' && obj.verificationStatus === 'VERIFIED';
+    return {
+      status: ruleSource === 'FALLBACK_UNVERIFIED' ? 'NEEDS_REVIEW' : 'OK',
+      reason: ruleSource === 'FALLBACK_UNVERIFIED' ? 'FALLBACK_UNVERIFIED_CATALOG' : null,
+      qcvnId,
+      column: col,
+      inTransition: false,
+      applicableStandard: 'QCVN 08:2023/BTNMT',
       verificationStatus: verified ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION',
       isOfficialConclusion: verified,
       ruleSource,

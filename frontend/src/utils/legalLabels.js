@@ -21,12 +21,12 @@ export const CONCLUSION_STATUS_LABELS = {
     tone: 'success',
   },
   NEEDS_LEGAL_VERIFICATION: {
-    title: 'Kết quả tham khảo sơ bộ — Chờ xác minh quy định ngành',
+    title: 'Kết quả tham khảo sơ bộ: Chờ xác minh quy định ngành',
     short: 'Chờ xác minh quy định',
     tone: 'warn',
   },
   NEEDS_REVIEW: {
-    title: 'Cần rà soát thêm — Chưa thể kết luận tự động',
+    title: 'Cần rà soát thêm: Chưa thể kết luận tự động',
     short: 'Cần rà soát',
     tone: 'warn',
   },

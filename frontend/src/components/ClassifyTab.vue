@@ -724,7 +724,7 @@ const loadLanduseZonesInView = async () => {
         poly.bindTooltip(
           `<div style="font-family:'Be Vietnam Pro',sans-serif;font-size:12px">
             <strong style="color:${styleCfg.color}">${zoneName}</strong><br/>
-            <span style="color:#526158">Phân vùng: ${styleCfg.label} — Click để đặt dự án tại đây</span>
+            <span style="color:#526158">Phân vùng: ${styleCfg.label}, click để đặt dự án tại đây</span>
           </div>`,
           { sticky: true }
         )
@@ -2573,15 +2573,15 @@ onUnmounted(() => {
                   </div>
                   <div class="result-sub">
                     <template v-if="result.isOfficialConclusion">
-                      {{ result.nhom }} — {{ result.ref ? `Căn cứ ${result.ref} (${legalBasis?.ndVbhnSo || '49/VBHN-BNNMT'} & ${legalBasis?.ttVbhnSo || '55/VBHN-BNNMT'})` : (legalBasis?.classificationSubText || 'Căn cứ Nghị định 08/2022/NĐ-CP (49/VBHN-BNNMT) & 55/VBHN-BNNMT') }}
+                      {{ result.nhom }} ({{ result.ref ? `Căn cứ ${result.ref}, ${legalBasis?.ndVbhnSo || '49/VBHN-BNNMT'} & ${legalBasis?.ttVbhnSo || '55/VBHN-BNNMT'}` : (legalBasis?.classificationSubText || 'Căn cứ Nghị định 08/2022/NĐ-CP (49/VBHN-BNNMT) & 55/VBHN-BNNMT') }})
                     </template>
                     <template v-else-if="isFallbackOrIncompleteResult">
                       {{ result.ruleSource !== 'DATABASE'
-                        ? 'Chưa kết nối được danh mục quy chuẩn từ cơ sở dữ liệu — tạm khóa kết luận tự động'
+                        ? 'Chưa kết nối được danh mục quy chuẩn từ cơ sở dữ liệu, tạm khóa kết luận tự động'
                         : 'Vui lòng bổ sung hoặc rà soát lại thông số đầu vào trước khi kết luận' }}
                     </template>
                     <template v-else>
-                      {{ result.nhom }} (Dự kiến sơ bộ — đang chờ hoàn tất xác minh quy định ngành)
+                      {{ result.nhom }} (Dự kiến sơ bộ, đang chờ hoàn tất xác minh quy định ngành)
                     </template>
                   </div>
                 </div>
@@ -2685,7 +2685,7 @@ onUnmounted(() => {
                     <li>
                       <strong>Quy mô / Công suất nhập:</strong>
                       {{ Number(displayRationale.inputCapacity || 0).toLocaleString('vi-VN') }} {{ displayRationale.unit }}
-                      <span v-if="displayRationale.thresholdText" style="color:var(--text3)"> — Khớp khung quy định: {{ displayRationale.thresholdText }}</span>
+                      <span v-if="displayRationale.thresholdText" style="color:var(--text3)">, khớp khung quy định: {{ displayRationale.thresholdText }}</span>
                     </li>
                     <li v-if="displayRationale.capacityScaleLabel || displayRationale.capacityScale"><strong>Phân mức công suất:</strong> {{ displayRationale.capacityScaleLabel || formatCapacityScale(displayRationale.capacityScale) }}</li>
                   </ul>
