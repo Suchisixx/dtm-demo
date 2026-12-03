@@ -260,3 +260,63 @@ test('C2: cache quy tắc trả bản sao sâu và tự vô hiệu hóa ngay khi
     else process.env.RULE_CACHE_TTL_MS = prevTtl;
   }
 });
+
+test('C3: GET /api/laws hỗ trợ phân trang tùy chọn (tối đa 200) và giữ nguyên mảng mặc định', async () => {
+  const db = require('../config/db');
+  const lawsRouter = require('../routes/laws');
+  const originalQuery = db.query;
+
+  const sampleRows = Array.from({ length: 25 }, (_, idx) => ({
+    id: `law_${idx + 1}`,
+    type: 'nd',
+    year: 2026,
+    sort_date: `2026-01-${String((idx % 28) + 1).padStart(2, '0')}`,
+    so: `${idx + 1}/2026/NĐ-CP`,
+    ten: `Văn bản pháp lý mẫu số ${idx + 1}`,
+    hieuluc: 'Đang hiệu lực',
+    status: 'active',
+    mo_ta: 'Mô tả mẫu',
+    dieu_khoang: [],
+    note: null,
+    link: null,
+    verification_status: 'da_xac_minh',
+  }));
+
+  db.query = async (sql) => {
+    if (String(sql).includes('SELECT * FROM laws')) {
+      return { rowCount: sampleRows.length, rows: sampleRows };
+    }
+    return { rowCount: 0, rows: [] };
+  };
+
+  try {
+    const app = express();
+    app.use(cookieParser());
+    app.use('/api/laws', lawsRouter);
+
+    await withServer(app, async (baseUrl) => {
+      const legacyRes = await fetch(`${baseUrl}/api/laws`);
+      assert.equal(legacyRes.status, 200);
+      const legacyBody = await legacyRes.json();
+      assert.ok(Array.isArray(legacyBody), 'Không truyền page/limit phải trả mảng để giữ tương thích ngược');
+      assert.equal(legacyBody.length, 25);
+
+      const pagedRes = await fetch(`${baseUrl}/api/laws?page=1&limit=20`);
+      assert.equal(pagedRes.status, 200);
+      const pagedBody = await pagedRes.json();
+      assert.equal(pagedBody.items.length, 20);
+      assert.equal(pagedBody.total, 25);
+      assert.equal(pagedBody.page, 1);
+      assert.equal(pagedBody.limit, 20);
+      assert.equal(pagedBody.totalPages, 2);
+
+      const cappedRes = await fetch(`${baseUrl}/api/laws?page=1&limit=999`);
+      assert.equal(cappedRes.status, 200);
+      const cappedBody = await cappedRes.json();
+      assert.equal(cappedBody.limit, 200, 'limit phải bị chặn tối đa 200');
+      assert.equal(cappedBody.items.length, 25);
+    });
+  } finally {
+    db.query = originalQuery;
+  }
+});
