@@ -222,6 +222,7 @@ test('Đánh giá lại có thẩm quyền tại máy chủ trên các tuyến A
     assert.equal(qGetOk.body.qcvn40_a_low.verificationStatus, 'NEEDS_LEGAL_VERIFICATION');
 
     mem.failQcvnSelect = true;
+    require('../services/rule-repository').invalidateRuleCache();
     const qGetFail = createExpressMockRes();
     await getQcvnsHandler({}, qGetFail);
     assert.equal(qGetFail.statusCode, 503);

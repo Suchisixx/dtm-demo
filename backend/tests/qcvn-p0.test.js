@@ -5,6 +5,7 @@ const { QCVN_DATA } = require('../../frontend/src/data/qcvn-db.js');
 const {
   seedQcvnCatalog,
   loadQcvnCatalog,
+  invalidateRuleCache,
 } = require('../services/rule-repository');
 const {
   selectApplicableQcvn,
@@ -213,6 +214,7 @@ test('QV-08 & QV-09: Khởi tạo QCVN bảo toàn bản ghi đã xác minh và 
 
   // Hạ giới hạn BOD5 xuống 0,1 trong DB thì kết quả vượt ngưỡng mà không cần sửa mã nguồn.
   bodParam.gioi_han = 0.1;
+  invalidateRuleCache();
   const failRes = await evaluateQcvnSampleWithDb({
     qcvnId: 'qcvn08_a',
     measuredValues: allParams,

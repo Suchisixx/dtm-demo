@@ -8,6 +8,7 @@ const cookieParser = require('cookie-parser');
 const { requireSameOrigin } = require('../middleware/same-origin');
 const { createLoginRateLimiter, resolveTrustProxy } = require('../middleware/rate-limit');
 const { getSessionCookieOptions, getClearCookieOptions } = require('../utils/constants');
+const { loadClassificationCatalog, verifyThresholdRule, invalidateRuleCache } = require('../services/rule-repository');
 
 async function withServer(app, fn) {
   const server = http.createServer(app);
@@ -148,4 +149,114 @@ test('A5: resolveTrustProxy xử lý đúng các giá trị biến môi trườn
   assert.equal(resolveTrustProxy('true'), true);
   assert.equal(resolveTrustProxy('1'), 1);
   assert.equal(resolveTrustProxy('loopback'), 'loopback');
+});
+
+test('C2: cache quy tắc trả bản sao sâu và tự vô hiệu hóa ngay khi ký duyệt quy tắc', async () => {
+  const prevTtl = process.env.RULE_CACHE_TTL_MS;
+  process.env.RULE_CACHE_TTL_MS = '60000';
+  invalidateRuleCache();
+
+  let thresholdStatus = 'cho_xac_minh';
+  let selectCalls = 0;
+
+  const mockDb = {
+    async query(sql, params) {
+      if (sql.includes('FROM industries')) {
+        selectCalls += 1;
+        return {
+          rowCount: 1,
+          rows: [{
+            code: 'thep',
+            name: 'Luyện thép',
+            display_name: 'Luyện thép',
+            aliases: [],
+            capacity_label: 'Công suất',
+            unit: 'tấn/năm',
+            verification_status: 'da_xac_minh',
+            publication_status: 'da_cong_bo',
+            rule_version: '2026.2-audit',
+          }],
+        };
+      }
+      if (sql.includes('FROM classification_thresholds') && sql.includes('WHERE id = $1')) {
+        return {
+          rowCount: 1,
+          rows: [{
+            id: 99,
+            industry_code: 'thep',
+            legal_ref: 'NĐ 08/2022',
+            effective_from: '2025-01-01',
+            verification_status: thresholdStatus,
+            publication_status: 'da_cong_bo',
+          }],
+        };
+      }
+      if (sql.includes('FROM classification_thresholds')) {
+        return {
+          rowCount: 1,
+          rows: [{
+            id: 99,
+            industry_code: 'thep',
+            process_stage: '',
+            min_value: 100000,
+            max_value: null,
+            operator: '>=',
+            unit: 'tấn/năm',
+            capacity_scale: 'lon',
+            project_group: 'I',
+            legal_doc_required: 'DTM',
+            tq: 'cap_bo',
+            verification_status: thresholdStatus,
+            publication_status: 'da_cong_bo',
+            tier_order: 1,
+            is_active_version: true,
+          }],
+        };
+      }
+      if (sql.includes('UPDATE classification_thresholds')) {
+        thresholdStatus = 'da_xac_minh';
+        return {
+          rowCount: 1,
+          rows: [{
+            id: 99,
+            industry_code: 'thep',
+            verification_status: 'da_xac_minh',
+            publication_status: 'da_cong_bo',
+            approved_by: params[0],
+          }],
+        };
+      }
+      return { rowCount: 0, rows: [] };
+    },
+  };
+
+  try {
+    const first = await loadClassificationCatalog({ db: mockDb });
+    assert.equal(first.ok, true);
+    assert.equal(selectCalls, 1);
+    assert.equal(first.catalog.thep.t[0].verificationStatus, 'NEEDS_LEGAL_VERIFICATION');
+
+    // Biến đổi dữ liệu trả về không được làm hỏng cache
+    first.catalog.thep.t[0].verificationStatus = 'MUTATED';
+
+    const second = await loadClassificationCatalog({ db: mockDb });
+    assert.equal(selectCalls, 1, 'Lần đọc thứ 2 phải dùng cache');
+    assert.equal(second.catalog.thep.t[0].verificationStatus, 'NEEDS_LEGAL_VERIFICATION');
+
+    // Ký duyệt quy tắc -> cache phải bị xóa ngay lập tức
+    await verifyThresholdRule(99, {
+      verifiedBy: 'admin',
+      legalRef: '49/VBHN-BNNMT',
+      effectiveFrom: '2026-01-01',
+      db: mockDb,
+    });
+
+    const third = await loadClassificationCatalog({ db: mockDb });
+    assert.equal(selectCalls, 2, 'Sau khi ký duyệt phải truy vấn lại CSDL');
+    assert.equal(third.catalog.thep.t[0].verificationStatus, 'VERIFIED');
+  } finally {
+    invalidateRuleCache();
+    if (prevTtl === undefined) delete process.env.RULE_CACHE_TTL_MS;
+    else process.env.RULE_CACHE_TTL_MS = prevTtl;
+  }
 });

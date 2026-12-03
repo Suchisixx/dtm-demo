@@ -29,6 +29,11 @@ const {
   toDbProcessStage,
   toCanonicalProcessStage,
 } = require('./repository-shared');
+const {
+  getCachedRuleValue,
+  setCachedRuleValue,
+  invalidateRuleCache,
+} = require('./rule-cache');
 
 /**
  * Migration bổ sung cho hệ thống phân loại, không dùng TRUNCATE và không làm mất dữ liệu cũ
@@ -354,6 +359,7 @@ async function seedQcvnCatalog(client, { qcvnData = {}, ruleVersion = '2026.2-au
     }
   }
 
+  invalidateRuleCache();
   return { inserted, enriched, skippedVerified };
 }
 
@@ -599,6 +605,7 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
     }
   }
 
+  invalidateRuleCache();
   return { industriesInserted, industriesEnriched, thresholdsInserted, skippedVerified };
 }
 
@@ -608,6 +615,9 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
  * Nếu DB lỗi hoặc rỗng -> trả ruleSource: 'FALLBACK_UNVERIFIED'.
  */
 async function loadClassificationCatalog({ db = defaultDb } = {}) {
+  const cached = getCachedRuleValue(db, 'loadClassificationCatalog');
+  if (cached) return cached;
+
   try {
     const indRes = await db.query(
       `SELECT code, name, display_name, aliases, capacity_label, unit, note, audit_note,
@@ -716,7 +726,9 @@ async function loadClassificationCatalog({ db = defaultDb } = {}) {
       return { ok: false, ruleSource: 'FALLBACK_UNVERIFIED', catalog: null, error: 'NO_PUBLISHED_INDUSTRIES' };
     }
 
-    return { ok: true, ruleSource: 'DATABASE', catalog };
+    const resultPayload = { ok: true, ruleSource: 'DATABASE', catalog };
+    setCachedRuleValue(db, 'loadClassificationCatalog', resultPayload);
+    return resultPayload;
   } catch (error) {
     return {
       ok: false,
@@ -731,6 +743,9 @@ async function loadClassificationCatalog({ db = defaultDb } = {}) {
  * Nạp danh mục QCVN thực thi từ PostgreSQL (đầy đủ siêu dữ liệu hiệu lực và trạng thái xác minh).
  */
 async function loadQcvnCatalog({ db = defaultDb } = {}) {
+  const cached = getCachedRuleValue(db, 'loadQcvnCatalog');
+  if (cached) return cached;
+
   try {
     const result = await db.query(
       `SELECT id, ten, ap_dung, tham_so,
@@ -779,7 +794,9 @@ async function loadQcvnCatalog({ db = defaultDb } = {}) {
       return { ok: false, ruleSource: 'FALLBACK_UNVERIFIED', catalog: {}, error: 'NO_PUBLISHED_QCVNS' };
     }
 
-    return { ok: true, ruleSource: 'DATABASE', catalog };
+    const resultPayload = { ok: true, ruleSource: 'DATABASE', catalog };
+    setCachedRuleValue(db, 'loadQcvnCatalog', resultPayload);
+    return resultPayload;
   } catch (error) {
     return {
       ok: false,
@@ -1067,6 +1084,7 @@ async function verifyAndPublishQcvn(client, payload = {}) {
        RETURNING *`,
       params
     );
+    invalidateRuleCache();
     return ins.rows[0];
   }
 
@@ -1098,6 +1116,7 @@ async function verifyAndPublishQcvn(client, payload = {}) {
      RETURNING *`,
     params
   );
+  invalidateRuleCache();
   return upd.rows[0];
 }
 
@@ -1202,6 +1221,7 @@ async function verifyAndPublishIndustryRules(
     [note, cleanSourceDoc, String(verifiedBy), ruleVersion, cleanCode]
   );
 
+  invalidateRuleCache();
   return updInd.rows[0];
 }
 
@@ -1407,6 +1427,8 @@ async function approveRuleCandidate(
     [reviewedBy || null, reviewNote, numericId]
   );
 
+  invalidateRuleCache();
+
   return {
     candidate: {
       ...updCand.rows[0],
@@ -1607,6 +1629,7 @@ async function updateThresholdRule(id, patch = {}, { asDraft = false, user = nul
   );
 
   const row = updateRes.rows[0];
+  invalidateRuleCache();
   return row ? {
     ...row,
     verification_status: toCanonicalVerificationStatus(row.verification_status),
@@ -1651,6 +1674,7 @@ async function verifyThresholdRule(id, { verifiedBy, legalRef = null, effectiveF
   );
 
   const row = updateRes.rows[0];
+  invalidateRuleCache();
   return row ? {
     ...row,
     verification_status: toCanonicalVerificationStatus(row.verification_status),
@@ -1683,5 +1707,6 @@ module.exports = {
   updateThresholdRule,
   verifyThresholdRule,
   validateQcvnParameters,
+  invalidateRuleCache,
   ...moderationRepository,
 };

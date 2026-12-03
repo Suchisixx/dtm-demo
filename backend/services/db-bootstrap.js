@@ -13,6 +13,7 @@ const {
   seedClassificationCatalog,
   seedQcvnCatalog,
   seedGisLayers,
+  invalidateRuleCache,
 } = require('./rule-repository');
 
 async function ensureBaseTables(db) {
@@ -813,6 +814,7 @@ async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true
     await ensureLawClausesEnriched(db);
     await sanitizeQcvnTextFieldsInDb(db);
     await ensureDatabaseConstraintsAndIndexes(db);
+    invalidateRuleCache();
 
     if (
       qcvnStats.inserted > 0 || qcvnStats.enriched > 0

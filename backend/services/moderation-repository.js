@@ -23,6 +23,7 @@ const {
   toCanonicalQcvnStatus,
   toDbScale,
 } = require('./repository-shared');
+const { invalidateRuleCache } = require('./rule-cache');
 
 // Nhãn tiếng Việt hiển thị cho mọi mã trạng thái kiểm duyệt
 const VIETNAMESE_STATUS_LABELS = {
@@ -870,6 +871,7 @@ async function reviewThresholdRuleRecord(
   );
 
   const after = updRes.rows[0];
+  invalidateRuleCache();
 
   await recordRuleVersionSnapshot(db, {
     ruleId: numericId,
@@ -1063,6 +1065,7 @@ async function reviewQcvnCatalogRecord(
   );
 
   const after = updRes.rows[0];
+  invalidateRuleCache();
 
   await recordRuleVersionSnapshot(db, {
     ruleId: null,
@@ -1346,6 +1349,9 @@ async function saveModerationChecklist(
   }
 
   if (!res.rows || res.rowCount === 0) throw new Error('RECORD_NOT_FOUND');
+  if (typeNorm === 'quy_tac' || typeNorm === 'threshold' || typeNorm === 'qcvn') {
+    invalidateRuleCache();
+  }
   return {
     targetType: typeNorm,
     targetId: cleanId,

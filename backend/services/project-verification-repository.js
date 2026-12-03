@@ -14,6 +14,11 @@ const {
   toDbGisLayerType,
   toCanonicalGisLayerType,
 } = require('./repository-shared');
+const {
+  getCachedRuleValue,
+  setCachedRuleValue,
+  invalidateRuleCache,
+} = require('./rule-cache');
 const SENSITIVE_FLAG_KEYS = ['kt', 'nt', 'dt', 'rung', 'di_san', 'lua', 'dd', 'bao_ton', 'bg'];
 
 function normalizeSensitiveFlags(flags = {}) {
@@ -624,10 +629,14 @@ async function seedGisLayers(client, { sensitiveZones = [], industrialParks = []
     }
   }
 
+  invalidateRuleCache();
   return { inserted, updated, skippedVerified };
 }
 
 async function loadGisLayers({ db = defaultDb } = {}) {
+  const cached = getCachedRuleValue(db, 'loadGisLayers');
+  if (cached) return cached;
+
   try {
     const res = await db.query(
       `SELECT id, layer_type, name, category, flag_key, latitude, longitude, radius_km,
@@ -670,7 +679,9 @@ async function loadGisLayers({ db = defaultDb } = {}) {
       return { ok: false, gisSource: 'FALLBACK_UNVERIFIED', sensitiveZones: [], industrialParks: [], error: 'NO_PUBLISHED_GIS_LAYERS' };
     }
 
-    return { ok: true, gisSource: 'DATABASE', sensitiveZones, industrialParks };
+    const resultPayload = { ok: true, gisSource: 'DATABASE', sensitiveZones, industrialParks };
+    setCachedRuleValue(db, 'loadGisLayers', resultPayload);
+    return resultPayload;
   } catch (error) {
     return {
       ok: false,
