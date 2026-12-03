@@ -320,3 +320,45 @@ test('C3: GET /api/laws hỗ trợ phân trang tùy chọn (tối đa 200) và g
     db.query = originalQuery;
   }
 });
+
+test('D2: gia hạn phiên trượt cấp Set-Cookie khi token còn < 6 giờ, giữ nguyên khi còn 20 giờ và trả 401 khi hết hạn', async () => {
+  const jwt = require('jsonwebtoken');
+  const { requireAuth } = require('../middleware/auth');
+  const { JWT_SECRET, COOKIE_NAME } = require('../utils/constants');
+
+  const app = express();
+  app.use(cookieParser());
+  app.get('/api/protected', requireAuth, (req, res) => {
+    res.json({ ok: true, username: req.user.username });
+  });
+
+  const payload = { id: 1, username: 'staff1', fullName: 'Nhân viên 1', role: 'staff' };
+  const token3h = jwt.sign(payload, JWT_SECRET, { expiresIn: '3h' });
+  const token20h = jwt.sign(payload, JWT_SECRET, { expiresIn: '20h' });
+  const expiredToken = jwt.sign(payload, JWT_SECRET, { expiresIn: -10 });
+
+  await withServer(app, async (baseUrl) => {
+    // 1. Token còn 3 giờ -> phải cấp Set-Cookie mới với HttpOnly và SameSite=Lax
+    const res3h = await fetch(`${baseUrl}/api/protected`, {
+      headers: { Cookie: `${COOKIE_NAME}=${token3h}` },
+    });
+    assert.equal(res3h.status, 200);
+    const setCookie3h = res3h.headers.get('set-cookie') || '';
+    assert.match(setCookie3h, new RegExp(`${COOKIE_NAME}=`));
+    assert.match(setCookie3h, /HttpOnly/i);
+    assert.match(setCookie3h, /SameSite=Lax/i);
+
+    // 2. Token còn 20 giờ -> không cần cấp lại cookie
+    const res20h = await fetch(`${baseUrl}/api/protected`, {
+      headers: { Cookie: `${COOKIE_NAME}=${token20h}` },
+    });
+    assert.equal(res20h.status, 200);
+    assert.equal(res20h.headers.get('set-cookie'), null);
+
+    // 3. Token đã hết hạn -> trả 401 và không gia hạn
+    const resExpired = await fetch(`${baseUrl}/api/protected`, {
+      headers: { Cookie: `${COOKIE_NAME}=${expiredToken}` },
+    });
+    assert.equal(resExpired.status, 401);
+  });
+});

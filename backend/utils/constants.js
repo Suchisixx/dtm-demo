@@ -33,6 +33,7 @@ const JWT_SECRET = resolveJwtSecret()
 const JWT_EXPIRY = '24h'
 const COOKIE_NAME = 'token'
 const COOKIE_MAX_AGE = 24 * 60 * 60 * 1000
+const JWT_SLIDING_REFRESH_THRESHOLD_MS = 6 * 60 * 60 * 1000 // Gia hạn phiên trượt khi token còn dưới 6 giờ
 
 function getSessionCookieOptions() {
   return {
@@ -98,6 +99,7 @@ const ACTIONS = {
 
 module.exports = {
   JWT_SECRET, JWT_EXPIRY, COOKIE_NAME, COOKIE_MAX_AGE,
+  JWT_SLIDING_REFRESH_THRESHOLD_MS,
   getSessionCookieOptions, getClearCookieOptions,
   BCRYPT_SALT_ROUNDS, ROLES, DEFAULT_PAGE_SIZE,
   CRAWLER_SETTING_KEY, ACTIONS
