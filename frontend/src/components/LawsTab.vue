@@ -4,6 +4,7 @@
 // 1. Khai báo thư viện, thành phần con và hằng số
 import { ref, computed, onMounted, watch } from 'vue'
 import { API } from '../utils/constants.js'
+import { apiFetch } from '../services/apiClient.js'
 import { logger } from '../utils/logger.js'
 import { normalizeString } from '../utils/string-helpers.js'
 import LegalDetailModal from './LegalDetailModal.vue'
@@ -172,7 +173,7 @@ const fetchLaws = async () => {
   isLoadingLaws.value = true
   lawsLoadError.value = ''
   try {
-    const res = await fetch(API.LAWS)
+    const res = await apiFetch(API.LAWS)
     if (res.ok) {
       const rawLaws = await res.json()
       laws.value = (Array.isArray(rawLaws) ? rawLaws : []).map(item => ({

@@ -2,9 +2,10 @@
 // Khung ứng dụng chính: quản lý phiên đăng nhập, điều hướng phân hệ và thông tin chuẩn pháp lý hiện hành.
 
 // 1. Khai báo thư viện, thành phần con và hằng số
-import { ref, computed, onMounted, watch, defineAsyncComponent, h } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, defineAsyncComponent, h } from 'vue'
 import { PAGES, PRIVATE_PAGES, DEFAULT_PAGE, API } from './utils/constants.js'
 import { logger } from './utils/logger.js'
+import { apiFetch, AUTH_EXPIRED_EVENT } from './services/apiClient.js'
 import AuthModal from './components/AuthModal.vue'
 
 const TAB_LOADERS = {
@@ -148,7 +149,7 @@ const userInitials = computed(() => {
 // 4. Các hàm gọi API và điều hướng phân hệ
 const fetchActiveLegalBasis = async () => {
   try {
-    const res = await fetch(API.LAWS_ACTIVE_BASIS)
+    const res = await apiFetch(API.LAWS_ACTIVE_BASIS)
     if (res.ok) {
       const data = await res.json()
       if (data && data.badgeText) {
@@ -166,7 +167,7 @@ const fetchUrgentReminderCount = async () => {
     return
   }
   try {
-    const res = await fetch(API.REMINDERS)
+    const res = await apiFetch(API.REMINDERS)
     if (!res.ok) return
     const data = await res.json()
     const s = data.summary || {}
@@ -178,7 +179,7 @@ const fetchUrgentReminderCount = async () => {
 
 const checkAuth = async () => {
   try {
-    const res = await fetch(API.AUTH_ME)
+    const res = await apiFetch(API.AUTH_ME)
     if (res.ok) {
       const data = await res.json()
       if (data.loggedIn) {
@@ -229,6 +230,7 @@ const toggleSidebar = () => {
 
 const handleLoginSuccess = (user) => {
   currentUser.value = user
+  authNotice.value = ''
   showLogin.value = false
   if (pendingTargetPage.value) {
     if (pendingTargetPage.value === 'admin' && user.role !== 'admin') {
@@ -251,7 +253,7 @@ const handleLogout = async () => {
   isLoggingOut.value = true
   authNotice.value = ''
   try {
-    const res = await fetch(API.AUTH_LOGOUT, { method: 'POST' })
+    const res = await apiFetch(API.AUTH_LOGOUT, { method: 'POST' })
     if (res.ok) {
       currentUser.value = null
       activePage.value = DEFAULT_PAGE
@@ -320,23 +322,41 @@ watch(currentUser, (newUser) => {
   }
 })
 
+const handleAuthExpired = () => {
+  const wasLoggedIn = Boolean(currentUser.value)
+  currentUser.value = null
+  urgentReminderCount.value = 0
+  if (wasLoggedIn || !showLogin.value) {
+    authNotice.value = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.'
+    showLogin.value = true
+  }
+}
+
+const handlePopState = () => {
+  const page = getPageFromUrl()
+  if ((page === 'admin' && (!currentUser.value || currentUser.value.role !== 'admin'))
+      || (PRIVATE_PAGES.includes(page) && !currentUser.value)) {
+    activePage.value = DEFAULT_PAGE
+    window.history.replaceState({ page: DEFAULT_PAGE }, '', `/${DEFAULT_PAGE}`)
+    return
+  }
+  activePage.value = page
+}
+
 onMounted(() => {
-  window.addEventListener('popstate', () => {
-    const page = getPageFromUrl()
-    if ((page === 'admin' && (!currentUser.value || currentUser.value.role !== 'admin'))
-        || (PRIVATE_PAGES.includes(page) && !currentUser.value)) {
-      activePage.value = DEFAULT_PAGE
-      window.history.replaceState({ page: DEFAULT_PAGE }, '', `/${DEFAULT_PAGE}`)
-      return
-    }
-    activePage.value = page
-  })
+  window.addEventListener('popstate', handlePopState)
+  window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
 
   const initialPage = getPageFromUrl()
   window.history.replaceState({ page: initialPage }, '', `/${initialPage}`)
 
   fetchActiveLegalBasis()
   checkAuth()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('popstate', handlePopState)
+  window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
 })
 </script>
 

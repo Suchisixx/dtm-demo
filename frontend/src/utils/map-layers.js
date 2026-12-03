@@ -11,6 +11,7 @@ import {
   ADMIN_WMS_MAP_PATH,
   API,
 } from './constants.js'
+import { apiFetch } from '../services/apiClient.js'
 
 /**
  * Tạo lớp nền bản đồ Leaflet và tự động chuyển sang nguồn dự phòng nếu tile chính bị lỗi.
@@ -81,7 +82,7 @@ export function createAdminBoundaryWmsLayer(L) {
  */
 export async function fetchAndRenderAdminBoundary(L, map, layerGroup, code, options = {}) {
   if (!L || !layerGroup || !code) return null
-  const response = await fetch(`${API.CLASSIFY_ADMIN_BOUNDARY}/${encodeURIComponent(code)}/boundary`)
+  const response = await apiFetch(`${API.CLASSIFY_ADMIN_BOUNDARY}/${encodeURIComponent(code)}/boundary`)
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}))
     throw new Error(errorData.error || `HTTP_${response.status}`)

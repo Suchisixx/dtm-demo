@@ -2,6 +2,7 @@
 // Không gian làm việc Kiểm duyệt dữ liệu pháp lý: thống kê 3 nhóm, hàng đợi cần xử lý và lịch sử kiểm duyệt.
 import { ref, computed, onMounted } from 'vue'
 import { API } from '../../utils/constants.js'
+import { apiFetch } from '../../services/apiClient.js'
 import { useAdminPagination } from '../../composables/useAdminPagination.js'
 import {
   toModerationStatusCode as toViStatus,
@@ -119,12 +120,12 @@ const fetchAllModerationData = async () => {
   loadError.value = ''
   try {
     const [ovRes, lawRes, thrRes, catRes, candRes, histRes] = await Promise.all([
-      fetch(API.ADMIN_MODERATION_OVERVIEW, { credentials: 'include' }),
-      fetch(API.ADMIN_MODERATION_LAWS, { credentials: 'include' }),
-      fetch(`${API.ADMIN_RULES_THRESHOLDS}?status=tat_ca`, { credentials: 'include' }),
-      fetch(API.ADMIN_RULES_CATALOG, { credentials: 'include' }),
-      fetch(`${API.ADMIN_RULES_CANDIDATES}?status=tat_ca`, { credentials: 'include' }),
-      fetch(API.ADMIN_MODERATION_HISTORY, { credentials: 'include' }),
+      apiFetch(API.ADMIN_MODERATION_OVERVIEW, { credentials: 'include' }),
+      apiFetch(API.ADMIN_MODERATION_LAWS, { credentials: 'include' }),
+      apiFetch(`${API.ADMIN_RULES_THRESHOLDS}?status=tat_ca`, { credentials: 'include' }),
+      apiFetch(API.ADMIN_RULES_CATALOG, { credentials: 'include' }),
+      apiFetch(`${API.ADMIN_RULES_CANDIDATES}?status=tat_ca`, { credentials: 'include' }),
+      apiFetch(API.ADMIN_MODERATION_HISTORY, { credentials: 'include' }),
     ])
 
     const ovData = await parseJsonSafeResponse(ovRes)
@@ -598,19 +599,19 @@ const openReviewDrawer = async (subType, id) => {
 
   try {
     if (subType === 'law') {
-      const res = await fetch(`${API.ADMIN_MODERATION_LAWS}/${encodeURIComponent(id)}`, { credentials: 'include' })
+      const res = await apiFetch(`${API.ADMIN_MODERATION_LAWS}/${encodeURIComponent(id)}`, { credentials: 'include' })
       const data = await parseJsonSafeResponse(res)
       if (data.__notJson) throw new Error('Máy chủ backend chưa khởi động lại để nạp API chi tiết văn bản.')
       if (!res.ok) throw new Error(data.error || 'Không thể tải chi tiết văn bản pháp luật.')
       drawerDetail.value = data
     } else if (subType === 'threshold') {
-      const res = await fetch(`${API.ADMIN_RULES_THRESHOLDS}/${id}`, { credentials: 'include' })
+      const res = await apiFetch(`${API.ADMIN_RULES_THRESHOLDS}/${id}`, { credentials: 'include' })
       const data = await parseJsonSafeResponse(res)
       if (data.__notJson) throw new Error('Máy chủ backend chưa khởi động lại để nạp API chi tiết quy tắc.')
       if (!res.ok) throw new Error(data.error || 'Không thể tải chi tiết quy tắc phân loại.')
       drawerDetail.value = data
     } else if (subType === 'qcvn') {
-      const res = await fetch(`${API.ADMIN_RULES_QCVN_VERIFY}/${encodeURIComponent(id)}`, { credentials: 'include' })
+      const res = await apiFetch(`${API.ADMIN_RULES_QCVN_VERIFY}/${encodeURIComponent(id)}`, { credentials: 'include' })
       const data = await parseJsonSafeResponse(res)
       if (data.__notJson) throw new Error('Máy chủ backend chưa khởi động lại để nạp API chi tiết QCVN.')
       if (!res.ok) throw new Error(data.error || 'Không thể tải chi tiết quy chuẩn QCVN.')
@@ -690,7 +691,7 @@ const submitRuleProposal = async () => {
   proposalSubmitting.value = true
   feedbackError.value = ''
   try {
-    const res = await fetch(API.ADMIN_MODERATION_PROPOSALS, {
+    const res = await apiFetch(API.ADMIN_MODERATION_PROPOSALS, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -2,6 +2,7 @@
 // Phân hệ Bảng điều khiển & Thống kê: tổng hợp chỉ số dự án, mẫu quan trắc và lịch nhắc hạn tuân thủ.
 import { ref, computed, onMounted, watch } from 'vue'
 import { API, REMINDER_ALERT_META, reminderComplete } from '../utils/constants.js'
+import { apiFetch } from '../services/apiClient.js'
 import { logger } from '../utils/logger.js'
 import { normalizeString } from '../utils/string-helpers.js'
 
@@ -100,7 +101,7 @@ const fetchDashboardStats = async () => {
     if (props.currentUser?.role === 'admin' && selectedStaffId.value !== 'all') {
       url += `?user_id=${encodeURIComponent(selectedStaffId.value)}`
     }
-    const res = await fetch(url)
+    const res = await apiFetch(url)
     if (!res.ok) {
       throw new Error('Không thể tải dữ liệu thống kê từ máy chủ')
     }
@@ -247,7 +248,7 @@ const runDeadlineScan = async () => {
   scanningDeadlines.value = true
   deadlineActionMsg.value = ''
   try {
-    const res = await fetch(API.REMINDERS_SCAN, { method: 'POST' })
+    const res = await apiFetch(API.REMINDERS_SCAN, { method: 'POST' })
     const data = await res.json()
     if (!res.ok) throw new Error(data.error || 'Không thể quét hạn tuân thủ')
     const s = data.summary || {}
@@ -265,7 +266,7 @@ const markDeadlineCompleted = async (item) => {
   completingDeadlineId.value = item.id
   deadlineActionMsg.value = ''
   try {
-    const res = await fetch(reminderComplete(item.id), {
+    const res = await apiFetch(reminderComplete(item.id), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tao_ky_tiep_theo: true })

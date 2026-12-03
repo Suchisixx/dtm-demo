@@ -17,6 +17,7 @@ import {
   fetchAndRenderAdminBoundary
 } from '../utils/map-layers.js'
 import { logger } from '../utils/logger.js'
+import { apiFetch } from '../services/apiClient.js'
 import { normalizeString } from '../utils/string-helpers.js'
 
 const emit = defineEmits(['view-project'])
@@ -390,8 +391,8 @@ const fetchData = async () => {
   try {
     renderStaticGisOverlays()
     const [geoRes, layersRes] = await Promise.all([
-      fetch(API.PROJECTS_GEO),
-      fetch(API.CLASSIFY_GIS_LAYERS)
+      apiFetch(API.PROJECTS_GEO),
+      apiFetch(API.CLASSIFY_GIS_LAYERS)
     ])
     if (!geoRes.ok) throw new Error('Không thể tải dữ liệu bản đồ dự án')
     projects.value = await geoRes.json()

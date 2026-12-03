@@ -2,6 +2,7 @@
 // Hộp thoại chi tiết kiểm duyệt 2 cột kèm danh mục kiểm tra 5 bước lưu vào PostgreSQL.
 import { ref, computed, watch } from 'vue'
 import { API } from '../../utils/constants.js'
+import { apiFetch } from '../../services/apiClient.js'
 import {
   toModerationStatusCode as toViStatus,
   getModerationStatusMeta as getStatusMeta,
@@ -343,7 +344,7 @@ const onToggleChecklist = async (key, checked) => {
 
   checklistSaveState.value = 'saving'
   try {
-    const res = await fetch(API.ADMIN_MODERATION_CHECKLIST, {
+    const res = await apiFetch(API.ADMIN_MODERATION_CHECKLIST, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -430,7 +431,7 @@ const executeDecision = async (decision) => {
       }
     }
 
-    const res = await fetch(url, {
+    const res = await apiFetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

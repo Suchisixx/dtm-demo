@@ -4,6 +4,7 @@
 // 1. Khai báo thư viện, thành phần con và hằng số
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { API, projectSensitiveVerification } from '../utils/constants.js'
+import { apiFetch } from '../services/apiClient.js'
 import { logger } from '../utils/logger.js'
 import { useAdminPagination } from '../composables/useAdminPagination.js'
 import {
@@ -230,7 +231,7 @@ const toggleAuditDetail = (uid) => {
 // 5. Các hàm gọi API và xử lý thao tác quản trị
 const fetchAdminIndustriesMeta = async () => {
   try {
-    const res = await fetch(API.CLASSIFY_METADATA)
+    const res = await apiFetch(API.CLASSIFY_METADATA)
     if (res.ok) {
       const data = await res.json()
       industriesMeta.value = data.industries || {}
@@ -242,7 +243,7 @@ const fetchAdminIndustriesMeta = async () => {
 
 const fetchUsers = async () => {
   try {
-    const res = await fetch(API.ADMIN_USERS)
+    const res = await apiFetch(API.ADMIN_USERS)
     if (res.ok) {
       users.value = await res.json()
     }
@@ -253,7 +254,7 @@ const fetchUsers = async () => {
 
 const fetchAllProjects = async () => {
   try {
-    const res = await fetch(API.ADMIN_PROJECTS)
+    const res = await apiFetch(API.ADMIN_PROJECTS)
     if (res.ok) {
       projects.value = await res.json()
     }
@@ -264,7 +265,7 @@ const fetchAllProjects = async () => {
 
 const fetchLaws = async () => {
   try {
-    const res = await fetch(`${API.LAWS}?includeUnverified=1`)
+    const res = await apiFetch(`${API.LAWS}?includeUnverified=1`)
     if (res.ok) {
       laws.value = await res.json()
     }
@@ -275,7 +276,7 @@ const fetchLaws = async () => {
 
 const fetchModerationOverview = async () => {
   try {
-    const res = await fetch(API.ADMIN_MODERATION_OVERVIEW)
+    const res = await apiFetch(API.ADMIN_MODERATION_OVERVIEW)
     if (res.ok) {
       moderationOverview.value = await res.json()
     }
@@ -289,7 +290,7 @@ const fetchRuleVerificationCenter = async () => {
   rulesFeedbackError.value = ''
   try {
     const [impRes] = await Promise.all([
-      fetch(`${API.ADMIN_RULES_IMPACTS}?status=${encodeURIComponent(impactStatusFilter.value || 'tat_ca')}`),
+      apiFetch(`${API.ADMIN_RULES_IMPACTS}?status=${encodeURIComponent(impactStatusFilter.value || 'tat_ca')}`),
       fetchModerationOverview(),
     ])
     if (impRes.ok) {
@@ -307,7 +308,7 @@ const resolveImpactAction = async (impactId, status) => {
   rulesFeedback.value = ''
   rulesFeedbackError.value = ''
   try {
-    const res = await fetch(`${API.ADMIN_RULES_IMPACTS}/${impactId}/resolve`, {
+    const res = await apiFetch(`${API.ADMIN_RULES_IMPACTS}/${impactId}/resolve`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -345,7 +346,7 @@ const submitTransitionalQcvn = async () => {
     return
   }
   try {
-    const res = await fetch(API.ADMIN_RULES_QCVN_TRANSITIONAL, {
+    const res = await apiFetch(API.ADMIN_RULES_QCVN_TRANSITIONAL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -374,7 +375,7 @@ const submitTransitionalQcvn = async () => {
 
 const fetchCrawlerSettings = async () => {
   try {
-    const res = await fetch(API.CRAWLER_SETTINGS)
+    const res = await apiFetch(API.CRAWLER_SETTINGS)
     if (res.ok) {
       const data = await res.json()
       if (data.isRunning) {
@@ -388,7 +389,7 @@ const fetchCrawlerSettings = async () => {
 
 const fetchCrawlHistory = async () => {
   try {
-    const res = await fetch(API.CRAWLER_HISTORY)
+    const res = await apiFetch(API.CRAWLER_HISTORY)
     if (res.ok) {
       const data = await res.json()
       crawlHistory.value = data.history
@@ -407,7 +408,7 @@ const triggerCrawlNow = async () => {
   crawlerStatusType.value = 'info'
 
   try {
-    const res = await fetch(API.CRAWLER_RUN, { method: 'POST' })
+    const res = await apiFetch(API.CRAWLER_RUN, { method: 'POST' })
     const data = await res.json()
     if (res.ok) {
       crawlerMessage.value = data.message
@@ -437,7 +438,7 @@ const fetchAuditLogs = async () => {
     if (auditSearch.value.trim()) {
       params.set('search', auditSearch.value.trim())
     }
-    const res = await fetch(`/api/admin/audit-logs?${params.toString()}`, {
+    const res = await apiFetch(`/api/admin/audit-logs?${params.toString()}`, {
       credentials: 'include',
     })
     if (res.ok) {
@@ -534,7 +535,7 @@ const handleUserSubmit = async () => {
 
   userSubmitting.value = true
   try {
-    const res = await fetch(url, {
+    const res = await apiFetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -572,7 +573,7 @@ const handleDeleteUser = async (id, username) => {
   }
 
   try {
-    const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' })
+    const res = await apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' })
     if (res.ok) {
       const data = await res.json().catch(() => ({}))
       fetchUsers()
@@ -632,7 +633,7 @@ const submitSensitiveVerification = async (status) => {
 
   sensitiveSubmitting.value = true
   try {
-    const res = await fetch(projectSensitiveVerification(sensitiveModalProject.value.id), {
+    const res = await apiFetch(projectSensitiveVerification(sensitiveModalProject.value.id), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -662,7 +663,7 @@ const handleDeleteProject = async (id, name) => {
     return
   }
   try {
-    const res = await fetch(`/api/admin/projects/${id}`, { method: 'DELETE' })
+    const res = await apiFetch(`/api/admin/projects/${id}`, { method: 'DELETE' })
     if (res.ok) {
       const data = await res.json().catch(() => ({}))
       fetchAllProjects()
@@ -792,7 +793,7 @@ const handleLawSubmit = async () => {
 
   lawSubmitting.value = true
   try {
-    const res = await fetch(url, {
+    const res = await apiFetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -825,7 +826,7 @@ const handleDeleteLaw = async (id, so) => {
     return
   }
   try {
-    const res = await fetch(`/api/laws/${id}`, { method: 'DELETE' })
+    const res = await apiFetch(`/api/laws/${id}`, { method: 'DELETE' })
     if (res.ok) {
       const data = await res.json().catch(() => ({}))
       fetchLaws()
