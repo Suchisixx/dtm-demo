@@ -7,6 +7,7 @@ const path = require('path');
 require('dotenv').config();
 
 const logger = require('./utils/logger');
+const db = require('./config/db');
 const scheduler = require('./utils/scheduler');
 const { ensureRuntimeDatabaseReady } = require('./services/db-bootstrap');
 const { requireSameOrigin } = require('./middleware/same-origin');
@@ -34,10 +35,28 @@ app.use('/api', requireSameOrigin);
 // Giới hạn tốc độ đăng nhập (10 lần / 15 phút / IP; tự động bỏ qua khi NODE_ENV=test)
 const loginRateLimiter = createLoginRateLimiter();
 
-// 2. Phục vụ các tệp giao diện tĩnh đã đóng gói trong thư mục 'public'
+// 2. Điểm kiểm tra tình trạng dịch vụ (không yêu cầu đăng nhập)
+app.get('/healthz', (req, res) => {
+  return res.status(200).json({ status: 'ok' });
+});
+
+app.get('/readyz', async (req, res) => {
+  try {
+    await db.query('SELECT 1');
+    return res.status(200).json({ status: 'ready' });
+  } catch (err) {
+    logger.warn('Kiểm tra sẵn sàng (/readyz) thất bại:', err?.message || err);
+    return res.status(503).json({
+      status: 'unavailable',
+      error: 'Cơ sở dữ liệu chưa sẵn sàng.',
+    });
+  }
+});
+
+// 3. Phục vụ các tệp giao diện tĩnh đã đóng gói trong thư mục 'public'
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 3. Đăng ký các tuyến API nghiệp vụ
+// 4. Đăng ký các tuyến API nghiệp vụ
 app.post('/api/auth/login', loginRateLimiter);
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/projects', require('./routes/projects'));
@@ -77,18 +96,56 @@ app.use((err, req, res, next) => {
   return res.status(500).json({ error: 'Lỗi hệ thống nội bộ. Vui lòng thử lại sau.' });
 });
 
-// 4. Kiểm tra cấu trúc cơ sở dữ liệu an toàn trước khi mở cổng phục vụ
+// 5. Kiểm tra cấu trúc cơ sở dữ liệu an toàn trước khi mở cổng phục vụ
+let httpServer = null;
+let isShuttingDown = false;
+
+async function shutdownGracefully(signal) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  logger.info(`Nhận tín hiệu ${signal}, đang dừng máy chủ êm ái...`);
+
+  const forceExitTimer = setTimeout(() => {
+    logger.error('Hết thời gian chờ tắt máy chủ êm ái, buộc thoát tiến trình.');
+    process.exit(1);
+  }, 10000);
+  forceExitTimer.unref();
+
+  try {
+    if (httpServer) {
+      await new Promise((resolve) => httpServer.close(resolve));
+    }
+    if (db && db.pool && typeof db.pool.end === 'function') {
+      await db.pool.end();
+    }
+    clearTimeout(forceExitTimer);
+    logger.info('Đã đóng máy chủ HTTP và nhóm kết nối cơ sở dữ liệu an toàn.');
+    process.exit(0);
+  } catch (err) {
+    clearTimeout(forceExitTimer);
+    logger.error('Lỗi khi đóng tài nguyên lúc tắt máy chủ:', err?.message || err);
+    process.exit(1);
+  }
+}
+
+process.on('SIGTERM', () => shutdownGracefully('SIGTERM'));
+process.on('SIGINT', () => shutdownGracefully('SIGINT'));
+
 async function startServer() {
   try {
     await ensureRuntimeDatabaseReady();
   } catch (err) {
-    logger.error('Lỗi khởi tạo cấu trúc cơ sở dữ liệu khi khởi động:', err.message);
+    logger.error('Lỗi khởi tạo cấu trúc cơ sở dữ liệu khi khởi động:', err?.message || err);
+    if (process.env.NODE_ENV === 'production') {
+      logger.error('Từ chối mở cổng phục vụ ở môi trường production do khởi tạo cơ sở dữ liệu thất bại.');
+      process.exit(1);
+    }
   }
 
   // Khởi chạy bộ lập lịch quét nhắc hạn nghĩa vụ tuân thủ hàng ngày lúc 07:00 sáng
   scheduler.init();
 
-  app.listen(PORT, () => {
+  httpServer = app.listen(PORT, () => {
     logger.info(`Máy chủ hệ thống đang hoạt động tại: http://localhost:${PORT}`);
   });
 }
