@@ -3,6 +3,7 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
+const compression = require('compression');
 const path = require('path');
 require('dotenv').config();
 
@@ -22,9 +23,10 @@ if (trustProxySetting !== undefined) {
   app.set('trust proxy', trustProxySetting);
 }
 
-// 1. Cấu hình bảo mật HTTP header và các lớp xử lý trung gian cơ bản
+// 1. Cấu hình bảo mật HTTP header, nén phản hồi và các lớp xử lý trung gian cơ bản
 // Tạm tắt Content-Security-Policy vì bản đồ nạp tile từ ESRI/Carto/OSM và giao diện có style inline (xem hạng mục tùy chọn F3).
 app.use(helmet({ contentSecurityPolicy: false }));
+app.use(compression());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -53,8 +55,21 @@ app.get('/readyz', async (req, res) => {
   }
 });
 
-// 3. Phục vụ các tệp giao diện tĩnh đã đóng gói trong thư mục 'public'
-app.use(express.static(path.join(__dirname, 'public')));
+// 3. Phục vụ các tệp giao diện tĩnh đã đóng gói trong thư mục 'public' với chính sách cache phân tầng
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const PUBLIC_ASSETS_DIR = path.join(PUBLIC_DIR, 'assets');
+app.use(express.static(PUBLIC_DIR, {
+  setHeaders: (res, filePath) => {
+    const normalizedPath = path.resolve(filePath);
+    if (normalizedPath.startsWith(PUBLIC_ASSETS_DIR + path.sep)) {
+      // Tệp trong /assets/ có mã băm (hash) do Vite sinh ra -> cache dài hạn bất biến
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else {
+      // index.html và các tệp không băm luôn kiểm tra bản mới nhất
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  },
+}));
 
 // 4. Đăng ký các tuyến API nghiệp vụ
 app.post('/api/auth/login', loginRateLimiter);
@@ -78,9 +93,10 @@ app.use('/api', (req, res) => {
   return res.status(404).json({ error: `Không tìm thấy API ${req.method} ${req.originalUrl}` });
 });
 
-// Tuyến dự phòng cho ứng dụng đơn trang (SPA): trả về trang chủ index.html
+// Tuyến dự phòng cho ứng dụng đơn trang (SPA): trả về trang chủ index.html không cache
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
 // Bộ xử lý lỗi tập trung: bắt lỗi JSON sai cú pháp và ngoại lệ không mong muốn (không lộ stack trace)
