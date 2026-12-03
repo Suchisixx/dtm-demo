@@ -7,7 +7,14 @@ const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 const { logAudit } = require('../utils/audit');
 const logger = require('../utils/logger');
-const { JWT_SECRET, JWT_EXPIRY, COOKIE_NAME, COOKIE_MAX_AGE, ACTIONS } = require('../utils/constants');
+const {
+  JWT_SECRET,
+  JWT_EXPIRY,
+  COOKIE_NAME,
+  getSessionCookieOptions,
+  getClearCookieOptions,
+  ACTIONS,
+} = require('../utils/constants');
 const { sendValidationError, isNonEmptyString } = require('../utils/validation');
 require('dotenv').config();
 
@@ -51,12 +58,8 @@ router.post('/login', async (req, res) => {
     
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRY });
 
-    // Gửi JWT qua cookie HttpOnly (hiệu lực 24 giờ) để ngăn truy cập token từ JavaScript phía trình duyệt
-    res.cookie(COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: COOKIE_MAX_AGE // 24 giờ
-    });
+    // Gửi JWT qua cookie HttpOnly + SameSite=Lax (hiệu lực 24 giờ) để chống XSS/CSRF
+    res.cookie(COOKIE_NAME, token, getSessionCookieOptions());
 
     await logAudit(user.id, ACTIONS.LOGIN, req);
 
@@ -87,7 +90,7 @@ router.post('/logout', async (req, res) => {
       // Bỏ qua lỗi khi xóa cookie phiên
     }
   }
-  res.clearCookie(COOKIE_NAME);
+  res.clearCookie(COOKIE_NAME, getClearCookieOptions());
   return res.json({ message: 'Đăng xuất thành công!' });
 });
 
@@ -106,7 +109,7 @@ router.get('/me', async (req, res) => {
       user: decoded
     });
   } catch (error) {
-    res.clearCookie(COOKIE_NAME);
+    res.clearCookie(COOKIE_NAME, getClearCookieOptions());
     return res.json({ loggedIn: false });
   }
 });

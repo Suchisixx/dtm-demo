@@ -8,6 +8,7 @@ require('dotenv').config();
 const logger = require('./utils/logger');
 const scheduler = require('./utils/scheduler');
 const { ensureRuntimeDatabaseReady } = require('./services/db-bootstrap');
+const { requireSameOrigin } = require('./middleware/same-origin');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -16,6 +17,9 @@ const PORT = process.env.PORT || 5000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// Chống CSRF bằng kiểm tra Origin cho các yêu cầu ghi dữ liệu dưới /api
+app.use('/api', requireSameOrigin);
 
 // 2. Phục vụ các tệp giao diện tĩnh đã đóng gói trong thư mục 'public'
 app.use(express.static(path.join(__dirname, 'public')));

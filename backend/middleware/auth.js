@@ -2,7 +2,7 @@
 
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
-const { JWT_SECRET, COOKIE_NAME, ROLES } = require('../utils/constants');
+const { JWT_SECRET, COOKIE_NAME, ROLES, getClearCookieOptions } = require('../utils/constants');
 
 function requireAuth(req, res, next) {
   const token = req.cookies[COOKIE_NAME];
@@ -16,7 +16,7 @@ function requireAuth(req, res, next) {
     req.user = decoded; // { id, username, fullName, role }
     next();
   } catch (error) {
-    res.clearCookie(COOKIE_NAME);
+    res.clearCookie(COOKIE_NAME, getClearCookieOptions());
     return res.status(401).json({ error: 'Phiên làm việc hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.' });
   }
 }

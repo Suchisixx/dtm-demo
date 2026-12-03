@@ -34,6 +34,25 @@ const JWT_EXPIRY = '24h'
 const COOKIE_NAME = 'token'
 const COOKIE_MAX_AGE = 24 * 60 * 60 * 1000
 
+function getSessionCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: COOKIE_MAX_AGE,
+  }
+}
+
+function getClearCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+  }
+}
+
 const BCRYPT_SALT_ROUNDS = 10
 
 const ROLES = { ADMIN: 'admin', STAFF: 'staff' }
@@ -79,6 +98,7 @@ const ACTIONS = {
 
 module.exports = {
   JWT_SECRET, JWT_EXPIRY, COOKIE_NAME, COOKIE_MAX_AGE,
+  getSessionCookieOptions, getClearCookieOptions,
   BCRYPT_SALT_ROUNDS, ROLES, DEFAULT_PAGE_SIZE,
   CRAWLER_SETTING_KEY, ACTIONS
 }
