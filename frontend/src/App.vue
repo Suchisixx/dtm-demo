@@ -343,13 +343,39 @@ const handlePopState = () => {
   activePage.value = page
 }
 
+const SILENT_REFRESH_MIN_INTERVAL_MS = 60 * 1000 // 60 giây
+const REMINDER_POLL_INTERVAL_MS = 5 * 60 * 1000 // 5 phút
+let lastBackgroundRefreshAt = Date.now()
+let reminderPollTimer = null
+
+const handleVisibilityChange = () => {
+  if (document.visibilityState !== 'visible') return
+  const now = Date.now()
+  if (now - lastBackgroundRefreshAt < SILENT_REFRESH_MIN_INTERVAL_MS) return
+  lastBackgroundRefreshAt = now
+
+  fetchActiveLegalBasis()
+  if (currentUser.value) {
+    fetchUrgentReminderCount()
+  }
+  window.dispatchEvent(new CustomEvent('app:silent-refresh'))
+}
+
 onMounted(() => {
   window.addEventListener('popstate', handlePopState)
   window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+
+  reminderPollTimer = setInterval(() => {
+    if (document.visibilityState === 'visible' && currentUser.value) {
+      fetchUrgentReminderCount()
+    }
+  }, REMINDER_POLL_INTERVAL_MS)
 
   const initialPage = getPageFromUrl()
   window.history.replaceState({ page: initialPage }, '', `/${initialPage}`)
 
+  lastBackgroundRefreshAt = Date.now()
   fetchActiveLegalBasis()
   checkAuth()
 })
@@ -357,6 +383,11 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('popstate', handlePopState)
   window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+  if (reminderPollTimer) {
+    clearInterval(reminderPollTimer)
+    reminderPollTimer = null
+  }
 })
 </script>
 

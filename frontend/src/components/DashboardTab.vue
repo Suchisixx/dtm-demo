@@ -1,6 +1,6 @@
 <script setup>
 // Phân hệ Bảng điều khiển & Thống kê: tổng hợp chỉ số dự án, mẫu quan trắc và lịch nhắc hạn tuân thủ.
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { API, REMINDER_ALERT_META, reminderComplete } from '../utils/constants.js'
 import { apiFetch } from '../services/apiClient.js'
 import { logger } from '../utils/logger.js'
@@ -93,9 +93,16 @@ watch(pageSize, () => {
   currentPage.value = 1
 })
 
-const fetchDashboardStats = async () => {
-  loading.value = true
-  errorMsg.value = ''
+let hasLoadedOnce = false
+
+const fetchDashboardStats = async ({ silent = false } = {}) => {
+  const showSpinner = !silent && !hasLoadedOnce
+  if (showSpinner) {
+    loading.value = true
+  }
+  if (!silent) {
+    errorMsg.value = ''
+  }
   try {
     let url = API.DASHBOARD_STATS
     if (props.currentUser?.role === 'admin' && selectedStaffId.value !== 'all') {
@@ -107,17 +114,33 @@ const fetchDashboardStats = async () => {
     }
     const data = await res.json()
     stats.value = data
-    currentPage.value = 1
+    hasLoadedOnce = true
+    if (!silent) {
+      currentPage.value = 1
+    }
   } catch (err) {
     logger.error('Lỗi tải Dashboard:', err)
-    errorMsg.value = err.message || 'Đã xảy ra lỗi khi tải bảng điều khiển.'
+    if (!silent || !hasLoadedOnce) {
+      errorMsg.value = err.message || 'Đã xảy ra lỗi khi tải bảng điều khiển.'
+    }
   } finally {
-    loading.value = false
+    if (showSpinner) {
+      loading.value = false
+    }
   }
+}
+
+const handleSilentRefresh = () => {
+  fetchDashboardStats({ silent: true })
 }
 
 onMounted(() => {
   fetchDashboardStats()
+  window.addEventListener('app:silent-refresh', handleSilentRefresh)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('app:silent-refresh', handleSilentRefresh)
 })
 
 const GROUP_META = [

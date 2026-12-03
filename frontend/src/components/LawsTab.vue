@@ -2,7 +2,7 @@
 // Phân hệ Thư viện Văn bản Pháp lý: tra cứu, lọc theo loại văn bản và xem chi tiết điều khoản.
 
 // 1. Khai báo thư viện, thành phần con và hằng số
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { API } from '../utils/constants.js'
 import { apiFetch } from '../services/apiClient.js'
 import { logger } from '../utils/logger.js'
@@ -169,9 +169,14 @@ const checkAndOpenLaw = (targetId) => {
 const lawsLoadError = ref('')
 const isLoadingLaws = ref(false)
 
-const fetchLaws = async () => {
-  isLoadingLaws.value = true
-  lawsLoadError.value = ''
+const fetchLaws = async ({ silent = false } = {}) => {
+  const showSpinner = !silent && laws.value.length === 0
+  if (showSpinner) {
+    isLoadingLaws.value = true
+  }
+  if (!silent) {
+    lawsLoadError.value = ''
+  }
   try {
     const res = await apiFetch(API.LAWS)
     if (res.ok) {
@@ -184,15 +189,19 @@ const fetchLaws = async () => {
       if (props.loadLawId) {
         checkAndOpenLaw(props.loadLawId)
       }
-    } else {
+    } else if (!silent || laws.value.length === 0) {
       lawsLoadError.value = 'Không thể tải danh sách văn bản pháp lý từ máy chủ.'
       logger.error('Không thể tải danh sách văn bản pháp lý')
     }
   } catch (err) {
-    lawsLoadError.value = 'Mất kết nối máy chủ khi tải danh sách văn bản pháp lý.'
+    if (!silent || laws.value.length === 0) {
+      lawsLoadError.value = 'Mất kết nối máy chủ khi tải danh sách văn bản pháp lý.'
+    }
     logger.error('Lỗi khi tải danh sách văn bản:', err)
   } finally {
-    isLoadingLaws.value = false
+    if (showSpinner) {
+      isLoadingLaws.value = false
+    }
   }
 }
 
@@ -214,8 +223,17 @@ watch([searchQuery, currentFilter, pageSize], () => {
   currentPage.value = 1
 })
 
+const handleSilentRefresh = () => {
+  fetchLaws({ silent: true })
+}
+
 onMounted(() => {
   fetchLaws()
+  window.addEventListener('app:silent-refresh', handleSilentRefresh)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('app:silent-refresh', handleSilentRefresh)
 })
 </script>
 
