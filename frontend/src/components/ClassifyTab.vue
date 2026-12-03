@@ -5,6 +5,7 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useAdministrativeDivisions, loadDivisions } from '../composables/useAdministrativeDivisions.js'
 import { useClassificationCatalog } from '../composables/useClassificationCatalog.js'
+import { loadLeaflet } from '../composables/useLeaflet.js'
 import SearchableSelect from './SearchableSelect.vue'
 import SavedProjectsDrawer from './classify/SavedProjectsDrawer.vue'
 import LegalDetailModal from './LegalDetailModal.vue'
@@ -498,27 +499,47 @@ const createProjectPinIcon = () => {
   })
 }
 
-const initMap = () => {
-  if (!window.L) return
-  if (mapInstance) {
-    mapInstance.remove()
-  }
+const isLeafletLoading = ref(false)
+const leafletError = ref('')
+let isUnmounted = false
 
-  nextTick(() => {
-    mapInstance = window.L.map('mini-map', {
+const handleMapVisibilityChange = () => {
+  if (document.visibilityState === 'visible' && mapInstance) {
+    setTimeout(() => {
+      if (mapInstance) mapInstance.invalidateSize()
+    }, 120)
+  }
+}
+
+const initMap = async () => {
+  isLeafletLoading.value = true
+  leafletError.value = ''
+  try {
+    const L = await loadLeaflet()
+    if (isUnmounted) return
+
+    await nextTick()
+    if (isUnmounted || !document.getElementById('mini-map')) return
+
+    if (mapInstance) {
+      mapInstance.remove()
+      mapInstance = null
+    }
+
+    mapInstance = L.map('mini-map', {
       zoomControl: false
     }).setView([latitude.value, longitude.value], 12)
 
-    window.L.control.zoom({ position: 'bottomright' }).addTo(mapInstance)
+    L.control.zoom({ position: 'bottomright' }).addTo(mapInstance)
 
     applyBaseMapLayer(activeBaseMap.value)
 
-    boundaryLayerGroup = window.L.layerGroup().addTo(mapInstance)
+    boundaryLayerGroup = L.layerGroup().addTo(mapInstance)
     syncAdminWmsLayer()
-    landuseLayerGroup = window.L.layerGroup().addTo(mapInstance)
-    candidateLayerGroup = window.L.layerGroup().addTo(mapInstance)
+    landuseLayerGroup = L.layerGroup().addTo(mapInstance)
+    candidateLayerGroup = L.layerGroup().addTo(mapInstance)
 
-    markerInstance = window.L.marker([latitude.value, longitude.value], {
+    markerInstance = L.marker([latitude.value, longitude.value], {
       draggable: true,
       icon: createProjectPinIcon()
     }).addTo(mapInstance)
@@ -551,8 +572,14 @@ const initMap = () => {
       }
     }, 300)
 
+    isLeafletLoading.value = false
     runSpatialCheck(latitude.value, longitude.value)
-  })
+  } catch (err) {
+    if (isUnmounted) return
+    logger.error('Lỗi tải thư viện bản đồ Leaflet:', err)
+    leafletError.value = 'Không thể tải thư viện bản đồ. Vui lòng kiểm tra kết nối mạng và thử lại.'
+    isLeafletLoading.value = false
+  }
 }
 
 const setCoordinatesAndAnalyze = (lat, lng, shouldReverseGeocode = false) => {
@@ -2032,6 +2059,8 @@ watch(() => props.loadProjectId, async (newId) => {
 }, { immediate: true })
 
 onMounted(async () => {
+  isUnmounted = false
+  document.addEventListener('visibilitychange', handleMapVisibilityChange)
   await fetchClassificationMetadata()
   await fetchStaticGisLayers()
   fetchProjects()
@@ -2039,6 +2068,8 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  isUnmounted = true
+  document.removeEventListener('visibilitychange', handleMapVisibilityChange)
   clearTimeout(searchTimeout)
   clearTimeout(spatialTimeout)
   clearTimeout(overpassTimeout)
@@ -2419,7 +2450,26 @@ onUnmounted(() => {
             </div>
 
             <!-- Khung vẽ bản đồ rộng rãi -->
-            <div id="mini-map" class="mini-map-canvas"></div>
+            <div style="position:relative">
+              <div id="mini-map" class="mini-map-canvas"></div>
+              <div
+                v-if="isLeafletLoading || leafletError"
+                style="position:absolute;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(248,250,249,0.92);padding:16px;text-align:center"
+              >
+                <template v-if="isLeafletLoading">
+                  <i class="ti ti-loader-2" style="font-size:24px;color:var(--accent)"></i>
+                  <span style="font-size:13px;font-weight:600;color:var(--text1)">Đang tải bản đồ…</span>
+                </template>
+                <template v-else>
+                  <i class="ti ti-wifi-off" style="font-size:24px;color:var(--red)"></i>
+                  <span style="font-size:13px;color:var(--red);max-width:320px">{{ leafletError }}</span>
+                  <button type="button" class="btn-primary btn-sm" @click="initMap">
+                    <i class="ti ti-refresh"></i>
+                    <span>Thử lại</span>
+                  </button>
+                </template>
+              </div>
+            </div>
 
             <!-- Chú giải phân vùng 1 dòng thanh lịch -->
             <div class="mini-map-legend">

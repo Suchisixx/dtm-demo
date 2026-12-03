@@ -2,6 +2,7 @@
 // Phân hệ Bản đồ GIS dự án: trực quan hóa vị trí dự án, vùng đệm tác động và các lớp vùng nhạy cảm.
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useAdministrativeDivisions, loadDivisions } from '../composables/useAdministrativeDivisions.js'
+import { loadLeaflet } from '../composables/useLeaflet.js'
 import {
   DEFAULT_LAT,
   DEFAULT_LNG,
@@ -379,6 +380,9 @@ watch([filterNhom, filterHoSo, filterQcvn, filterTinh, searchQuery], () => {
 })
 
 const isLoadingMap = ref(false)
+const isLeafletLoading = ref(false)
+const leafletError = ref('')
+let isUnmounted = false
 
 const fetchData = async () => {
   isLoadingMap.value = true
@@ -416,50 +420,80 @@ const handleWindowResize = () => {
   if (map) map.invalidateSize()
 }
 
-onMounted(() => {
-  window.__gisViewProject = (id) => {
-    emit('view-project', id)
+const handleVisibilityChange = () => {
+  if (document.visibilityState === 'visible' && map) {
+    setTimeout(() => {
+      if (map) map.invalidateSize()
+    }, 120)
   }
-  window.addEventListener('resize', handleWindowResize)
+}
 
-  nextTick(() => {
-    if (!window.L) {
-      error.value = 'Thư viện bản đồ Leaflet chưa sẵn sàng'
-      return
+const initMap = async () => {
+  isLeafletLoading.value = true
+  leafletError.value = ''
+  try {
+    const L = await loadLeaflet()
+    if (isUnmounted) return
+
+    await nextTick()
+    if (isUnmounted || !document.getElementById('gis-map')) return
+
+    if (map) {
+      map.remove()
+      map = null
     }
 
-    map = window.L.map('gis-map', { zoomControl: false }).setView([DEFAULT_LAT, DEFAULT_LNG], DEFAULT_ZOOM)
-    window.L.control.zoom({ position: 'bottomleft' }).addTo(map)
+    map = L.map('gis-map', { zoomControl: false }).setView([DEFAULT_LAT, DEFAULT_LNG], DEFAULT_ZOOM)
+    L.control.zoom({ position: 'bottomleft' }).addTo(map)
 
     switchBaseMap(activeBaseMap.value)
 
-    adminBoundaryLayerGroup = window.L.layerGroup().addTo(map)
+    adminBoundaryLayerGroup = L.layerGroup().addTo(map)
     syncAdminWmsLayer()
-    sensitiveLayerGroup = window.L.layerGroup().addTo(map)
-    bufferLayerGroup = window.L.layerGroup().addTo(map)
+    sensitiveLayerGroup = L.layerGroup().addTo(map)
+    bufferLayerGroup = L.layerGroup().addTo(map)
 
     setTimeout(() => {
       if (map) map.invalidateSize()
     }, 250)
 
-    if (window.L.markerClusterGroup) {
-      clusterGroup = window.L.markerClusterGroup({
+    if (L.markerClusterGroup) {
+      clusterGroup = L.markerClusterGroup({
         maxClusterRadius: 40,
         showCoverageOnHover: false
       })
       map.addLayer(clusterGroup)
     } else {
-      clusterGroup = window.L.featureGroup().addTo(map)
+      clusterGroup = L.featureGroup().addTo(map)
     }
 
-    fetchData()
-  })
+    isLeafletLoading.value = false
+    await fetchData()
+  } catch (err) {
+    if (isUnmounted) return
+    logger.error('Lỗi tải thư viện bản đồ Leaflet:', err)
+    leafletError.value = 'Không thể tải thư viện bản đồ. Vui lòng kiểm tra kết nối mạng và thử lại.'
+    isLeafletLoading.value = false
+  }
+}
+
+onMounted(() => {
+  isUnmounted = false
+  window.__gisViewProject = (id) => {
+    emit('view-project', id)
+  }
+  window.addEventListener('resize', handleWindowResize)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  initMap()
 })
 
 onUnmounted(() => {
+  isUnmounted = true
   window.removeEventListener('resize', handleWindowResize)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
   if (map) {
     map.remove()
+    map = null
   }
   delete window.__gisViewProject
 })
@@ -664,6 +698,24 @@ onUnmounted(() => {
             </div>
 
             <div id="gis-map" class="map-view"></div>
+
+            <div
+              v-if="isLeafletLoading || leafletError"
+              style="position:absolute;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(248,250,249,0.92);padding:20px;text-align:center"
+            >
+              <template v-if="isLeafletLoading">
+                <i class="ti ti-loader-2" style="font-size:26px;color:var(--accent)"></i>
+                <span style="font-size:13.5px;font-weight:600;color:var(--text1)">Đang tải bản đồ…</span>
+              </template>
+              <template v-else>
+                <i class="ti ti-wifi-off" style="font-size:26px;color:var(--red)"></i>
+                <span style="font-size:13.5px;color:var(--red);max-width:340px">{{ leafletError }}</span>
+                <button type="button" class="btn-primary btn-sm" @click="initMap">
+                  <i class="ti ti-refresh"></i>
+                  <span>Thử lại</span>
+                </button>
+              </template>
+            </div>
 
             <div v-if="activeBoundaryLabel" style="position:absolute;left:56px;bottom:14px;z-index:400;background:rgba(255,255,255,0.95);border:1px solid #86efac;color:#166534;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.08);display:flex;align-items:center;gap:6px">
               <i class="ti ti-map-pin-check"></i>
