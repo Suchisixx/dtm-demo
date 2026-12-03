@@ -7,8 +7,8 @@
 ## 1. Các phân hệ chức năng chính
 
 1. **Tra cứu Thư viện Văn bản Pháp luật (`/laws`)**
-   - Tra cứu tập trung **140 văn bản pháp lý** môi trường (Luật, Nghị định, Thông tư, Văn bản hợp nhất, Quyết định, Nghị quyết, QCVN), lọc theo hiệu lực áp dụng và xem chi tiết từng điều khoản ngay tại cửa sổ trung tâm (`LegalDetailModal`).
-   - Tự động tổng hợp căn cứ pháp lý hợp nhất đang có hiệu lực trực tiếp từ cơ sở dữ liệu (`GET /api/laws/active-basis`).
+   - Tra cứu tập trung **140 văn bản pháp lý** môi trường (Luật BVMT 2020, Nghị định `08/2022/NĐ-CP`, `05/2025/NĐ-CP`, `48/2026/NĐ-CP`, `110/2026/NĐ-CP`, Thông tư `02/2022/TT-BTNMT`, Văn bản hợp nhất `49/VBHN-BNNMT`, `55/VBHN-BNNMT`, Quyết định, Nghị quyết, QCVN), lọc theo hiệu lực áp dụng và xem chi tiết từng điều khoản ngay tại cửa sổ trung tâm (`LegalDetailModal`).
+   - Tự động tổng hợp căn cứ pháp lý hợp nhất đang có hiệu lực trực tiếp từ cơ sở dữ liệu (`GET /api/laws/active-basis`), hỗ trợ phân trang tùy chọn (`?page=&limit=`) giữ tương thích ngược.
 
 2. **Phân loại Dự án & Xác định Hồ sơ Môi trường (`/classify`)**
    - Hỗ trợ **39 ngành nghề trọng tâm**, **6 ngành phân nhánh theo công đoạn sản xuất** (12 công đoạn đặc thù) và **143 ngưỡng công suất/quy mô**.
@@ -54,8 +54,9 @@
 | **Máy chủ (Backend)** | Node.js (20+ / 22 LTS), Express.js 4 |
 | **Cơ sở dữ liệu & Không gian** | PostgreSQL + tiện ích mở rộng PostGIS (19 bảng vật lý tiếng Việt + bảng không gian `spatial_ref_sys` + hệ thống View tương thích) |
 | **Thu thập & Lập lịch tự động** | Fetch API, Sitemap XML, Cheerio, `node-cron` |
-| **Bảo mật & Phân quyền** | JWT lưu trong cookie `HttpOnly`, băm mật khẩu `bcryptjs`, phân quyền theo vai trò (`admin`, `staff`, khách vãng lai) |
-| **Kiểm thử tự động** | Node.js Test Runner (`node:test`) và Playwright (Chromium E2E) |
+| **Bảo mật & Phân quyền** | JWT lưu trong cookie `HttpOnly` + `SameSite=Lax` (gia hạn phiên trượt khi còn < 6 giờ), chống CSRF theo `Origin`, `helmet`, giới hạn tốc độ đăng nhập (`express-rate-limit`), băm mật khẩu `bcryptjs`, phân quyền theo vai trò (`admin`, `staff`, khách vãng lai) |
+| **Hiệu năng & Vận hành** | Tách chunk theo phân hệ (`defineAsyncComponent`) & nạp Leaflet theo nhu cầu, nén `compression`, cache tệp tĩnh phân tầng, cache quy tắc Fail-Closed kèm vô hiệu hóa tức thì, endpoint `/healthz` & `/readyz`, tắt máy êm ái |
+| **Kiểm thử & CI** | Node.js Test Runner (`node:test`), Playwright (Chromium E2E), GitHub Actions CI với PostgreSQL/PostGIS (`postgis/postgis:16-3.4`) |
 
 ---
 
@@ -65,12 +66,12 @@
 ├── backend/
 │   ├── config/          # Cấu hình nhóm kết nối PostgreSQL (db.js)
 │   ├── fixtures/        # Dữ liệu danh mục gốc phục vụ khởi tạo nền và kiểm thử
-│   ├── middleware/      # Xác thực JWT & kiểm tra phân quyền (requireAuth, requireAdmin)
+│   ├── middleware/      # Xác thực JWT & gia hạn trượt (auth.js), chống CSRF theo Origin (same-origin.js), giới hạn tốc độ đăng nhập (rate-limit.js)
 │   ├── public/          # Giao diện tĩnh đã đóng gói từ frontend (do Vite xuất ra)
 │   ├── routes/          # 10 nhóm tuyến REST API (auth, projects, classification, qcvns, laws, dashboard, reminders, crawler, admin, admin-rules)
 │   ├── scripts/         # Kịch bản di cư lược đồ, bật PostGIS, tạo dữ liệu mẫu, xuất sơ đồ Draw.io và chạy thực nghiệm
-│   ├── services/        # 15 dịch vụ xử lý nghiệp vụ (phân loại, QCVN, kiểm duyệt, nhắc hạn, GIS, địa giới, đồng bộ văn bản, kho quy tắc...)
-│   ├── tests/           # 10 tệp kiểm thử đơn vị/tích hợp (53 kịch bản) + 1 tệp kiểm thử PostgreSQL/PostGIS thực tế (7 kịch bản)
+│   ├── services/        # 16 dịch vụ xử lý nghiệp vụ (phân loại, QCVN, kiểm duyệt, nhắc hạn, GIS, địa giới, đồng bộ văn bản, kho quy tắc, bộ nhớ đệm Fail-Closed...)
+│   ├── tests/           # 13 tệp kiểm thử đơn vị/tích hợp/bảo mật (72 kịch bản) + 1 tệp kiểm thử PostgreSQL/PostGIS thực tế (7 kịch bản)
 │   ├── utils/           # Tiện ích ghi nhật ký, kiểm toán, thu thập văn bản, lập lịch định kỳ và chuẩn hóa thông báo lỗi tiếng Việt
 │   ├── init-db.js       # Khởi tạo cơ sở dữ liệu, lược đồ tiếng Việt và nạp danh mục ban đầu an toàn
 │   └── server.js        # Điểm khởi chạy máy chủ Express
@@ -95,7 +96,7 @@
 │   ├── 02-kien-truc-va-luong-du-lieu.md
 │   ├── 03-co-so-du-lieu-api-van-hanh.md
 │   └── etc_legalhub_schema.sql
-├── AGENTS.md            # Quy tắc bất biến kỹ thuật và pháp lý của dự án
+├── .github/workflows/   # Quy trình CI GitHub Actions (PostGIS 16-3.4, Node 20, test + build)
 ├── package.json         # Các lệnh điều phối chung cho toàn bộ dự án
 └── playwright.config.js # Cấu hình chạy kiểm thử Playwright E2E
 ```
@@ -116,11 +117,25 @@
    DB_USER=postgres
    DB_PASSWORD=mat_khau_postgres_cua_ban
    DB_NAME=etc_legalhub
-   JWT_SECRET=chuoi_bi_mat_xac_thuc_jwt
+   DB_POOL_MAX=20
+   JWT_SECRET=chuoi_bi_mat_xac_thuc_jwt_toi_thieu_32_ky_tu
    PORT=5000
    NODE_ENV=development
    ALLOW_STATIC_FALLBACK=false
+   ALLOWED_ORIGINS=
+   TRUST_PROXY=false
+   RULE_CACHE_TTL_MS=60000
+   ADMIN_INITIAL_USERNAME=
+   ADMIN_INITIAL_PASSWORD=
    ```
+
+   **Lưu ý bảo mật khi triển khai Production (`NODE_ENV=production`):**
+   - `JWT_SECRET` (**bắt buộc**, tối thiểu 32 ký tự và khác khóa mặc định) và `DB_PASSWORD` (**bắt buộc**, không được để trống); nếu thiếu hoặc không hợp lệ, máy chủ sẽ từ chối khởi động theo nguyên tắc *Fail-Closed*.
+   - `ALLOWED_ORIGINS`: danh sách các origin bổ sung (phân tách bằng dấu phẩy) được phép gọi API ghi dữ liệu (`POST/PUT/PATCH/DELETE`).
+   - `TRUST_PROXY`: đặt `true` hoặc `1` khi chạy sau reverse proxy (Nginx/Caddy/Cloudflare) để giới hạn tốc độ đăng nhập nhận đúng IP người dùng.
+   - `RULE_CACHE_TTL_MS`: thời gian sống bộ nhớ đệm quy tắc Fail-Closed (ms); mặc định `60000` ở dev/production và `0` (tắt) ở `NODE_ENV=test`.
+   - `DB_POOL_MAX`: số kết nối tối đa trong nhóm kết nối PostgreSQL (mặc định `20`).
+   - `ADMIN_INITIAL_USERNAME` và `ADMIN_INITIAL_PASSWORD` (tối thiểu 12 ký tự): dùng để tạo tài khoản quản trị viên đầu tiên khi chạy `init-db` ở production. Các tài khoản mẫu `admin/admin123`, `staff1/staff123`, `staff2/staff223` **chỉ dành cho môi trường phát triển/demo** và tuyệt đối không được tạo tự động ở production.
 
 2. **Cài đặt thư viện cho cả thư mục gốc, Backend và Frontend:**
    ```powershell
@@ -148,12 +163,12 @@
 
 ---
 
-## 6. Kiểm thử Tự động
+## 6. Kiểm thử Tự động, CI và Số liệu Đóng gói
 
-Hệ thống được kiểm chứng qua 4 lớp kiểm thử độc lập:
+Hệ thống được kiểm chứng tự động qua GitHub Actions (`.github/workflows/ci.yml` với PostgreSQL/PostGIS `16-3.4` và Node.js `20`) cùng 4 lớp kiểm thử độc lập:
 
 ```powershell
-# 1. Kiểm thử đơn vị, nghiệp vụ phân loại, QCVN, kiểm duyệt, địa giới & Việt hóa (53 kịch bản trên 10 tệp)
+# 1. Kiểm thử đơn vị, nghiệp vụ phân loại, QCVN, kiểm duyệt, địa giới, Việt hóa & bảo mật (72 kịch bản trên 13 tệp)
 npm test --prefix backend
 
 # 2. Kiểm thử tích hợp trực tiếp trên PostgreSQL + PostGIS thật (7 kịch bản)
@@ -165,6 +180,10 @@ npm run build --prefix frontend
 # 4. Kiểm thử hệ thống đầu-cuối (E2E) trên trình duyệt Chromium với Playwright (6 kịch bản)
 npx playwright test
 ```
+
+**Số liệu gói đóng gói Frontend (Vite 8 sau tối ưu tách chunk):**
+- `index-*.js` (entry shell): **34,32 kB** (gzip `12,18 kB`) + `vendor-vue-*.js`: **70,16 kB** (gzip `27,67 kB`) — giảm **86,6%** so với mức gốc `769,97 kB`.
+- `index-*.css` (CSS lõi): **316,91 kB** (gzip `81,99 kB`); CSS Leaflet (`16,74 kB`) và thư viện `vendor-leaflet-*.js` (`183,00 kB`) chỉ tải theo nhu cầu khi mở bản đồ.
 
 ---
 
