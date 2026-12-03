@@ -2,6 +2,7 @@
 
 const express = require('express');
 const cookieParser = require('cookie-parser');
+const helmet = require('helmet');
 const path = require('path');
 require('dotenv').config();
 
@@ -9,11 +10,20 @@ const logger = require('./utils/logger');
 const scheduler = require('./utils/scheduler');
 const { ensureRuntimeDatabaseReady } = require('./services/db-bootstrap');
 const { requireSameOrigin } = require('./middleware/same-origin');
+const { createLoginRateLimiter, resolveTrustProxy } = require('./middleware/rate-limit');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// 1. Cấu hình các lớp xử lý trung gian cơ bản
+// Cấu hình tin cậy reverse proxy (chỉ bật khi khai báo TRUST_PROXY) để rate limit nhận đúng IP người dùng
+const trustProxySetting = resolveTrustProxy();
+if (trustProxySetting !== undefined) {
+  app.set('trust proxy', trustProxySetting);
+}
+
+// 1. Cấu hình bảo mật HTTP header và các lớp xử lý trung gian cơ bản
+// Tạm tắt Content-Security-Policy vì bản đồ nạp tile từ ESRI/Carto/OSM và giao diện có style inline (xem hạng mục tùy chọn F3).
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -21,10 +31,14 @@ app.use(cookieParser());
 // Chống CSRF bằng kiểm tra Origin cho các yêu cầu ghi dữ liệu dưới /api
 app.use('/api', requireSameOrigin);
 
+// Giới hạn tốc độ đăng nhập (10 lần / 15 phút / IP; tự động bỏ qua khi NODE_ENV=test)
+const loginRateLimiter = createLoginRateLimiter();
+
 // 2. Phục vụ các tệp giao diện tĩnh đã đóng gói trong thư mục 'public'
 app.use(express.static(path.join(__dirname, 'public')));
 
 // 3. Đăng ký các tuyến API nghiệp vụ
+app.post('/api/auth/login', loginRateLimiter);
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/projects', require('./routes/projects'));
 app.use('/api/classification', require('./routes/classification'));

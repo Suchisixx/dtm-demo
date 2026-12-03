@@ -6,6 +6,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 
 const { requireSameOrigin } = require('../middleware/same-origin');
+const { createLoginRateLimiter, resolveTrustProxy } = require('../middleware/rate-limit');
 const { getSessionCookieOptions, getClearCookieOptions } = require('../utils/constants');
 
 async function withServer(app, fn) {
@@ -110,4 +111,41 @@ test('A4: ALLOWED_ORIGINS cho phép origin bổ sung hợp lệ', async () => {
     if (previousAllowed === undefined) delete process.env.ALLOWED_ORIGINS;
     else process.env.ALLOWED_ORIGINS = previousAllowed;
   }
+});
+
+test('A5: giới hạn tốc độ đăng nhập chặn ở lần thứ 11 bằng mã 429 tiếng Việt', async () => {
+  const app = express();
+  app.use(express.json());
+  app.post('/api/auth/login', createLoginRateLimiter({ skip: () => false }), (req, res) => {
+    res.status(401).json({ error: 'Tên đăng nhập hoặc mật khẩu không chính xác!' });
+  });
+
+  await withServer(app, async (baseUrl) => {
+    for (let i = 1; i <= 10; i += 1) {
+      const res = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'admin', password: 'wrong' }),
+      });
+      assert.equal(res.status, 401, `Lần thử ${i} phải trả 401`);
+    }
+
+    const blockedRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'admin', password: 'wrong' }),
+    });
+    assert.equal(blockedRes.status, 429);
+    const body = await blockedRes.json();
+    assert.match(body.error, /quá nhiều lần/i);
+  });
+});
+
+test('A5: resolveTrustProxy xử lý đúng các giá trị biến môi trường', () => {
+  assert.equal(resolveTrustProxy(undefined), undefined);
+  assert.equal(resolveTrustProxy('false'), undefined);
+  assert.equal(resolveTrustProxy('0'), undefined);
+  assert.equal(resolveTrustProxy('true'), true);
+  assert.equal(resolveTrustProxy('1'), 1);
+  assert.equal(resolveTrustProxy('loopback'), 'loopback');
 });
