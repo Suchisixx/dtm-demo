@@ -11,6 +11,7 @@ import {
   formatLegalTextLines,
 } from '../../utils/legalLabels.js'
 import LegalDetailModal from '../LegalDetailModal.vue'
+import LegalDocumentViewer from '../LegalDocumentViewer.vue'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -572,15 +573,11 @@ const isReviewAlertCandidate = computed(() => {
               <div class="mod-col-title">
                 <span>Nội dung điều khoản đã thu thập ({{ (detail.law.dieu_khoang || []).length }})</span>
               </div>
-              <div v-if="!(detail.law.dieu_khoang || []).length" style="font-size:13px;color:var(--text3)">
-                Chưa có nội dung điều khoản chi tiết trong cơ sở dữ liệu.
-              </div>
-              <div v-else style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px">
-                <div v-for="(cl, idx) in detail.law.dieu_khoang.slice(0, 30)" :key="idx" style="padding:10px 12px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border)">
-                  <div style="font-size:12.5px;font-weight:700;color:var(--accent)">{{ cl.tieu_de || `Điều khoản #${idx + 1}` }}</div>
-                  <div style="font-size:12.5px;color:var(--text2);margin-top:3px;line-height:1.5">{{ cl.noi_dung || cl }}</div>
-                </div>
-              </div>
+              <LegalDocumentViewer
+                :provisions="detail.law.dieu_khoang || []"
+                empty-message="Chưa có nội dung điều khoản chi tiết trong cơ sở dữ liệu."
+                max-height="360px"
+              />
             </div>
 
             <!-- Quy tắc liên quan -->
@@ -832,6 +829,9 @@ const isReviewAlertCandidate = computed(() => {
               <span v-else-if="checklistSaveState === 'saved'" style="font-size:11.5px;color:var(--accent)">
                 <i class="ti ti-check"></i> Đã lưu
               </span>
+              <span v-else-if="checklistSaveState === 'error'" style="font-size:11.5px;color:#b91c1c">
+                <i class="ti ti-alert-circle"></i> Lưu thất bại
+              </span>
             </div>
             <div style="font-size:12px;color:var(--text3);margin-bottom:8px">
               Danh mục kiểm tra chỉ hỗ trợ đối chiếu nghiệp vụ, không tự động xác nhận tính đúng đắn pháp lý.
@@ -961,6 +961,8 @@ const isReviewAlertCandidate = computed(() => {
           <span v-if="recordType === 'law'"> Phê duyệt văn bản sẽ không tự động thay đổi các quy tắc phân loại hiện hành.</span>
           <span v-else> Sau khi phê duyệt, dữ liệu này sẽ được áp dụng chính thức trong hệ thống và ghi vào nhật ký kiểm toán.</span>
         </div>
+
+        <div v-if="actionError" class="form-error-summary" style="margin-bottom:12px">{{ actionError }}</div>
 
         <div style="display:flex;justify-content:flex-end;gap:10px">
           <button type="button" class="btn-secondary" :disabled="submitting" @click="showApproveConfirm = false">Quay lại kiểm tra</button>

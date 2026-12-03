@@ -2331,29 +2331,38 @@ input:disabled {
   overflow: hidden;
 }
 
-.mod-stat-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--border-strong);
+.mod-stat-card.is-pending {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+.mod-stat-card.is-approved {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+.mod-stat-card.is-rejected {
+  background: #fef2f2;
+  border-color: #fecaca;
 }
 
-.mod-stat-card.is-pending::before { background: var(--warn); }
-.mod-stat-card.is-approved::before { background: var(--accent); }
-.mod-stat-card.is-rejected::before { background: var(--red); }
-
 .mod-stat-card:hover {
-  border-color: var(--border-strong);
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .mod-stat-card.is-active {
+  box-shadow: var(--shadow-sm);
+}
+.mod-stat-card.is-pending.is-active {
+  background: #fef3c7;
+  border-color: #d97706;
+}
+.mod-stat-card.is-approved.is-active {
+  background: #dcfce7;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent2);
+}
+.mod-stat-card.is-rejected.is-active {
+  background: #fee2e2;
+  border-color: #dc2626;
 }
 
 .mod-stat-top {
@@ -3630,4 +3639,187 @@ input:disabled {
   .guide-card-body {
     padding: 14px;
   }
+}
+
+/* =========================================================
+   VALIDATION & ERROR FEEDBACK (Dùng chung toàn hệ thống)
+   ========================================================= */
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid,
+.is-invalid > input,
+.is-invalid > select {
+  border-color: #dc2626 !important;
+  background-color: #fef2f2 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12) !important;
+}
+
+.field-error {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #b91c1c;
+  font-weight: 500;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.form-error-summary {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.form-status-banner {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  line-height: 1.5;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.form-status-banner--error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+.form-status-banner--success {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+.form-status-banner--warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+/* =========================================================
+   LEGAL DOCUMENT VIEWER (Phân cấp Chương - Mục - Điều - Khoản - Điểm)
+   ========================================================= */
+.legal-doc-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: inherit;
+  color: var(--text);
+}
+
+.legal-doc-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+}
+
+.legal-doc-chapter {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.legal-doc-chapter-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  background: var(--bg2);
+  border: none;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.01em;
+}
+
+.legal-doc-chapter-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.legal-doc-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text2);
+  padding: 6px 8px 4px;
+  border-bottom: 1px dashed var(--border);
+  margin-top: 4px;
+}
+
+.legal-doc-article {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.legal-doc-article-head {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.legal-doc-article-head:hover {
+  background: var(--bg2);
+}
+
+.legal-doc-article-body {
+  padding: 10px 14px 13px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text2);
+  word-break: break-word;
+}
+
+.legal-doc-clause {
+  padding-left: 14px;
+  position: relative;
+}
+
+.legal-doc-point {
+  padding-left: 32px;
+  color: var(--text2);
+}
+
+.legal-doc-paragraph {
+  margin: 0;
+}
+
+.legal-doc-subhead {
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 4px;
 }

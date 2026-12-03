@@ -178,22 +178,18 @@ function cleanProvisionText(raw, docTitle = '', provisionTitle = '') {
     text = text.slice(docTitle.trim().length).trim();
   }
 
-  // Loại bỏ tên chương lặp lại trước Điều
-  const chapMatch = text.match(/^(Chương\s+[IVXLCDM0-9]+[^\n.]*\.?\s*[A-ZÀ-Ỵ\s,]+)(?=Điều|\d+\.)/);
-  if (chapMatch) {
-    text = text.slice(chapMatch[0].length).trim();
-  }
-
   // Loại bỏ tiêu đề điều khoản nếu lặp lại ngay đầu nội dung
   if (provisionTitle && text.startsWith(provisionTitle.trim())) {
     text = text.slice(provisionTitle.trim().length).trim();
   }
 
-  // Loại bỏ câu dẫn tải tệp phụ lục rỗng nghĩa trên web nguồn
+  // Loại bỏ câu dẫn tải tệp phụ lục rỗng nghĩa trên web nguồn nhưng giữ nguyên cấu trúc xuống dòng
   text = text
     .replace(/Nhấn vào đây để xem hoặc tải Phụ lục\\?/gi, '')
     .replace(/Xem chi tiết hoặc tải xuống Phụ lục[^>\n]*>>?/gi, '')
+    .replace(/\r\n?/g, '\n')
     .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
 
   return text;
@@ -229,17 +225,17 @@ function extractSinglePageClauses($, docTitle = '', so = '', metaDesc = '') {
     if (clauses.length > 0) return clauses;
   }
 
-  // 2. Thử tách theo mốc "Điều 1.", "Điều 2." trong văn bản thuần của trang chính
+  // 2. Thử tách theo mốc "Chương", "Mục", "Điều 1.", "Điều 2." trong văn bản thuần của trang chính
   const rawMain = (
     $clone('main').text()
     || $clone('.markdown-section').text()
     || $clone('article').text()
     || $clone('body').text()
     || ''
-  ).replace(/\r/g, '\n');
+  ).replace(/\r\n?/g, '\n');
 
   const cleanedFull = cleanProvisionText(rawMain, docTitle, '');
-  const articleRegex = /(?:^|\n)\s*(Điều\s+[0-9]+[a-z]?\s*[.:–-][^\n]{0,140})/g;
+  const articleRegex = /(?:^|\n)\s*((?:Chương\s+[IVXLCDM0-9]+[^\n]{0,140}|Mục\s+[0-9IVXLCDM]+[^\n]{0,140}|Điều\s+[0-9]+[a-z]?\s*[.:–-][^\n]{0,140}))/gi;
   const matches = [...cleanedFull.matchAll(articleRegex)];
 
   if (matches.length >= 1) {
@@ -249,16 +245,16 @@ function extractSinglePageClauses($, docTitle = '', so = '', metaDesc = '') {
       const titleLine = matches[i][1].replace(/\s+/g, ' ').trim();
       const rawSlice = cleanedFull.slice(startIdx, endIdx).trim();
       const body = cleanProvisionText(rawSlice, docTitle, titleLine);
-      if (titleLine && body) {
-        clauses.push({ tieu_de: titleLine, noi_dung: body });
+      if (titleLine && (body || /^(Chương|Mục)\s+/i.test(titleLine))) {
+        clauses.push({ tieu_de: titleLine, noi_dung: body || titleLine });
       }
     }
     if (clauses.length > 0) return clauses;
   }
 
-  // 3. Nếu trang gốc chỉ đăng tóm tắt / toàn văn ngắn không chia Điều: đóng gói thành mục phạm vi chuẩn
+  // 3. Nếu trang gốc chỉ đăng tóm tắt / toàn văn ngắn không chia Điều: giữ nguyên nội dung thay vì cắt ngắn tùy tiện
   const fallbackBody = cleanedFull.length >= 25
-    ? cleanedFull.slice(0, 4000)
+    ? cleanedFull
     : (metaDesc || `Quy định chi tiết thuộc ${docTitle || so}. Vui lòng mở liên kết văn bản gốc để đối chiếu toàn văn.`);
 
   return [
@@ -369,7 +365,7 @@ async function crawlDocument(mainUrl, subpageUrls = [], options = {}) {
       }
 
       const cleanContent = cleanProvisionText(
-        subContent.replace(/\s+/g, ' ').replace(/\n+/g, '\n').trim(),
+        subContent.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n+/g, '\n').trim(),
         docTitle,
         subTitle
       );

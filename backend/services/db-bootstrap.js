@@ -464,12 +464,14 @@ async function migrateEnglishValuesToVietnameseOnce(db) {
 
 async function sanitizeLawTextFieldsInDb(db) {
   const {
+    normalizeLawTitle,
     normalizeLawNote,
     normalizeLawDescription,
     normalizeLawProvisions,
   } = require('./repository-shared');
-  const res = await db.query('SELECT id, note, mo_ta, dieu_khoang FROM laws WHERE note IS NOT NULL OR mo_ta IS NOT NULL');
+  const res = await db.query('SELECT id, ten, note, mo_ta, dieu_khoang FROM laws');
   for (const row of res.rows || []) {
+    const cleanTen = normalizeLawTitle(row.ten);
     const cleanNote = normalizeLawNote(row.note);
     const cleanMoTa = normalizeLawDescription(row.mo_ta);
     const parsedProvisions = Array.isArray(row.dieu_khoang)
@@ -477,13 +479,14 @@ async function sanitizeLawTextFieldsInDb(db) {
       : (typeof row.dieu_khoang === 'string' ? JSON.parse(row.dieu_khoang) : []);
     const cleanProvisions = normalizeLawProvisions(parsedProvisions);
     if (
+      (row.ten || null) !== cleanTen ||
       (row.note || null) !== cleanNote ||
       (row.mo_ta || null) !== cleanMoTa ||
       JSON.stringify(parsedProvisions) !== JSON.stringify(cleanProvisions)
     ) {
       await db.query(
-        'UPDATE laws SET note = $1, mo_ta = $2, dieu_khoang = $3 WHERE id = $4',
-        [cleanNote, cleanMoTa, JSON.stringify(cleanProvisions || []), row.id]
+        'UPDATE laws SET ten = $1, note = $2, mo_ta = $3, dieu_khoang = $4 WHERE id = $5',
+        [cleanTen, cleanNote, cleanMoTa, JSON.stringify(cleanProvisions || []), row.id]
       );
     }
   }

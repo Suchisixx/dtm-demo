@@ -2,7 +2,7 @@
 // Phân hệ Quản trị hệ thống: quản lý nhân sự, dự án, văn bản, kiểm duyệt pháp lý, đồng bộ và truy vết.
 
 // 1. Khai báo thư viện, thành phần con và hằng số
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { API, projectSensitiveVerification } from '../utils/constants.js'
 import { logger } from '../utils/logger.js'
 import { useAdminPagination } from '../composables/useAdminPagination.js'
@@ -12,6 +12,15 @@ import {
   getAuditSourceLabel,
   formatAuditDetailsForUser,
 } from '../utils/legalLabels.js'
+import {
+  validateRequired,
+  validateSelectRequired,
+  validateNumber,
+  validateDateIso,
+  validateHttpUrl,
+  parseApiErrorResponse,
+  scrollToFirstError,
+} from '../utils/formValidation.js'
 import ModerationWorkspace from './moderation/ModerationWorkspace.vue'
 
 // 2. Thuộc tính đầu vào (Props) và Trạng thái giao diện (Ref)
@@ -20,6 +29,23 @@ const props = defineProps({
   initialSubpage: { type: String, default: '' },
 })
 const emit = defineEmits(['subpage-applied'])
+
+const adminNotice = ref(null)
+const userFormRef = ref(null)
+const lawFormRef = ref(null)
+const userFieldErrors = ref({})
+const userSubmitting = ref(false)
+const sensitiveFieldErrors = ref({})
+const lawFieldErrors = ref({})
+const lawSubmitting = ref(false)
+const originalLawProvisions = ref([])
+
+const showAdminNotice = (message, type = 'success') => {
+  adminNotice.value = { message, type }
+  setTimeout(() => {
+    if (adminNotice.value?.message === message) adminNotice.value = null
+  }, 5500)
+}
 
 const currentSubpage = ref('users')
 
@@ -464,43 +490,81 @@ const openEditUserModal = (user) => {
 }
 
 const handleUserSubmit = async () => {
+  if (userSubmitting.value) return
   userModalError.value = ''
   const isEdit = isUserEdit.value
+  const errs = {}
+  const uErr = validateRequired(userForm.value.username, 'tên đăng nhập')
+  if (uErr) errs.username = uErr
+  else if (userForm.value.username.trim().length < 3) errs.username = 'Tên đăng nhập phải có ít nhất 3 ký tự.'
+
+  const fnErr = validateRequired(userForm.value.fullName, 'họ và tên')
+  if (fnErr) errs.fullName = fnErr
+
+  if (!isEdit) {
+    const pwErr = validateRequired(userForm.value.password, 'mật khẩu')
+    if (pwErr) errs.password = pwErr
+    else if (userForm.value.password.trim().length < 4) errs.password = 'Mật khẩu phải có ít nhất 4 ký tự.'
+  } else if (userForm.value.password && userForm.value.password.trim() !== '' && userForm.value.password.trim().length < 4) {
+    errs.password = 'Mật khẩu mới phải có ít nhất 4 ký tự.'
+  }
+
+  if (!['staff', 'admin'].includes(userForm.value.role)) {
+    errs.role = 'Vui lòng chọn vai trò hợp lệ.'
+  }
+
+  userFieldErrors.value = errs
+  if (Object.keys(errs).length > 0) {
+    userModalError.value = 'Vui lòng kiểm tra các trường được đánh dấu đỏ.'
+    await nextTick()
+    scrollToFirstError(userFormRef.value)
+    return
+  }
+
   const url = isEdit ? `/api/admin/users/${userForm.value.id}` : API.ADMIN_USERS
   const method = isEdit ? 'PUT' : 'POST'
-
   const payload = {
-    username: userForm.value.username,
-    fullName: userForm.value.fullName,
+    username: userForm.value.username.trim(),
+    fullName: userForm.value.fullName.trim(),
     role: userForm.value.role
   }
   if (userForm.value.password && userForm.value.password.trim() !== '') {
     payload.password = userForm.value.password
   }
 
+  userSubmitting.value = true
   try {
     const res = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     })
-    const data = await res.json()
     if (res.ok) {
+      const data = await res.json().catch(() => ({}))
       showUserModal.value = false
+      userFieldErrors.value = {}
       fetchUsers()
-      alert(data.message)
+      showAdminNotice(data.message || 'Đã lưu tài khoản thành công.', 'success')
     } else {
-      userModalError.value = data.error || 'Có lỗi xảy ra khi lưu tài khoản.'
+      const parsed = await parseApiErrorResponse(res, 'Có lỗi xảy ra khi lưu tài khoản.')
+      if (Object.keys(parsed.fieldErrors).length > 0) {
+        userFieldErrors.value = { ...userFieldErrors.value, ...parsed.fieldErrors }
+        await nextTick()
+        scrollToFirstError(userFormRef.value)
+      }
+      userModalError.value = parsed.message
     }
   } catch (err) {
     logger.error('Lỗi lưu biểu mẫu nhân viên:', err)
     userModalError.value = 'Không thể kết nối đến máy chủ.'
+  } finally {
+    userSubmitting.value = false
   }
 }
 
 const handleDeleteUser = async (id, username) => {
   if (props.currentUser && props.currentUser.id === id) {
-    alert('Bạn không thể tự xóa tài khoản của chính mình!')
+    showAdminNotice('Bạn không thể tự xóa tài khoản của chính mình.', 'error')
     return
   }
   if (!confirm(`Bạn có chắc chắn muốn xóa tài khoản nhân viên "${username}" không?\nHành động này không thể hoàn tác!`)) {
@@ -509,15 +573,17 @@ const handleDeleteUser = async (id, username) => {
 
   try {
     const res = await fetch(`/api/admin/users/${id}`, { method: 'DELETE' })
-    const data = await res.json()
     if (res.ok) {
+      const data = await res.json().catch(() => ({}))
       fetchUsers()
-      alert(data.message)
+      showAdminNotice(data.message || 'Đã xóa tài khoản nhân viên.', 'success')
     } else {
-      alert(data.error || 'Không thể xóa tài khoản!')
+      const parsed = await parseApiErrorResponse(res, 'Không thể xóa tài khoản!')
+      showAdminNotice(parsed.message, 'error')
     }
   } catch (err) {
     logger.error('Lỗi xóa nhân viên:', err)
+    showAdminNotice('Mất kết nối máy chủ khi xóa tài khoản.', 'error')
   }
 }
 
@@ -550,8 +616,21 @@ const openSensitiveVerifyModal = (project) => {
 
 const submitSensitiveVerification = async (status) => {
   if (!sensitiveModalProject.value || sensitiveSubmitting.value) return
-  sensitiveSubmitting.value = true
   sensitiveModalError.value = ''
+  const errs = {}
+  if (status === 'VERIFIED' && !sensitiveEvidenceRef.value.trim()) {
+    errs.evidenceRef = 'Vui lòng nhập số hiệu tài liệu hoặc văn bản chứng cứ trước khi xác minh hợp lệ.'
+  }
+  if (status === 'REJECTED' && !sensitiveNote.value.trim()) {
+    errs.note = 'Vui lòng nhập lý do từ chối xác minh.'
+  }
+  sensitiveFieldErrors.value = errs
+  if (Object.keys(errs).length > 0) {
+    sensitiveModalError.value = errs.evidenceRef || errs.note
+    return
+  }
+
+  sensitiveSubmitting.value = true
   try {
     const res = await fetch(projectSensitiveVerification(sensitiveModalProject.value.id), {
       method: 'PUT',
@@ -568,8 +647,9 @@ const submitSensitiveVerification = async (status) => {
       return
     }
     showSensitiveModal.value = false
+    sensitiveFieldErrors.value = {}
     await fetchAllProjects()
-    alert(data.message || 'Đã cập nhật kết quả xác minh yếu tố nhạy cảm!')
+    showAdminNotice(data.message || 'Đã cập nhật kết quả xác minh yếu tố nhạy cảm!', 'success')
   } catch (err) {
     sensitiveModalError.value = err.message || 'Lỗi kết nối máy chủ!'
   } finally {
@@ -583,21 +663,25 @@ const handleDeleteProject = async (id, name) => {
   }
   try {
     const res = await fetch(`/api/admin/projects/${id}`, { method: 'DELETE' })
-    const data = await res.json()
     if (res.ok) {
+      const data = await res.json().catch(() => ({}))
       fetchAllProjects()
-      alert(data.message)
+      showAdminNotice(data.message || 'Đã xóa dự án.', 'success')
     } else {
-      alert(data.error || 'Lỗi khi xóa dự án!')
+      const parsed = await parseApiErrorResponse(res, 'Lỗi khi xóa dự án!')
+      showAdminNotice(parsed.message, 'error')
     }
   } catch (err) {
     logger.error('Lỗi xóa dự án:', err)
+    showAdminNotice('Mất kết nối máy chủ khi xóa dự án.', 'error')
   }
 }
 
 // Thao tác quản lý văn bản pháp luật
 const openAddLawModal = () => {
   isLawEdit.value = false
+  originalLawProvisions.value = []
+  lawFieldErrors.value = {}
   lawForm.value = {
     id: '',
     type: 'luat',
@@ -618,6 +702,8 @@ const openAddLawModal = () => {
 
 const openEditLawModal = (law) => {
   isLawEdit.value = true
+  lawFieldErrors.value = {}
+  originalLawProvisions.value = Array.isArray(law.dieu_khoang) ? law.dieu_khoang : []
   lawForm.value = {
     id: law.id,
     type: law.type,
@@ -637,47 +723,100 @@ const openEditLawModal = (law) => {
 }
 
 const handleLawSubmit = async () => {
+  if (lawSubmitting.value) return
   lawModalError.value = ''
   const isEdit = isLawEdit.value
+  const errs = {}
+  if (!isEdit) {
+    const idErr = validateRequired(lawForm.value.id, 'mã văn bản')
+    if (idErr) errs.id = idErr
+  }
+  const typeErr = validateSelectRequired(lawForm.value.type, 'loại văn bản pháp lý')
+  if (typeErr) errs.type = typeErr
+  const yearErr = validateNumber(lawForm.value.year, { min: 1990, max: 2100, integer: true, required: true, label: 'Năm ban hành' })
+  if (yearErr) errs.year = yearErr
+  const sortDateErr = validateDateIso(lawForm.value.sortDate, { required: false, label: 'Ngày sắp xếp' })
+  if (sortDateErr) errs.sortDate = sortDateErr
+  const soErr = validateRequired(lawForm.value.so, 'số hiệu văn bản')
+  if (soErr) errs.so = soErr
+  const tenErr = validateRequired(lawForm.value.ten, 'tên văn bản')
+  if (tenErr) errs.ten = tenErr
+  const linkErr = validateHttpUrl(lawForm.value.link, { required: false, label: 'Đường dẫn tài liệu gốc' })
+  if (linkErr) errs.link = linkErr
+
+  lawFieldErrors.value = errs
+  if (Object.keys(errs).length > 0) {
+    lawModalError.value = 'Vui lòng kiểm tra các trường được đánh dấu đỏ.'
+    await nextTick()
+    scrollToFirstError(lawFormRef.value)
+    return
+  }
+
   const url = isEdit ? `/api/laws/${lawForm.value.id}` : API.LAWS
   const method = isEdit ? 'PUT' : 'POST'
 
+  // Bảo toàn nguyên vẹn `noi_dung` của các điều khoản cũ khi chỉnh sửa metadata văn bản
+  const origByTitle = new Map()
+  for (const orig of originalLawProvisions.value) {
+    if (orig && typeof orig === 'object' && orig.tieu_de) {
+      origByTitle.set(String(orig.tieu_de).trim(), orig)
+    }
+  }
   const dieu_khoang = lawForm.value.dieu_khoang_text.split('\n')
     .map(line => line.trim())
     .filter(line => line.length > 0)
+    .map((line, idx) => {
+      const matched = origByTitle.get(line)
+      if (matched) return { tieu_de: line, noi_dung: matched.noi_dung || '' }
+      const atIdx = originalLawProvisions.value[idx]
+      if (isEdit && atIdx && typeof atIdx === 'object' && atIdx.noi_dung) {
+        return { tieu_de: line, noi_dung: atIdx.noi_dung }
+      }
+      return { tieu_de: line, noi_dung: '' }
+    })
 
   const payload = {
-    id: lawForm.value.id,
+    id: lawForm.value.id.trim(),
     type: lawForm.value.type,
-    year: parseInt(lawForm.value.year),
-    sortDate: lawForm.value.sortDate || null,
-    so: lawForm.value.so,
-    ten: lawForm.value.ten,
-    hieuluc: lawForm.value.hieuluc || null,
+    year: parseInt(lawForm.value.year, 10),
+    sortDate: lawForm.value.sortDate ? lawForm.value.sortDate.trim() : null,
+    so: lawForm.value.so.trim(),
+    ten: lawForm.value.ten.trim(),
+    hieuluc: lawForm.value.hieuluc ? lawForm.value.hieuluc.trim() : null,
     status: lawForm.value.status,
-    mo_ta: lawForm.value.mo_ta || null,
+    mo_ta: lawForm.value.mo_ta ? lawForm.value.mo_ta.trim() : null,
     dieu_khoang,
-    note: lawForm.value.note || null,
-    link: lawForm.value.link || null
+    note: lawForm.value.note ? lawForm.value.note.trim() : null,
+    link: lawForm.value.link ? lawForm.value.link.trim() : null
   }
 
+  lawSubmitting.value = true
   try {
     const res = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     })
-    const data = await res.json()
     if (res.ok) {
+      const data = await res.json().catch(() => ({}))
       showLawModal.value = false
+      lawFieldErrors.value = {}
       fetchLaws()
-      alert(data.message)
+      showAdminNotice(data.message || 'Đã lưu văn bản pháp lý thành công.', 'success')
     } else {
-      lawModalError.value = data.error || 'Có lỗi xảy ra khi lưu văn bản.'
+      const parsed = await parseApiErrorResponse(res, 'Có lỗi xảy ra khi lưu văn bản.')
+      if (Object.keys(parsed.fieldErrors).length > 0) {
+        lawFieldErrors.value = { ...lawFieldErrors.value, ...parsed.fieldErrors }
+        await nextTick()
+        scrollToFirstError(lawFormRef.value)
+      }
+      lawModalError.value = parsed.message
     }
   } catch (err) {
     logger.error('Lỗi lưu văn bản:', err)
     lawModalError.value = 'Không thể kết nối đến máy chủ.'
+  } finally {
+    lawSubmitting.value = false
   }
 }
 
@@ -687,15 +826,17 @@ const handleDeleteLaw = async (id, so) => {
   }
   try {
     const res = await fetch(`/api/laws/${id}`, { method: 'DELETE' })
-    const data = await res.json()
     if (res.ok) {
+      const data = await res.json().catch(() => ({}))
       fetchLaws()
-      alert(data.message)
+      showAdminNotice(data.message || 'Đã xóa văn bản pháp lý.', 'success')
     } else {
-      alert(data.error || 'Lỗi khi xóa quy chuẩn!')
+      const parsed = await parseApiErrorResponse(res, 'Lỗi khi xóa quy chuẩn!')
+      showAdminNotice(parsed.message, 'error')
     }
   } catch (err) {
     logger.error('Lỗi xóa văn bản:', err)
+    showAdminNotice('Mất kết nối máy chủ khi xóa văn bản.', 'error')
   }
 }
 
@@ -728,6 +869,17 @@ onMounted(() => {
           Quản lý phân quyền tài khoản nhân sự, giám sát danh mục dự án toàn hệ thống, cập nhật cơ sở dữ liệu văn bản pháp lý và đồng bộ tự động.
         </p>
       </div>
+    </div>
+
+    <div
+      v-if="adminNotice"
+      class="form-status-banner"
+      :class="adminNotice.type === 'error' ? 'form-status-banner--error' : 'form-status-banner--success'"
+      style="margin-bottom:14px"
+      role="status"
+    >
+      <span>{{ adminNotice.message }}</span>
+      <button type="button" @click="adminNotice = null" style="background:none;border:none;cursor:pointer;color:inherit;font-weight:700" aria-label="Đóng thông báo">×</button>
     </div>
 
     <!-- Các thẻ điều hướng ngang gọn, vừa khít không thanh kéo -->
@@ -872,7 +1024,7 @@ onMounted(() => {
                 <td style="color:var(--text2)">{{ p.owner_name }} ({{ p.owner_username }})</td>
                 <td>
                   <span class="chip chip-gray">
-                    {{ industriesMeta[p.form_data?.nganh]?.lbl || p.form_data?.nganh || 'Chưa xác định' }}
+                    {{ industriesMeta[p.form_data?.nganh]?.displayName || industriesMeta[p.form_data?.nganh]?.name || p.form_data?.nganh || 'Chưa xác định' }}
                   </span>
                 </td>
                 <td>
@@ -1145,6 +1297,8 @@ onMounted(() => {
             Công cụ chuyên sâu: Nhập bảng QCVN chuyển tiếp (40:2011 / 14:2008) &amp; Cảnh báo tác động văn bản
           </summary>
           <div style="margin-top:14px;display:flex;flex-direction:column;gap:16px">
+            <div v-if="rulesFeedbackError" class="form-status-banner form-status-banner--error">{{ rulesFeedbackError }}</div>
+            <div v-if="rulesFeedback" class="form-status-banner form-status-banner--success">{{ rulesFeedback }}</div>
             <div v-if="lawImpacts.length > 0">
               <div style="font-size:13px;font-weight:600;margin-bottom:8px">Cảnh báo tác động văn bản ({{ pendingImpactsCount }} chờ xử lý)</div>
               <div style="display:flex;flex-direction:column;gap:8px">
@@ -1326,34 +1480,38 @@ onMounted(() => {
             <i class="ti ti-x"></i>
           </button>
         </div>
-        <form @submit.prevent="handleUserSubmit" id="user-form">
+        <form ref="userFormRef" @submit.prevent="handleUserSubmit" id="user-form" novalidate>
           <div class="form-group">
             <label class="form-label">Tên đăng nhập *</label>
-            <input type="text" v-model="userForm.username" placeholder="Nhập tên đăng nhập..." :disabled="isUserEdit" required />
+            <input type="text" v-model="userForm.username" :class="{ 'is-invalid': Boolean(userFieldErrors.username) }" placeholder="Nhập tên đăng nhập..." :disabled="isUserEdit" @input="userFieldErrors.username = ''" />
+            <div v-if="userFieldErrors.username" class="field-error" data-field-error="true">{{ userFieldErrors.username }}</div>
           </div>
           <div class="form-group">
             <label class="form-label">Họ và tên *</label>
-            <input type="text" v-model="userForm.fullName" placeholder="Nhập họ và tên đầy đủ..." required />
+            <input type="text" v-model="userForm.fullName" :class="{ 'is-invalid': Boolean(userFieldErrors.fullName) }" placeholder="Nhập họ và tên đầy đủ..." @input="userFieldErrors.fullName = ''" />
+            <div v-if="userFieldErrors.fullName" class="field-error" data-field-error="true">{{ userFieldErrors.fullName }}</div>
           </div>
           <div class="form-group">
             <label class="form-label">Mật khẩu <span v-if="!isUserEdit">*</span></label>
-            <input type="password" v-model="userForm.password" :placeholder="isUserEdit ? 'Để trống nếu giữ nguyên mật khẩu cũ' : 'Nhập mật khẩu...'" :required="!isUserEdit" />
+            <input type="password" v-model="userForm.password" :class="{ 'is-invalid': Boolean(userFieldErrors.password) }" :placeholder="isUserEdit ? 'Để trống nếu giữ nguyên mật khẩu cũ' : 'Nhập mật khẩu...'" @input="userFieldErrors.password = ''" />
+            <div v-if="userFieldErrors.password" class="field-error" data-field-error="true">{{ userFieldErrors.password }}</div>
           </div>
           <div class="form-group">
             <label class="form-label">Vai trò hệ thống *</label>
-            <select v-model="userForm.role">
+            <select v-model="userForm.role" :class="{ 'is-invalid': Boolean(userFieldErrors.role) }" @change="userFieldErrors.role = ''">
               <option value="staff">Chuyên viên</option>
               <option value="admin">Quản trị viên</option>
             </select>
+            <div v-if="userFieldErrors.role" class="field-error" data-field-error="true">{{ userFieldErrors.role }}</div>
           </div>
-          <div v-if="userModalError" style="color:var(--red);background:var(--red-bg);padding:8px 12px;border-radius:var(--radius);font-size:12.5px;margin-bottom:12px">
+          <div v-if="userModalError" class="form-error-summary" style="margin-bottom:12px">
             {{ userModalError }}
           </div>
           <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
-            <button type="button" class="btn-secondary" @click="showUserModal = false">Hủy</button>
-            <button type="submit" class="btn-primary">
+            <button type="button" class="btn-secondary" :disabled="userSubmitting" @click="showUserModal = false">Hủy</button>
+            <button type="submit" class="btn-primary" :disabled="userSubmitting">
               <i class="ti ti-device-floppy"></i>
-              <span>Lưu thông tin</span>
+              <span>{{ userSubmitting ? 'Đang lưu...' : 'Lưu thông tin' }}</span>
             </button>
           </div>
         </form>
@@ -1425,37 +1583,42 @@ onMounted(() => {
             <i class="ti ti-x"></i>
           </button>
         </div>
-        <form @submit.prevent="handleLawSubmit" id="law-form">
+        <form ref="lawFormRef" @submit.prevent="handleLawSubmit" id="law-form" novalidate>
           <div class="form-grid-2">
             <div class="form-group">
               <label class="form-label">Mã văn bản (ID duy nhất) *</label>
-              <input type="text" v-model="lawForm.id" placeholder="VD: luat_bvmt_2020" :disabled="isLawEdit" required />
+              <input type="text" v-model="lawForm.id" :class="{ 'is-invalid': Boolean(lawFieldErrors.id) }" placeholder="VD: luat_bvmt_2020" :disabled="isLawEdit" @input="lawFieldErrors.id = ''" />
+              <div v-if="lawFieldErrors.id" class="field-error" data-field-error="true">{{ lawFieldErrors.id }}</div>
             </div>
             <div class="form-group">
               <label class="form-label">Loại văn bản *</label>
-              <select v-model="lawForm.type">
+              <select v-model="lawForm.type" :class="{ 'is-invalid': Boolean(lawFieldErrors.type) }" @change="lawFieldErrors.type = ''">
                 <option value="luat">Luật</option>
                 <option value="nd">Nghị định</option>
                 <option value="vbhn">Văn bản hợp nhất</option>
                 <option value="tt">Thông tư</option>
                 <option value="qcvn">Quy chuẩn (QCVN)</option>
               </select>
+              <div v-if="lawFieldErrors.type" class="field-error" data-field-error="true">{{ lawFieldErrors.type }}</div>
             </div>
           </div>
           <div class="form-grid-2">
             <div class="form-group">
               <label class="form-label">Năm ban hành *</label>
-              <input type="number" v-model="lawForm.year" placeholder="VD: 2026" required />
+              <input type="number" v-model="lawForm.year" :class="{ 'is-invalid': Boolean(lawFieldErrors.year) }" placeholder="VD: 2026" @input="lawFieldErrors.year = ''" />
+              <div v-if="lawFieldErrors.year" class="field-error" data-field-error="true">{{ lawFieldErrors.year }}</div>
             </div>
             <div class="form-group">
               <label class="form-label">Ngày sắp xếp (YYYY-MM-DD)</label>
-              <input type="text" v-model="lawForm.sortDate" placeholder="VD: 2026-04-17" />
+              <input type="text" v-model="lawForm.sortDate" :class="{ 'is-invalid': Boolean(lawFieldErrors.sortDate) }" placeholder="VD: 2026-04-17" @input="lawFieldErrors.sortDate = ''" />
+              <div v-if="lawFieldErrors.sortDate" class="field-error" data-field-error="true">{{ lawFieldErrors.sortDate }}</div>
             </div>
           </div>
           <div class="form-grid-2">
             <div class="form-group">
               <label class="form-label">Số hiệu *</label>
-              <input type="text" v-model="lawForm.so" placeholder="VD: 49/VBHN-BNNMT" required />
+              <input type="text" v-model="lawForm.so" :class="{ 'is-invalid': Boolean(lawFieldErrors.so) }" placeholder="VD: 49/VBHN-BNNMT" @input="lawFieldErrors.so = ''" />
+              <div v-if="lawFieldErrors.so" class="field-error" data-field-error="true">{{ lawFieldErrors.so }}</div>
             </div>
             <div class="form-group">
               <label class="form-label">Trạng thái hiệu lực</label>
@@ -1468,7 +1631,8 @@ onMounted(() => {
           </div>
           <div class="form-group">
             <label class="form-label">Tên văn bản *</label>
-            <input type="text" v-model="lawForm.ten" placeholder="Nhập tên đầy đủ của văn bản..." required />
+            <input type="text" v-model="lawForm.ten" :class="{ 'is-invalid': Boolean(lawFieldErrors.ten) }" placeholder="Nhập tên đầy đủ của văn bản..." @input="lawFieldErrors.ten = ''" />
+            <div v-if="lawFieldErrors.ten" class="field-error" data-field-error="true">{{ lawFieldErrors.ten }}</div>
           </div>
           <div class="form-group">
             <label class="form-label">Ngày có hiệu lực (Hiển thị)</label>
@@ -1479,7 +1643,7 @@ onMounted(() => {
             <textarea v-model="lawForm.mo_ta" rows="3" placeholder="Nhập mô tả tóm tắt nội dung..."></textarea>
           </div>
           <div class="form-group">
-            <label class="form-label">Các điều khoản quan trọng (Mỗi dòng một điều khoản)</label>
+            <label class="form-label">Các điều khoản quan trọng (Mỗi dòng một tiêu đề điều khoản, giữ nguyên nội dung chi tiết)</label>
             <textarea v-model="lawForm.dieu_khoang_text" rows="3" placeholder="Điều 1...&#13;Điều 2..."></textarea>
           </div>
           <div class="form-group">
@@ -1488,16 +1652,17 @@ onMounted(() => {
           </div>
           <div class="form-group">
             <label class="form-label">Đường dẫn tài liệu gốc</label>
-            <input type="text" v-model="lawForm.link" placeholder="VD: https://luatmoitruong.vn/..." />
+            <input type="text" v-model="lawForm.link" :class="{ 'is-invalid': Boolean(lawFieldErrors.link) }" placeholder="VD: https://luatmoitruong.vn/..." @input="lawFieldErrors.link = ''" />
+            <div v-if="lawFieldErrors.link" class="field-error" data-field-error="true">{{ lawFieldErrors.link }}</div>
           </div>
-          <div v-if="lawModalError" style="color:var(--red);background:var(--red-bg);padding:8px 12px;border-radius:var(--radius);font-size:12.5px;margin-bottom:12px">
+          <div v-if="lawModalError" class="form-error-summary" style="margin-bottom:12px">
             {{ lawModalError }}
           </div>
           <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
-            <button type="button" class="btn-secondary" @click="showLawModal = false">Hủy</button>
-            <button type="submit" class="btn-primary">
+            <button type="button" class="btn-secondary" :disabled="lawSubmitting" @click="showLawModal = false">Hủy</button>
+            <button type="submit" class="btn-primary" :disabled="lawSubmitting">
               <i class="ti ti-device-floppy"></i>
-              <span>Lưu văn bản</span>
+              <span>{{ lawSubmitting ? 'Đang lưu...' : 'Lưu văn bản' }}</span>
             </button>
           </div>
         </form>

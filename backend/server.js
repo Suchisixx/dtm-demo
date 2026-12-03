@@ -46,6 +46,19 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
+// Bộ xử lý lỗi tập trung: bắt lỗi JSON sai cú pháp và ngoại lệ không mong muốn (không lộ stack trace)
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Dữ liệu JSON gửi lên không đúng định dạng.' });
+  }
+  if (err && err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Dữ liệu gửi lên vượt quá dung lượng cho phép.' });
+  }
+  logger.error('Lỗi máy chủ không mong muốn:', err?.message || err);
+  if (res.headersSent) return next(err);
+  return res.status(500).json({ error: 'Lỗi hệ thống nội bộ. Vui lòng thử lại sau.' });
+});
+
 // 4. Kiểm tra cấu trúc cơ sở dữ liệu an toàn trước khi mở cổng phục vụ
 async function startServer() {
   try {

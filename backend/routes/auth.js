@@ -8,14 +8,21 @@ const db = require('../config/db');
 const { logAudit } = require('../utils/audit');
 const logger = require('../utils/logger');
 const { JWT_SECRET, JWT_EXPIRY, COOKIE_NAME, COOKIE_MAX_AGE, ACTIONS } = require('../utils/constants');
+const { sendValidationError, isNonEmptyString } = require('../utils/validation');
 require('dotenv').config();
 
 // POST /api/auth/login — đăng nhập
 router.post('/login', async (req, res) => {
-  const { username, password } = req.body;
-
-  if (!username || !password) {
-    return res.status(400).json({ error: 'Vui lòng cung cấp tên đăng nhập và mật khẩu!' });
+  const { username, password } = req.body || {};
+  const fieldErrors = {};
+  if (!isNonEmptyString(username)) {
+    fieldErrors.username = 'Vui lòng nhập tên đăng nhập.';
+  }
+  if (!isNonEmptyString(password)) {
+    fieldErrors.password = 'Vui lòng nhập mật khẩu.';
+  }
+  if (Object.keys(fieldErrors).length > 0) {
+    return sendValidationError(res, 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!', fieldErrors, 400);
   }
 
   try {

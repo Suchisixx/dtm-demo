@@ -378,7 +378,11 @@ watch([filterNhom, filterHoSo, filterQcvn, filterTinh, searchQuery], () => {
   }
 })
 
+const isLoadingMap = ref(false)
+
 const fetchData = async () => {
+  isLoadingMap.value = true
+  error.value = ''
   try {
     renderStaticGisOverlays()
     const [geoRes, layersRes] = await Promise.all([
@@ -403,6 +407,8 @@ const fetchData = async () => {
   } catch (err) {
     error.value = err.message
     logger.error(err)
+  } finally {
+    isLoadingMap.value = false
   }
 }
 

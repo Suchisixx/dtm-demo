@@ -301,7 +301,9 @@ router.post('/proposals', async (req, res) => {
     });
   } catch (error) {
     if (error.message === 'RULE_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy quy tắc gốc để tạo đề xuất!' });
-    if (error.message === 'TARGET_CODE_REQUIRED') return res.status(400).json({ error: 'Thiếu mã đối tượng quy tắc hoặc QCVN!' });
+    if (error.message === 'TARGET_CODE_REQUIRED' || error.message === 'INVALID_RULE_ID' || error.message === 'INVALID_THRESHOLD_MIN_VALUE') {
+      return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
+    }
     logger.error('Lỗi tạo đề xuất thay đổi quy tắc:', error);
     return res.status(500).json({ error: 'Không thể tạo đề xuất thay đổi quy tắc!' });
   }
@@ -386,6 +388,8 @@ router.post('/candidates/:id/reject', async (req, res) => {
     });
   } catch (error) {
     if (error.message === 'CANDIDATE_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy đề xuất quy tắc!' });
+    if (error.message === 'INVALID_CANDIDATE_ID') return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
+    if (error.message === 'CANDIDATE_ALREADY_PROCESSED') return res.status(409).json({ error: toVietnameseErrorMessage(error.message) });
     logger.error('Lỗi từ chối đề xuất quy tắc:', error);
     return res.status(500).json({ error: 'Không thể từ chối đề xuất quy tắc!' });
   }
@@ -505,6 +509,9 @@ router.put('/thresholds/:id', async (req, res) => {
     if (error.message === 'RULE_NOT_FOUND') {
       return res.status(404).json({ error: 'Không tìm thấy quy tắc ngưỡng!' });
     }
+    if (error.message === 'INVALID_RULE_ID' || error.message === 'INVALID_THRESHOLD_MIN_VALUE') {
+      return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
+    }
     logger.error('Lỗi cập nhật ngưỡng phân loại:', error);
     return res.status(500).json({ error: 'Không thể cập nhật quy tắc ngưỡng!' });
   }
@@ -540,6 +547,9 @@ router.post('/thresholds/:id/verify', async (req, res) => {
   } catch (error) {
     if (error.message === 'RULE_NOT_FOUND') {
       return res.status(404).json({ error: 'Không tìm thấy quy tắc ngưỡng!' });
+    }
+    if (error.message === 'INVALID_RULE_ID') {
+      return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
     }
     if (error.message === 'LEGAL_REF_AND_EFFECTIVE_DATE_REQUIRED') {
       return res.status(400).json({
@@ -754,6 +764,9 @@ router.put('/qcvns/:id/verify', async (req, res) => {
     });
     return res.json({ message: `Đã ký xác minh Đã phê duyệt cho ${qcvn.id}!`, qcvn });
   } catch (error) {
+    if (error.message === 'QCVN_NOT_FOUND') {
+      return res.status(404).json({ error: toVietnameseErrorMessage(error.message) });
+    }
     if (error.message === 'SOURCE_DOCUMENT_REQUIRED' || error.message.startsWith('QCVN_PARAMETER') || error.message.startsWith('INVALID_PARAM')) {
       return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
     }
@@ -779,7 +792,7 @@ router.post('/qcvns/transitional/upsert', async (req, res) => {
     });
     return res.json({ message: `Đã lưu và xác minh bảng chuyển tiếp ${qcvn.id}!`, qcvn });
   } catch (error) {
-    if (error.message === 'INVALID_TRANSITIONAL_QCVN_ID' || error.message === 'SOURCE_DOCUMENT_REQUIRED' || error.message.startsWith('QCVN_PARAMETER') || error.message.startsWith('INVALID_PARAM')) {
+    if (error.message === 'QCVN_NAME_REQUIRED' || error.message === 'INVALID_TRANSITIONAL_QCVN_ID' || error.message === 'SOURCE_DOCUMENT_REQUIRED' || error.message.startsWith('QCVN_PARAMETER') || error.message.startsWith('INVALID_PARAM')) {
       return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
     }
     logger.error('Lỗi lưu QCVN chuyển tiếp:', error);

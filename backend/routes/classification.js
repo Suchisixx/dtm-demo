@@ -7,6 +7,7 @@ const logger = require('../utils/logger');
 const { evaluateClassificationWithDb, getClassificationMetadata } = require('../services/classification-service');
 const { analyzeSpatialContextWithDb, getAllGisLayersWithDb, haversineDistanceKm } = require('../services/spatial-gis-service');
 const { getBoundaryByCode, locateAdministrativeUnit } = require('../services/administrative-boundary-service');
+const { parseFiniteNumber, sendValidationError } = require('../utils/validation');
 
 // GET /api/classification/administrative-units/:code/boundary — ranh giới theo mã địa giới hiện hành
 router.get('/administrative-units/:code/boundary', async (req, res) => {
@@ -16,7 +17,10 @@ router.get('/administrative-units/:code/boundary', async (req, res) => {
   } catch (error) {
     const status = error.status || 502;
     if (status >= 500) logger.warn('Không thể tải ranh giới hành chính:', error.message, error.cause?.message || '');
-    return res.status(status).json({ error: error.message || 'Không thể tra cứu ranh giới hành chính' });
+    const safeMsg = status >= 500
+      ? 'Không thể kết nối dịch vụ bản đồ địa giới hành chính. Vui lòng thử lại sau.'
+      : (error.message || 'Mã đơn vị hành chính không hợp lệ.');
+    return res.status(status).json({ error: safeMsg });
   }
 });
 
@@ -29,7 +33,10 @@ router.get('/administrative-units/locate', async (req, res) => {
   } catch (error) {
     const status = error.status || 502;
     if (status >= 500) logger.warn('Không thể xác định đơn vị hành chính:', error.message);
-    return res.status(status).json({ error: error.message || 'Không thể xác định đơn vị hành chính' });
+    const safeMsg = status >= 500
+      ? 'Không thể tra cứu ranh giới hành chính từ tọa độ lúc này.'
+      : (error.message || 'Tọa độ tra cứu không hợp lệ.');
+    return res.status(status).json({ error: safeMsg });
   }
 });
 
@@ -62,12 +69,17 @@ router.post('/evaluate', async (req, res) => {
 router.post('/spatial-check', async (req, res) => {
   try {
     const { latitude, longitude, excludeProjectId } = req.body || {};
-    const lat = parseFloat(latitude);
-    const lng = parseFloat(longitude);
+    const latParsed = parseFiniteNumber(latitude, { min: -90, max: 90 });
+    const lngParsed = parseFiniteNumber(longitude, { min: -180, max: 180 });
+    const fieldErrors = {};
+    if (!latParsed.ok) fieldErrors.latitude = 'Vĩ độ phải là số hợp lệ trong khoảng [-90, 90].';
+    if (!lngParsed.ok) fieldErrors.longitude = 'Kinh độ phải là số hợp lệ trong khoảng [-180, 180].';
 
-    if (isNaN(lat) || isNaN(lng)) {
-      return res.status(400).json({ error: 'Tọa độ không hợp lệ!' });
+    if (Object.keys(fieldErrors).length > 0) {
+      return sendValidationError(res, 'Tọa độ không hợp lệ!', fieldErrors, 400);
     }
+    const lat = latParsed.value;
+    const lng = lngParsed.value;
 
     const spatial = await analyzeSpatialContextWithDb(lat, lng, { db });
 

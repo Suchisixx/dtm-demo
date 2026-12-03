@@ -9,8 +9,8 @@ import {
   getModerationStatusMeta,
   getConclusionStatusMeta,
   getRuleSourceLabel,
-  formatLegalTextLines,
 } from '../utils/legalLabels.js'
+import LegalDocumentViewer from './LegalDocumentViewer.vue'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -535,20 +535,11 @@ onUnmounted(() => {
                 Không tìm thấy điều khoản nào khớp với từ khóa "{{ provisionSearchQuery }}".
               </div>
 
-              <div v-else style="display:flex;flex-direction:column;gap:8px">
-                <div v-for="{ d, index } in filteredProvisionsWithIndex" :key="index" style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)">
-                  <button type="button" @click="toggleProvision(index)" style="width:100%;text-align:left;padding:10px 14px;background:var(--bg);border:none;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text)">
-                    <span>{{ getProvisionTitle(d) }}</span>
-                    <i class="ti" :class="isProvisionExpanded(index) ? 'ti-chevron-up' : 'ti-chevron-down'" style="color:var(--text3)"></i>
-                  </button>
-                  <div v-if="isProvisionExpanded(index)" style="padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.6;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px">
-                    <template v-if="getProvisionContent(d)">
-                      <div v-for="(line, lIdx) in formatLegalTextLines(getProvisionContent(d))" :key="lIdx">{{ line }}</div>
-                    </template>
-                    <div v-else>Chưa có nội dung trích xuất chi tiết cho mục này trong cơ sở dữ liệu.</div>
-                  </div>
-                </div>
-              </div>
+              <LegalDocumentViewer
+                v-else
+                :provisions="filteredProvisionsWithIndex.map(({ d, index, cited }) => (typeof d === 'object' && d !== null ? { ...d, cited, originalIndex: index } : { tieu_de: String(d), noi_dung: '', cited, originalIndex: index }))"
+                :search-query="provisionSearchQuery"
+              />
             </div>
 
             <!-- Lịch sử hiệu lực / phiên bản nếu có -->
@@ -714,23 +705,11 @@ onUnmounted(() => {
                     Không tìm thấy điều khoản nào khớp với từ khóa "{{ provisionSearchQuery }}".
                   </div>
 
-                  <div v-else style="display:flex;flex-direction:column;gap:8px">
-                    <div v-for="{ d, index, cited } in filteredProvisionsWithIndex" :key="index" style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)" :style="cited ? 'border-color:var(--accent);box-shadow:0 0 0 1px rgba(40,107,79,0.12)' : ''">
-                      <button type="button" @click="toggleProvision(index)" style="width:100%;text-align:left;padding:10px 14px;background:var(--bg);border:none;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text)">
-                        <span>
-                          <span v-if="cited" class="chip chip-info" style="font-size:10.5px;margin-right:6px">Viện dẫn trực tiếp</span>
-                          {{ getProvisionTitle(d) }}
-                        </span>
-                        <i class="ti" :class="isProvisionExpanded(index) ? 'ti-chevron-up' : 'ti-chevron-down'" style="color:var(--text3)"></i>
-                      </button>
-                      <div v-if="isProvisionExpanded(index)" style="padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.6;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px">
-                        <template v-if="getProvisionContent(d)">
-                          <div v-for="(line, lIdx) in formatLegalTextLines(getProvisionContent(d))" :key="lIdx">{{ line }}</div>
-                        </template>
-                        <div v-else>Chưa có nội dung chi tiết cho điều khoản này trong cơ sở dữ liệu.</div>
-                      </div>
-                    </div>
-                  </div>
+                  <LegalDocumentViewer
+                    v-else
+                    :provisions="filteredProvisionsWithIndex.map(({ d, index, cited }) => (typeof d === 'object' && d !== null ? { ...d, cited, originalIndex: index } : { tieu_de: String(d), noi_dung: '', cited, originalIndex: index }))"
+                    :search-query="provisionSearchQuery"
+                  />
                 </div>
               </div>
             </div>

@@ -39,6 +39,15 @@ import {
   getProcedureLabel,
   formatReasonForEndUser
 } from '../utils/legalLabels.js'
+import {
+  validateRequired,
+  validateSelectRequired,
+  validateNumber,
+  validateDateIso,
+  validateVietnamCoords,
+  parseApiErrorResponse,
+  scrollToFirstError
+} from '../utils/formValidation.js'
 
 // 2. Thuộc tính đầu vào (Props), Sự kiện (Emits) và Trạng thái biểu mẫu / giao diện
 const props = defineProps({
@@ -47,6 +56,25 @@ const props = defineProps({
   legalBasis: { type: Object, default: () => ({}) }
 })
 const emit = defineEmits(['project-loaded', 'view-qcvn-sample', 'view-law'])
+
+const classifyFormRef = ref(null)
+const fieldErrors = ref({})
+const isSavingProject = ref(false)
+const addressSearchError = ref('')
+const reminderFieldErrors = ref({})
+const reminderMsgType = ref('info')
+
+const clearFieldError = (key) => {
+  if (fieldErrors.value[key]) {
+    fieldErrors.value = { ...fieldErrors.value, [key]: '' }
+  }
+}
+
+const clearReminderError = (key) => {
+  if (reminderFieldErrors.value[key]) {
+    reminderFieldErrors.value = { ...reminderFieldErrors.value, [key]: '' }
+  }
+}
 
 const projectId = ref(null)
 const name = ref('')
@@ -553,10 +581,16 @@ const setCoordinatesAndAnalyze = (lat, lng, shouldReverseGeocode = false) => {
 }
 
 const onManualCoordChange = () => {
-  const numLat = parseFloat(latitude.value)
-  const numLng = parseFloat(longitude.value)
-  if (isNaN(numLat) || isNaN(numLng)) return
-  if (numLat < 8 || numLat > 24 || numLng < 102 || numLng > 110) return
+  const coordErrs = validateVietnamCoords(latitude.value, longitude.value)
+  fieldErrors.value = {
+    ...fieldErrors.value,
+    latitude: coordErrs.lat,
+    longitude: coordErrs.lng,
+  }
+  if (coordErrs.lat || coordErrs.lng) return
+  const numLat = Number(String(latitude.value).replace(',', '.'))
+  const numLng = Number(String(longitude.value).replace(',', '.'))
+  if (!Number.isFinite(numLat) || !Number.isFinite(numLng)) return
 
   locationConfirmed.value = true
   if (mapInstance && markerInstance) {
@@ -1050,20 +1084,57 @@ const buildClassifyFormData = () => {
   }
 }
 
+const validateClassifyForm = () => {
+  const errs = {}
+  const nameErr = validateRequired(name.value, 'tên dự án đầu tư')
+  if (nameErr) errs.name = nameErr
+  else if (name.value.trim().length > 255) errs.name = 'Tên dự án không được vượt quá 255 ký tự.'
+
+  const nganhErr = validateSelectRequired(nganh.value, 'loại hình sản xuất / kinh doanh')
+  if (nganhErr) errs.nganh = nganhErr
+
+  if (availableProcessStages.value.length > 0 && !processStage.value) {
+    errs.processStage = 'Vui lòng chọn công đoạn sản xuất hoặc loại nhiên liệu áp dụng.'
+  }
+
+  const capErr = validateNumber(capacity.value, { min: 0, required: true, label: 'Quy mô / công suất' })
+  if (capErr) errs.capacity = capErr
+
+  const ntErr = validateNumber(nt.value, { min: 0, required: false, label: 'Lưu lượng nước thải' })
+  if (ntErr) errs.nt = ntErr
+
+  const ktErr = validateNumber(kt.value, { min: 0, required: false, label: 'Lưu lượng khí thải' })
+  if (ktErr) errs.kt = ktErr
+
+  if (!tinh.value && !selectedProvince.value) {
+    errs.selectedProvince = 'Vui lòng chọn Tỉnh / Thành phố hoặc chấm vị trí trên bản đồ.'
+  }
+
+  const coordErrs = validateVietnamCoords(latitude.value, longitude.value)
+  if (coordErrs.lat) errs.latitude = coordErrs.lat
+  if (coordErrs.lng) errs.longitude = coordErrs.lng
+
+  const paddyErr = validateNumber(paddyConversionAreaHa.value, { min: 0, required: false, label: 'Diện tích chuyển đổi đất lúa' })
+  if (paddyErr) errs.paddyConversionAreaHa = paddyErr
+
+  const forestErr = validateNumber(forestConversionAreaHa.value, { min: 0, required: false, label: 'Diện tích chuyển đổi đất rừng' })
+  if (forestErr) errs.forestConversionAreaHa = forestErr
+
+  fieldErrors.value = errs
+  return Object.keys(errs).length === 0
+}
+
 const handleClassify = async (shouldSave = true) => {
   if (shouldSave) {
+    if (isSavingProject.value) return
     formNotice.value = null
-    if (!name.value || !name.value.trim()) { showFormNotice('Vui lòng nhập tên dự án!'); return }
-    if (!nganh.value) { showFormNotice('Vui lòng chọn loại hình dự án!'); return }
-    if (availableProcessStages.value.length > 0 && !processStage.value) {
-      showFormNotice('Ngành nghề này bắt buộc phải chọn công đoạn sản xuất hoặc loại nhiên liệu áp dụng!')
+    if (!validateClassifyForm()) {
+      showFormNotice('Vui lòng kiểm tra và hoàn thiện các trường được đánh dấu đỏ bên trên.', 'error')
+      await nextTick()
+      scrollToFirstError(classifyFormRef.value)
       return
     }
-    const parsedCap = (capacity.value === '' || capacity.value === null || capacity.value === undefined)
-      ? NaN
-      : Number(capacity.value)
-    if (Number.isNaN(parsedCap) || parsedCap < 0) { showFormNotice('Vui lòng nhập quy mô / công suất hợp lệ (>= 0)!'); return }
-    if (!tinh.value && !selectedProvince.value) { showFormNotice('Vui lòng chọn Tỉnh / Thành phố hoặc chấm vị trí trên bản đồ!'); return }
+    isSavingProject.value = true
   } else {
     if (!nganh.value) return
   }
@@ -1093,13 +1164,23 @@ const handleClassify = async (shouldSave = true) => {
         }
         updateImpactCircle()
       }
+    } else if (shouldSave) {
+      const parsed = await parseApiErrorResponse(res, 'Không thể đánh giá phân loại dự án trên máy chủ.')
+      showFormNotice(parsed.message, 'error')
+      isSavingProject.value = false
+      return
     }
   } catch (err) {
     logger.error('Lỗi khi gọi API phân loại từ backend:', err)
+    if (shouldSave) {
+      showFormNotice('Mất kết nối máy chủ khi đánh giá phân loại dự án. Vui lòng thử lại.', 'error')
+      isSavingProject.value = false
+      return
+    }
   }
 
   if (shouldSave) {
-    saveProjectToServer(formData)
+    await saveProjectToServer(formData)
   }
 }
 
@@ -1116,7 +1197,7 @@ const saveProjectToServer = async (formData) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         id: projectId.value,
-        name: name.value,
+        name: name.value.trim(),
         form_data: finalFormData,
         checklist_state: checklistState.value,
         latitude: latitude.value,
@@ -1130,6 +1211,7 @@ const saveProjectToServer = async (formData) => {
     if (res.ok) {
       const data = await res.json()
       projectId.value = data.project.id
+      fieldErrors.value = {}
       if (data.sensitiveVerification !== undefined) {
         serverSensitiveVerification.value = data.sensitiveVerification
       }
@@ -1141,12 +1223,19 @@ const saveProjectToServer = async (formData) => {
       fetchProjectReminders(data.project.id)
       showFormNotice(`Đã lưu dự án "${data.project.name || name.value}" thành công.`, 'success')
     } else {
-      const errData = await res.json().catch(() => ({}))
-      showFormNotice(errData.error || 'Không thể lưu dự án vào cơ sở dữ liệu.', 'error')
+      const parsed = await parseApiErrorResponse(res, 'Không thể lưu dự án vào cơ sở dữ liệu.')
+      if (Object.keys(parsed.fieldErrors).length > 0) {
+        fieldErrors.value = { ...fieldErrors.value, ...parsed.fieldErrors }
+        await nextTick()
+        scrollToFirstError(classifyFormRef.value)
+      }
+      showFormNotice(parsed.message, 'error')
     }
   } catch (err) {
     logger.error('Lỗi lưu dự án:', err)
     showFormNotice('Lỗi kết nối khi lưu dự án.', 'error')
+  } finally {
+    isSavingProject.value = false
   }
 }
 
@@ -1374,9 +1463,14 @@ const handleDeleteProject = async (id) => {
         projectReminders.value = []
       }
       fetchProjects(currentPage.value)
+      showFormNotice('Đã xóa dự án thành công.', 'success')
+    } else {
+      const parsed = await parseApiErrorResponse(res, 'Không thể xóa dự án.')
+      showFormNotice(parsed.message, 'error')
     }
   } catch (err) {
     logger.error('Lỗi khi xóa dự án:', err)
+    showFormNotice('Mất kết nối máy chủ khi xóa dự án.', 'error')
   }
 }
 
@@ -1458,14 +1552,17 @@ const syncDefaultReminders = async () => {
   if (!projectId.value) return
   reminderSubmitting.value = true
   reminderMsg.value = ''
+  reminderMsgType.value = 'info'
   try {
     const res = await fetch(projectRemindersSync(projectId.value), { method: 'POST' })
-    const data = await res.json()
+    const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(data.error || 'Không thể khởi tạo nghĩa vụ mặc định')
     reminderMsg.value = data.message || 'Đã cập nhật lịch nghĩa vụ.'
+    reminderMsgType.value = 'success'
     await fetchProjectReminders(projectId.value)
   } catch (err) {
     reminderMsg.value = err.message || 'Lỗi khởi tạo nghĩa vụ mặc định.'
+    reminderMsgType.value = 'error'
   } finally {
     reminderSubmitting.value = false
   }
@@ -1473,26 +1570,46 @@ const syncDefaultReminders = async () => {
 
 const submitNewReminder = async () => {
   if (!projectId.value) return
+  const errs = {}
+  const titleErr = validateRequired(reminderForm.value.tieu_de, 'tiêu đề nghĩa vụ')
+  if (titleErr) errs.tieu_de = titleErr
+  const dueErr = validateDateIso(reminderForm.value.han_nop, { required: true, label: 'Ngày đến hạn' })
+  if (dueErr) errs.han_nop = dueErr
+  const daysErr = validateNumber(reminderForm.value.so_ngay_nhac_truoc, { min: 0, max: 365, integer: true, required: true, label: 'Số ngày nhắc trước' })
+  if (daysErr) errs.so_ngay_nhac_truoc = daysErr
+  reminderFieldErrors.value = errs
+  if (Object.keys(errs).length > 0) {
+    reminderMsg.value = 'Vui lòng kiểm tra lại thông tin mốc nhắc hạn.'
+    reminderMsgType.value = 'error'
+    return
+  }
+
   reminderSubmitting.value = true
   reminderMsg.value = ''
+  reminderMsgType.value = 'info'
   try {
     const res = await fetch(API.REMINDERS, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         project_id: projectId.value,
-        ...reminderForm.value
+        ...reminderForm.value,
+        tieu_de: reminderForm.value.tieu_de.trim(),
+        can_cu_phap_ly: String(reminderForm.value.can_cu_phap_ly || '').trim()
       })
     })
-    const data = await res.json()
+    const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(data.error || 'Không thể thêm mốc nhắc hạn')
     reminderMsg.value = data.message || 'Đã thêm mốc nhắc hạn mới.'
+    reminderMsgType.value = 'success'
     showAddReminderForm.value = false
+    reminderFieldErrors.value = {}
     reminderForm.value.tieu_de = ''
     reminderForm.value.can_cu_phap_ly = ''
     await fetchProjectReminders(projectId.value)
   } catch (err) {
     reminderMsg.value = err.message || 'Lỗi khi lưu mốc nhắc hạn.'
+    reminderMsgType.value = 'error'
   } finally {
     reminderSubmitting.value = false
   }
@@ -1502,18 +1619,21 @@ const completeProjectReminder = async (item) => {
   if (!item?.id) return
   reminderSubmitting.value = true
   reminderMsg.value = ''
+  reminderMsgType.value = 'info'
   try {
     const res = await fetch(reminderComplete(item.id), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tao_ky_tiep_theo: true })
     })
-    const data = await res.json()
+    const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(data.error || 'Không thể cập nhật nghĩa vụ')
     reminderMsg.value = data.message || 'Đã hoàn thành nghĩa vụ.'
+    reminderMsgType.value = 'success'
     await fetchProjectReminders(projectId.value)
   } catch (err) {
     reminderMsg.value = err.message || 'Lỗi cập nhật trạng thái.'
+    reminderMsgType.value = 'error'
   } finally {
     reminderSubmitting.value = false
   }
@@ -1521,16 +1641,20 @@ const completeProjectReminder = async (item) => {
 
 const deleteProjectReminder = async (item) => {
   if (!item?.id) return
+  if (!confirm(`Bạn có chắc chắn muốn xóa mốc nhắc hạn "${item.tieu_de}" không?`)) return
   reminderSubmitting.value = true
   reminderMsg.value = ''
+  reminderMsgType.value = 'info'
   try {
     const res = await fetch(reminderById(item.id), { method: 'DELETE' })
-    const data = await res.json()
+    const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(data.error || 'Không thể xóa mốc nhắc hạn')
     reminderMsg.value = data.message || 'Đã xóa mốc nhắc hạn.'
+    reminderMsgType.value = 'success'
     await fetchProjectReminders(projectId.value)
   } catch (err) {
     reminderMsg.value = err.message || 'Lỗi khi xóa mốc nhắc hạn.'
+    reminderMsgType.value = 'error'
   } finally {
     reminderSubmitting.value = false
   }
@@ -1552,6 +1676,7 @@ const getAddressCategoryLabel = (item) => {
  */
 const searchAddress = () => {
   clearTimeout(searchTimeout)
+  addressSearchError.value = ''
   if (!addressSearch.value || addressSearch.value.trim().length < 2) {
     addressResults.value = []
     if (candidateLayerGroup) candidateLayerGroup.clearLayers()
@@ -1628,6 +1753,7 @@ const searchAddress = () => {
       renderAddressCandidatesOnMap(merged)
     } catch (err) {
       logger.error('Lỗi tìm kiếm địa chỉ:', err)
+      addressSearchError.value = 'Không thể tìm kiếm địa chỉ trực tuyến lúc này. Vui lòng chọn trực tiếp trên bản đồ.'
     } finally {
       isSearchingAddress.value = false
     }
@@ -1946,9 +2072,9 @@ onUnmounted(() => {
       </div>
 
       <div class="workspace-bar-actions">
-        <button type="button" class="btn-secondary btn-sm" @click="handleClassify(true)" title="Phân loại và lưu hồ sơ dự án hiện tại">
+        <button type="button" class="btn-secondary btn-sm" :disabled="isSavingProject" @click="handleClassify(true)" title="Phân loại và lưu hồ sơ dự án hiện tại">
           <i class="ti ti-device-floppy"></i>
-          <span>{{ projectId ? 'Cập nhật dự án' : 'Lưu dự án' }}</span>
+          <span>{{ isSavingProject ? 'Đang lưu...' : (projectId ? 'Cập nhật dự án' : 'Lưu dự án') }}</span>
         </button>
         <button type="button" class="btn-secondary btn-sm" @click="createNewProject">
           <i class="ti ti-plus"></i>
@@ -1964,7 +2090,7 @@ onUnmounted(() => {
     <!-- Khu vực phân loại chia hai cột -->
     <div class="classify-studio-grid">
       <!-- Cột trái: biểu mẫu đầu vào -->
-      <div class="form-section">
+      <div class="form-section" ref="classifyFormRef">
         <div class="form-block-title">
           <i class="ti ti-building-factory-2"></i>
           <span>1. Thông tin định danh &amp; Ngành nghề</span>
@@ -1972,18 +2098,22 @@ onUnmounted(() => {
 
         <div class="form-group">
           <label class="form-label">Tên dự án đầu tư *</label>
-          <input type="text" v-model="name" placeholder="Nhập tên dự án đầy đủ..." required />
+          <input type="text" v-model="name" :class="{ 'is-invalid': Boolean(fieldErrors.name) }" placeholder="Nhập tên dự án đầy đủ..." @input="clearFieldError('name')" />
+          <div v-if="fieldErrors.name" class="field-error" data-field-error="true">{{ fieldErrors.name }}</div>
         </div>
 
         <div class="form-group">
           <label class="form-label">Loại hình sản xuất / kinh doanh *</label>
           <SearchableSelect
             v-model="nganh"
+            :class="{ 'is-invalid': Boolean(fieldErrors.nganh) }"
             :options="industrySelectOptions"
             :groups="groupedIndustryOptions"
             placeholder="Tìm kiếm hoặc chọn loại hình sản xuất / kinh doanh..."
             searchPlaceholder="🔍 Gõ tên ngành (VD: chế biến gỗ, may mặc, bia...)"
+            @change="clearFieldError('nganh')"
           />
+          <div v-if="fieldErrors.nganh" class="field-error" data-field-error="true">{{ fieldErrors.nganh }}</div>
           <div v-if="nganh && !industriesCatalog[nganh]" style="font-size:12px;color:var(--warn);margin-top:4px">
             [Mã cũ không tồn tại trong danh mục hợp lệ: {{ nganh }}]
           </div>
@@ -1994,12 +2124,13 @@ onUnmounted(() => {
 
         <div class="form-group" v-if="availableProcessStages.length > 0">
           <label class="form-label">Công đoạn / Công nghệ / Nhiên liệu *</label>
-          <select v-model="processStage">
+          <select v-model="processStage" :class="{ 'is-invalid': Boolean(fieldErrors.processStage) }" @change="clearFieldError('processStage')">
             <option value="">Chọn công đoạn hoặc nhiên liệu áp dụng...</option>
             <option v-for="st in availableProcessStages" :key="st.key" :value="st.key">
               {{ st.label }}
             </option>
           </select>
+          <div v-if="fieldErrors.processStage" class="field-error" data-field-error="true">{{ fieldErrors.processStage }}</div>
           <div style="font-size:11.5px;color:var(--text3);margin-top:4px">
             Ngành này bắt buộc chọn đúng công đoạn/nhiên liệu theo Phụ lục II, III, IV.
           </div>
@@ -2007,7 +2138,8 @@ onUnmounted(() => {
 
         <div class="form-group">
           <label class="form-label">{{ capacityLabel }}</label>
-          <input type="number" v-model="capacity" min="0" step="any" placeholder="Nhập quy mô công suất..." />
+          <input type="number" v-model="capacity" :class="{ 'is-invalid': Boolean(fieldErrors.capacity) }" min="0" step="any" placeholder="Nhập quy mô công suất..." @input="clearFieldError('capacity')" />
+          <div v-if="fieldErrors.capacity" class="field-error" data-field-error="true">{{ fieldErrors.capacity }}</div>
         </div>
 
         <div class="form-block-title" style="margin-top:18px">
@@ -2018,11 +2150,13 @@ onUnmounted(() => {
         <div class="form-grid-2">
           <div class="form-group">
             <label class="form-label">Nước thải (m³/ngày)</label>
-            <input type="number" v-model="nt" min="0" step="10" placeholder="0 nếu chưa xác định" @change="updateImpactCircle" />
+            <input type="number" v-model="nt" :class="{ 'is-invalid': Boolean(fieldErrors.nt) }" min="0" step="10" placeholder="0 nếu chưa xác định" @input="clearFieldError('nt')" @change="updateImpactCircle" />
+            <div v-if="fieldErrors.nt" class="field-error" data-field-error="true">{{ fieldErrors.nt }}</div>
           </div>
           <div class="form-group">
             <label class="form-label">Khí thải (m³/giờ)</label>
-            <input type="number" v-model="kt" min="0" step="100" placeholder="0 nếu chưa xác định" @change="updateImpactCircle" />
+            <input type="number" v-model="kt" :class="{ 'is-invalid': Boolean(fieldErrors.kt) }" min="0" step="100" placeholder="0 nếu chưa xác định" @input="clearFieldError('kt')" @change="updateImpactCircle" />
+            <div v-if="fieldErrors.kt" class="field-error" data-field-error="true">{{ fieldErrors.kt }}</div>
           </div>
         </div>
 
@@ -2047,11 +2181,13 @@ onUnmounted(() => {
             <label class="form-label" style="font-size:12.5px">Tỉnh / Thành phố *</label>
             <SearchableSelect
               v-model="selectedProvince"
+              :class="{ 'is-invalid': Boolean(fieldErrors.selectedProvince) }"
               :options="divisions"
               placeholder="Chọn Tỉnh / Thành phố..."
               search-placeholder="Gõ tìm Tỉnh / Thành phố..."
-              @change="onProvinceSelect"
+              @change="clearFieldError('selectedProvince'); onProvinceSelect()"
             />
+            <div v-if="fieldErrors.selectedProvince" class="field-error" data-field-error="true">{{ fieldErrors.selectedProvince }}</div>
             <div v-if="administrativeLookupMessage" class="admin-lookup-message" role="status">{{ administrativeLookupMessage }}</div>
           </div>
 
@@ -2089,11 +2225,17 @@ onUnmounted(() => {
                 v-if="addressSearch"
                 type="button"
                 class="search-clear-btn"
-                @click="addressSearch = ''; addressResults = []; if (candidateLayerGroup) candidateLayerGroup.clearLayers()"
+                @click="addressSearch = ''; addressResults = []; addressSearchError = ''; if (candidateLayerGroup) candidateLayerGroup.clearLayers()"
                 title="Xóa tìm kiếm"
               >
                 <i class="ti ti-x"></i>
               </button>
+            </div>
+            <div v-if="isSearchingAddress" style="font-size:11.5px;color:var(--text3);margin-top:4px">
+              Đang tìm kiếm địa điểm...
+            </div>
+            <div v-if="addressSearchError" class="field-error" style="margin-top:4px">
+              {{ addressSearchError }}
             </div>
 
             <!-- Danh sách kết quả lọc địa chỉ/vùng đồng bộ với ghim số 1..N trên bản đồ -->
@@ -2319,11 +2461,13 @@ onUnmounted(() => {
           <div class="form-grid-2" style="gap:12px;margin-bottom:12px">
             <div>
               <label class="form-label" style="font-size:12px;color:var(--text2)">Vĩ độ</label>
-              <input type="number" step="0.000001" v-model.number="latitude" @change="onManualCoordChange" />
+              <input type="number" step="0.000001" v-model.number="latitude" :class="{ 'is-invalid': Boolean(fieldErrors.latitude) }" @input="clearFieldError('latitude')" @change="onManualCoordChange" />
+              <div v-if="fieldErrors.latitude" class="field-error" data-field-error="true">{{ fieldErrors.latitude }}</div>
             </div>
             <div>
               <label class="form-label" style="font-size:12px;color:var(--text2)">Kinh độ</label>
-              <input type="number" step="0.000001" v-model.number="longitude" @change="onManualCoordChange" />
+              <input type="number" step="0.000001" v-model.number="longitude" :class="{ 'is-invalid': Boolean(fieldErrors.longitude) }" @input="clearFieldError('longitude')" @change="onManualCoordChange" />
+              <div v-if="fieldErrors.longitude" class="field-error" data-field-error="true">{{ fieldErrors.longitude }}</div>
             </div>
           </div>
 
@@ -2429,11 +2573,13 @@ onUnmounted(() => {
               <div class="form-grid-2" style="gap:8px;margin-bottom:8px">
                 <div>
                   <label class="form-label" style="font-size:11.5px;margin-bottom:4px">Diện tích chuyển đổi đất lúa 2 vụ (ha)</label>
-                  <input type="number" v-model.number="paddyConversionAreaHa" min="0" step="0.01" placeholder="0" />
+                  <input type="number" v-model.number="paddyConversionAreaHa" :class="{ 'is-invalid': Boolean(fieldErrors.paddyConversionAreaHa) }" min="0" step="0.01" placeholder="0" @input="clearFieldError('paddyConversionAreaHa')" />
+                  <div v-if="fieldErrors.paddyConversionAreaHa" class="field-error" data-field-error="true">{{ fieldErrors.paddyConversionAreaHa }}</div>
                 </div>
                 <div>
                   <label class="form-label" style="font-size:11.5px;margin-bottom:4px">Diện tích chuyển đổi đất rừng (ha)</label>
-                  <input type="number" v-model.number="forestConversionAreaHa" min="0" step="0.01" placeholder="0" />
+                  <input type="number" v-model.number="forestConversionAreaHa" :class="{ 'is-invalid': Boolean(fieldErrors.forestConversionAreaHa) }" min="0" step="0.01" placeholder="0" @input="clearFieldError('forestConversionAreaHa')" />
+                  <div v-if="fieldErrors.forestConversionAreaHa" class="field-error" data-field-error="true">{{ fieldErrors.forestConversionAreaHa }}</div>
                 </div>
               </div>
               <div>
@@ -2494,13 +2640,13 @@ onUnmounted(() => {
         </div>
 
         <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
-          <button type="button" class="btn-classify" style="flex:1;min-width:200px;margin-top:0" @click="handleClassify(true)">
+          <button type="button" class="btn-classify" style="flex:1;min-width:200px;margin-top:0" :disabled="isSavingProject" @click="handleClassify(true)">
             <i class="ti ti-calculator"></i>
-            <span>Phân loại &amp; Lưu dự án</span>
+            <span>{{ isSavingProject ? 'Đang xử lý & lưu...' : 'Phân loại & Lưu dự án' }}</span>
           </button>
-          <button type="button" class="btn-secondary" style="white-space:nowrap" @click="handleClassify(true)" title="Lưu hồ sơ dự án hiện tại vào danh sách">
+          <button type="button" class="btn-secondary" style="white-space:nowrap" :disabled="isSavingProject" @click="handleClassify(true)" title="Lưu hồ sơ dự án hiện tại vào danh sách">
             <i class="ti ti-device-floppy"></i>
-            <span>{{ projectId ? 'Cập nhật dự án' : 'Lưu dự án' }}</span>
+            <span>{{ isSavingProject ? 'Đang lưu...' : (projectId ? 'Cập nhật dự án' : 'Lưu dự án') }}</span>
           </button>
         </div>
       </div>
@@ -2965,19 +3111,26 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <div v-if="reminderMsg" style="margin-bottom:10px;padding:8px 12px;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);font-size:12.5px;color:var(--text2)">
-              {{ reminderMsg }}
+            <div
+              v-if="reminderMsg"
+              class="form-status-banner"
+              :class="reminderMsgType === 'error' ? 'form-status-banner--error' : reminderMsgType === 'success' ? 'form-status-banner--success' : ''"
+              style="margin-bottom:10px"
+            >
+              <span>{{ reminderMsg }}</span>
             </div>
 
             <div v-if="showAddReminderForm" style="padding:12px;margin-bottom:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg)">
               <div class="form-grid-2" style="gap:10px">
                 <div>
-                  <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Tiêu đề nghĩa vụ</label>
-                  <input v-model="reminderForm.tieu_de" type="text" placeholder="Ví dụ: Nộp báo cáo công tác BVMT năm 2026" />
+                  <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Tiêu đề nghĩa vụ *</label>
+                  <input v-model="reminderForm.tieu_de" :class="{ 'is-invalid': Boolean(reminderFieldErrors.tieu_de) }" type="text" placeholder="Ví dụ: Nộp báo cáo công tác BVMT năm 2026" @input="clearReminderError('tieu_de')" />
+                  <div v-if="reminderFieldErrors.tieu_de" class="field-error">{{ reminderFieldErrors.tieu_de }}</div>
                 </div>
                 <div>
-                  <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Ngày đến hạn</label>
-                  <input v-model="reminderForm.han_nop" type="date" />
+                  <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Ngày đến hạn *</label>
+                  <input v-model="reminderForm.han_nop" :class="{ 'is-invalid': Boolean(reminderFieldErrors.han_nop) }" type="date" @input="clearReminderError('han_nop')" />
+                  <div v-if="reminderFieldErrors.han_nop" class="field-error">{{ reminderFieldErrors.han_nop }}</div>
                 </div>
                 <div>
                   <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Chu kỳ lặp</label>
@@ -2987,7 +3140,8 @@ onUnmounted(() => {
                 </div>
                 <div>
                   <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">Nhắc trước (ngày)</label>
-                  <input v-model.number="reminderForm.so_ngay_nhac_truoc" type="number" min="0" max="365" />
+                  <input v-model.number="reminderForm.so_ngay_nhac_truoc" :class="{ 'is-invalid': Boolean(reminderFieldErrors.so_ngay_nhac_truoc) }" type="number" min="0" max="365" @input="clearReminderError('so_ngay_nhac_truoc')" />
+                  <div v-if="reminderFieldErrors.so_ngay_nhac_truoc" class="field-error">{{ reminderFieldErrors.so_ngay_nhac_truoc }}</div>
                 </div>
               </div>
               <div style="margin-top:10px">
@@ -2995,9 +3149,9 @@ onUnmounted(() => {
                 <input v-model="reminderForm.can_cu_phap_ly" type="text" placeholder="Ví dụ: Điều 66, Thông tư 02/2022/TT-BTNMT" />
               </div>
               <div style="margin-top:10px;display:flex;justify-content:flex-end">
-                <button type="button" class="btn-primary btn-sm" :disabled="reminderSubmitting || !reminderForm.tieu_de" @click="submitNewReminder">
+                <button type="button" class="btn-primary btn-sm" :disabled="reminderSubmitting" @click="submitNewReminder">
                   <i class="ti ti-device-floppy"></i>
-                  <span>Lưu mốc nhắc hạn</span>
+                  <span>{{ reminderSubmitting ? 'Đang lưu...' : 'Lưu mốc nhắc hạn' }}</span>
                 </button>
               </div>
             </div>

@@ -6,14 +6,19 @@ const { requireAuth } = require('../middleware/auth');
 const { ROLES } = require('../utils/constants');
 const logger = require('../utils/logger');
 const { getDashboardStats } = require('../services/dashboard-service');
+const { parsePositiveInt, sendValidationError } = require('../utils/validation');
 
 // GET /api/dashboard/stats — tổng hợp số liệu cho bảng điều khiển
 router.get('/stats', requireAuth, async (req, res) => {
   const userId = req.user.id;
   const isAdmin = req.user.role === ROLES.ADMIN;
-  const filterUserId = isAdmin && req.query.user_id && req.query.user_id !== 'all'
-    ? parseInt(req.query.user_id, 10)
-    : null;
+  let filterUserId = null;
+  if (isAdmin && req.query.user_id && req.query.user_id !== 'all') {
+    filterUserId = parsePositiveInt(req.query.user_id);
+    if (!filterUserId) {
+      return sendValidationError(res, 'Mã nhân viên lọc không hợp lệ.', { user_id: 'Mã nhân viên phải là số nguyên dương.' }, 400);
+    }
+  }
 
   try {
     const stats = await getDashboardStats({ userId, isAdmin, filterUserId });

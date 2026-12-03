@@ -166,18 +166,28 @@ const handleLoginSuccess = (user) => {
   }
 }
 
+const isLoggingOut = ref(false)
+const authNotice = ref('')
+
 const handleLogout = async () => {
+  if (isLoggingOut.value) return
   if (!confirm('Bạn có chắc chắn muốn đăng xuất không?')) return
+  isLoggingOut.value = true
+  authNotice.value = ''
   try {
     const res = await fetch(API.AUTH_LOGOUT, { method: 'POST' })
     if (res.ok) {
       currentUser.value = null
       activePage.value = DEFAULT_PAGE
       window.history.pushState({ page: DEFAULT_PAGE }, '', `/${DEFAULT_PAGE}`)
-      alert('Đăng xuất thành công!')
+    } else {
+      authNotice.value = 'Không thể đăng xuất lúc này. Vui lòng thử lại.'
     }
   } catch (err) {
     logger.error('Lỗi đăng xuất:', err)
+    authNotice.value = 'Mất kết nối máy chủ khi đăng xuất.'
+  } finally {
+    isLoggingOut.value = false
   }
 }
 
@@ -262,9 +272,9 @@ onMounted(() => {
     <!-- Thanh điều hướng bên -->
     <aside class="app-sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-open': mobileMenuOpen }">
       <div class="sidebar-brand">
-        <img src="/assets/logo/logo-bg.png" alt="ETC LegalHub" class="sidebar-logo" />
+        <img src="/assets/logo/logo-bg.png" alt="ETCL" class="sidebar-logo" />
         <div v-if="!sidebarCollapsed" class="sidebar-brand-text">
-          <span class="sidebar-brand-title">ETC LegalHub</span>
+          <span class="sidebar-brand-title">ETCL</span>
           <span class="sidebar-brand-sub">Pháp lý & Môi trường</span>
         </div>
       </div>
@@ -344,7 +354,7 @@ onMounted(() => {
             <i class="ti ti-menu-2"></i>
           </button>
           <div class="topbar-breadcrumb">
-            <span class="breadcrumb-root">ETC LegalHub</span>
+            <span class="breadcrumb-root">ETCL</span>
             <i class="ti ti-chevron-right breadcrumb-sep"></i>
             <span class="breadcrumb-current">{{ currentPageTitle }}</span>
           </div>
@@ -363,9 +373,9 @@ onMounted(() => {
                 <span class="user-info-name">{{ currentUser.fullName }}</span>
                 <span class="user-info-role">{{ currentUser.role === 'admin' ? 'Quản trị viên' : 'Chuyên viên' }}</span>
               </div>
-              <button type="button" class="btn-ghost btn-sm" style="margin-left: 4px;" @click="handleLogout" title="Đăng xuất">
+              <button type="button" class="btn-ghost btn-sm" style="margin-left: 4px;" :disabled="isLoggingOut" @click="handleLogout" title="Đăng xuất">
                 <i class="ti ti-logout"></i>
-                <span>Đăng xuất</span>
+                <span>{{ isLoggingOut ? 'Đang thoát...' : 'Đăng xuất' }}</span>
               </button>
             </template>
             <button v-else type="button" class="btn-primary btn-sm" @click="showLogin = true">
@@ -374,6 +384,7 @@ onMounted(() => {
             </button>
           </div>
         </div>
+        <div v-if="authNotice" class="field-error" style="margin-top:4px">{{ authNotice }}</div>
       </header>
 
       <!-- Nội dung chính -->

@@ -529,14 +529,15 @@ export function formatLegalTextLines(rawText) {
     });
   }
 
-  // Xuống dòng trước Điều / Khoản / Phụ lục khi đứng giữa dòng
-  work = work.replace(/([.:;])\s*(?=(?:Điều|Khoản|Phụ\s+lục)\s+[0-9IVX]+)/g, '$1\n');
+  // Xuống dòng trước Chương / Mục / Điều / Khoản / Phụ lục khi đứng giữa dòng hoặc bị dính sát chữ trước
+  work = work.replace(/([.:;])\s*(?=(?:Chương|Mục|Điều|Khoản|Phụ\s+lục)\s+[0-9IVXLCDM]+)/g, '$1\n');
+  work = work.replace(/(?<=[^\s\n])(?=(?:Chương|Mục|Điều|Phụ\s+lục)\s+[0-9IVXLCDM]+\s*[.:–-])/gu, '\n');
 
   // Xuống dòng trước các mục đánh số kiểu "1.", "2." hoặc "a)", "b)", "đ)" sau dấu câu hoặc khoảng trắng
   work = work.replace(/([.:;])\s*(?=(\d{1,2}\.|[a-zđ]\))\s+\p{L})/gu, '$1\n');
 
   // Xuống dòng sau dấu chấm hoặc chấm phẩy khi theo sau là chữ cái đầu viết hoa (tránh tách ngay sau số thứ tự "1.", "2." hoặc số thập phân/ngày tháng)
-  work = work.replace(/(?<![\n\s]\d{1,2})([.;])\s*(?=\p{Lu}[\p{Ll}])/gu, '$1\n');
+  work = work.replace(/(?<!(?:^|[\n\s])\d{1,2})([.;])\s*(?=\p{Lu}[\p{Ll}])/gu, '$1\n');
 
   // Khôi phục từ viết tắt
   placeholders.forEach((orig, idx) => {
@@ -545,7 +546,7 @@ export function formatLegalTextLines(rawText) {
 
   return work
     .split(/\n+/)
-    .map(line => line.replace(/\s{2,}/g, ' ').trim())
+    .map(line => line.replace(/\s*—\s*/g, ', ').replace(/,\s*,/g, ',').replace(/\s{2,}/g, ' ').trim())
     .filter(Boolean);
 }
 

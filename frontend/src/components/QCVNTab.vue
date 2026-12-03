@@ -13,6 +13,12 @@ import {
   formatReasonForEndUser,
   QCVN_REASON_LABELS
 } from '../utils/legalLabels.js'
+import {
+  validateRequired,
+  validateNumber,
+  parseApiErrorResponse,
+  scrollToFirstError
+} from '../utils/formValidation.js'
 import LegalDetailModal from './LegalDetailModal.vue'
 
 const props = defineProps({
@@ -21,6 +27,18 @@ const props = defineProps({
 const emit = defineEmits(['sample-loaded'])
 
 // Trạng thái giao diện
+const qcvnFormRef = ref(null)
+const qcvnFieldErrors = ref({})
+const pasteFeedback = ref(null)
+const isSavingSample = ref(false)
+const deletingSampleId = ref(null)
+
+const clearQcvnError = (key) => {
+  if (qcvnFieldErrors.value[key]) {
+    qcvnFieldErrors.value = { ...qcvnFieldErrors.value, [key]: '' }
+  }
+}
+
 const selectedType = ref('nuoc_mat')
 const selectedSubType = ref('qcvn08_a')
 const runtimeQcvnData = ref({})
@@ -579,8 +597,9 @@ const summary = computed(() => {
 })
 
 const handleQuickPaste = () => {
+  pasteFeedback.value = null
   if (!pasteArea.value.trim()) {
-    alert('Vui lòng dán nội dung bảng số liệu vào ô văn bản trước!')
+    pasteFeedback.value = { type: 'error', message: 'Vui lòng dán nội dung bảng số liệu vào ô văn bản trước.' }
     return
   }
 
@@ -599,9 +618,9 @@ const handleQuickPaste = () => {
 
   if (matchedCount > 0) {
     unsavedChanges.value = true
-    alert(`Đã nhận diện và điền tự động ${matchedCount} thông số thành công!`)
+    pasteFeedback.value = { type: 'success', message: `Đã nhận diện và điền tự động ${matchedCount} thông số thành công.` }
   } else {
-    alert('Không nhận diện được thông số nào. Vui lòng kiểm tra lại định dạng bảng số liệu dán vào.')
+    pasteFeedback.value = { type: 'error', message: 'Không nhận diện được thông số nào. Vui lòng kiểm tra lại định dạng bảng số liệu dán vào.' }
   }
 }
 
@@ -688,8 +707,33 @@ const unlinkProject = () => {
 }
 
 const saveSample = async () => {
-  if (!sampleName.value.trim()) {
-    alert('Vui lòng nhập tên mẫu / vị trí để lưu kết quả mẫu!')
+  if (isSavingSample.value) return
+  const errs = {}
+  const nameErr = validateRequired(sampleName.value, 'tên mẫu / vị trí lấy mẫu')
+  if (nameErr) errs.sampleName = nameErr
+
+  if (selectedType.value === 'nuoc_thai_cn' && flowRate.value !== null && flowRate.value !== '') {
+    const flowErr = validateNumber(flowRate.value, { min: 0.0001, label: 'Lưu lượng xả thải F' })
+    if (flowErr) errs.flowRate = 'Lưu lượng xả thải F phải là số dương (> 0).'
+  }
+
+  let hasNegativeValue = false
+  if (currentQcvn.value) {
+    currentQcvn.value.tham_so.forEach(p => {
+      if (p.nhom) return
+      const val = parseMeasuredNumeric(measuredValues.value[p.key])
+      if (!Number.isNaN(val) && val < 0) hasNegativeValue = true
+    })
+  }
+  if (hasNegativeValue) {
+    errs.measuredValues = 'Giá trị kết quả đo không được nhỏ hơn 0.'
+  }
+
+  qcvnFieldErrors.value = errs
+  if (Object.keys(errs).length > 0) {
+    actionFeedback.value = { type: 'warn', message: errs.sampleName || errs.flowRate || errs.measuredValues }
+    await nextTick()
+    scrollToFirstError(qcvnFormRef.value)
     return
   }
 
@@ -707,7 +751,7 @@ const saveSample = async () => {
   const selCtx = buildQcvnSelectionPayload()
   const payload = {
     id: sampleId.value,
-    name: sampleName.value,
+    name: sampleName.value.trim(),
     type: selectedType.value,
     sub_type: selectedSubType.value,
     values: finalValues,
@@ -722,6 +766,7 @@ const saveSample = async () => {
     evaluationDate: selCtx.evaluationDate,
   }
 
+  isSavingSample.value = true
   try {
     const res = await fetch(API.QCVN_SAMPLES, {
       method: 'POST',
@@ -744,16 +789,25 @@ const saveSample = async () => {
       const statusSuffix = srvEval && !srvEval.isOfficialConclusion
         ? ` (Trạng thái hồ sơ: ${getQcvnOverallStatusMeta(srvEval.overallStatus).label})`
         : ''
-      alert((data.message || 'Lưu mẫu kết quả quan trắc thành công!') + statusSuffix)
+      actionFeedback.value = {
+        type: 'success',
+        message: (data.message || 'Lưu mẫu kết quả quan trắc thành công!') + statusSuffix
+      }
       unsavedChanges.value = false
       sampleId.value = data.sample.id
       fetchSamples(currentPage.value)
     } else {
-      const errData = await res.json().catch(() => ({}))
-      alert(errData.error || 'Đã xảy ra lỗi khi lưu mẫu kết quả quan trắc!')
+      const parsed = await parseApiErrorResponse(res, 'Đã xảy ra lỗi khi lưu mẫu kết quả quan trắc!')
+      if (parsed.fieldErrors.name) {
+        qcvnFieldErrors.value = { ...qcvnFieldErrors.value, sampleName: parsed.fieldErrors.name }
+      }
+      actionFeedback.value = { type: 'warn', message: parsed.message }
     }
   } catch (err) {
     logger.error('Lỗi lưu mẫu:', err)
+    actionFeedback.value = { type: 'warn', message: 'Không thể kết nối máy chủ để lưu mẫu quan trắc.' }
+  } finally {
+    isSavingSample.value = false
   }
 }
 
@@ -814,7 +868,9 @@ const selectSample = async (sample) => {
 }
 
 const handleDeleteSample = async (id) => {
+  if (deletingSampleId.value) return
   if (!confirm('Bạn có chắc chắn muốn xóa kết quả mẫu này?')) return
+  deletingSampleId.value = id
   try {
     const res = await fetch(`${API.QCVN_SAMPLES}/${id}`, {
       method: 'DELETE'
@@ -824,16 +880,26 @@ const handleDeleteSample = async (id) => {
         clearValues()
       }
       fetchSamples(currentPage.value)
+      actionFeedback.value = { type: 'success', message: 'Đã xóa mẫu quan trắc thành công.' }
+    } else {
+      const parsed = await parseApiErrorResponse(res, 'Không thể xóa mẫu quan trắc.')
+      actionFeedback.value = { type: 'warn', message: parsed.message }
     }
   } catch (err) {
     logger.error('Lỗi xóa mẫu:', err)
+    actionFeedback.value = { type: 'warn', message: 'Mất kết nối máy chủ khi xóa mẫu quan trắc.' }
+  } finally {
+    deletingSampleId.value = null
   }
 }
 
 const exportTxt = () => {
   if (!currentQcvn.value) return
   if (!sampleEvaluation.value.canExportOfficialReport) {
-    alert(`Không thể xuất báo cáo kết luận chính thức ở trạng thái ${sampleEvaluation.value.overallStatus}. Vui lòng bổ sung đầy đủ chỉ tiêu/nguồn tiếp nhận hoặc hoàn tất xác minh pháp lý trước.`)
+    actionFeedback.value = {
+      type: 'warn',
+      message: `Không thể xuất báo cáo kết luận chính thức ở trạng thái ${getQcvnOverallStatusMeta(sampleEvaluation.value.overallStatus).label}. Vui lòng bổ sung đầy đủ chỉ tiêu/nguồn tiếp nhận hoặc hoàn tất xác minh pháp lý trước.`
+    }
     return
   }
   const now = new Date().toLocaleString('vi-VN')
@@ -873,7 +939,10 @@ const exportTxt = () => {
 
 const exportPDF = () => {
   if (!sampleEvaluation.value.canExportOfficialReport) {
-    alert(`Đã khóa xuất PDF kết luận chính thức ở trạng thái: ${getQcvnOverallStatusMeta(sampleEvaluation.value.overallStatus).label}. Vui lòng bổ sung đầy đủ dữ liệu và sử dụng bộ QCVN đã xác minh pháp lý.`)
+    actionFeedback.value = {
+      type: 'warn',
+      message: `Đã khóa xuất PDF kết luận chính thức ở trạng thái: ${getQcvnOverallStatusMeta(sampleEvaluation.value.overallStatus).label}. Vui lòng bổ sung đầy đủ dữ liệu và sử dụng bộ QCVN đã xác minh pháp lý.`
+    }
     return
   }
   window.print()
@@ -989,7 +1058,7 @@ watch(() => props.loadSampleId, async (newId) => {
     <!-- Tiêu đề chỉ hiển thị khi in -->
     <div class="print-only-header" v-if="currentQcvn">
       <div style="text-align: center; margin-bottom: 24px; font-family: 'Be Vietnam Pro', sans-serif;">
-        <h2 style="font-size: 22px; font-weight: 700; color: #286B4F; margin-bottom: 4px;">ETC LEGALHUB: BÁO CÁO QUAN TRẮC MÔI TRƯỜNG</h2>
+        <h2 style="font-size: 22px; font-weight: 700; color: #286B4F; margin-bottom: 4px;">ETCL: BÁO CÁO QUAN TRẮC MÔI TRƯỜNG</h2>
         <h3 style="font-size: 15px; font-weight: 600; color: #192A21; margin-bottom: 16px; text-transform: uppercase;">BẢNG ĐỐI CHIẾU KẾT QUẢ QUAN TRẮC VỚI QUY CHUẨN KỸ THUẬT QUỐC GIA (QCVN)</h3>
         <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; margin-bottom: 20px;">
           <tbody>
@@ -1104,11 +1173,17 @@ watch(() => props.loadSampleId, async (newId) => {
       <div style="font-size:12px;color:var(--text3);margin-bottom:8px">
         Sao chép các dòng thông số kèm kết quả (VD: <code>pH: 7.2</code>, <code>BOD5 18 mg/l</code>, <code>TSS: 24</code>) vào ô bên dưới để tự động điền bảng.
       </div>
-      <textarea v-model="pasteArea" rows="3"
+      <textarea v-model="pasteArea"
+        :class="{ 'is-invalid': pasteFeedback?.type === 'error' }"
+        rows="3"
         placeholder="Ví dụ:&#13;pH: 7.2&#13;BOD5: 12 mg/l&#13;TSS: 15&#13;Asen: 0.008 mg/l"
-        style="font-family:monospace;font-size:13px;background:var(--bg)"></textarea>
+        style="font-family:monospace;font-size:13px;background:var(--bg)"
+        @input="pasteFeedback = null"></textarea>
+      <div v-if="pasteFeedback" class="form-status-banner" :class="pasteFeedback.type === 'error' ? 'form-status-banner--error' : 'form-status-banner--success'" style="margin-top:8px">
+        <span>{{ pasteFeedback.message }}</span>
+      </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
-        <button type="button" class="btn-secondary btn-sm" @click="pasteArea = ''">Xóa ô dán</button>
+        <button type="button" class="btn-secondary btn-sm" @click="pasteArea = ''; pasteFeedback = null">Xóa ô dán</button>
         <button type="button" class="btn-primary btn-sm" @click="handleQuickPaste">
           <i class="ti ti-bolt"></i>
           <span>Tự động nhận diện &amp; điền bảng</span>
@@ -1117,7 +1192,7 @@ watch(() => props.loadSampleId, async (newId) => {
     </div>
 
     <!-- Thẻ cấu hình và liên kết dự án -->
-    <div class="card no-print" style="padding:18px 22px;margin-bottom:16px">
+    <div ref="qcvnFormRef" class="card no-print" style="padding:18px 22px;margin-bottom:16px">
       <!-- Hàng 1: liên kết dự án -->
       <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
         <label class="form-label" style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
@@ -1184,8 +1259,9 @@ watch(() => props.loadSampleId, async (newId) => {
         </div>
 
         <div class="form-group" style="min-width:190px">
-          <label class="form-label">Mã mẫu / Vị trí lấy mẫu</label>
-          <input type="text" v-model="sampleName" placeholder="VD: NM-01, NT-01, KK-01..." />
+          <label class="form-label">Mã mẫu / Vị trí lấy mẫu *</label>
+          <input type="text" v-model="sampleName" :class="{ 'is-invalid': Boolean(qcvnFieldErrors.sampleName) }" placeholder="VD: NM-01, NT-01, KK-01..." @input="clearQcvnError('sampleName')" />
+          <div v-if="qcvnFieldErrors.sampleName" class="field-error" data-field-error="true">{{ qcvnFieldErrors.sampleName }}</div>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -1193,9 +1269,9 @@ watch(() => props.loadSampleId, async (newId) => {
             <i class="ti ti-server"></i>
             <span>{{ isEvaluatingServer ? 'Đang đối chiếu...' : 'Đối chiếu quy chuẩn' }}</span>
           </button>
-          <button type="button" class="btn-primary" @click="saveSample">
+          <button type="button" class="btn-primary" :disabled="isSavingSample" @click="saveSample">
             <i class="ti ti-device-floppy"></i>
-            <span>Lưu kết quả mẫu</span>
+            <span>{{ isSavingSample ? 'Đang lưu...' : 'Lưu kết quả mẫu' }}</span>
           </button>
           <button type="button" class="btn-secondary"
                   :disabled="!sampleEvaluation.canExportOfficialReport"
@@ -1428,16 +1504,16 @@ watch(() => props.loadSampleId, async (newId) => {
                   </span>
                 </td>
                 <td v-if="showPermitLimits">
-                  <input type="number" step="any" min="0" v-model.number="customPermitLimits[p.key]" placeholder="Mặc định" class="no-print" />
+                  <input type="number" step="any" min="0" v-model.number="customPermitLimits[p.key]" :class="{ 'is-invalid': Number(customPermitLimits[p.key]) < 0 }" placeholder="Mặc định" class="no-print" />
                   <span class="print-only">{{ customPermitLimits[p.key] !== undefined && customPermitLimits[p.key] !== null && customPermitLimits[p.key] !== '' ? customPermitLimits[p.key] : '—' }}</span>
                 </td>
                 <td>
-                  <input type="number" step="any" min="0" v-model.number="measuredValues[p.key]" placeholder="—" class="no-print" />
+                  <input type="number" step="any" min="0" v-model.number="measuredValues[p.key]" :class="{ 'is-invalid': Number(measuredValues[p.key]) < 0 }" placeholder="—" class="no-print" @input="clearQcvnError('measuredValues')" />
                   <span class="print-only">{{ p.value !== undefined && p.value !== null && !isNaN(p.value) ? p.value : '—' }}</span>
                 </td>
                 <td>
                   <span v-if="p.status === 'empty'" class="result-empty">
-                    {{ p.required !== false ? '— (Bắt buộc)' : '—' }}
+                    {{ p.required !== false ? 'Chưa nhập (Bắt buộc)' : '—' }}
                   </span>
                   <span v-else-if="p.status === 'pass'" class="result-pass">{{ p.label || '✓ Đạt' }}</span>
                   <span v-else-if="p.status === 'near'" class="result-near">{{ p.label || 'Cảnh báo' }}</span>

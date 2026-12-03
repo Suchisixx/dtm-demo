@@ -165,7 +165,12 @@ const checkAndOpenLaw = (targetId) => {
   }
 }
 
+const lawsLoadError = ref('')
+const isLoadingLaws = ref(false)
+
 const fetchLaws = async () => {
+  isLoadingLaws.value = true
+  lawsLoadError.value = ''
   try {
     const res = await fetch(API.LAWS)
     if (res.ok) {
@@ -179,10 +184,14 @@ const fetchLaws = async () => {
         checkAndOpenLaw(props.loadLawId)
       }
     } else {
+      lawsLoadError.value = 'Không thể tải danh sách văn bản pháp lý từ máy chủ.'
       logger.error('Không thể tải danh sách văn bản pháp lý')
     }
   } catch (err) {
+    lawsLoadError.value = 'Mất kết nối máy chủ khi tải danh sách văn bản pháp lý.'
     logger.error('Lỗi khi tải danh sách văn bản:', err)
+  } finally {
+    isLoadingLaws.value = false
   }
 }
 
@@ -314,8 +323,17 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- Trạng thái không có kết quả -->
-    <div v-if="filteredLaws.length === 0" class="card" style="text-align:center;padding:48px 20px;color:var(--text3)">
+    <!-- Trạng thái lỗi tải dữ liệu / không có kết quả -->
+    <div v-if="lawsLoadError" class="form-status-banner form-status-banner--error" style="margin-bottom:14px">
+      <span><i class="ti ti-alert-circle" style="margin-right:6px"></i>{{ lawsLoadError }}</span>
+      <button type="button" class="btn-secondary btn-sm" @click="fetchLaws">Thử lại</button>
+    </div>
+
+    <div v-else-if="isLoadingLaws" style="padding:36px 20px;text-align:center;color:var(--text3);font-size:13.5px">
+      Đang tải danh mục văn bản pháp luật...
+    </div>
+
+    <div v-else-if="filteredLaws.length === 0" class="card" style="text-align:center;padding:48px 20px;color:var(--text3)">
       <i class="ti ti-file-off" style="font-size:32px;display:block;margin-bottom:8px"></i>
       <div>Không tìm thấy văn bản pháp lý nào phù hợp với bộ lọc hiện tại.</div>
     </div>

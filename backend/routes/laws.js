@@ -10,10 +10,46 @@ const logger = require('../utils/logger');
 const { ACTIONS, JWT_SECRET, COOKIE_NAME, ROLES } = require('../utils/constants');
 const {
   toDbLawStatus,
+  normalizeLawTitle,
   normalizeLawNote,
   normalizeLawDescription,
   normalizeLawProvisions,
 } = require('../services/repository-shared');
+const {
+  sendValidationError,
+  isNonEmptyString,
+  parseFiniteNumber,
+  isValidDateIso,
+  isValidHttpUrl,
+} = require('../utils/validation');
+
+function validateLawPayload(body = {}, { isCreate = false } = {}) {
+  const { id, type, year, sortDate, so, ten, link } = body;
+  const fieldErrors = {};
+  if (isCreate && !isNonEmptyString(id)) {
+    fieldErrors.id = 'Vui lòng nhập mã văn bản pháp lý.';
+  }
+  if (!isNonEmptyString(type)) {
+    fieldErrors.type = 'Vui lòng chọn loại văn bản pháp lý.';
+  }
+  const yearParsed = parseFiniteNumber(year, { min: 1990, max: 2100 });
+  if (!yearParsed.ok || !Number.isInteger(yearParsed.value)) {
+    fieldErrors.year = 'Năm ban hành phải là số nguyên từ 1990 đến 2100.';
+  }
+  if (!isNonEmptyString(so)) {
+    fieldErrors.so = 'Vui lòng nhập số hiệu văn bản.';
+  }
+  if (!isNonEmptyString(ten)) {
+    fieldErrors.ten = 'Vui lòng nhập tên văn bản pháp lý.';
+  }
+  if (sortDate && !isValidDateIso(sortDate)) {
+    fieldErrors.sortDate = 'Ngày sắp xếp phải đúng định dạng YYYY-MM-DD.';
+  }
+  if (link && !isValidHttpUrl(link)) {
+    fieldErrors.link = 'Liên kết văn bản phải là URL hợp lệ (http:// hoặc https://).';
+  }
+  return { fieldErrors, parsedYear: yearParsed.value };
+}
 
 const EXCLUDED_UNVERIFIED_LAW_STATUSES = new Set([
   'cho_duyet',
@@ -50,6 +86,7 @@ function formatLawRecord(row) {
     : (typeof row.dieu_khoang === 'string' ? JSON.parse(row.dieu_khoang) : []);
   return {
     ...row,
+    ten: normalizeLawTitle(row.ten),
     year: parseInt(row.year, 10),
     mo_ta: normalizeLawDescription(row.mo_ta),
     note: normalizeLawNote(row.note),
@@ -160,16 +197,21 @@ router.get('/', async (req, res) => {
 
 // POST /api/laws — Quản trị viên trực tiếp thêm văn bản pháp lý (mặc định đã xác minh bởi Admin)
 router.post('/', requireAdmin, async (req, res) => {
-  const { id, type, year, sortDate, so, ten, hieuluc, status, mo_ta, dieu_khoang, note, link } = req.body;
-
-  if (!id || !type || !year || !so || !ten) {
-    return res.status(400).json({ error: 'Vui lòng cung cấp đầy đủ các thông tin bắt buộc (Mã, Loại, Năm, Số hiệu, Tên văn bản)!' });
+  const { id, type, sortDate, so, ten, hieuluc, status, mo_ta, dieu_khoang, note, link } = req.body || {};
+  const { fieldErrors, parsedYear } = validateLawPayload(req.body, { isCreate: true });
+  if (Object.keys(fieldErrors).length > 0) {
+    return sendValidationError(
+      res,
+      'Vui lòng cung cấp đầy đủ các thông tin bắt buộc hợp lệ (Mã, Loại, Năm, Số hiệu, Tên văn bản)!',
+      fieldErrors,
+      400
+    );
   }
 
   try {
     const checkDup = await db.query('SELECT 1 FROM laws WHERE id = $1', [id.trim()]);
     if (checkDup.rowCount > 0) {
-      return res.status(400).json({ error: 'Mã văn bản pháp lý đã tồn tại!' });
+      return sendValidationError(res, 'Mã văn bản pháp lý đã tồn tại!', { id: 'Mã văn bản này đã tồn tại.' }, 409);
     }
 
     const reviewerName = req.user?.username || req.user?.fullName || 'admin';
@@ -184,17 +226,17 @@ router.post('/', requireAdmin, async (req, res) => {
          RETURNING *`,
         [
           id.trim(),
-          type,
-          parseInt(year, 10),
+          type.trim(),
+          parsedYear,
           sortDate || null,
-          so,
-          ten,
+          so.trim(),
+          ten.trim(),
           hieuluc || null,
           toDbLawStatus(status, 'con_hieu_luc'),
           normalizeLawDescription(mo_ta),
-          JSON.stringify(normalizeLawProvisions(dieu_khoang || [])),
+          JSON.stringify(normalizeLawProvisions(Array.isArray(dieu_khoang) ? dieu_khoang : [])),
           normalizeLawNote(note),
-          link || null,
+          link ? link.trim() : null,
           reviewerName,
         ]
       );
@@ -205,17 +247,17 @@ router.post('/', requireAdmin, async (req, res) => {
          RETURNING *`,
         [
           id.trim(),
-          type,
-          parseInt(year, 10),
+          type.trim(),
+          parsedYear,
           sortDate || null,
-          so,
-          ten,
+          so.trim(),
+          ten.trim(),
           hieuluc || null,
           toDbLawStatus(status, 'con_hieu_luc'),
           normalizeLawDescription(mo_ta),
-          JSON.stringify(normalizeLawProvisions(dieu_khoang || [])),
+          JSON.stringify(normalizeLawProvisions(Array.isArray(dieu_khoang) ? dieu_khoang : [])),
           normalizeLawNote(note),
-          link || null,
+          link ? link.trim() : null,
         ]
       );
     }
@@ -238,10 +280,10 @@ router.post('/', requireAdmin, async (req, res) => {
 // PUT /api/laws/:id — cập nhật văn bản pháp lý
 router.put('/:id', requireAdmin, async (req, res) => {
   const targetId = req.params.id;
-  const { type, year, sortDate, so, ten, hieuluc, status, mo_ta, dieu_khoang, note, link } = req.body;
-
-  if (!type || !year || !so || !ten) {
-    return res.status(400).json({ error: 'Vui lòng cung cấp đầy đủ các thông tin bắt buộc!' });
+  const { type, sortDate, so, ten, hieuluc, status, mo_ta, dieu_khoang, note, link } = req.body || {};
+  const { fieldErrors, parsedYear } = validateLawPayload(req.body, { isCreate: false });
+  if (Object.keys(fieldErrors).length > 0) {
+    return sendValidationError(res, 'Vui lòng cung cấp đầy đủ các thông tin bắt buộc hợp lệ!', fieldErrors, 400);
   }
 
   try {
@@ -257,17 +299,17 @@ router.put('/:id', requireAdmin, async (req, res) => {
        WHERE id = $12
        RETURNING *`,
       [
-        type,
-        parseInt(year, 10),
+        type.trim(),
+        parsedYear,
         sortDate || null,
-        so,
-        ten,
+        so.trim(),
+        ten.trim(),
         hieuluc || null,
         toDbLawStatus(status, 'con_hieu_luc'),
         normalizeLawDescription(mo_ta),
-        JSON.stringify(normalizeLawProvisions(dieu_khoang || [])),
+        JSON.stringify(normalizeLawProvisions(Array.isArray(dieu_khoang) ? dieu_khoang : [])),
         normalizeLawNote(note),
-        link || null,
+        link ? link.trim() : null,
         targetId,
       ]
     );

@@ -62,7 +62,8 @@ router.post('/', async (req, res) => {
   } catch (err) {
     const status = err.statusCode || 500;
     if (status >= 500) logger.error('Lỗi POST /api/reminders:', err);
-    return res.status(status).json({ error: err.message || 'Không thể tạo mốc nhắc hạn.' });
+    const safeMsg = status >= 500 ? 'Không thể tạo mốc nhắc hạn do lỗi hệ thống.' : (err.message || 'Không thể tạo mốc nhắc hạn.');
+    return res.status(status).json({ error: safeMsg });
   }
 });
 
@@ -105,7 +106,8 @@ router.post('/projects/:projectId/sync', async (req, res) => {
   } catch (err) {
     const status = err.statusCode || 500;
     if (status >= 500) logger.error('Lỗi POST /api/reminders/projects/:projectId/sync:', err);
-    return res.status(status).json({ error: err.message || 'Không thể đồng bộ nghĩa vụ mặc định.' });
+    const safeMsg = status >= 500 ? 'Không thể đồng bộ nghĩa vụ mặc định do lỗi hệ thống.' : (err.message || 'Không thể đồng bộ nghĩa vụ mặc định.');
+    return res.status(status).json({ error: safeMsg });
   }
 });
 
@@ -139,7 +141,8 @@ router.patch('/:id/complete', async (req, res) => {
   } catch (err) {
     const status = err.statusCode || 500;
     if (status >= 500) logger.error('Lỗi PATCH /api/reminders/:id/complete:', err);
-    return res.status(status).json({ error: err.message || 'Không thể cập nhật trạng thái nghĩa vụ.' });
+    const safeMsg = status >= 500 ? 'Không thể cập nhật trạng thái nghĩa vụ do lỗi hệ thống.' : (err.message || 'Không thể cập nhật trạng thái nghĩa vụ.');
+    return res.status(status).json({ error: safeMsg });
   }
 });
 
@@ -166,7 +169,8 @@ router.delete('/:id', async (req, res) => {
   } catch (err) {
     const status = err.statusCode || 500;
     if (status >= 500) logger.error('Lỗi DELETE /api/reminders/:id:', err);
-    return res.status(status).json({ error: err.message || 'Không thể xóa mốc nhắc hạn.' });
+    const safeMsg = status >= 500 ? 'Không thể xóa mốc nhắc hạn do lỗi hệ thống.' : (err.message || 'Không thể xóa mốc nhắc hạn.');
+    return res.status(status).json({ error: safeMsg });
   }
 });
 

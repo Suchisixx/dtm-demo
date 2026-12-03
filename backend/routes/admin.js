@@ -7,7 +7,8 @@ const db = require('../config/db');
 const { requireAdmin } = require('../middleware/auth');
 const { logAudit } = require('../utils/audit');
 const logger = require('../utils/logger');
-const { BCRYPT_SALT_ROUNDS, ACTIONS } = require('../utils/constants');
+const { BCRYPT_SALT_ROUNDS, ACTIONS, ROLES } = require('../utils/constants');
+const { sendValidationError, isNonEmptyString, parsePositiveInt } = require('../utils/validation');
 
 // 1. Hằng số và hàm bổ trợ định dạng nhật ký truy vết
 const AUDIT_ACTION_META = {
@@ -166,19 +167,27 @@ router.get('/users', async (req, res) => {
 
 // POST /api/admin/users — tạo tài khoản mới
 router.post('/users', async (req, res) => {
-  const { username, password, fullName, role } = req.body;
+  const { username, password, fullName, role } = req.body || {};
+  const fieldErrors = {};
+  if (!isNonEmptyString(username)) fieldErrors.username = 'Vui lòng nhập tên đăng nhập.';
+  else if (username.trim().length < 3) fieldErrors.username = 'Tên đăng nhập phải có ít nhất 3 ký tự.';
+  if (!isNonEmptyString(password)) fieldErrors.password = 'Vui lòng nhập mật khẩu.';
+  else if (password.trim().length < 4) fieldErrors.password = 'Mật khẩu phải có ít nhất 4 ký tự.';
+  if (!isNonEmptyString(fullName)) fieldErrors.fullName = 'Vui lòng nhập họ và tên.';
+  if (![ROLES.ADMIN, ROLES.STAFF].includes(role)) fieldErrors.role = 'Vai trò tài khoản không hợp lệ.';
 
-  if (!username || !password || !fullName || !role) {
-    return res.status(400).json({ error: 'Vui lòng điền đầy đủ các thông tin bắt buộc!' });
+  if (Object.keys(fieldErrors).length > 0) {
+    return sendValidationError(res, 'Vui lòng điền đầy đủ và đúng định dạng các thông tin tài khoản!', fieldErrors, 400);
   }
 
   const cleanUsername = username.toLowerCase().trim();
+  const cleanFullName = fullName.trim();
 
   try {
     // Kiểm tra trùng lặp tên đăng nhập
     const checkDup = await db.query('SELECT 1 FROM users WHERE username = $1', [cleanUsername]);
     if (checkDup.rowCount > 0) {
-      return res.status(400).json({ error: 'Tên đăng nhập đã tồn tại trên hệ thống!' });
+      return sendValidationError(res, 'Tên đăng nhập đã tồn tại trên hệ thống!', { username: 'Tên đăng nhập này đã được sử dụng.' }, 409);
     }
 
     const hashedPw = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
@@ -186,7 +195,7 @@ router.post('/users', async (req, res) => {
       `INSERT INTO users (username, password_hash, full_name, role) 
        VALUES ($1, $2, $3, $4) 
        RETURNING id, username, full_name, role, created_at`,
-      [cleanUsername, hashedPw, fullName, role]
+      [cleanUsername, hashedPw, cleanFullName, role]
     );
 
     const newUser = result.rows[0];
@@ -204,24 +213,36 @@ router.post('/users', async (req, res) => {
 
 // PUT /api/admin/users/:id — cập nhật thông tin tài khoản
 router.put('/users/:id', async (req, res) => {
-  const targetId = req.params.id;
-  const { username, password, fullName, role } = req.body;
+  const targetId = parsePositiveInt(req.params.id);
+  if (!targetId) {
+    return sendValidationError(res, 'Mã tài khoản không hợp lệ.', { id: 'Mã tài khoản phải là số nguyên dương.' }, 400);
+  }
+  const { username, password, fullName, role } = req.body || {};
+  const fieldErrors = {};
+  if (!isNonEmptyString(username)) fieldErrors.username = 'Vui lòng nhập tên đăng nhập.';
+  else if (username.trim().length < 3) fieldErrors.username = 'Tên đăng nhập phải có ít nhất 3 ký tự.';
+  if (!isNonEmptyString(fullName)) fieldErrors.fullName = 'Vui lòng nhập họ và tên.';
+  if (![ROLES.ADMIN, ROLES.STAFF].includes(role)) fieldErrors.role = 'Vai trò tài khoản không hợp lệ.';
+  if (password && password.trim() !== '' && password.trim().length < 4) {
+    fieldErrors.password = 'Mật khẩu mới phải có ít nhất 4 ký tự.';
+  }
 
-  if (!username || !fullName || !role) {
-    return res.status(400).json({ error: 'Vui lòng cung cấp các thông tin bắt buộc!' });
+  if (Object.keys(fieldErrors).length > 0) {
+    return sendValidationError(res, 'Thông tin tài khoản chưa hợp lệ!', fieldErrors, 400);
   }
 
   const cleanUsername = username.toLowerCase().trim();
+  const cleanFullName = fullName.trim();
 
   try {
     // Kiểm tra trùng tên đăng nhập với tài khoản khác
     const checkDup = await db.query('SELECT 1 FROM users WHERE username = $1 AND id <> $2', [cleanUsername, targetId]);
     if (checkDup.rowCount > 0) {
-      return res.status(400).json({ error: 'Tên đăng nhập đã tồn tại cho tài khoản khác!' });
+      return sendValidationError(res, 'Tên đăng nhập đã tồn tại cho tài khoản khác!', { username: 'Tên đăng nhập này đã được sử dụng.' }, 409);
     }
 
     const fields = ['username = $1', 'full_name = $2', 'role = $3'];
-    const values = [cleanUsername, fullName, role];
+    const values = [cleanUsername, cleanFullName, role];
 
     if (password && password.trim() !== '') {
       const hashedPassword = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
@@ -235,6 +256,10 @@ router.put('/users/:id', async (req, res) => {
       `UPDATE users SET ${fields.join(', ')} WHERE id = $${values.length} RETURNING id, username, full_name, role, created_at`,
       values
     );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Không tìm thấy tài khoản cần cập nhật!' });
+    }
 
     const updatedUser = result.rows[0];
     const password_changed = !!(password && password.trim() !== '');
@@ -257,7 +282,10 @@ router.put('/users/:id', async (req, res) => {
 
 // DELETE /api/admin/users/:id — xóa tài khoản
 router.delete('/users/:id', async (req, res) => {
-  const targetId = parseInt(req.params.id, 10);
+  const targetId = parsePositiveInt(req.params.id);
+  if (!targetId) {
+    return sendValidationError(res, 'Mã tài khoản không hợp lệ.', { id: 'Mã tài khoản phải là số nguyên dương.' }, 400);
+  }
   const currentAdminId = req.user.id;
 
   if (targetId === currentAdminId) {
@@ -326,7 +354,10 @@ router.get('/projects', async (req, res) => {
 
 // DELETE /api/admin/projects/:id — xóa dự án
 router.delete('/projects/:id', async (req, res) => {
-  const projectId = req.params.id;
+  const projectId = parsePositiveInt(req.params.id);
+  if (!projectId) {
+    return sendValidationError(res, 'Mã dự án không hợp lệ.', { id: 'Mã dự án phải là số nguyên dương.' }, 400);
+  }
   try {
     const result = await db.query('DELETE FROM projects WHERE id = $1 RETURNING *', [projectId]);
     if (result.rowCount === 0) {

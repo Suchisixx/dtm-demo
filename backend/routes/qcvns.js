@@ -12,6 +12,12 @@ const logger = require('../utils/logger');
 const { loadQcvnCatalog } = require('../services/rule-repository');
 const { toDbSampleStatus, toDbVerificationStatus } = require('../services/repository-shared');
 const {
+  sendValidationError,
+  isPlainObject,
+  isNonEmptyString,
+  parsePositiveInt,
+} = require('../utils/validation');
+const {
   evaluateQcvnSampleWithDb,
   selectQcvnForProjectWithDb,
   INDUSTRY_TO_QCVN_SOURCE,
@@ -127,7 +133,7 @@ router.get('/', async (req, res) => {
       return res.status(503).json({
         error: 'Danh mục QCVN từ cơ sở dữ liệu hiện không khả dụng hoặc chưa có bản ghi ban hành.',
         ruleSource: 'FALLBACK_UNVERIFIED',
-        reason: loaded.error || 'EMPTY_QCVNS_TABLE'
+        reason: loaded.error === 'EMPTY_QCVNS_TABLE' ? 'EMPTY_QCVNS_TABLE' : 'DB_UNAVAILABLE'
       });
     }
 
@@ -200,17 +206,30 @@ router.post('/evaluate', async (req, res) => {
     const body = req.body || {};
     const subType = body.sub_type || body.qcvnId;
     const values = body.values || body.measuredValues;
-    if (!subType || !values || typeof values !== 'object') {
-      return res.status(400).json({ error: 'Vui lòng cung cấp mã quy chuẩn (sub_type/qcvnId) và giá trị thông số (values)!' });
+    if (!isNonEmptyString(subType) || !isPlainObject(values)) {
+      return sendValidationError(
+        res,
+        'Vui lòng cung cấp mã quy chuẩn và đối tượng giá trị thông số hợp lệ!',
+        {
+          ...(!isNonEmptyString(subType) ? { sub_type: 'Vui lòng chọn bảng quy chuẩn QCVN.' } : {}),
+          ...(!isPlainObject(values) ? { values: 'Dữ liệu thông số đo không hợp lệ.' } : {}),
+        },
+        400
+      );
     }
 
-    const projectId = body.project_id ?? body.projectId ?? null;
-    if (projectId) {
+    const rawProjectId = body.project_id ?? body.projectId ?? null;
+    let projectId = null;
+    if (rawProjectId !== null && rawProjectId !== undefined && rawProjectId !== '') {
+      projectId = parsePositiveInt(rawProjectId);
+      if (!projectId) {
+        return sendValidationError(res, 'Mã dự án liên kết không hợp lệ.', { project_id: 'Mã dự án phải là số nguyên dương.' }, 400);
+      }
       const optionalUser = resolveOptionalUser(req);
       if (!optionalUser) {
         return res.status(401).json({ error: 'Vui lòng đăng nhập để đối chiếu theo dự án đã lưu!' });
       }
-      const ownerRes = await db.query('SELECT id, user_id FROM projects WHERE id = $1', [Number(projectId)]);
+      const ownerRes = await db.query('SELECT id, user_id FROM projects WHERE id = $1', [projectId]);
       if (!ownerRes || ownerRes.rowCount === 0) {
         return res.status(404).json({ error: 'Không tìm thấy dự án liên kết!' });
       }
@@ -283,7 +302,10 @@ router.get('/samples', requireAuth, async (req, res) => {
 // GET /api/qcvns/samples/:id — lấy mẫu cụ thể để mở từ màn hình khác
 router.get('/samples/:id', requireAuth, async (req, res) => {
   const userId = req.user.id;
-  const sampleId = parseInt(req.params.id, 10);
+  const sampleId = parsePositiveInt(req.params.id);
+  if (!sampleId) {
+    return sendValidationError(res, 'Mã mẫu quan trắc không hợp lệ.', { id: 'Mã mẫu phải là số nguyên dương.' }, 400);
+  }
 
   try {
     const result = await db.query(
@@ -329,18 +351,36 @@ router.post('/samples', requireAuth, async (req, res) => {
     evaluationDate = undefined,
   } = req.body;
 
-  if (!name || !type || !sub_type || !values) {
-    return res.status(400).json({ error: 'Vui lòng cung cấp đầy đủ thông tin bắt buộc (Tên mẫu, Loại quy chuẩn, và Dữ liệu thông số)!' });
+  const sampleFieldErrors = {};
+  if (!isNonEmptyString(name)) sampleFieldErrors.name = 'Vui lòng nhập tên / mã vị trí lấy mẫu.';
+  if (!isNonEmptyString(type)) sampleFieldErrors.type = 'Vui lòng chọn loại hình quy chuẩn QCVN.';
+  if (!isNonEmptyString(sub_type)) sampleFieldErrors.sub_type = 'Vui lòng chọn bảng phân vùng / cột QCVN.';
+  if (!isPlainObject(values)) sampleFieldErrors.values = 'Dữ liệu thông số đo không hợp lệ.';
+
+  let parsedProjectId = null;
+  if (project_id !== undefined && project_id !== null && project_id !== '') {
+    parsedProjectId = parsePositiveInt(project_id);
+    if (!parsedProjectId) sampleFieldErrors.project_id = 'Mã dự án liên kết phải là số nguyên dương.';
+  }
+
+  if (Object.keys(sampleFieldErrors).length > 0) {
+    return sendValidationError(
+      res,
+      'Vui lòng cung cấp đầy đủ thông tin bắt buộc (Tên mẫu, Loại quy chuẩn và Dữ liệu thông số)!',
+      sampleFieldErrors,
+      400
+    );
   }
 
   try {
-    if (project_id) {
-      const projOwnerRes = await db.query('SELECT id, user_id FROM projects WHERE id = $1', [project_id]);
-      if (projOwnerRes && projOwnerRes.rowCount > 0) {
-        const projOwner = projOwnerRes.rows[0];
-        if (req.user.role !== ROLES.ADMIN && Number(projOwner.user_id) !== Number(userId)) {
-          return res.status(403).json({ error: 'Bạn không có quyền gắn mẫu quan trắc vào dự án của người dùng khác!' });
-        }
+    if (parsedProjectId) {
+      const projOwnerRes = await db.query('SELECT id, user_id FROM projects WHERE id = $1', [parsedProjectId]);
+      if (!projOwnerRes || projOwnerRes.rowCount === 0) {
+        return res.status(404).json({ error: 'Không tìm thấy dự án liên kết để gắn mẫu quan trắc!' });
+      }
+      const projOwner = projOwnerRes.rows[0];
+      if (req.user.role !== ROLES.ADMIN && Number(projOwner.user_id) !== Number(userId)) {
+        return res.status(403).json({ error: 'Bạn không có quyền gắn mẫu quan trắc vào dự án của người dùng khác!' });
       }
     }
 
@@ -485,17 +525,24 @@ router.post('/samples', requireAuth, async (req, res) => {
 // DELETE /api/qcvns/samples/:id — xóa mẫu quan trắc
 router.delete('/samples/:id', requireAuth, async (req, res) => {
   const userId = req.user.id;
-  const sampleId = req.params.id;
+  const sampleId = parsePositiveInt(req.params.id);
+  if (!sampleId) {
+    return sendValidationError(res, 'Mã mẫu quan trắc không hợp lệ.', { id: 'Mã mẫu phải là số nguyên dương.' }, 400);
+  }
 
   try {
-    const deleteRes = await db.query(
-      'DELETE FROM qcvn_samples WHERE id = $1 AND user_id = $2 RETURNING *',
-      [sampleId, userId]
-    );
-
-    if (deleteRes.rowCount === 0) {
-      return res.status(403).json({ error: 'Không tìm thấy mẫu hoặc bạn không có quyền xóa!' });
+    const existsRes = await db.query('SELECT id, user_id FROM qcvn_samples WHERE id = $1', [sampleId]);
+    if (existsRes.rowCount === 0) {
+      return res.status(404).json({ error: 'Không tìm thấy mẫu quan trắc để xóa!' });
     }
+    if (req.user.role !== ROLES.ADMIN && Number(existsRes.rows[0].user_id) !== Number(userId)) {
+      return res.status(403).json({ error: 'Bạn không có quyền xóa mẫu quan trắc này!' });
+    }
+
+    const deleteRes = await db.query(
+      'DELETE FROM qcvn_samples WHERE id = $1 RETURNING *',
+      [sampleId]
+    );
 
     const deletedSample = deleteRes.rows[0];
     await logAudit(userId, ACTIONS.DELETE_QCVN_SAMPLE, req, { id: deletedSample.id, name: deletedSample.name });

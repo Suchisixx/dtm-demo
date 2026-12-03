@@ -658,12 +658,38 @@ const openProposalFromRule = (rule) => {
   proposalModalOpen.value = true
 }
 
+const proposalError = ref('')
+const proposalFieldErrors = ref({})
+
 const submitRuleProposal = async () => {
-  if (!proposalForm.value.reason.trim()) return
+  if (proposalSubmitting.value) return
+  const f = proposalForm.value
+  const errs = {}
+  if (f.min_value === '' || f.min_value === null || !Number.isFinite(Number(f.min_value)) || Number(f.min_value) < 0) {
+    errs.min_value = 'Ngưỡng tối thiểu phải là số hợp lệ (>= 0).'
+  }
+  if (f.max_value !== '' && f.max_value !== null) {
+    const maxNum = Number(f.max_value)
+    if (!Number.isFinite(maxNum)) errs.max_value = 'Ngưỡng tối đa phải là giá trị số hợp lệ.'
+    else if (!errs.min_value && maxNum < Number(f.min_value)) errs.max_value = 'Ngưỡng tối đa không được nhỏ hơn ngưỡng tối thiểu.'
+  }
+  if (!String(f.legal_ref || '').trim()) errs.legal_ref = 'Vui lòng nhập căn cứ pháp lý.'
+  if (!String(f.effective_from || '').trim()) errs.effective_from = 'Vui lòng chọn ngày bắt đầu hiệu lực.'
+  if (f.effective_to && f.effective_from && f.effective_to < f.effective_from) {
+    errs.effective_to = 'Ngày kết thúc không được nhỏ hơn ngày bắt đầu hiệu lực.'
+  }
+  if (!String(f.reason || '').trim()) errs.reason = 'Vui lòng nhập lý do đề xuất thay đổi.'
+
+  proposalFieldErrors.value = errs
+  proposalError.value = ''
+  if (Object.keys(errs).length > 0) {
+    proposalError.value = 'Vui lòng kiểm tra và hoàn thiện các trường được đánh dấu đỏ.'
+    return
+  }
+
   proposalSubmitting.value = true
   feedbackError.value = ''
   try {
-    const f = proposalForm.value
     const res = await fetch(API.ADMIN_MODERATION_PROPOSALS, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -673,7 +699,7 @@ const submitRuleProposal = async () => {
         targetCode: f.targetCode,
         title: `Đề xuất điều chỉnh Quy tắc #${f.targetId}: ${f.industry_name}`,
         reason: f.reason.trim(),
-        sourceExcerpt: f.legal_ref,
+        sourceExcerpt: f.legal_ref.trim(),
         proposedData: {
           thresholdId: f.targetId,
           industry_code: f.targetCode,
@@ -685,8 +711,8 @@ const submitRuleProposal = async () => {
           project_group: f.project_group,
           legal_doc_required: f.legal_doc_required,
           tq: f.tq,
-          legal_ref: f.legal_ref,
-          sourceDocument: f.legal_ref,
+          legal_ref: f.legal_ref.trim(),
+          sourceDocument: f.legal_ref.trim(),
           effective_from: f.effective_from || null,
           effective_to: f.effective_to || null,
         },
@@ -694,14 +720,18 @@ const submitRuleProposal = async () => {
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {
-      feedbackError.value = data.error || 'Không thể tạo đề xuất thay đổi quy tắc.'
+      proposalError.value = data.error || 'Không thể tạo đề xuất thay đổi quy tắc.'
       return
     }
     proposalModalOpen.value = false
+    proposalError.value = ''
+    proposalFieldErrors.value = {}
     feedbackSuccess.value = data.message || 'Đã tạo đề xuất thay đổi quy tắc thành công.'
     activeMode.value = 'can_xu_ly'
     activeQueueGroup.value = 'quy_tac'
     await fetchAllModerationData()
+  } catch {
+    proposalError.value = 'Không thể kết nối máy chủ để gửi đề xuất thay đổi.'
   } finally {
     proposalSubmitting.value = false
   }
@@ -1236,7 +1266,7 @@ defineExpose({ refresh: fetchAllModerationData })
         <div style="margin-bottom:12px;padding:10px 12px;background:var(--info-bg);border:1px solid var(--info-border);border-radius:var(--radius);font-size:12.5px;color:var(--text2)">
           Đề xuất sẽ được đưa vào hàng đợi <strong>Cần xử lý</strong>. Quy tắc đang áp dụng vẫn giữ nguyên cho đến khi đề xuất được phê duyệt chính thức.
         </div>
-        <form @submit.prevent="submitRuleProposal">
+        <form @submit.prevent="submitRuleProposal" novalidate>
           <div class="form-grid-2" style="gap:10px">
             <div class="form-group">
               <label class="form-label">Công đoạn</label>
@@ -1253,11 +1283,13 @@ defineExpose({ refresh: fetchAllModerationData })
             </div>
             <div class="form-group">
               <label class="form-label">Ngưỡng tối thiểu *</label>
-              <input type="number" step="any" v-model="proposalForm.min_value" required />
+              <input type="number" step="any" v-model="proposalForm.min_value" :class="{ 'is-invalid': Boolean(proposalFieldErrors.min_value) }" @input="proposalFieldErrors.min_value = ''" />
+              <div v-if="proposalFieldErrors.min_value" class="field-error">{{ proposalFieldErrors.min_value }}</div>
             </div>
             <div class="form-group">
               <label class="form-label">Ngưỡng tối đa</label>
-              <input type="number" step="any" v-model="proposalForm.max_value" />
+              <input type="number" step="any" v-model="proposalForm.max_value" :class="{ 'is-invalid': Boolean(proposalFieldErrors.max_value) }" @input="proposalFieldErrors.max_value = ''" />
+              <div v-if="proposalFieldErrors.max_value" class="field-error">{{ proposalFieldErrors.max_value }}</div>
             </div>
             <div class="form-group">
               <label class="form-label">Nhóm dự án *</label>
@@ -1278,17 +1310,21 @@ defineExpose({ refresh: fetchAllModerationData })
             </div>
             <div class="form-group">
               <label class="form-label">Căn cứ pháp lý *</label>
-              <input type="text" v-model="proposalForm.legal_ref" required />
+              <input type="text" v-model="proposalForm.legal_ref" :class="{ 'is-invalid': Boolean(proposalFieldErrors.legal_ref) }" @input="proposalFieldErrors.legal_ref = ''" />
+              <div v-if="proposalFieldErrors.legal_ref" class="field-error">{{ proposalFieldErrors.legal_ref }}</div>
             </div>
             <div class="form-group">
               <label class="form-label">Ngày bắt đầu hiệu lực *</label>
-              <input type="date" v-model="proposalForm.effective_from" required />
+              <input type="date" v-model="proposalForm.effective_from" :class="{ 'is-invalid': Boolean(proposalFieldErrors.effective_from) }" @input="proposalFieldErrors.effective_from = ''" />
+              <div v-if="proposalFieldErrors.effective_from" class="field-error">{{ proposalFieldErrors.effective_from }}</div>
             </div>
           </div>
           <div class="form-group" style="margin-top:8px">
             <label class="form-label">Lý do đề xuất thay đổi *</label>
-            <textarea v-model="proposalForm.reason" rows="2" required placeholder="Nhập lý do và điều khoản sửa đổi..."></textarea>
+            <textarea v-model="proposalForm.reason" :class="{ 'is-invalid': Boolean(proposalFieldErrors.reason) }" rows="2" placeholder="Nhập lý do và điều khoản sửa đổi..." @input="proposalFieldErrors.reason = ''"></textarea>
+            <div v-if="proposalFieldErrors.reason" class="field-error">{{ proposalFieldErrors.reason }}</div>
           </div>
+          <div v-if="proposalError" class="form-error-summary" style="margin-top:10px">{{ proposalError }}</div>
           <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
             <button type="button" class="btn-secondary" @click="proposalModalOpen = false">Hủy</button>
             <button type="submit" class="btn-primary" :disabled="proposalSubmitting">

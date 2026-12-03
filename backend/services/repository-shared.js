@@ -189,6 +189,27 @@ function slugifyId(text) {
     .slice(0, 80);
 }
 
+function replaceEmDashInLegalText(text, preferColon = false) {
+  if (text === undefined || text === null) return text;
+  const str = String(text);
+  if (str.trim() === '—') return str;
+  const sep = preferColon ? ': ' : ', ';
+  return str
+    .replace(/\s*—\s*/g, sep)
+    .replace(/:\s*:/g, ':')
+    .replace(/,\s*,/g, ',')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function normalizeLawTitle(ten) {
+  if (ten === undefined || ten === null) return ten;
+  return replaceEmDashInLegalText(
+    String(ten).replace(/[⭐⚠️🌟]/g, ''),
+    true
+  );
+}
+
 function normalizeLawNote(note) {
   if (note === undefined || note === null) return null;
   let cleaned = String(note)
@@ -201,9 +222,8 @@ function normalizeLawNote(note) {
     .replace(/^Mới\s+2025,\s*thay\s+/i, 'Ban hành mới năm 2025, thay thế ')
     .replace(/^Mới\s*—\s*hiệu lực\s*01\/08\/2025\.\s*Rà soát trước khi lập hồ sơ dự án từ\s*8\/2025\./i, 'Mới ban hành, có hiệu lực từ 01/08/2025. Cần rà soát trước khi lập hồ sơ dự án từ tháng 08/2025.')
     .replace(/^QUAN TRỌNG NHẤT\s*—/i, 'Quan trọng nhất:')
-    .replace(/^QUAN TRỌNG\s*—/i, 'Quan trọng:')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
+    .replace(/^QUAN TRỌNG\s*—/i, 'Quan trọng:');
+  cleaned = replaceEmDashInLegalText(cleaned, false);
   return cleaned || null;
 }
 
@@ -213,9 +233,8 @@ function normalizeLawDescription(moTa) {
     .replace(/[⭐⚠️🌟]/g, '')
     .replace(/\bPre-2020,\s*vẫn còn hiệu lực\./gi, 'Ban hành trước năm 2020, vẫn còn hiệu lực.')
     .replace(/\bquan trắc tự động liên tục\s*\(CEMS\)/gi, 'quan trắc tự động, liên tục')
-    .replace(/\bEPR obligation\b/gi, 'trách nhiệm tái chế, xử lý sản phẩm, bao bì của nhà sản xuất, nhập khẩu')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
+    .replace(/\bEPR obligation\b/gi, 'trách nhiệm tái chế, xử lý sản phẩm, bao bì của nhà sản xuất, nhập khẩu');
+  cleaned = replaceEmDashInLegalText(cleaned, false);
   return cleaned || null;
 }
 
@@ -223,16 +242,23 @@ function normalizeLawProvisions(dieuKhoang) {
   if (!Array.isArray(dieuKhoang)) return dieuKhoang;
   return dieuKhoang.map((item) => {
     if (typeof item === 'string') {
-      return item
-        .replace(/[⭐⚠️🌟]/g, '')
-        .replace(/\bliên quan EPR\b/gi, 'liên quan trách nhiệm tái chế, xử lý của nhà sản xuất, nhập khẩu')
-        .replace(/\bEPR obligation\b/gi, 'nghĩa vụ tái chế, xử lý của nhà sản xuất, nhập khẩu')
-        .trim();
+      return replaceEmDashInLegalText(
+        item
+          .replace(/[⭐⚠️🌟]/g, '')
+          .replace(/\bliên quan EPR\b/gi, 'liên quan trách nhiệm tái chế, xử lý của nhà sản xuất, nhập khẩu')
+          .replace(/\bEPR obligation\b/gi, 'nghĩa vụ tái chế, xử lý của nhà sản xuất, nhập khẩu'),
+        true
+      );
     }
     if (item && typeof item === 'object') {
       return {
         ...item,
-        tieu_de: item.tieu_de ? String(item.tieu_de).replace(/[⭐⚠️🌟]/g, '').trim() : item.tieu_de,
+        tieu_de: item.tieu_de
+          ? replaceEmDashInLegalText(String(item.tieu_de).replace(/[⭐⚠️🌟]/g, ''), true)
+          : item.tieu_de,
+        noi_dung: item.noi_dung
+          ? replaceEmDashInLegalText(String(item.noi_dung), false)
+          : item.noi_dung,
       };
     }
     return item;
@@ -274,6 +300,7 @@ module.exports = {
   parseJsonSafe,
   formatDateOnly,
   slugifyId,
+  normalizeLawTitle,
   normalizeLawNote,
   normalizeLawDescription,
   normalizeLawProvisions,
