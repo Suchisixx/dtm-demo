@@ -3,7 +3,7 @@
 
 // 1. Khai báo thư viện, thành phần con và hằng số
 import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated, watch, nextTick } from 'vue'
-import { useAdministrativeDivisions, loadDivisions } from '../composables/useAdministrativeDivisions.js'
+import { useAdministrativeDivisions, loadDivisions, loadProvinceUnits } from '../composables/useAdministrativeDivisions.js'
 import { useClassificationCatalog } from '../composables/useClassificationCatalog.js'
 import { loadLeaflet } from '../composables/useLeaflet.js'
 import {
@@ -143,7 +143,9 @@ let spatialTimeout = null
 let overpassTimeout = null
 
 // Trạng thái danh sách chọn nối tiếp sau sáp nhập (Tỉnh/TP → Phường/Xã)
-const { divisions, isLoaded: divisionsLoaded } = useAdministrativeDivisions()
+const { divisions, loadError: divisionLoadError } = useAdministrativeDivisions()
+const isLoadingProvinceUnits = ref(false)
+let provinceUnitsRequestSequence = 0
 const selectedProvince = ref(null)
 const selectedWard = ref(null)
 
@@ -1363,7 +1365,7 @@ const selectProject = (project, extraSensitiveVerification = null) => {
   classificationSnapshot.value = project.classification_result || null
   locationConfirmed.value = !!(project.latitude || fd.latitude)
 
-  const resolveProvince = () => {
+  const resolveProvince = async () => {
     if (!tinh.value) return
     const oldName = normalizeAdminName(tinh.value)
     const prov = (divisions.value || []).find(p => normalizeAdminName(p.name) === oldName ||
@@ -1377,9 +1379,17 @@ const selectProject = (project, extraSensitiveVerification = null) => {
 
     let matchedWard = null
     if (phuongXa.value) {
-      const oldWard = normalizeAdminName(phuongXa.value)
-      matchedWard = (prov.wards || []).find(unit => normalizeAdminName(unit.name) === oldWard ||
-        (unit.alias || '').split(/[,;]+/).some(alias => normalizeAdminName(alias) === oldWard))
+      isLoadingProvinceUnits.value = true
+      try {
+        const units = await loadProvinceUnits(prov.code)
+        const oldWard = normalizeAdminName(phuongXa.value)
+        matchedWard = units.find(unit => normalizeAdminName(unit.name) === oldWard ||
+          (unit.alias || '').split(/[,;]+/).some(alias => normalizeAdminName(alias) === oldWard))
+      } catch (error) {
+        administrativeLookupMessage.value = error.message || 'Không thể tải danh sách phường/xã.'
+      } finally {
+        isLoadingProvinceUnits.value = false
+      }
     }
 
     nextTick(() => {
@@ -1989,6 +1999,7 @@ const moveMarkerToBoundaryCenterIfOutside = (bounds) => {
 }
 
 const onProvinceSelect = () => {
+  const requestId = ++provinceUnitsRequestSequence
   selectedWard.value = null
   phuongXa.value = ''
   quanHuyen.value = ''
@@ -1996,7 +2007,10 @@ const onProvinceSelect = () => {
   ++boundaryRequestSequence
   if (boundaryLayerGroup) boundaryLayerGroup.clearLayers()
 
-  if (!selectedProvince.value) return
+  if (!selectedProvince.value) {
+    isLoadingProvinceUnits.value = false
+    return
+  }
 
   const prov = (divisions.value || []).find(p => String(p.code) === String(selectedProvince.value) || p.name === selectedProvince.value)
   if (prov) {
@@ -2013,10 +2027,30 @@ const onProvinceSelect = () => {
       lng: longitude.value
     }
     locationMismatchWarning.value = null
+    administrativeLookupMessage.value = ''
+    isLoadingProvinceUnits.value = true
+    loadProvinceUnits(prov.code)
+      .catch((error) => {
+        if (requestId === provinceUnitsRequestSequence) {
+          administrativeLookupMessage.value = error.message || 'Không thể tải danh sách phường/xã.'
+        }
+      })
+      .finally(() => {
+        if (requestId === provinceUnitsRequestSequence) isLoadingProvinceUnits.value = false
+      })
     showAdministrativeBoundary(prov.code, 10).then((bounds) => {
       if (bounds) moveMarkerToBoundaryCenterIfOutside(bounds)
     })
   }
+}
+
+const retryAdministrativeCatalog = () => {
+  const request = selectedProvince.value
+    ? loadProvinceUnits(selectedProvince.value)
+    : loadDivisions({ forceRefresh: true })
+  request.catch((error) => {
+    administrativeLookupMessage.value = error.message || 'Không thể tải danh mục địa giới hành chính.'
+  })
 }
 
 const onWardSelect = (selectedOpt) => {
@@ -2289,6 +2323,10 @@ onUnmounted(() => {
             />
             <div v-if="fieldErrors.selectedProvince" class="field-error" data-field-error="true">{{ fieldErrors.selectedProvince }}</div>
             <div v-if="administrativeLookupMessage" class="admin-lookup-message" role="status">{{ administrativeLookupMessage }}</div>
+            <div v-if="divisionLoadError && !selectedProvince" class="admin-lookup-message" role="alert">
+              {{ divisionLoadError }}
+              <button type="button" class="btn-primary btn-sm" @click="retryAdministrativeCatalog">Thử tải lại</button>
+            </div>
           </div>
 
           <!-- Hàng 2: Chọn Phường / Xã (1 dòng riêng, 100% bề ngang, hiển thị trọn vẹn tên không bị khuất) -->
@@ -2302,6 +2340,11 @@ onUnmounted(() => {
               search-placeholder="Gõ tên Phường chữ, số cũ hoặc Quận/Huyện..."
               @change="onWardSelect"
             />
+            <div v-if="isLoadingProvinceUnits" class="admin-lookup-message" role="status">Đang tải danh sách phường/xã…</div>
+            <div v-else-if="divisionLoadError" class="admin-lookup-message" role="alert">
+              {{ divisionLoadError }}
+              <button type="button" class="btn-primary btn-sm" @click="retryAdministrativeCatalog">Thử tải lại</button>
+            </div>
           </div>
 
           <!-- Hàng 3: Tìm kiếm Địa chỉ / KCN / Khu đất được lọc theo Phường/Tỉnh -->

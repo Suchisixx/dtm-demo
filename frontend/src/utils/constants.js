@@ -23,6 +23,7 @@ export const API = {
   CLASSIFY_SPATIAL_CHECK: '/api/classification/spatial-check',
   CLASSIFY_GIS_LAYERS: '/api/classification/gis-layers',
   CLASSIFY_ADMIN_BOUNDARY: '/api/classification/administrative-units',
+  CLASSIFY_ADMIN_CATALOG: '/api/classification/administrative-units/catalog',
   CLASSIFY_PROVINCE_BOUNDARIES: '/api/classification/administrative-units/provinces/boundaries',
   CLASSIFY_ADMIN_LOCATE: '/api/classification/administrative-units/locate',
   CLASSIFY_ADMIN_WMS: '/api/classification/admin-wms',

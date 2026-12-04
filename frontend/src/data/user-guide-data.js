@@ -1,4 +1,4 @@
-// Cẩm nang hướng dẫn sử dụng toàn diện hệ thống ETC LegalHub cho Chuyên viên nghiệp vụ và Quản trị viên (đồng bộ 1-1 với giao diện thực tế).
+// Nội dung hướng dẫn theo các quy trình hiện có dành cho Chuyên viên nghiệp vụ và Quản trị viên.
 
 export const STAFF_WORKFLOW_STEPS = [
   {

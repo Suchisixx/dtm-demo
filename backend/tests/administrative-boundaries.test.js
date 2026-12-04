@@ -2,6 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const divisions = require('../../frontend/src/data/vietnam-divisions.json');
 const {
+  getProvinceCatalog,
+  getProvinceUnits,
   getBoundaryByCode,
   getAllProvinceBoundaries,
   fetchAdminWmsTile,
@@ -16,6 +18,42 @@ test('danh mục địa giới hiện hành có đủ tỉnh và đơn vị cấ
   assert.equal(new Set(divisions.map(item => item.code)).size, 34);
   assert.equal(new Set(units.map(item => item.code)).size, 3321);
   assert.ok(units.every(unit => unit.province.code && unit.malk && unit.name));
+});
+
+test('API danh mục chỉ trả tỉnh trước và tải xã/phường theo mã tỉnh', async () => {
+  const provinceRoute = classificationRouter.stack.find(item => item.route?.path === '/administrative-units/catalog');
+  const unitsRoute = classificationRouter.stack.find(item => item.route?.path === '/administrative-units/catalog/:provinceCode');
+  assert.ok(provinceRoute, 'route danh sách tỉnh phải được đăng ký');
+  assert.ok(unitsRoute, 'route danh sách xã/phường theo tỉnh phải được đăng ký');
+
+  const provinces = getProvinceCatalog();
+  assert.equal(provinces.length, 34);
+  assert.ok(provinces.every(province => !Object.hasOwn(province, 'wards')));
+  assert.equal(getProvinceUnits('79').length, divisions.find(province => province.code === '79').wards.length);
+  assert.throws(() => getProvinceUnits('unknown'), { status: 404 });
+
+  const invoke = async (handler, params = {}) => {
+    let body;
+    let statusCode = 200;
+    const response = {
+      headers: {},
+      setHeader(key, value) { this.headers[key] = value; },
+      status(code) { statusCode = code; return this; },
+      json(value) { body = value; return this; },
+    };
+    await handler({ params }, response);
+    return { body, statusCode, headers: response.headers };
+  };
+
+  const provinceResponse = await invoke(provinceRoute.route.stack[0].handle);
+  assert.equal(provinceResponse.body.data.length, 34);
+  assert.equal(provinceResponse.headers['Cache-Control'], 'public, max-age=86400');
+
+  const unitsResponse = await invoke(unitsRoute.route.stack[0].handle, { provinceCode: '79' });
+  assert.equal(unitsResponse.body.data.length, getProvinceUnits('79').length);
+
+  const missingResponse = await invoke(unitsRoute.route.stack[0].handle, { provinceCode: 'unknown' });
+  assert.equal(missingResponse.statusCode, 404);
 });
 
 test('ranh giới được truy vấn theo mã và chuẩn hóa tọa độ chuỗi', async () => {
@@ -88,6 +126,7 @@ test('getAllProvinceBoundaries tổng hợp đủ 34 tỉnh, làm tròn tọa đ
     const first = await getAllProvinceBoundaries();
     assert.equal(first.type, 'FeatureCollection');
     assert.equal(first.features.length, 34);
+    assert.equal(new Set(first.features.map(feature => feature.properties.provinceCode)).size, 34);
     assert.deepEqual(first.features[0].geometry.coordinates[0][0], [106.12346, 10.98765]);
     const callsAfterFirst = calls;
 

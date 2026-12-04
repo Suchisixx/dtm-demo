@@ -18,7 +18,7 @@ Hệ thống xác thực người dùng qua JWT lưu trong cookie `HttpOnly` và
 | :--- | :--- |
 | **Khách vãng lai (Chưa đăng nhập)** | Tra cứu Thư viện văn bản pháp luật (`/laws`), đọc chi tiết điều khoản và xem chuẩn pháp lý hiện hành. Khi chuyển sang các phân hệ nghiệp vụ nội bộ, hệ thống tự động mở hộp thoại đăng nhập (`AuthModal`). |
 | **Chuyên viên môi trường (`staff`)** | Lập và lưu hồ sơ dự án trong phạm vi tài khoản quản lý; thực hiện phân loại dự án, đối chiếu mẫu quan trắc QCVN, theo dõi nhắc hạn tuân thủ, xem Bảng điều khiển thống kê và Bản đồ GIS theo phạm vi được phân quyền. |
-| **Quản trị viên (`admin`)** | Toàn quyền của chuyên viên trên phạm vi toàn hệ thống; đồng thời quản lý nhân sự, văn bản pháp luật, xác minh yếu tố nhạy cảm của dự án, kiểm duyệt đề xuất quy tắc/ngưỡng/QCVN, cấu hình trình thu thập văn bản tự động và tra cứu nhật ký kiểm toán. |
+| **Quản trị viên (`admin`)** | Toàn quyền của chuyên viên trên phạm vi toàn hệ thống; đồng thời quản lý nhân sự, văn bản pháp luật, xác minh yếu tố nhạy cảm của dự án, kiểm duyệt đề xuất quy tắc/ngưỡng/QCVN, chạy đồng bộ văn bản theo yêu cầu và tra cứu nhật ký kiểm toán. |
 
 ---
 

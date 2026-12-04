@@ -24,7 +24,7 @@ if (trustProxySetting !== undefined) {
 }
 
 // 1. Cấu hình bảo mật HTTP header, nén phản hồi và các lớp xử lý trung gian cơ bản
-// Tạm tắt Content-Security-Policy vì bản đồ nạp tile từ ESRI/Carto/OSM và giao diện có style inline (xem hạng mục tùy chọn F3).
+// Tắt Content-Security-Policy để cho phép tải tile bản đồ và dùng style inline của giao diện.
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(compression());
 app.use(express.json());

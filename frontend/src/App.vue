@@ -1,7 +1,7 @@
 <script setup>
 // Khung ứng dụng chính: quản lý phiên đăng nhập, điều hướng phân hệ và thông tin chuẩn pháp lý hiện hành.
 
-// 1. Khai báo thư viện, thành phần con và hằng số
+// Khai báo thư viện, thành phần con và hằng số.
 import { ref, computed, onMounted, onUnmounted, watch, defineAsyncComponent, h } from 'vue'
 import { PAGES, PRIVATE_PAGES, DEFAULT_PAGE, API } from './utils/constants.js'
 import { logger } from './utils/logger.js'
@@ -119,7 +119,7 @@ const getPageFromUrl = () => {
   return DEFAULT_PAGE
 }
 
-// 2. Trạng thái giao diện (Ref)
+// Trạng thái giao diện.
 const currentUser = ref(null)
 const showLogin = ref(false)
 const sidebarCollapsed = ref(false)
@@ -142,7 +142,7 @@ const legalBasis = ref({
   noticeText: 'Nghị định 08/2022/NĐ-CP và Thông tư 02/2022/TT-BTNMT hiện được áp dụng đồng thời với chuỗi sửa đổi, bổ sung tại Nghị định 05/2025/NĐ-CP, Nghị định 48/2026/NĐ-CP, Nghị định 110/2026/NĐ-CP cùng các Văn bản hợp nhất hiện hành trong CSDL: 49/VBHN-BNNMT (hợp nhất Nghị định) và 55/VBHN-BNNMT (hợp nhất Thông tư).',
 })
 
-// 3. Thuộc tính tính toán tự động (Computed)
+// Giá trị giao diện được tính từ trạng thái.
 const currentPageTitle = computed(() => {
   return PAGE_META[activePage.value]?.title || 'ETC LegalHub'
 })
@@ -154,7 +154,7 @@ const userInitials = computed(() => {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase()
 })
 
-// 4. Các hàm gọi API và điều hướng phân hệ
+// API và điều hướng phân hệ.
 const fetchActiveLegalBasis = async () => {
   try {
     const { data } = await cachedGetJson(API.LAWS_ACTIVE_BASIS, {
@@ -332,7 +332,7 @@ const handleViewLaw = (lawId) => {
   window.history.pushState({ page: 'laws' }, '', '/laws')
 }
 
-// 5. Theo dõi biến động (Watch) và Khởi tạo khi gắn kết (onMounted)
+// Theo dõi trạng thái và khởi tạo ứng dụng.
 watch(currentUser, (newUser, oldUser) => {
   if ((newUser?.id ?? null) !== (oldUser?.id ?? null)) {
     setApiCacheUserScope(newUser)

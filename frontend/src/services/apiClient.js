@@ -45,6 +45,7 @@ export function resolveTtlForUrl(url, explicitTtlMs) {
     || pathOnly === '/api/laws/active-basis'
     || pathOnly === '/api/classification/metadata'
     || pathOnly === '/api/classification/gis-layers'
+    || pathOnly === '/api/classification/administrative-units/catalog'
     || pathOnly === '/api/qcvns'
   ) {
     return CACHE_TTL.LEGAL_REFERENCE_MS

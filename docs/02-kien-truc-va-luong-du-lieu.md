@@ -5,7 +5,7 @@
 ```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ 1. TẦNG GIAO DIỆN NGƯỜI DÙNG (Vue.js 3 SPA + Leaflet WebGIS)                │
-│    • 6 phân hệ chính: LawsTab, ClassifyTab, QCVNTab, DashboardTab,          │
+│    • Các phân hệ: LawsTab, ClassifyTab, QCVNTab, DashboardTab,             │
 │      MapTab, AdminTab (+ ModerationWorkspace & LegalDetailModal dùng chung) │
 │    • Từ điển nhãn tiếng Việt tập trung (legalLabels.js)                     │
 └──────────────────────────────────────┬──────────────────────────────────────┘
@@ -33,36 +33,36 @@
                                        ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │ 4. TẦNG LƯU TRỮ DỮ LIỆU & KHÔNG GIAN (PostgreSQL + PostGIS)                 │
-│    • 19 bảng vật lý chuẩn hóa tiếng Việt + bảng không gian spatial_ref_sys  │
+│    • Các bảng vật lý chuẩn hóa tiếng Việt và bảng không gian PostGIS        │
 │    • Hệ thống khung nhìn (SQL Views) tương thích hai chiều                  │
 │    • Chỉ mục không gian GiST trên hình học SRID 4326                        │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Nguyên tắc vận hành cốt lõi:** Cơ sở dữ liệu PostgreSQL là nguồn dữ liệu chuẩn duy nhất cho mọi quy tắc phân loại và bảng giới hạn QCVN đã được xác minh/công bố. Các tệp dữ liệu tĩnh phía giao diện chỉ đóng vai trò hạt giống khởi tạo ban đầu hoặc phục vụ kiểm thử; nếu hệ thống chạy ở chế độ dự phòng khi mất kết nối cơ sở dữ liệu trong môi trường phát triển, kết quả luôn được gắn cờ chưa xác minh và chuyển về trạng thái `Cần rà soát`.
+**Nguyên tắc vận hành cốt lõi:** PostgreSQL là nguồn runtime cho quy tắc phân loại và giới hạn QCVN đã được xác minh/công bố. Dữ liệu tĩnh dùng làm seed hoặc fixture; nếu cho phép fallback khi DB không sẵn sàng, kết quả được đánh dấu `FALLBACK_UNVERIFIED` và chuyển về trạng thái cần rà soát.
 
 ---
 
 ## 2. Cấu trúc Tổ chức Mã nguồn theo Tầng
 
 ### 2.1. Tầng Giao diện (`frontend/src/`)
-Toàn bộ các thành phần Vue đều sử dụng `<script setup>` được sắp xếp thống nhất từ trên xuống dưới theo 6 phần (*Khai báo thư viện & hằng số → Props/Emits/Refs → Computed → Hàm bổ trợ → Hàm gọi API & sự kiện → Watch/onMounted*):
+Các component Vue dùng `<script setup>` khi phù hợp. Cách tổ chức bên trong từng component có thể khác nhau theo trách nhiệm; phần dùng chung được tách vào `composables/`, `services/` và `utils/`.
 
 - `main.js` & `App.vue`: Điểm khởi tạo ứng dụng, thanh điều hướng trên cùng, quản lý phiên đăng nhập và điều phối chuyển trang giữ ngữ cảnh.
 - `components/`:
-  - `LawsTab.vue`: Tra cứu 140 văn bản pháp luật và tổng hợp chuẩn pháp lý hiện hành.
+  - `LawsTab.vue`: Tra cứu văn bản pháp luật và tổng hợp căn cứ pháp lý hiện hành.
   - `ClassifyTab.vue` & `classify/SavedProjectsDrawer.vue`: Biểu mẫu phân loại dự án, bản đồ chọn vị trí, kiểm tra vùng nhạy cảm và ngăn quản lý hồ sơ đã lưu.
   - `QCVNTab.vue`: Biểu mẫu nhập mẫu quan trắc, gợi ý quy chuẩn tự động, dán nhanh số liệu và đối chiếu chi tiết từng thông số.
   - `DashboardTab.vue`: Thống kê KPI, biểu đồ phân bố dự án/mẫu quan trắc và bảng theo dõi nhắc hạn nghĩa vụ định kỳ.
   - `MapTab.vue`: Bản đồ số toàn màn hình hiển thị dự án, lớp Khu công nghiệp/vùng nhạy cảm và bộ lọc đa tiêu chí.
-  - `AdminTab.vue` & `moderation/` (`ModerationWorkspace.vue`, `ModerationDetailDrawer.vue`): Quản trị nhân sự, dự án, văn bản, không gian kiểm duyệt pháp lý 2 tầng, đồng bộ văn bản tự động và nhật ký kiểm toán.
+  - `AdminTab.vue` & `moderation/` (`ModerationWorkspace.vue`, `ModerationDetailDrawer.vue`): Quản trị nhân sự, dự án, văn bản, kiểm duyệt pháp lý, đồng bộ văn bản theo yêu cầu và nhật ký kiểm toán.
   - `LegalDetailModal.vue`: Hộp thoại trung tâm dùng chung trên toàn hệ thống để đọc điều khoản văn bản, căn cứ phân loại, bảng giới hạn QCVN và hồ sơ kiểm duyệt mà không làm mất dữ liệu đang nhập.
   - `AuthModal.vue` & `SearchableSelect.vue`: Hộp thoại đăng nhập và bộ chọn danh mục có tìm kiếm theo nhóm.
 - `composables/`: `useClassificationCatalog.js` (nạp danh mục ngành từ API), `useAdministrativeDivisions.js` (nạp 34 tỉnh và 3.321 đơn vị cấp xã), `useAdminPagination.js` (phân trang dùng chung).
 - `utils/`: `constants.js` (đường dẫn API và cấu hình chung), `legalLabels.js` (từ điển duy nhất chuyển đổi toàn bộ mã trạng thái, nguồn dữ liệu và nhật ký kiểm toán sang tiếng Việt), `map-layers.js`, `qcvn-keywords.js`, `qcvn-evaluator.js`, `string-helpers.js`, `logger.js`.
 
 ### 2.2. Tầng Máy chủ (`backend/`)
-Toàn bộ các tệp định tuyến được tổ chức theo trình tự thống nhất (*Thư viện & hằng số → Hàm bổ trợ → Các tuyến API theo nhóm → Xuất mô-đun*):
+Các tuyến API được nhóm theo miền nghiệp vụ; services xử lý logic dùng chung và truy cập dữ liệu được tổ chức riêng.
 
 - `server.js` & `init-db.js`: Khởi tạo Express, nạp cơ sở dữ liệu an toàn qua `db-bootstrap.js`, kích hoạt bộ lập lịch định kỳ và phục vụ giao diện đóng gói tại `backend/public`.
 - `routes/`: 10 tệp định tuyến tương ứng 10 miền nghiệp vụ (`auth.js`, `projects.js`, `classification.js`, `qcvns.js`, `laws.js`, `dashboard.js`, `reminders.js`, `crawler.js`, `admin.js`, `admin-rules.js`).
