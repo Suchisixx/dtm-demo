@@ -1,9 +1,58 @@
 // Các hằng số cấu hình xác thực, phân trang, cài đặt hệ thống và mã hành động kiểm toán dùng chung cho toàn bộ backend.
+const path = require('path')
+const logger = require('./logger')
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') })
 
-const JWT_SECRET = process.env.JWT_SECRET || 'etc_legalhub_jwt_secret_key_2026'
+const DEFAULT_JWT_SECRET = 'etc_legalhub_jwt_secret_key_2026'
+const MIN_PRODUCTION_JWT_SECRET_LENGTH = 32
+
+function resolveJwtSecret() {
+  const isProduction = process.env.NODE_ENV === 'production'
+  const configuredSecret = typeof process.env.JWT_SECRET === 'string'
+    ? process.env.JWT_SECRET.trim()
+    : ''
+
+  if (isProduction) {
+    if (!configuredSecret || configuredSecret === DEFAULT_JWT_SECRET || configuredSecret.length < MIN_PRODUCTION_JWT_SECRET_LENGTH) {
+      throw new Error(
+        `Cấu hình bảo mật không hợp lệ: biến môi trường JWT_SECRET là bắt buộc ở môi trường production, phải có tối thiểu ${MIN_PRODUCTION_JWT_SECRET_LENGTH} ký tự và không được sử dụng khóa mặc định.`
+      )
+    }
+    return configuredSecret
+  }
+
+  if (!configuredSecret || configuredSecret === DEFAULT_JWT_SECRET) {
+    logger.warn('Đang sử dụng JWT_SECRET mặc định cho môi trường phát triển/kiểm thử. Tuyệt đối không sử dụng giá trị này ở môi trường production.')
+    return DEFAULT_JWT_SECRET
+  }
+
+  return configuredSecret
+}
+
+const JWT_SECRET = resolveJwtSecret()
 const JWT_EXPIRY = '24h'
 const COOKIE_NAME = 'token'
 const COOKIE_MAX_AGE = 24 * 60 * 60 * 1000
+const JWT_SLIDING_REFRESH_THRESHOLD_MS = 6 * 60 * 60 * 1000 // Gia hạn phiên trượt khi token còn dưới 6 giờ
+
+function getSessionCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: COOKIE_MAX_AGE,
+  }
+}
+
+function getClearCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+  }
+}
 
 const BCRYPT_SALT_ROUNDS = 10
 
@@ -50,6 +99,8 @@ const ACTIONS = {
 
 module.exports = {
   JWT_SECRET, JWT_EXPIRY, COOKIE_NAME, COOKIE_MAX_AGE,
+  JWT_SLIDING_REFRESH_THRESHOLD_MS,
+  getSessionCookieOptions, getClearCookieOptions,
   BCRYPT_SALT_ROUNDS, ROLES, DEFAULT_PAGE_SIZE,
   CRAWLER_SETTING_KEY, ACTIONS
 }

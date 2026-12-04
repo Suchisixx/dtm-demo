@@ -3,6 +3,7 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { SUB_TYPES, selectApplicableQcvn, evaluateQcvnSample } from '../data/qcvn-db.js'
 import { API } from '../utils/constants.js'
+import { apiFetch } from '../services/apiClient.js'
 import { logger } from '../utils/logger.js'
 import { removeAccents } from '../utils/string-helpers.js'
 import { MAP_KEYWORDS } from '../utils/qcvn-keywords.js'
@@ -162,7 +163,7 @@ const parsePastedText = (text) => {
 const sampleLimit = ref(10)
 const fetchSamples = async (page = 1) => {
   try {
-    const res = await fetch(`${API.QCVN_SAMPLES}?page=${page}&limit=${sampleLimit.value}`)
+    const res = await apiFetch(`${API.QCVN_SAMPLES}?page=${page}&limit=${sampleLimit.value}`)
     if (res.status === 401) return
     const data = await res.json()
     loadedSamples.value = data.samples || []
@@ -194,7 +195,7 @@ watch([selectedType, selectedSubType, paramPageSize], () => {
 
 const fetchQcvnCatalog = async () => {
   try {
-    const res = await fetch(API.QCVNS || '/api/qcvns')
+    const res = await apiFetch(API.QCVNS || '/api/qcvns')
     const headerSource = res.headers.get('X-Rule-Source')
     if (res.ok) {
       const dbData = await res.json()
@@ -287,7 +288,7 @@ const requestServerQcvnSelection = async ({ projectOverride = null, clearSourceT
     if (clearSourceType) {
       payload.sourceType = null
     }
-    const res = await fetch(API.QCVN_SELECT, {
+    const res = await apiFetch(API.QCVN_SELECT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -372,7 +373,7 @@ const requestServerQcvnEvaluation = async () => {
       }
     })
     const selCtx = buildQcvnSelectionPayload()
-    const res = await fetch(API.QCVN_EVALUATE, {
+    const res = await apiFetch(API.QCVN_EVALUATE, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -656,7 +657,7 @@ const searchProjects = (query) => {
   }
   projectSearchTimeout.value = setTimeout(async () => {
     try {
-      const res = await fetch(`${API.PROJECTS_SEARCH}?q=${encodeURIComponent(query)}`)
+      const res = await apiFetch(`${API.PROJECTS_SEARCH}?q=${encodeURIComponent(query)}`)
       if (res.ok) {
         projectSearchResults.value = await res.json()
         showProjectDropdown.value = projectSearchResults.value.length > 0
@@ -768,7 +769,7 @@ const saveSample = async () => {
 
   isSavingSample.value = true
   try {
-    const res = await fetch(API.QCVN_SAMPLES, {
+    const res = await apiFetch(API.QCVN_SAMPLES, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -872,7 +873,7 @@ const handleDeleteSample = async (id) => {
   if (!confirm('Bạn có chắc chắn muốn xóa kết quả mẫu này?')) return
   deletingSampleId.value = id
   try {
-    const res = await fetch(`${API.QCVN_SAMPLES}/${id}`, {
+    const res = await apiFetch(`${API.QCVN_SAMPLES}/${id}`, {
       method: 'DELETE'
     })
     if (res.ok) {
@@ -1025,7 +1026,7 @@ onUnmounted(() => {
 watch(() => props.loadSampleId, async (newId) => {
   if (newId) {
     try {
-      const res = await fetch(`${API.QCVN_SAMPLE_BY_ID}/${newId}`)
+      const res = await apiFetch(`${API.QCVN_SAMPLE_BY_ID}/${newId}`)
       if (res.ok) {
         const data = await res.json()
         if (data.sample) {

@@ -2,6 +2,7 @@
 // Hộp thoại trung tâm hiển thị chi tiết văn bản pháp luật, căn cứ phân loại, bảng QCVN và nội dung kiểm duyệt.
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { API, LAW_BASE_URL } from '../utils/constants.js'
+import { apiFetch } from '../services/apiClient.js'
 import { normalizeString } from '../utils/string-helpers.js'
 import {
   getLawTypeLabelVi,
@@ -46,7 +47,7 @@ const ensureLawsCatalog = async () => {
   if (lawsCatalogLoaded.value || lawsCatalogLoading.value) return
   lawsCatalogLoading.value = true
   try {
-    const res = await fetch(API.LAWS)
+    const res = await apiFetch(API.LAWS)
     if (res.ok) {
       const data = await res.json()
       lawsCatalog.value = Array.isArray(data) ? data : []

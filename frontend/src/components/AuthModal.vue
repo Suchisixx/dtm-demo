@@ -2,6 +2,7 @@
 // Hộp thoại Đăng nhập hệ thống dành cho chuyên viên và quản trị viên.
 import { ref, nextTick } from 'vue'
 import { API } from '../utils/constants.js'
+import { apiFetch } from '../services/apiClient.js'
 import { logger } from '../utils/logger.js'
 import { validateRequired, parseApiErrorResponse, scrollToFirstError } from '../utils/formValidation.js'
 
@@ -33,7 +34,7 @@ const handleLogin = async () => {
 
   isSubmitting.value = true
   try {
-    const res = await fetch(API.AUTH_LOGIN, {
+    const res = await apiFetch(API.AUTH_LOGIN, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

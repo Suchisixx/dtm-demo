@@ -1,0 +1,66 @@
+name: CI — Kiểm thử và đóng gói ETC LegalHub
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Kiểm thử Backend, PostGIS và Build Frontend
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_password
+          POSTGRES_DB: etc_legalhub
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      NODE_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: ci_postgres_password
+      DB_NAME: etc_legalhub
+      PGDATABASE_TEST: etc_legalhub_test
+      JWT_SECRET: ci_test_jwt_secret_key_must_be_at_least_32_characters_long
+
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Node.js 20 và cache npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Cài đặt phụ thuộc toàn dự án
+        run: npm run install:all
+
+      - name: Khởi tạo lược đồ và dữ liệu nền PostgreSQL
+        run: npm run init-db --prefix backend
+
+      - name: Chạy bộ kiểm thử đơn vị và parity backend
+        run: npm test --prefix backend
+
+      - name: Chạy kiểm thử tích hợp PostgreSQL/PostGIS
+        run: npm run test:pg --prefix backend
+
+      - name: Đóng gói giao diện Frontend (Vite build)
+        run: npm run build --prefix frontend

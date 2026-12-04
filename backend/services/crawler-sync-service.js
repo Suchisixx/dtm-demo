@@ -2,6 +2,7 @@
 // và trích xuất đề xuất quy tắc vào hàng đợi chờ kiểm duyệt (rule_candidates: 'cho_duyet'), không tự công bố.
 
 const defaultDb = require('../config/db');
+const { invalidateRuleCache } = require('./rule-cache');
 
 function escapeRegexLike(text) {
   return String(text || '').trim();
@@ -260,6 +261,10 @@ async function syncCrawlerEvents(events = [], { db = defaultDb } = {}) {
       const cands = await extractRuleCandidatesFromLaw(evt.docData || evt, { db });
       candidatesCreated += cands.length;
     }
+  }
+
+  if (impactsCreated > 0 || candidatesCreated > 0) {
+    invalidateRuleCache();
   }
 
   return { impactsCreated, candidatesCreated };

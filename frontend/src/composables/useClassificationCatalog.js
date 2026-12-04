@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { getCapacityLabel } from '../services/classification-rules.js'
 import { API } from '../utils/constants.js'
+import { apiFetch } from '../services/apiClient.js'
 import { logger } from '../utils/logger.js'
 
 const INDUSTRY_GROUP_ORDER = [
@@ -57,7 +58,7 @@ export function useClassificationCatalog({ industry, processStage, isLoadingSave
 
   const fetchClassificationMetadata = async () => {
     try {
-      const response = await fetch(API.CLASSIFY_METADATA)
+      const response = await apiFetch(API.CLASSIFY_METADATA)
       if (response.ok) {
         const data = await response.json()
         industriesCatalog.value = data.industries || {}

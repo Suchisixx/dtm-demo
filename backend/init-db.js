@@ -351,33 +351,58 @@ async function initDatabase() {
     await targetClient.query(createAuditLogsTable);
     console.log('✔ Bảng "audit_logs" đã sẵn sàng.');
 
-    // 3. Tạo tài khoản mẫu
-    const seedUsers = [
-      { username: 'admin', password: 'admin123', fullName: 'Người quản trị', role: 'admin' },
-      { username: 'staff1', password: 'staff123', fullName: 'Nhân viên 1', role: 'staff' },
-      { username: 'staff2', password: 'staff223', fullName: 'Nhân viên 2', role: 'staff' }
-    ];
+    // 3. Tạo tài khoản mẫu (chỉ áp dụng ở môi trường phát triển/kiểm thử; production dùng biến môi trường khởi tạo an toàn)
+    const isProduction = process.env.NODE_ENV === 'production';
+    if (isProduction) {
+      const initialAdminUsername = (process.env.ADMIN_INITIAL_USERNAME || '').trim().toLowerCase();
+      const initialAdminPassword = (process.env.ADMIN_INITIAL_PASSWORD || '').trim();
+      const MIN_ADMIN_PASSWORD_LENGTH = 12;
 
-    console.log('Đang đồng bộ tài khoản mẫu...');
-    for (const u of seedUsers) {
-      const checkUser = await targetClient.query('SELECT 1 FROM users WHERE username = $1', [u.username]);
-      if (checkUser.rowCount === 0) {
-        const hashedPw = await bcrypt.hash(u.password, 10);
-        await targetClient.query(
-          'INSERT INTO users (username, password_hash, full_name, role) VALUES ($1, $2, $3, $4)',
-          [u.username, hashedPw, u.fullName, u.role]
-        );
-        console.log(`  + Đã tạo tài khoản: ${u.username} (${u.fullName})`);
+      if (!initialAdminUsername || !initialAdminPassword) {
+        console.warn('⚠ [Production] Bỏ qua tạo tài khoản mẫu mặc định. Cần khai báo ADMIN_INITIAL_USERNAME và ADMIN_INITIAL_PASSWORD (>= 12 ký tự) nếu muốn tạo quản trị viên ban đầu.');
+      } else if (initialAdminPassword.length < MIN_ADMIN_PASSWORD_LENGTH) {
+        console.warn(`⚠ [Production] Bỏ qua tạo quản trị viên ban đầu: ADMIN_INITIAL_PASSWORD phải có tối thiểu ${MIN_ADMIN_PASSWORD_LENGTH} ký tự.`);
       } else {
-        const hashedPw = await bcrypt.hash(u.password, 10);
-        await targetClient.query(
-          'UPDATE users SET role = $1, password_hash = $2 WHERE username = $3',
-          [u.role, hashedPw, u.username]
-        );
-        console.log(`  * Đã cập nhật phân quyền tài khoản: ${u.username}`);
+        const checkAdmin = await targetClient.query('SELECT 1 FROM users WHERE username = $1', [initialAdminUsername]);
+        if (checkAdmin.rowCount === 0) {
+          const hashedPw = await bcrypt.hash(initialAdminPassword, 10);
+          await targetClient.query(
+            'INSERT INTO users (username, password_hash, full_name, role) VALUES ($1, $2, $3, $4)',
+            [initialAdminUsername, hashedPw, 'Quản trị viên hệ thống', 'admin']
+          );
+          console.log(`✔ [Production] Đã tạo tài khoản quản trị viên ban đầu: ${initialAdminUsername}`);
+        } else {
+          console.log(`✔ [Production] Tài khoản quản trị viên "${initialAdminUsername}" đã tồn tại, giữ nguyên mật khẩu hiện hành.`);
+        }
       }
+    } else {
+      const seedUsers = [
+        { username: 'admin', password: 'admin123', fullName: 'Người quản trị', role: 'admin' },
+        { username: 'staff1', password: 'staff123', fullName: 'Nhân viên 1', role: 'staff' },
+        { username: 'staff2', password: 'staff223', fullName: 'Nhân viên 2', role: 'staff' }
+      ];
+
+      console.log('Đang đồng bộ tài khoản mẫu (môi trường phát triển/kiểm thử)...');
+      for (const u of seedUsers) {
+        const checkUser = await targetClient.query('SELECT 1 FROM users WHERE username = $1', [u.username]);
+        if (checkUser.rowCount === 0) {
+          const hashedPw = await bcrypt.hash(u.password, 10);
+          await targetClient.query(
+            'INSERT INTO users (username, password_hash, full_name, role) VALUES ($1, $2, $3, $4)',
+            [u.username, hashedPw, u.fullName, u.role]
+          );
+          console.log(`  + Đã tạo tài khoản: ${u.username} (${u.fullName})`);
+        } else {
+          const hashedPw = await bcrypt.hash(u.password, 10);
+          await targetClient.query(
+            'UPDATE users SET role = $1, password_hash = $2 WHERE username = $3',
+            [u.role, hashedPw, u.username]
+          );
+          console.log(`  * Đã cập nhật phân quyền tài khoản: ${u.username}`);
+        }
+      }
+      console.log('✔ Đã đồng bộ toàn bộ tài khoản mẫu thành công.');
     }
-    console.log('✔ Đã đồng bộ toàn bộ tài khoản mẫu thành công.');
 
     // Hàm tạo liên kết trực tiếp đến luatmoitruong.vn
     function getDirectLawLink(law) {

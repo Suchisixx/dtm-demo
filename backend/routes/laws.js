@@ -188,6 +188,24 @@ router.get('/', async (req, res) => {
       });
     }
 
+    const hasPagination = req.query.page !== undefined || req.query.limit !== undefined;
+    if (hasPagination) {
+      const parsedPage = Number.parseInt(String(req.query.page ?? '1'), 10);
+      const parsedLimit = Number.parseInt(String(req.query.limit ?? '20'), 10);
+      const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+      const limit = Math.min(200, Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 20);
+      const total = laws.length;
+      const start = (page - 1) * limit;
+      const items = laws.slice(start, start + limit);
+      return res.json({
+        items,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      });
+    }
+
     return res.json(laws);
   } catch (error) {
     logger.error('Lỗi lấy danh sách văn bản pháp lý:', error);

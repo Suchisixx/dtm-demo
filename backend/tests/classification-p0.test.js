@@ -11,6 +11,7 @@ const {
 const {
   seedClassificationCatalog,
   loadClassificationCatalog,
+  invalidateRuleCache,
 } = require('../services/rule-repository');
 
 function createMockClassificationDb({ failQuery = false } = {}) {
@@ -248,6 +249,7 @@ test('CL-07: Quy tắc chờ xác minh pháp lý chỉ trả kết quả sơ b�
   db.state.classification_thresholds
     .filter(t => t.industry_code === 'che_bien_go')
     .forEach(t => { t.verification_status = 'VERIFIED'; });
+  invalidateRuleCache();
 
   const verifiedRes = await evaluateClassificationWithDb({ nganh: 'che_bien_go', capacity: 250000 }, { db });
   assert.equal(verifiedRes.conclusionStatus, 'VERIFIED');
@@ -275,6 +277,7 @@ test('CL-14 & CL-15: Cập nhật ngưỡng trong CSDL có hiệu lực ngay và
   tiers[0].legal_doc_required = 'DTM';
   tiers[0].tq = 'cap_bo';
   tiers[0].rule_version = '2026.9-db-hotfix';
+  invalidateRuleCache();
 
   const after = await evaluateClassificationWithDb({ nganh: 'cao_su_cb', capacity: 6000 }, { db });
   assert.equal(after.nhom, 'Nhóm I');
@@ -324,6 +327,7 @@ test('CL-14 & CL-15: Cập nhật ngưỡng trong CSDL có hiệu lực ngay và
     publication_status: 'PENDING_REVIEW',
     tier_order: 0,
   });
+  invalidateRuleCache();
 
   const pendingOnly = await evaluateClassificationWithDb({ nganh: 'nganh_nhap', capacity: 10 }, { db });
   assert.equal(pendingOnly.conclusionStatus, 'NEEDS_REVIEW');

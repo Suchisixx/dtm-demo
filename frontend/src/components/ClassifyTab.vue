@@ -5,6 +5,8 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import { useAdministrativeDivisions, loadDivisions } from '../composables/useAdministrativeDivisions.js'
 import { useClassificationCatalog } from '../composables/useClassificationCatalog.js'
+import { loadLeaflet } from '../composables/useLeaflet.js'
+import { apiFetch } from '../services/apiClient.js'
 import SearchableSelect from './SearchableSelect.vue'
 import SavedProjectsDrawer from './classify/SavedProjectsDrawer.vue'
 import LegalDetailModal from './LegalDetailModal.vue'
@@ -310,7 +312,7 @@ const qcvnHistoryTotalPages = ref(1)
 const fetchQcvnHistory = async (projId, page = 1) => {
   if (!projId) { qcvnHistory.value = []; return }
   try {
-    const res = await fetch(`${projectQcvnSamples(projId)}?page=${page}&limit=5`)
+    const res = await apiFetch(`${projectQcvnSamples(projId)}?page=${page}&limit=5`)
     if (res.ok) {
       const data = await res.json()
       qcvnHistory.value = data.samples || []
@@ -362,7 +364,7 @@ const fetchProjects = async (page = 1) => {
   isLoadingProjects.value = true
   projectsLoadError.value = ''
   try {
-    const res = await fetch(`${API.PROJECTS}?page=${page}&limit=5`)
+    const res = await apiFetch(`${API.PROJECTS}?page=${page}&limit=5`)
     if (res.status === 401) {
       projectsLoadError.value = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để xem hồ sơ đã lưu.'
       return
@@ -389,7 +391,7 @@ const openProjectsDrawer = () => {
 
 const fetchStaticGisLayers = async () => {
   try {
-    const res = await fetch(API.CLASSIFY_GIS_LAYERS)
+    const res = await apiFetch(API.CLASSIFY_GIS_LAYERS)
     if (res.ok) {
       const contentType = res.headers.get('content-type') || ''
       if (contentType.includes('application/json')) {
@@ -498,27 +500,47 @@ const createProjectPinIcon = () => {
   })
 }
 
-const initMap = () => {
-  if (!window.L) return
-  if (mapInstance) {
-    mapInstance.remove()
-  }
+const isLeafletLoading = ref(false)
+const leafletError = ref('')
+let isUnmounted = false
 
-  nextTick(() => {
-    mapInstance = window.L.map('mini-map', {
+const handleMapVisibilityChange = () => {
+  if (document.visibilityState === 'visible' && mapInstance) {
+    setTimeout(() => {
+      if (mapInstance) mapInstance.invalidateSize()
+    }, 120)
+  }
+}
+
+const initMap = async () => {
+  isLeafletLoading.value = true
+  leafletError.value = ''
+  try {
+    const L = await loadLeaflet()
+    if (isUnmounted) return
+
+    await nextTick()
+    if (isUnmounted || !document.getElementById('mini-map')) return
+
+    if (mapInstance) {
+      mapInstance.remove()
+      mapInstance = null
+    }
+
+    mapInstance = L.map('mini-map', {
       zoomControl: false
     }).setView([latitude.value, longitude.value], 12)
 
-    window.L.control.zoom({ position: 'bottomright' }).addTo(mapInstance)
+    L.control.zoom({ position: 'bottomright' }).addTo(mapInstance)
 
     applyBaseMapLayer(activeBaseMap.value)
 
-    boundaryLayerGroup = window.L.layerGroup().addTo(mapInstance)
+    boundaryLayerGroup = L.layerGroup().addTo(mapInstance)
     syncAdminWmsLayer()
-    landuseLayerGroup = window.L.layerGroup().addTo(mapInstance)
-    candidateLayerGroup = window.L.layerGroup().addTo(mapInstance)
+    landuseLayerGroup = L.layerGroup().addTo(mapInstance)
+    candidateLayerGroup = L.layerGroup().addTo(mapInstance)
 
-    markerInstance = window.L.marker([latitude.value, longitude.value], {
+    markerInstance = L.marker([latitude.value, longitude.value], {
       draggable: true,
       icon: createProjectPinIcon()
     }).addTo(mapInstance)
@@ -551,8 +573,14 @@ const initMap = () => {
       }
     }, 300)
 
+    isLeafletLoading.value = false
     runSpatialCheck(latitude.value, longitude.value)
-  })
+  } catch (err) {
+    if (isUnmounted) return
+    logger.error('Lỗi tải thư viện bản đồ Leaflet:', err)
+    leafletError.value = 'Không thể tải thư viện bản đồ. Vui lòng kiểm tra kết nối mạng và thử lại.'
+    isLeafletLoading.value = false
+  }
 }
 
 const setCoordinatesAndAnalyze = (lat, lng, shouldReverseGeocode = false) => {
@@ -626,7 +654,7 @@ const locateUserGps = () => {
  */
 const runSpatialCheck = async (lat, lng) => {
   try {
-    const res = await fetch(API.CLASSIFY_SPATIAL_CHECK, {
+    const res = await apiFetch(API.CLASSIFY_SPATIAL_CHECK, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -850,7 +878,7 @@ const normalizeAdminName = (str) => {
 const checkMarkerBoundaryDiscrepancy = async (lat, lng) => {
   const requestId = ++locationRequestSequence
   try {
-    const response = await fetch(`${API.CLASSIFY_ADMIN_LOCATE}?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`)
+    const response = await apiFetch(`${API.CLASSIFY_ADMIN_LOCATE}?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`)
     if (!response.ok) throw new Error(`HTTP_${response.status}`)
     const { result } = await response.json()
     if (requestId !== locationRequestSequence) return null
@@ -1142,7 +1170,7 @@ const handleClassify = async (shouldSave = true) => {
   const formData = buildClassifyFormData()
 
   try {
-    const res = await fetch(API.CLASSIFY, {
+    const res = await apiFetch(API.CLASSIFY, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(formData)
@@ -1192,7 +1220,7 @@ const saveProjectToServer = async (formData) => {
       longitude: longitude.value
     }
 
-    const res = await fetch(API.PROJECTS, {
+    const res = await apiFetch(API.PROJECTS, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1242,7 +1270,7 @@ const saveProjectToServer = async (formData) => {
 const fetchProjectSensitiveVerification = async (projId) => {
   if (!projId) return
   try {
-    const res = await fetch(`${API.PROJECTS}/${projId}`)
+    const res = await apiFetch(`${API.PROJECTS}/${projId}`)
     if (res.ok) {
       const data = await res.json()
       if (data.sensitiveVerification !== undefined) {
@@ -1456,7 +1484,7 @@ const createNewProject = () => {
 const handleDeleteProject = async (id) => {
   if (!confirm('Bạn có chắc chắn muốn xóa dự án này?')) return
   try {
-    const res = await fetch(`${API.PROJECTS}/${id}`, { method: 'DELETE' })
+    const res = await apiFetch(`${API.PROJECTS}/${id}`, { method: 'DELETE' })
     if (res.ok) {
       if (projectId.value === id) {
         createNewProject()
@@ -1537,7 +1565,7 @@ const fetchProjectReminders = async (pid) => {
   }
   loadingReminders.value = true
   try {
-    const res = await fetch(`${API.REMINDERS}?project_id=${encodeURIComponent(pid)}`)
+    const res = await apiFetch(`${API.REMINDERS}?project_id=${encodeURIComponent(pid)}`)
     if (!res.ok) return
     const data = await res.json()
     projectReminders.value = data.items || []
@@ -1554,7 +1582,7 @@ const syncDefaultReminders = async () => {
   reminderMsg.value = ''
   reminderMsgType.value = 'info'
   try {
-    const res = await fetch(projectRemindersSync(projectId.value), { method: 'POST' })
+    const res = await apiFetch(projectRemindersSync(projectId.value), { method: 'POST' })
     const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(data.error || 'Không thể khởi tạo nghĩa vụ mặc định')
     reminderMsg.value = data.message || 'Đã cập nhật lịch nghĩa vụ.'
@@ -1588,7 +1616,7 @@ const submitNewReminder = async () => {
   reminderMsg.value = ''
   reminderMsgType.value = 'info'
   try {
-    const res = await fetch(API.REMINDERS, {
+    const res = await apiFetch(API.REMINDERS, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1621,7 +1649,7 @@ const completeProjectReminder = async (item) => {
   reminderMsg.value = ''
   reminderMsgType.value = 'info'
   try {
-    const res = await fetch(reminderComplete(item.id), {
+    const res = await apiFetch(reminderComplete(item.id), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tao_ky_tiep_theo: true })
@@ -1646,7 +1674,7 @@ const deleteProjectReminder = async (item) => {
   reminderMsg.value = ''
   reminderMsgType.value = 'info'
   try {
-    const res = await fetch(reminderById(item.id), { method: 'DELETE' })
+    const res = await apiFetch(reminderById(item.id), { method: 'DELETE' })
     const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(data.error || 'Không thể xóa mốc nhắc hạn')
     reminderMsg.value = data.message || 'Đã xóa mốc nhắc hạn.'
@@ -2017,7 +2045,7 @@ const onWardSelect = (selectedOpt) => {
 watch(() => props.loadProjectId, async (newId) => {
   if (newId) {
     try {
-      const res = await fetch(`${API.PROJECTS}/${newId}`)
+      const res = await apiFetch(`${API.PROJECTS}/${newId}`)
       if (res.ok) {
         const data = await res.json()
         if (data.project) {
@@ -2032,6 +2060,8 @@ watch(() => props.loadProjectId, async (newId) => {
 }, { immediate: true })
 
 onMounted(async () => {
+  isUnmounted = false
+  document.addEventListener('visibilitychange', handleMapVisibilityChange)
   await fetchClassificationMetadata()
   await fetchStaticGisLayers()
   fetchProjects()
@@ -2039,6 +2069,8 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  isUnmounted = true
+  document.removeEventListener('visibilitychange', handleMapVisibilityChange)
   clearTimeout(searchTimeout)
   clearTimeout(spatialTimeout)
   clearTimeout(overpassTimeout)
@@ -2419,7 +2451,26 @@ onUnmounted(() => {
             </div>
 
             <!-- Khung vẽ bản đồ rộng rãi -->
-            <div id="mini-map" class="mini-map-canvas"></div>
+            <div style="position:relative">
+              <div id="mini-map" class="mini-map-canvas"></div>
+              <div
+                v-if="isLeafletLoading || leafletError"
+                style="position:absolute;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(248,250,249,0.92);padding:16px;text-align:center"
+              >
+                <template v-if="isLeafletLoading">
+                  <i class="ti ti-loader-2" style="font-size:24px;color:var(--accent)"></i>
+                  <span style="font-size:13px;font-weight:600;color:var(--text1)">Đang tải bản đồ…</span>
+                </template>
+                <template v-else>
+                  <i class="ti ti-wifi-off" style="font-size:24px;color:var(--red)"></i>
+                  <span style="font-size:13px;color:var(--red);max-width:320px">{{ leafletError }}</span>
+                  <button type="button" class="btn-primary btn-sm" @click="initMap">
+                    <i class="ti ti-refresh"></i>
+                    <span>Thử lại</span>
+                  </button>
+                </template>
+              </div>
+            </div>
 
             <!-- Chú giải phân vùng 1 dòng thanh lịch -->
             <div class="mini-map-legend">

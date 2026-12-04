@@ -2,17 +2,94 @@
 // Khung ứng dụng chính: quản lý phiên đăng nhập, điều hướng phân hệ và thông tin chuẩn pháp lý hiện hành.
 
 // 1. Khai báo thư viện, thành phần con và hằng số
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, defineAsyncComponent, h } from 'vue'
 import { PAGES, PRIVATE_PAGES, DEFAULT_PAGE, API } from './utils/constants.js'
 import { logger } from './utils/logger.js'
+import { apiFetch, AUTH_EXPIRED_EVENT } from './services/apiClient.js'
 import AuthModal from './components/AuthModal.vue'
-import LawsTab from './components/LawsTab.vue'
-import ClassifyTab from './components/ClassifyTab.vue'
-import QCVNTab from './components/QCVNTab.vue'
-import AdminTab from './components/AdminTab.vue'
-import MapTab from './components/MapTab.vue'
-import DashboardTab from './components/DashboardTab.vue'
-import GuideTab from './components/GuideTab.vue'
+
+const TAB_LOADERS = {
+  laws: () => import('./components/LawsTab.vue'),
+  classify: () => import('./components/ClassifyTab.vue'),
+  qcvn: () => import('./components/QCVNTab.vue'),
+  admin: () => import('./components/AdminTab.vue'),
+  map: () => import('./components/MapTab.vue'),
+  dashboard: () => import('./components/DashboardTab.vue'),
+  guide: () => import('./components/GuideTab.vue'),
+}
+
+const asyncTabRetryKey = ref(0)
+
+const TabLoadingState = {
+  name: 'TabLoadingState',
+  render() {
+    return h(
+      'div',
+      {
+        class: 'card',
+        style: 'padding: 36px 24px; text-align: center; color: var(--text2); display: flex; flex-direction: column; align-items: center; gap: 10px;',
+      },
+      [
+        h('i', { class: 'ti ti-loader-2', style: 'font-size: 24px; color: var(--accent);' }),
+        h('span', { style: 'font-size: 14px; font-weight: 500;' }, 'Đang tải…'),
+      ]
+    )
+  },
+}
+
+const TabErrorState = {
+  name: 'TabErrorState',
+  render() {
+    return h(
+      'div',
+      {
+        class: 'card',
+        style: 'padding: 36px 24px; text-align: center; color: var(--red); display: flex; flex-direction: column; align-items: center; gap: 12px;',
+      },
+      [
+        h('i', { class: 'ti ti-alert-triangle', style: 'font-size: 26px;' }),
+        h('span', { style: 'font-size: 14px;' }, 'Không thể tải phân hệ này. Vui lòng kiểm tra kết nối mạng và thử lại.'),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn-primary btn-sm',
+            onClick: () => {
+              asyncTabRetryKey.value += 1
+            },
+          },
+          'Thử lại'
+        ),
+      ]
+    )
+  },
+}
+
+const createAsyncTab = (loader) =>
+  defineAsyncComponent({
+    loader,
+    loadingComponent: TabLoadingState,
+    errorComponent: TabErrorState,
+    delay: 150,
+  })
+
+const LawsTab = createAsyncTab(TAB_LOADERS.laws)
+const ClassifyTab = createAsyncTab(TAB_LOADERS.classify)
+const QCVNTab = createAsyncTab(TAB_LOADERS.qcvn)
+const AdminTab = createAsyncTab(TAB_LOADERS.admin)
+const MapTab = createAsyncTab(TAB_LOADERS.map)
+const DashboardTab = createAsyncTab(TAB_LOADERS.dashboard)
+const GuideTab = createAsyncTab(TAB_LOADERS.guide)
+
+const prefetchedTabs = new Set()
+const prefetchTab = (page) => {
+  const loader = TAB_LOADERS[page]
+  if (!loader || prefetchedTabs.has(page)) return
+  prefetchedTabs.add(page)
+  loader().catch(() => {
+    prefetchedTabs.delete(page)
+  })
+}
 
 const PAGE_META = {
   dashboard: { title: 'Bảng điều khiển & Thống kê', group: 'Tổng quan' },
@@ -72,7 +149,7 @@ const userInitials = computed(() => {
 // 4. Các hàm gọi API và điều hướng phân hệ
 const fetchActiveLegalBasis = async () => {
   try {
-    const res = await fetch(API.LAWS_ACTIVE_BASIS)
+    const res = await apiFetch(API.LAWS_ACTIVE_BASIS)
     if (res.ok) {
       const data = await res.json()
       if (data && data.badgeText) {
@@ -90,7 +167,7 @@ const fetchUrgentReminderCount = async () => {
     return
   }
   try {
-    const res = await fetch(API.REMINDERS)
+    const res = await apiFetch(API.REMINDERS)
     if (!res.ok) return
     const data = await res.json()
     const s = data.summary || {}
@@ -102,7 +179,7 @@ const fetchUrgentReminderCount = async () => {
 
 const checkAuth = async () => {
   try {
-    const res = await fetch(API.AUTH_ME)
+    const res = await apiFetch(API.AUTH_ME)
     if (res.ok) {
       const data = await res.json()
       if (data.loggedIn) {
@@ -153,6 +230,7 @@ const toggleSidebar = () => {
 
 const handleLoginSuccess = (user) => {
   currentUser.value = user
+  authNotice.value = ''
   showLogin.value = false
   if (pendingTargetPage.value) {
     if (pendingTargetPage.value === 'admin' && user.role !== 'admin') {
@@ -175,7 +253,7 @@ const handleLogout = async () => {
   isLoggingOut.value = true
   authNotice.value = ''
   try {
-    const res = await fetch(API.AUTH_LOGOUT, { method: 'POST' })
+    const res = await apiFetch(API.AUTH_LOGOUT, { method: 'POST' })
     if (res.ok) {
       currentUser.value = null
       activePage.value = DEFAULT_PAGE
@@ -244,23 +322,72 @@ watch(currentUser, (newUser) => {
   }
 })
 
+const handleAuthExpired = () => {
+  const wasLoggedIn = Boolean(currentUser.value)
+  currentUser.value = null
+  urgentReminderCount.value = 0
+  if (wasLoggedIn || !showLogin.value) {
+    authNotice.value = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.'
+    showLogin.value = true
+  }
+}
+
+const handlePopState = () => {
+  const page = getPageFromUrl()
+  if ((page === 'admin' && (!currentUser.value || currentUser.value.role !== 'admin'))
+      || (PRIVATE_PAGES.includes(page) && !currentUser.value)) {
+    activePage.value = DEFAULT_PAGE
+    window.history.replaceState({ page: DEFAULT_PAGE }, '', `/${DEFAULT_PAGE}`)
+    return
+  }
+  activePage.value = page
+}
+
+const SILENT_REFRESH_MIN_INTERVAL_MS = 60 * 1000 // 60 giây
+const REMINDER_POLL_INTERVAL_MS = 5 * 60 * 1000 // 5 phút
+let lastBackgroundRefreshAt = Date.now()
+let reminderPollTimer = null
+
+const handleVisibilityChange = () => {
+  if (document.visibilityState !== 'visible') return
+  const now = Date.now()
+  if (now - lastBackgroundRefreshAt < SILENT_REFRESH_MIN_INTERVAL_MS) return
+  lastBackgroundRefreshAt = now
+
+  fetchActiveLegalBasis()
+  if (currentUser.value) {
+    fetchUrgentReminderCount()
+  }
+  window.dispatchEvent(new CustomEvent('app:silent-refresh'))
+}
+
 onMounted(() => {
-  window.addEventListener('popstate', () => {
-    const page = getPageFromUrl()
-    if ((page === 'admin' && (!currentUser.value || currentUser.value.role !== 'admin'))
-        || (PRIVATE_PAGES.includes(page) && !currentUser.value)) {
-      activePage.value = DEFAULT_PAGE
-      window.history.replaceState({ page: DEFAULT_PAGE }, '', `/${DEFAULT_PAGE}`)
-      return
+  window.addEventListener('popstate', handlePopState)
+  window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+
+  reminderPollTimer = setInterval(() => {
+    if (document.visibilityState === 'visible' && currentUser.value) {
+      fetchUrgentReminderCount()
     }
-    activePage.value = page
-  })
+  }, REMINDER_POLL_INTERVAL_MS)
 
   const initialPage = getPageFromUrl()
   window.history.replaceState({ page: initialPage }, '', `/${initialPage}`)
 
+  lastBackgroundRefreshAt = Date.now()
   fetchActiveLegalBasis()
   checkAuth()
+})
+
+onUnmounted(() => {
+  window.removeEventListener('popstate', handlePopState)
+  window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+  if (reminderPollTimer) {
+    clearInterval(reminderPollTimer)
+    reminderPollTimer = null
+  }
 })
 </script>
 
@@ -283,7 +410,7 @@ onMounted(() => {
         <div class="sidebar-group-label">Phân hệ nghiệp vụ</div>
 
         <a href="/dashboard" class="sidebar-link" :class="{ active: activePage === 'dashboard' }"
-           title="Bảng điều khiển &amp; Thống kê" @click.prevent="handlePageChange('dashboard')">
+           title="Bảng điều khiển &amp; Thống kê" @mouseenter="prefetchTab('dashboard')" @click.prevent="handlePageChange('dashboard')">
           <i class="ti ti-layout-dashboard"></i>
           <span class="sidebar-link-label">Bảng điều khiển</span>
           <span v-if="currentUser && urgentReminderCount > 0 && !sidebarCollapsed"
@@ -295,34 +422,34 @@ onMounted(() => {
         </a>
 
         <a href="/laws" class="sidebar-link" :class="{ active: activePage === 'laws' }"
-           title="Văn bản pháp lý" @click.prevent="handlePageChange('laws')">
+           title="Văn bản pháp lý" @mouseenter="prefetchTab('laws')" @click.prevent="handlePageChange('laws')">
           <i class="ti ti-scale"></i>
           <span class="sidebar-link-label">Văn bản pháp lý</span>
         </a>
 
         <a href="/classify" class="sidebar-link" :class="{ active: activePage === 'classify' }"
-           title="Phân loại dự án" @click.prevent="handlePageChange('classify')">
+           title="Phân loại dự án" @mouseenter="prefetchTab('classify')" @click.prevent="handlePageChange('classify')">
           <i class="ti ti-file-analytics"></i>
           <span class="sidebar-link-label">Phân loại dự án</span>
           <i v-if="!currentUser" class="ti ti-lock sidebar-lock-icon"></i>
         </a>
 
         <a href="/qcvn" class="sidebar-link" :class="{ active: activePage === 'qcvn' }"
-           title="So sánh QCVN" @click.prevent="handlePageChange('qcvn')">
+           title="So sánh QCVN" @mouseenter="prefetchTab('qcvn')" @click.prevent="handlePageChange('qcvn')">
           <i class="ti ti-flask-2"></i>
           <span class="sidebar-link-label">So sánh QCVN</span>
           <i v-if="!currentUser" class="ti ti-lock sidebar-lock-icon"></i>
         </a>
 
         <a href="/map" class="sidebar-link" :class="{ active: activePage === 'map' }"
-           title="Bản đồ dự án" @click.prevent="handlePageChange('map')">
+           title="Bản đồ dự án" @mouseenter="prefetchTab('map')" @click.prevent="handlePageChange('map')">
           <i class="ti ti-map-2"></i>
           <span class="sidebar-link-label">Bản đồ dự án</span>
           <i v-if="!currentUser" class="ti ti-lock sidebar-lock-icon"></i>
         </a>
 
         <a v-if="currentUser" href="/guide" class="sidebar-link" :class="{ active: activePage === 'guide' }"
-           title="Tài liệu hướng dẫn sử dụng" @click.prevent="handlePageChange('guide')">
+           title="Tài liệu hướng dẫn sử dụng" @mouseenter="prefetchTab('guide')" @click.prevent="handlePageChange('guide')">
           <i class="ti ti-book-2"></i>
           <span class="sidebar-link-label">Tài liệu hướng dẫn</span>
         </a>
@@ -330,7 +457,7 @@ onMounted(() => {
         <template v-if="currentUser && currentUser.role === 'admin'">
           <div class="sidebar-group-label" style="margin-top: 12px;">Quản trị</div>
           <a href="/admin" class="sidebar-link" :class="{ active: activePage === 'admin' }"
-             title="Quản trị hệ thống" @click.prevent="handlePageChange('admin')">
+             title="Quản trị hệ thống" @mouseenter="prefetchTab('admin')" @click.prevent="handlePageChange('admin')">
             <i class="ti ti-settings"></i>
             <span class="sidebar-link-label">Quản trị hệ thống</span>
           </a>
@@ -388,7 +515,7 @@ onMounted(() => {
       </header>
 
       <!-- Nội dung chính -->
-      <main class="app-content">
+      <main class="app-content" :key="asyncTabRetryKey">
         <LawsTab v-if="activePage === 'laws'" :loadLawId="pendingLawId" :legalBasis="legalBasis" @law-loaded="pendingLawId = null" />
         <DashboardTab v-else-if="activePage === 'dashboard'" :currentUser="currentUser" :legalBasis="legalBasis" @view-project="handleViewProject" @view-qcvn-sample="handleViewQcvnSample" @navigate="handlePageChange" />
         <ClassifyTab v-else-if="activePage === 'classify'" :currentUser="currentUser" :legalBasis="legalBasis" :loadProjectId="pendingProjectId" @project-loaded="pendingProjectId = null" @view-qcvn-sample="handleViewQcvnSample" @view-law="handleViewLaw" />
