@@ -5,8 +5,16 @@
 import { ref, computed, onMounted, onUnmounted, watch, defineAsyncComponent, h } from 'vue'
 import { PAGES, PRIVATE_PAGES, DEFAULT_PAGE, API } from './utils/constants.js'
 import { logger } from './utils/logger.js'
-import { apiFetch, AUTH_EXPIRED_EVENT } from './services/apiClient.js'
+import {
+  apiFetch,
+  cachedGetJson,
+  setApiCacheUserScope,
+  clearApiCache,
+  AUTH_EXPIRED_EVENT,
+} from './services/apiClient.js'
 import AuthModal from './components/AuthModal.vue'
+
+const KEEP_ALIVE_TABS = ['LawsTab', 'DashboardTab', 'ClassifyTab', 'QCVNTab', 'MapTab']
 
 const TAB_LOADERS = {
   laws: () => import('./components/LawsTab.vue'),
@@ -149,33 +157,41 @@ const userInitials = computed(() => {
 // 4. Các hàm gọi API và điều hướng phân hệ
 const fetchActiveLegalBasis = async () => {
   try {
-    const res = await apiFetch(API.LAWS_ACTIVE_BASIS)
-    if (res.ok) {
-      const data = await res.json()
-      if (data && data.badgeText) {
-        legalBasis.value = { ...legalBasis.value, ...data }
-      }
+    const { data } = await cachedGetJson(API.LAWS_ACTIVE_BASIS, {
+      abortKey: 'app-active-legal-basis',
+    })
+    if (data && data.badgeText) {
+      legalBasis.value = { ...legalBasis.value, ...data }
     }
   } catch (err) {
+    if (err && err.name === 'AbortError') return
     logger.error('Lỗi tải thông tin chuẩn pháp lý hiện hành:', err)
   }
 }
 
-const fetchUrgentReminderCount = async () => {
+const fetchUrgentReminderCount = async ({ forceRefresh = false } = {}) => {
   if (!currentUser.value) {
     urgentReminderCount.value = 0
     return
   }
   try {
-    const res = await apiFetch(API.REMINDERS)
-    if (!res.ok) return
-    const data = await res.json()
-    const s = data.summary || {}
+    const { data } = await cachedGetJson(API.REMINDERS, {
+      abortKey: 'app-urgent-reminders',
+      forceRefresh,
+      onBackgroundUpdate: (fresh) => {
+        const s = fresh?.data?.summary || {}
+        urgentReminderCount.value = (s.qua_han || 0) + (s.sap_den_han || 0)
+      },
+    })
+    const s = data?.summary || {}
     urgentReminderCount.value = (s.qua_han || 0) + (s.sap_den_han || 0)
   } catch {
     // Không chặn giao diện nếu tuyến API nhắc hạn chưa sẵn sàng
   }
 }
+
+const sessionEpoch = ref(1)
+const sessionCacheKey = computed(() => `${currentUser.value?.id ?? 'guest'}:${sessionEpoch.value}`)
 
 const checkAuth = async () => {
   try {
@@ -183,8 +199,10 @@ const checkAuth = async () => {
     if (res.ok) {
       const data = await res.json()
       if (data.loggedIn) {
+        setApiCacheUserScope(data.user)
         currentUser.value = data.user
       } else {
+        setApiCacheUserScope(null)
         currentUser.value = null
       }
     }
@@ -229,6 +247,8 @@ const toggleSidebar = () => {
 }
 
 const handleLoginSuccess = (user) => {
+  setApiCacheUserScope(user)
+  sessionEpoch.value += 1
   currentUser.value = user
   authNotice.value = ''
   showLogin.value = false
@@ -255,6 +275,9 @@ const handleLogout = async () => {
   try {
     const res = await apiFetch(API.AUTH_LOGOUT, { method: 'POST' })
     if (res.ok) {
+      clearApiCache()
+      setApiCacheUserScope(null)
+      sessionEpoch.value += 1
       currentUser.value = null
       activePage.value = DEFAULT_PAGE
       window.history.pushState({ page: DEFAULT_PAGE }, '', `/${DEFAULT_PAGE}`)
@@ -310,7 +333,10 @@ const handleViewLaw = (lawId) => {
 }
 
 // 5. Theo dõi biến động (Watch) và Khởi tạo khi gắn kết (onMounted)
-watch(currentUser, (newUser) => {
+watch(currentUser, (newUser, oldUser) => {
+  if ((newUser?.id ?? null) !== (oldUser?.id ?? null)) {
+    setApiCacheUserScope(newUser)
+  }
   if (!newUser) {
     urgentReminderCount.value = 0
     if (PRIVATE_PAGES.includes(activePage.value) || activePage.value === 'admin') {
@@ -324,6 +350,9 @@ watch(currentUser, (newUser) => {
 
 const handleAuthExpired = () => {
   const wasLoggedIn = Boolean(currentUser.value)
+  clearApiCache()
+  setApiCacheUserScope(null)
+  sessionEpoch.value += 1
   currentUser.value = null
   urgentReminderCount.value = 0
   if (wasLoggedIn || !showLogin.value) {
@@ -354,11 +383,15 @@ const handleVisibilityChange = () => {
   if (now - lastBackgroundRefreshAt < SILENT_REFRESH_MIN_INTERVAL_MS) return
   lastBackgroundRefreshAt = now
 
+  // Chỉ làm mới ngầm phân tầng:
+  // - Pháp lý (active-basis) dùng cache TTL 10 phút nên không refetch thừa
+  // - Nhắc hạn làm mới khi đã đăng nhập
+  // - Chỉ báo làm mới cho phân hệ đang hiển thị (không gọi đồng loạt API các tab ẩn)
   fetchActiveLegalBasis()
   if (currentUser.value) {
-    fetchUrgentReminderCount()
+    fetchUrgentReminderCount({ forceRefresh: true })
   }
-  window.dispatchEvent(new CustomEvent('app:silent-refresh'))
+  window.dispatchEvent(new CustomEvent('app:silent-refresh', { detail: { activePage: activePage.value } }))
 }
 
 onMounted(() => {
@@ -514,16 +547,18 @@ onUnmounted(() => {
         <div v-if="authNotice" class="field-error" style="margin-top:4px">{{ authNotice }}</div>
       </header>
 
-      <!-- Nội dung chính -->
+      <!-- Nội dung chính (KeepAlive có chọn lọc theo phiên đăng nhập) -->
       <main class="app-content" :key="asyncTabRetryKey">
-        <LawsTab v-if="activePage === 'laws'" :loadLawId="pendingLawId" :legalBasis="legalBasis" @law-loaded="pendingLawId = null" />
-        <DashboardTab v-else-if="activePage === 'dashboard'" :currentUser="currentUser" :legalBasis="legalBasis" @view-project="handleViewProject" @view-qcvn-sample="handleViewQcvnSample" @navigate="handlePageChange" />
-        <ClassifyTab v-else-if="activePage === 'classify'" :currentUser="currentUser" :legalBasis="legalBasis" :loadProjectId="pendingProjectId" @project-loaded="pendingProjectId = null" @view-qcvn-sample="handleViewQcvnSample" @view-law="handleViewLaw" />
-        <QCVNTab v-else-if="activePage === 'qcvn'" :loadSampleId="pendingSampleId" @sample-loaded="pendingSampleId = null" />
-        <MapTab v-else-if="activePage === 'map' && currentUser" @view-project="handleViewProject" />
-        <GuideTab v-else-if="activePage === 'guide' && currentUser" :currentUser="currentUser" @navigate="handlePageChange" />
-        <AdminTab v-else-if="activePage === 'admin' && currentUser && currentUser.role === 'admin'" :currentUser="currentUser" :initialSubpage="pendingAdminSubpage" @subpage-applied="pendingAdminSubpage = ''" />
-        <LawsTab v-else :loadLawId="pendingLawId" :legalBasis="legalBasis" @law-loaded="pendingLawId = null" />
+        <KeepAlive :include="KEEP_ALIVE_TABS" :max="5">
+          <LawsTab v-if="activePage === 'laws'" :key="`${sessionCacheKey}:laws`" :loadLawId="pendingLawId" :legalBasis="legalBasis" @law-loaded="pendingLawId = null" />
+          <DashboardTab v-else-if="activePage === 'dashboard'" :key="`${sessionCacheKey}:dashboard`" :currentUser="currentUser" :legalBasis="legalBasis" @view-project="handleViewProject" @view-qcvn-sample="handleViewQcvnSample" @navigate="handlePageChange" />
+          <ClassifyTab v-else-if="activePage === 'classify'" :key="`${sessionCacheKey}:classify`" :currentUser="currentUser" :legalBasis="legalBasis" :loadProjectId="pendingProjectId" @project-loaded="pendingProjectId = null" @view-qcvn-sample="handleViewQcvnSample" @view-law="handleViewLaw" />
+          <QCVNTab v-else-if="activePage === 'qcvn'" :key="`${sessionCacheKey}:qcvn`" :loadSampleId="pendingSampleId" @sample-loaded="pendingSampleId = null" />
+          <MapTab v-else-if="activePage === 'map' && currentUser" :key="`${sessionCacheKey}:map`" @view-project="handleViewProject" />
+          <GuideTab v-else-if="activePage === 'guide' && currentUser" :key="`${sessionCacheKey}:guide`" :currentUser="currentUser" @navigate="handlePageChange" />
+          <AdminTab v-else-if="activePage === 'admin' && currentUser && currentUser.role === 'admin'" :key="`${sessionCacheKey}:admin`" :currentUser="currentUser" :initialSubpage="pendingAdminSubpage" @subpage-applied="pendingAdminSubpage = ''" />
+          <LawsTab v-else :key="`${sessionCacheKey}:laws`" :loadLawId="pendingLawId" :legalBasis="legalBasis" @law-loaded="pendingLawId = null" />
+        </KeepAlive>
       </main>
 
       <!-- Chân trang -->

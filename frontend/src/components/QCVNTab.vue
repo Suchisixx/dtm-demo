@@ -1,9 +1,11 @@
 <script setup>
 // Phân hệ Đối chiếu quy chuẩn QCVN: chọn quy chuẩn, nhập/dán nhanh số liệu quan trắc, đánh giá và lưu mẫu.
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated, watch, nextTick } from 'vue'
 import { SUB_TYPES, selectApplicableQcvn, evaluateQcvnSample } from '../data/qcvn-db.js'
 import { API } from '../utils/constants.js'
-import { apiFetch } from '../services/apiClient.js'
+import { apiFetch, cachedGetJson, abortPendingRequest, DATA_INVALIDATED_EVENT } from '../services/apiClient.js'
+
+defineOptions({ name: 'QCVNTab' })
 import { logger } from '../utils/logger.js'
 import { removeAccents } from '../utils/string-helpers.js'
 import { MAP_KEYWORDS } from '../utils/qcvn-keywords.js'
@@ -161,15 +163,24 @@ const parsePastedText = (text) => {
 }
 
 const sampleLimit = ref(10)
-const fetchSamples = async (page = 1) => {
+const fetchSamples = async (page = 1, { forceRefresh = false } = {}) => {
   try {
-    const res = await apiFetch(`${API.QCVN_SAMPLES}?page=${page}&limit=${sampleLimit.value}`)
-    if (res.status === 401) return
-    const data = await res.json()
+    const { data } = await cachedGetJson(`${API.QCVN_SAMPLES}?page=${page}&limit=${sampleLimit.value}`, {
+      abortKey: 'qcvn-samples-list',
+      forceRefresh,
+      onBackgroundUpdate: (fresh) => {
+        if (fresh?.data) {
+          loadedSamples.value = fresh.data.samples || []
+          totalPages.value = fresh.data.pagination?.totalPages || 1
+        }
+      },
+    })
     loadedSamples.value = data.samples || []
     totalPages.value = data.pagination?.totalPages || 1
     currentPage.value = page
+    isSamplesDirty = false
   } catch (err) {
+    if (err && (err.name === 'AbortError' || err.status === 401)) return
     logger.error('Lỗi khi fetch samples:', err)
   }
 }
@@ -193,32 +204,30 @@ watch([selectedType, selectedSubType, paramPageSize], () => {
   paramCurrentPage.value = 1
 })
 
-const fetchQcvnCatalog = async () => {
+const fetchQcvnCatalog = async ({ forceRefresh = false } = {}) => {
   try {
-    const res = await apiFetch(API.QCVNS || '/api/qcvns')
-    const headerSource = res.headers.get('X-Rule-Source')
-    if (res.ok) {
-      const dbData = await res.json()
-      if (dbData && typeof dbData === 'object' && Object.keys(dbData).length > 0) {
-        runtimeQcvnData.value = dbData
-        qcvnRuleSource.value = headerSource || 'DATABASE'
-        qcvnCatalogError.value = ''
-        const validOpts = getSubTypesForSource(selectedType.value)
-        if (validOpts.length > 0 && !validOpts.some((opt) => opt.value === selectedSubType.value)) {
-          selectedSubType.value = validOpts[0].value
-        }
-        return
+    const { data: dbData, ruleSource: headerSource } = await cachedGetJson(API.QCVNS || '/api/qcvns', {
+      forceRefresh,
+    })
+    if (dbData && typeof dbData === 'object' && Object.keys(dbData).length > 0) {
+      runtimeQcvnData.value = dbData
+      qcvnRuleSource.value = headerSource || 'DATABASE'
+      qcvnCatalogError.value = ''
+      isQcvnDirty = false
+      const validOpts = getSubTypesForSource(selectedType.value)
+      if (validOpts.length > 0 && !validOpts.some((opt) => opt.value === selectedSubType.value)) {
+        selectedSubType.value = validOpts[0].value
       }
+      return
     }
-    const errPayload = await res.json().catch(() => ({}))
     runtimeQcvnData.value = {}
     qcvnRuleSource.value = 'FALLBACK_UNVERIFIED'
-    qcvnCatalogError.value = errPayload.error || `HTTP_${res.status}`
+    qcvnCatalogError.value = 'Không thể tải danh mục quy chuẩn QCVN từ cơ sở dữ liệu.'
   } catch (err) {
     logger.error('Lỗi đồng bộ danh mục QCVN từ API:', err)
     runtimeQcvnData.value = {}
     qcvnRuleSource.value = 'FALLBACK_UNVERIFIED'
-    qcvnCatalogError.value = err.message || 'NETWORK_ERROR'
+    qcvnCatalogError.value = err?.payload?.error || err?.message || 'Không thể tải danh mục quy chuẩn QCVN từ cơ sở dữ liệu.'
   }
 }
 
@@ -1006,20 +1015,72 @@ watch(measuredValues, () => {
   unsavedChanges.value = true
 }, { deep: true })
 
+let isActiveTab = true
+let isSamplesDirty = false
+let isQcvnDirty = false
+let clickListenerAttached = false
+
 const handleClickOutside = (e) => {
   if (projectSearchRef.value && !projectSearchRef.value.contains(e.target)) {
     showProjectDropdown.value = false
   }
 }
 
+const handleDataInvalidated = (evt) => {
+  const groups = evt?.detail?.groups || []
+  if (groups.includes('qcvn-samples')) {
+    if (isActiveTab) fetchSamples(currentPage.value, { forceRefresh: true })
+    else isSamplesDirty = true
+  }
+  if (groups.includes('qcvns')) {
+    if (isActiveTab) fetchQcvnCatalog({ forceRefresh: true })
+    else isQcvnDirty = true
+  }
+}
+
 onMounted(() => {
+  isActiveTab = true
   fetchQcvnCatalog()
   fetchSamples()
-  document.addEventListener('click', handleClickOutside)
+  if (!clickListenerAttached) {
+    document.addEventListener('click', handleClickOutside)
+    clickListenerAttached = true
+  }
+  window.addEventListener(DATA_INVALIDATED_EVENT, handleDataInvalidated)
+})
+
+onActivated(() => {
+  isActiveTab = true
+  if (!clickListenerAttached) {
+    document.addEventListener('click', handleClickOutside)
+    clickListenerAttached = true
+  }
+  if (isQcvnDirty) {
+    fetchQcvnCatalog({ forceRefresh: true })
+  }
+  if (isSamplesDirty) {
+    fetchSamples(currentPage.value, { forceRefresh: true })
+  }
+})
+
+onDeactivated(() => {
+  isActiveTab = false
+  if (clickListenerAttached) {
+    document.removeEventListener('click', handleClickOutside)
+    clickListenerAttached = false
+  }
+  abortPendingRequest('qcvn-samples-list')
+  showProjectDropdown.value = false
 })
 
 onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
+  isActiveTab = false
+  if (clickListenerAttached) {
+    document.removeEventListener('click', handleClickOutside)
+    clickListenerAttached = false
+  }
+  abortPendingRequest('qcvn-samples-list')
+  window.removeEventListener(DATA_INVALIDATED_EVENT, handleDataInvalidated)
 })
 
 // Nhận yêu cầu mở một mẫu cụ thể từ Bảng điều khiển hoặc màn hình Phân loại dự án

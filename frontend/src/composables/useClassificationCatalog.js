@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { getCapacityLabel } from '../services/classification-rules.js'
 import { API } from '../utils/constants.js'
-import { apiFetch } from '../services/apiClient.js'
+import { cachedGetJson } from '../services/apiClient.js'
 import { logger } from '../utils/logger.js'
 
 const INDUSTRY_GROUP_ORDER = [
@@ -58,15 +58,14 @@ export function useClassificationCatalog({ industry, processStage, isLoadingSave
 
   const fetchClassificationMetadata = async () => {
     try {
-      const response = await apiFetch(API.CLASSIFY_METADATA)
-      if (response.ok) {
-        const data = await response.json()
+      const { data, ruleSource } = await cachedGetJson(API.CLASSIFY_METADATA)
+      if (data && data.industries) {
         industriesCatalog.value = data.industries || {}
-        metadataRuleSource.value = data.ruleSource || 'FALLBACK_UNVERIFIED'
+        metadataRuleSource.value = ruleSource || data.ruleSource || 'FALLBACK_UNVERIFIED'
         metadataFallbackReason.value = data.fallbackReason || ''
       } else {
         metadataRuleSource.value = 'FALLBACK_UNVERIFIED'
-        metadataFallbackReason.value = `HTTP_${response.status}`
+        metadataFallbackReason.value = 'EMPTY_METADATA'
       }
     } catch (error) {
       logger.error('Lỗi tải danh mục ngành nghề từ API:', error)

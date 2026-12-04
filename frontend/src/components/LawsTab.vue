@@ -2,12 +2,14 @@
 // Phân hệ Thư viện Văn bản Pháp lý: tra cứu, lọc theo loại văn bản và xem chi tiết điều khoản.
 
 // 1. Khai báo thư viện, thành phần con và hằng số
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated, watch } from 'vue'
 import { API } from '../utils/constants.js'
-import { apiFetch } from '../services/apiClient.js'
+import { cachedGetJson, abortPendingRequest, DATA_INVALIDATED_EVENT } from '../services/apiClient.js'
 import { logger } from '../utils/logger.js'
 import { normalizeString } from '../utils/string-helpers.js'
 import LegalDetailModal from './LegalDetailModal.vue'
+
+defineOptions({ name: 'LawsTab' })
 
 // 2. Thuộc tính đầu vào (Props), Sự kiện (Emits) và Trạng thái giao diện
 const props = defineProps({
@@ -168,8 +170,21 @@ const checkAndOpenLaw = (targetId) => {
 
 const lawsLoadError = ref('')
 const isLoadingLaws = ref(false)
+let isActiveTab = true
+let isDirty = false
 
-const fetchLaws = async ({ silent = false } = {}) => {
+const applyLawsPayload = (rawLaws) => {
+  laws.value = (Array.isArray(rawLaws) ? rawLaws : []).map(item => ({
+    ...item,
+    note: formatLawNoteText(item.note) || null,
+    mo_ta: formatLawDescText(item.mo_ta) || item.mo_ta
+  }))
+  if (props.loadLawId) {
+    checkAndOpenLaw(props.loadLawId)
+  }
+}
+
+const fetchLaws = async ({ silent = false, forceRefresh = false } = {}) => {
   const showSpinner = !silent && laws.value.length === 0
   if (showSpinner) {
     isLoadingLaws.value = true
@@ -178,24 +193,21 @@ const fetchLaws = async ({ silent = false } = {}) => {
     lawsLoadError.value = ''
   }
   try {
-    const res = await apiFetch(API.LAWS)
-    if (res.ok) {
-      const rawLaws = await res.json()
-      laws.value = (Array.isArray(rawLaws) ? rawLaws : []).map(item => ({
-        ...item,
-        note: formatLawNoteText(item.note) || null,
-        mo_ta: formatLawDescText(item.mo_ta) || item.mo_ta
-      }))
-      if (props.loadLawId) {
-        checkAndOpenLaw(props.loadLawId)
-      }
-    } else if (!silent || laws.value.length === 0) {
-      lawsLoadError.value = 'Không thể tải danh sách văn bản pháp lý từ máy chủ.'
-      logger.error('Không thể tải danh sách văn bản pháp lý')
-    }
+    const { data } = await cachedGetJson(API.LAWS, {
+      abortKey: 'laws-list',
+      forceRefresh,
+      onBackgroundUpdate: (fresh) => {
+        if (Array.isArray(fresh?.data)) {
+          applyLawsPayload(fresh.data)
+        }
+      },
+    })
+    applyLawsPayload(data)
+    isDirty = false
   } catch (err) {
+    if (err && err.name === 'AbortError') return
     if (!silent || laws.value.length === 0) {
-      lawsLoadError.value = 'Mất kết nối máy chủ khi tải danh sách văn bản pháp lý.'
+      lawsLoadError.value = err.message || 'Mất kết nối máy chủ khi tải danh sách văn bản pháp lý.'
     }
     logger.error('Lỗi khi tải danh sách văn bản:', err)
   } finally {
@@ -223,17 +235,48 @@ watch([searchQuery, currentFilter, pageSize], () => {
   currentPage.value = 1
 })
 
-const handleSilentRefresh = () => {
-  fetchLaws({ silent: true })
+const handleSilentRefresh = (evt) => {
+  const targetPage = evt?.detail?.activePage
+  if (targetPage && targetPage !== 'laws') return
+  if (isActiveTab) {
+    fetchLaws({ silent: true })
+  }
+}
+
+const handleDataInvalidated = (evt) => {
+  const groups = evt?.detail?.groups || []
+  if (!groups.includes('laws')) return
+  if (isActiveTab) {
+    fetchLaws({ silent: true, forceRefresh: true })
+  } else {
+    isDirty = true
+  }
 }
 
 onMounted(() => {
+  isActiveTab = true
   fetchLaws()
   window.addEventListener('app:silent-refresh', handleSilentRefresh)
+  window.addEventListener(DATA_INVALIDATED_EVENT, handleDataInvalidated)
+})
+
+onActivated(() => {
+  isActiveTab = true
+  if (isDirty) {
+    fetchLaws({ silent: true, forceRefresh: true })
+  }
+})
+
+onDeactivated(() => {
+  isActiveTab = false
+  abortPendingRequest('laws-list')
 })
 
 onUnmounted(() => {
+  isActiveTab = false
+  abortPendingRequest('laws-list')
   window.removeEventListener('app:silent-refresh', handleSilentRefresh)
+  window.removeEventListener(DATA_INVALIDATED_EVENT, handleDataInvalidated)
 })
 </script>
 
