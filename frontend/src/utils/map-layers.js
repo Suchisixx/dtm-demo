@@ -10,6 +10,7 @@ import {
   API,
 } from './constants.js'
 import { cachedGetJson } from '../services/apiClient.js'
+import { validateBoundaryGeoJson } from './geojson-validator.js'
 
 const BOUNDARY_CACHE_TTL_MS = 24 * 60 * 60 * 1000
 const sharedCanvasRenderers = new WeakMap()
@@ -142,18 +143,41 @@ export async function fetchAndRenderAllProvinceBoundaries(L, layerGroup, options
 }
 
 /**
- * Tải GeoJSON ranh giới hành chính theo mã tỉnh hoặc mã phường/xã và vẽ lên layerGroup (có cache 24 giờ).
+ * Tải và kiểm tra chất lượng GeoJSON ranh giới hành chính (tách riêng bước fetch để chống race condition).
  */
-export async function fetchAndRenderAdminBoundary(L, map, layerGroup, code, options = {}) {
-  if (!L || !layerGroup || !code) return null
+export async function fetchAdminBoundaryGeoJson(code, options = {}) {
+  if (!code) return null
   const { data } = await cachedGetJson(`${API.CLASSIFY_ADMIN_BOUNDARY}/${encodeURIComponent(code)}/boundary`, {
     ttlMs: BOUNDARY_CACHE_TTL_MS,
+    abortKey: options.abortKey,
+    staleWhileRevalidate: false,
   })
-  if (!data?.featureCollection) throw new Error('Ranh giới không hợp lệ')
+  const fc = data?.featureCollection
+  const validation = validateBoundaryGeoJson(fc)
+  if (!validation.valid) {
+    const err = new Error('Dữ liệu GeoJSON ranh giới không hợp lệ')
+    err.code = 'INVALID_BOUNDARY_GEOJSON'
+    err.reason = validation.reason
+    throw err
+  }
+  return fc
+}
 
-  layerGroup.clearLayers()
+/**
+ * Vẽ GeoJSON ranh giới hành chính đã kiểm định lên layerGroup.
+ */
+export function renderAdminBoundaryGeoJson(L, map, layerGroup, featureCollection, options = {}) {
+  if (!L || !layerGroup) return null
+  const validation = validateBoundaryGeoJson(featureCollection)
+  if (!validation.valid) {
+    const err = new Error('Dữ liệu GeoJSON ranh giới không hợp lệ')
+    err.code = 'INVALID_BOUNDARY_GEOJSON'
+    err.reason = validation.reason
+    throw err
+  }
+
   const renderer = getSharedCanvasRenderer(L)
-  const layer = L.geoJSON(data.featureCollection, {
+  const layer = L.geoJSON(featureCollection, {
     renderer,
     style: {
       color: options.color || '#15803d',
@@ -163,10 +187,30 @@ export async function fetchAndRenderAdminBoundary(L, map, layerGroup, code, opti
       fillOpacity: options.fillOpacity ?? 0.12,
     },
   })
-  layerGroup.addLayer(layer)
   const bounds = layer.getBounds()
-  if (map && options.fitBounds !== false && bounds.isValid()) {
+  if (!bounds || !bounds.isValid()) {
+    const err = new Error('Phạm vi ranh giới GeoJSON không hợp lệ')
+    err.code = 'INVALID_BOUNDARY_GEOJSON'
+    throw err
+  }
+
+  layerGroup.clearLayers()
+  layerGroup.addLayer(layer)
+  if (map && options.fitBounds !== false) {
     map.fitBounds(bounds, { padding: [24, 24], maxZoom: options.maxZoom || 14 })
   }
-  return { layer, bounds, data }
+  return { layer, bounds }
+}
+
+/**
+ * Tải GeoJSON ranh giới hành chính theo mã tỉnh hoặc mã phường/xã và vẽ lên layerGroup (có cache 24 giờ).
+ */
+export async function fetchAndRenderAdminBoundary(L, map, layerGroup, code, options = {}) {
+  if (!L || !layerGroup || !code) return null
+  const featureCollection = await fetchAdminBoundaryGeoJson(code, options)
+  if (typeof options.shouldCommit === 'function' && !options.shouldCommit()) {
+    return null
+  }
+  const rendered = renderAdminBoundaryGeoJson(L, map, layerGroup, featureCollection, options)
+  return { ...rendered, data: { success: true, featureCollection } }
 }

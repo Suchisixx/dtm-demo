@@ -1,7 +1,7 @@
 <script setup>
 // Phân hệ Bản đồ GIS dự án: trực quan hóa vị trí dự án, vùng đệm tác động và các lớp vùng nhạy cảm.
 import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated, watch, nextTick } from 'vue'
-import { useAdministrativeDivisions, loadDivisions } from '../composables/useAdministrativeDivisions.js'
+import { useAdministrativeDivisions, loadDivisions, loadProvinceUnits } from '../composables/useAdministrativeDivisions.js'
 import { loadLeaflet } from '../composables/useLeaflet.js'
 import {
   DEFAULT_LAT,
@@ -14,9 +14,11 @@ import {
 import {
   createBaseTileLayer,
   createAdminBoundaryWmsLayer,
-  fetchAndRenderAdminBoundary,
+  fetchAdminBoundaryGeoJson,
+  renderAdminBoundaryGeoJson,
   fetchAndRenderAllProvinceBoundaries,
 } from '../utils/map-layers.js'
+import { matchProvinceByNameOrAlias, matchWardByNameOrAlias } from '../utils/admin-division-matcher.js'
 import { diffProjectMarkers } from '../utils/map-markers.js'
 import { logger } from '../utils/logger.js'
 import {
@@ -45,6 +47,8 @@ const showImpactBuffers = ref(true)
 const showSensitiveLayers = ref(true)
 const showAdminBoundary = ref(true)
 const activeBoundaryLabel = ref('')
+const boundaryStatus = ref('idle') // 'idle' | 'loading' | 'ready' | 'province_only' | 'not_found' | 'invalid_geojson' | 'service_error'
+const boundaryStatusText = ref('')
 const { divisions } = useAdministrativeDivisions()
 let gisStaticLayers = EMBEDDED_GIS_LAYERS
 
@@ -177,84 +181,173 @@ const syncAdminWmsLayer = () => {
       adminBoundaryWmsLayer.redraw()
     }
   } else {
+    // Chỉ ẩn lớp ranh giới toàn quốc (WMS + 34 tỉnh), không xóa GeoJSON highlight của dự án đang chọn
     if (provinceBoundaryLayerGroup && map.hasLayer(provinceBoundaryLayerGroup)) {
       map.removeLayer(provinceBoundaryLayerGroup)
     }
     if (adminBoundaryWmsLayer && map.hasLayer(adminBoundaryWmsLayer)) {
       map.removeLayer(adminBoundaryWmsLayer)
     }
-    if (adminBoundaryLayerGroup) {
-      adminBoundaryLayerGroup.clearLayers()
-    }
-    activeBoundaryLabel.value = ''
   }
 }
 
 const toggleAdminBoundary = () => {
   showAdminBoundary.value = !showAdminBoundary.value
   syncAdminWmsLayer()
-  if (showAdminBoundary.value) {
-    const selectedProj = selectedProjectId.value
-      ? projects.value.find((p) => p.id === selectedProjectId.value)
-      : null
-    if (selectedProj) {
-      const wardName = selectedProj.phuong_xa || selectedProj.form_data?.phuongXa || selectedProj.form_data?.ward || ''
-      highlightProjectBoundary({ provinceName: selectedProj.tinh, wardName, fitBounds: false })
-    } else if (filterTinh.value) {
-      highlightProjectBoundary({ provinceName: filterTinh.value, fitBounds: false })
-    }
-  }
 }
 
-const findAdminUnitCode = (provinceName, wardName) => {
+const findAdminUnitCode = async (provinceName, wardName) => {
   const list = divisions.value || []
-  if (!provinceName || list.length === 0) return null
-  const cleanName = (s) => normalizeString(s || '')
-    .replace(/\([^)]*\)/g, '')
-    .replace(/^(tinh|thanh pho|tp\.|tp)\s+/i, '')
-    .replace(/^(phuong|xa|thi tran|dac khu)\s+/i, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-  const normProv = cleanName(provinceName)
-  const prov = list.find(p => cleanName(p.name) === normProv || normalizeString(p.name).includes(normProv))
-  if (!prov) return null
+  if (!provinceName || list.length === 0) {
+    return { level: 'none', code: null, reason: 'MISSING_PROVINCE' }
+  }
 
-  if (wardName && Array.isArray(prov.wards)) {
-    const normWard = cleanName(wardName)
-    const ward = prov.wards.find(w => cleanName(w.name) === normWard || cleanName(w.wardName) === normWard)
-    if (ward) {
-      return { code: ward.code, label: `${ward.name}, ${prov.name}` }
+  const provMatch = matchProvinceByNameOrAlias(list, provinceName)
+  if (!provMatch.match) {
+    return {
+      level: 'none',
+      code: null,
+      reason: provMatch.status === 'AMBIGUOUS' ? 'AMBIGUOUS_PROVINCE' : 'PROVINCE_NOT_FOUND',
     }
   }
-  return { code: prov.code, label: prov.name }
+
+  let prov = provMatch.match
+  if (wardName) {
+    await loadProvinceUnits(prov.code)
+    prov = (divisions.value || []).find((p) => String(p.code) === String(prov.code)) || prov
+    const wardMatch = matchWardByNameOrAlias(prov, wardName)
+    if (wardMatch.match) {
+      return {
+        level: 'ward',
+        code: wardMatch.match.code,
+        label: `${wardMatch.match.name}, ${prov.name}`,
+        provinceCode: prov.code,
+        provinceName: prov.name,
+        missingWard: false,
+      }
+    }
+    return {
+      level: 'province_only',
+      code: prov.code,
+      label: prov.name,
+      provinceCode: prov.code,
+      provinceName: prov.name,
+      missingWard: true,
+    }
+  }
+
+  return {
+    level: 'province',
+    code: prov.code,
+    label: prov.name,
+    provinceCode: prov.code,
+    provinceName: prov.name,
+    missingWard: false,
+  }
 }
 
-const highlightProjectBoundary = async ({ provinceName, wardName, fitBounds = false }) => {
-  if (!map || !window.L || !adminBoundaryLayerGroup || !showAdminBoundary.value) return
-  const reqId = ++mapBoundaryReqSeq
-  await loadDivisions()
-  const match = findAdminUnitCode(provinceName, wardName)
-  if (!match || reqId !== mapBoundaryReqSeq) {
-    if (reqId === mapBoundaryReqSeq) {
-      adminBoundaryLayerGroup.clearLayers()
-      activeBoundaryLabel.value = ''
+const locateAdminUnitByCoordinates = async (lat, lng) => {
+  const numLat = Number(lat)
+  const numLng = Number(lng)
+  if (!Number.isFinite(numLat) || !Number.isFinite(numLng)) return null
+  if (numLat === 0 && numLng === 0) return null
+  if (numLat < -90 || numLat > 90 || numLng < -180 || numLng > 180) return null
+
+  const { data } = await cachedGetJson(
+    `${API.CLASSIFY_ADMIN_LOCATE}?lat=${encodeURIComponent(numLat)}&lng=${encodeURIComponent(numLng)}`,
+    {
+      ttlMs: 300000,
+      abortKey: 'map-unit-locate',
+      staleWhileRevalidate: false,
     }
-    return
+  )
+  const located = data?.result
+  if (!located?.unit?.code) return null
+  return {
+    level: 'ward',
+    code: located.unit.code,
+    label: located.province?.name
+      ? `${located.unit.name}, ${located.province.name}`
+      : located.unit.name,
+    provinceCode: located.province?.code || null,
+    provinceName: located.province?.name || '',
+    missingWard: false,
   }
+}
+
+const highlightProjectBoundary = async ({ provinceName, wardName, lat = null, lng = null, fitBounds = false }) => {
+  if (!map || !window.L || !adminBoundaryLayerGroup) return
+  const reqId = ++mapBoundaryReqSeq
+  abortPendingRequest('map-unit-locate')
+  abortPendingRequest('map-unit-boundary')
+
+  boundaryStatus.value = 'loading'
+  boundaryStatusText.value = 'Đang tải ranh giới hành chính...'
+
   try {
-    await fetchAndRenderAdminBoundary(window.L, map, adminBoundaryLayerGroup, match.code, {
+    let resolved = null
+
+    // 1. Ưu tiên xác định địa giới hiện hành bằng tọa độ dự án
+    if (lat !== null && lng !== null && lat !== undefined && lng !== undefined) {
+      try {
+        resolved = await locateAdminUnitByCoordinates(lat, lng)
+      } catch (locErr) {
+        if (locErr && locErr.name === 'AbortError') return
+        // Tiếp tục đối chiếu theo tên & alias nếu dịch vụ locate tạm lỗi
+      }
+      if (reqId !== mapBoundaryReqSeq) return
+    }
+
+    // 2. Đối chiếu tên hiện hành và alias nếu chưa xác định được từ tọa độ
+    if (!resolved) {
+      await loadDivisions()
+      if (reqId !== mapBoundaryReqSeq) return
+      resolved = await findAdminUnitCode(provinceName, wardName)
+      if (reqId !== mapBoundaryReqSeq) return
+    }
+
+    if (!resolved || !resolved.code) {
+      boundaryStatus.value = 'not_found'
+      boundaryStatusText.value = 'Không tìm thấy đơn vị hành chính phù hợp'
+      activeBoundaryLabel.value = ''
+      return
+    }
+
+    // 3. Tải và kiểm tra chất lượng GeoJSON trước khi chạm vào layerGroup
+    const featureCollection = await fetchAdminBoundaryGeoJson(resolved.code, {
+      abortKey: 'map-unit-boundary',
+    })
+    if (reqId !== mapBoundaryReqSeq) return
+
+    renderAdminBoundaryGeoJson(window.L, map, adminBoundaryLayerGroup, featureCollection, {
       fitBounds,
-      maxZoom: wardName ? 14 : 11,
+      maxZoom: resolved.level === 'ward' ? 14 : 11,
       color: '#15803d',
       fillColor: '#16a34a',
       weight: 2.8,
-      fillOpacity: 0.1
+      fillOpacity: 0.1,
     })
-    if (reqId === mapBoundaryReqSeq) {
-      activeBoundaryLabel.value = match.label
+
+    if (reqId !== mapBoundaryReqSeq) return
+    activeBoundaryLabel.value = resolved.label
+    if (resolved.missingWard) {
+      boundaryStatus.value = 'province_only'
+      boundaryStatusText.value = `Chưa có dữ liệu ranh giới cấp xã • Đang hiển thị: ${resolved.label}`
+    } else {
+      boundaryStatus.value = 'ready'
+      boundaryStatusText.value = `Ranh giới: ${resolved.label}`
     }
   } catch (err) {
+    if (err && err.name === 'AbortError') return
+    if (reqId !== mapBoundaryReqSeq) return
     logger.warn('Không tải được ranh giới hành chính trên MapTab:', err)
+    if (err && err.code === 'INVALID_BOUNDARY_GEOJSON') {
+      boundaryStatus.value = 'invalid_geojson'
+      boundaryStatusText.value = 'Dữ liệu ranh giới GeoJSON không hợp lệ'
+    } else {
+      boundaryStatus.value = 'service_error'
+      boundaryStatusText.value = 'Dịch vụ bản đồ tạm thời không phản hồi'
+    }
   }
 }
 
@@ -451,7 +544,13 @@ const focusProject = (p) => {
   if (!map) return
   map.flyTo([p.latitude, p.longitude], 15, { duration: 1 })
   const wardName = p.phuong_xa || p.form_data?.phuongXa || p.form_data?.ward || ''
-  highlightProjectBoundary({ provinceName: p.tinh, wardName, fitBounds: false })
+  highlightProjectBoundary({
+    provinceName: p.tinh,
+    wardName,
+    lat: p.latitude,
+    lng: p.longitude,
+    fitBounds: false,
+  })
   const marker = markerMap.get(p.id)
   if (marker) {
     setTimeout(() => {
@@ -474,9 +573,11 @@ watch([filterNhom, filterHoSo, filterQcvn, filterTinh], () => {
   updateMapMarkers(true)
   if (filterTinh.value) {
     highlightProjectBoundary({ provinceName: filterTinh.value, fitBounds: true })
-  } else if (adminBoundaryLayerGroup) {
+  } else if (adminBoundaryLayerGroup && !selectedProjectId.value) {
     adminBoundaryLayerGroup.clearLayers()
     activeBoundaryLabel.value = ''
+    boundaryStatus.value = 'idle'
+    boundaryStatusText.value = ''
   }
 })
 
@@ -652,6 +753,8 @@ onDeactivated(() => {
   }
   abortPendingRequest('map-projects-geo')
   abortPendingRequest('map-gis-layers')
+  abortPendingRequest('map-unit-locate')
+  abortPendingRequest('map-unit-boundary')
   if (map) {
     map.closePopup()
   }
@@ -668,6 +771,8 @@ onUnmounted(() => {
   }
   abortPendingRequest('map-projects-geo')
   abortPendingRequest('map-gis-layers')
+  abortPendingRequest('map-unit-locate')
+  abortPendingRequest('map-unit-boundary')
   markerMap.clear()
   markerEntryMap.clear()
   if (map) {
@@ -896,9 +1001,45 @@ onUnmounted(() => {
               </template>
             </div>
 
-            <div v-if="activeBoundaryLabel" style="position:absolute;left:56px;bottom:14px;z-index:400;background:rgba(255,255,255,0.95);border:1px solid #86efac;color:#166534;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,0.08);display:flex;align-items:center;gap:6px">
-              <i class="ti ti-map-pin-check"></i>
-              <span>Ranh giới: {{ activeBoundaryLabel }}</span>
+            <div
+              v-if="boundaryStatusText"
+              :style="{
+                position: 'absolute',
+                left: '56px',
+                bottom: '14px',
+                zIndex: 400,
+                background: 'rgba(255,255,255,0.96)',
+                border: boundaryStatus === 'service_error' || boundaryStatus === 'invalid_geojson'
+                  ? '1px solid #fecaca'
+                  : (boundaryStatus === 'not_found' || boundaryStatus === 'province_only'
+                    ? '1px solid #fde68a'
+                    : '1px solid #86efac'),
+                color: boundaryStatus === 'service_error' || boundaryStatus === 'invalid_geojson'
+                  ? '#b91c1c'
+                  : (boundaryStatus === 'not_found' || boundaryStatus === 'province_only'
+                    ? '#92400e'
+                    : '#166534'),
+                padding: '6px 12px',
+                borderRadius: '999px',
+                fontSize: '12px',
+                fontWeight: 600,
+                boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px'
+              }"
+            >
+              <i
+                class="ti"
+                :class="boundaryStatus === 'loading'
+                  ? 'ti-loader-2'
+                  : (boundaryStatus === 'service_error' || boundaryStatus === 'invalid_geojson'
+                    ? 'ti-alert-triangle'
+                    : (boundaryStatus === 'not_found' || boundaryStatus === 'province_only'
+                      ? 'ti-info-circle'
+                      : 'ti-map-pin-check'))"
+              ></i>
+              <span>{{ boundaryStatusText }}</span>
             </div>
 
             <div class="map-legend">

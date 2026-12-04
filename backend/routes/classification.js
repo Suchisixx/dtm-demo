@@ -9,10 +9,29 @@ const { analyzeSpatialContextWithDb, getAllGisLayersWithDb, haversineDistanceKm 
 const {
   getBoundaryByCode,
   getAllProvinceBoundaries,
+  getProvinceCatalog,
+  getProvinceUnits,
   fetchAdminWmsTile,
   locateAdministrativeUnit,
 } = require('../services/administrative-boundary-service');
 const { parseFiniteNumber, sendValidationError } = require('../utils/validation');
+
+// GET /api/classification/administrative-units/catalog — danh sách tỉnh/thành, không kèm xã/phường
+router.get('/administrative-units/catalog', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  return res.json({ success: true, data: getProvinceCatalog() });
+});
+
+// GET /api/classification/administrative-units/catalog/:provinceCode — xã/phường của một tỉnh/thành
+router.get('/administrative-units/catalog/:provinceCode', (req, res) => {
+  try {
+    const units = getProvinceUnits(req.params.provinceCode);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.json({ success: true, data: units });
+  } catch (error) {
+    return res.status(error.status || 500).json({ error: error.message || 'Không thể tải danh mục đơn vị hành chính.' });
+  }
+});
 
 // GET /api/classification/administrative-units/provinces/boundaries — GeoJSON ranh giới toàn bộ 34 tỉnh/TP (cache 24h)
 router.get('/administrative-units/provinces/boundaries', async (req, res) => {
@@ -41,6 +60,23 @@ router.get('/admin-wms', async (req, res) => {
   }
 });
 
+// GET /api/classification/administrative-units/locate — xác định đơn vị bằng giao cắt tọa độ
+router.get('/administrative-units/locate', async (req, res) => {
+  try {
+    const { lat, lng } = req.query;
+    const result = await locateAdministrativeUnit(lat, lng);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    return res.json({ success: true, result });
+  } catch (error) {
+    const status = error.status || 502;
+    if (status >= 500) logger.warn('Không thể xác định đơn vị hành chính:', error.message);
+    const safeMsg = status >= 500
+      ? 'Không thể tra cứu ranh giới hành chính từ tọa độ lúc này.'
+      : (error.message || 'Tọa độ tra cứu không hợp lệ.');
+    return res.status(status).json({ error: safeMsg });
+  }
+});
+
 // GET /api/classification/administrative-units/:code/boundary — ranh giới theo mã địa giới hiện hành
 router.get('/administrative-units/:code/boundary', async (req, res) => {
   try {
@@ -53,22 +89,6 @@ router.get('/administrative-units/:code/boundary', async (req, res) => {
     const safeMsg = status >= 500
       ? 'Không thể kết nối dịch vụ bản đồ địa giới hành chính. Vui lòng thử lại sau.'
       : (error.message || 'Mã đơn vị hành chính không hợp lệ.');
-    return res.status(status).json({ error: safeMsg });
-  }
-});
-
-// GET /api/classification/administrative-units/locate — xác định đơn vị bằng giao cắt tọa độ
-router.get('/administrative-units/locate', async (req, res) => {
-  try {
-    const { lat, lng } = req.query;
-    const result = await locateAdministrativeUnit(lat, lng);
-    return res.json({ success: true, result });
-  } catch (error) {
-    const status = error.status || 502;
-    if (status >= 500) logger.warn('Không thể xác định đơn vị hành chính:', error.message);
-    const safeMsg = status >= 500
-      ? 'Không thể tra cứu ranh giới hành chính từ tọa độ lúc này.'
-      : (error.message || 'Tọa độ tra cứu không hợp lệ.');
     return res.status(status).json({ error: safeMsg });
   }
 });
