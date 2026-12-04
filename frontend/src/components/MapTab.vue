@@ -1,6 +1,6 @@
 <script setup>
 // Phân hệ Bản đồ GIS dự án: trực quan hóa vị trí dự án, vùng đệm tác động và các lớp vùng nhạy cảm.
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated, watch, nextTick } from 'vue'
 import { useAdministrativeDivisions, loadDivisions } from '../composables/useAdministrativeDivisions.js'
 import { loadLeaflet } from '../composables/useLeaflet.js'
 import {
@@ -16,9 +16,16 @@ import {
   createAdminBoundaryWmsLayer,
   fetchAndRenderAdminBoundary
 } from '../utils/map-layers.js'
+import { diffProjectMarkers } from '../utils/map-markers.js'
 import { logger } from '../utils/logger.js'
-import { apiFetch } from '../services/apiClient.js'
+import {
+  cachedGetJson,
+  abortPendingRequest,
+  DATA_INVALIDATED_EVENT,
+} from '../services/apiClient.js'
 import { normalizeString } from '../utils/string-helpers.js'
+
+defineOptions({ name: 'MapTab' })
 
 const emit = defineEmits(['view-project'])
 
@@ -29,6 +36,7 @@ const filterHoSo = ref('')
 const filterQcvn = ref('')
 const filterTinh = ref('')
 const searchQuery = ref('')
+const debouncedSearchQuery = ref('')
 const selectedProjectId = ref(null)
 
 const activeBaseMap = ref('voyager')
@@ -48,7 +56,15 @@ let clusterGroup = null
 let bufferLayerGroup = null
 let sensitiveLayerGroup = null
 const markerMap = new Map()
+const markerEntryMap = new Map()
 let mapBoundaryReqSeq = 0
+let searchDebounceTimer = null
+let isMapInitializing = false
+let isActiveTab = true
+let isDirty = false
+let listenersAttached = false
+let mapInitCount = 0
+const lastMarkerMetrics = { created: 0, updated: 0, removed: 0, reused: 0 }
 
 const uniqueProvinces = computed(() => {
   const provinces = new Set(projects.value.map(p => p.tinh).filter(Boolean))
@@ -78,7 +94,7 @@ const formatHoSoLabel = (raw) => {
 }
 
 const filteredProjects = computed(() => {
-  const q = normalizeString(searchQuery.value.trim())
+  const q = normalizeString(debouncedSearchQuery.value.trim())
   return projects.value.filter(p => {
     const matchNhom = !filterNhom.value || (p.nhom_du_an || 'Cần rà soát') === filterNhom.value
     const matchHoSo = !filterHoSo.value || normalizeHoSoCode(p.loai_ho_so) === filterHoSo.value
@@ -265,92 +281,135 @@ const toggleSensitiveLayers = () => {
   renderStaticGisOverlays()
 }
 
+const createProjectLayerEntry = (p, signature) => {
+  const color = getNhomColor(p.nhom_du_an)
+  const radiusMeters = Number(p.impact_radius_meters) || 1000
+
+  let bufferCircle = null
+  if (showImpactBuffers.value && bufferLayerGroup) {
+    bufferCircle = window.L.circle([p.latitude, p.longitude], {
+      radius: radiusMeters,
+      color,
+      weight: 1.5,
+      dashArray: '5, 4',
+      fillColor: color,
+      fillOpacity: 0.12
+    })
+    bufferCircle.bindTooltip(
+      `<strong>${p.ten_du_an}</strong><br/>Phạm vi ảnh hưởng dự kiến: ${(radiusMeters / 1000).toFixed(1)} km`,
+      { sticky: true }
+    )
+    bufferLayerGroup.addLayer(bufferCircle)
+  }
+
+  const iconHtml = `
+    <div class="gis-pin" style="--pin-color: ${color}">
+      <svg viewBox="0 0 24 36" width="28" height="38">
+        <path fill="${color}" stroke="#ffffff" stroke-width="1.8" d="M12 0C5.38 0 0 5.38 0 12c0 9 12 24 12 24s12-15 12-24c0-6.62-5.38-12-12-12z" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.35))"/>
+        <circle cx="12" cy="12" r="4.5" fill="#ffffff"/>
+      </svg>
+    </div>
+  `
+
+  const customIcon = window.L.divIcon({
+    html: iconHtml,
+    className: 'custom-gis-pin-icon',
+    iconSize: [28, 38],
+    iconAnchor: [14, 38],
+    popupAnchor: [0, -38]
+  })
+
+  const marker = window.L.marker([p.latitude, p.longitude], { icon: customIcon })
+  const qcvnMeta = p.quan_trac_gan_nhat_trang_thai ? getQcvnBadgeMeta(p.quan_trac_gan_nhat_trang_thai) : null
+
+  const popupContent = `
+    <div style="min-width:250px;max-width:290px;font-family:'Be Vietnam Pro',sans-serif;padding:4px 2px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:4px;color:#192A21;line-height:1.4">${p.ten_du_an || 'Chưa có tên'}</div>
+      <div style="font-size:12px;color:#526158;margin-bottom:8px;line-height:1.4">${p.dia_chi || p.tinh || 'Chưa có địa chỉ'}</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+        <span style="background:${color};color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px">${p.nhom_du_an || 'Cần rà soát'}</span>
+        <span style="background:#EFF4F8;color:#5681A5;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px">${formatHoSoLabel(p.loai_ho_so)}</span>
+        <span style="background:#F0F4F1;color:#286B4F;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px">R=${(radiusMeters / 1000).toFixed(1)}km</span>
+      </div>
+      <div style="font-size:12px;color:#526158;margin-bottom:4px;line-height:1.4"><strong style="color:#192A21">Thẩm quyền:</strong> ${p.co_quan || '—'}</div>
+      ${(p.nt || p.kt) ? `<div style="font-size:12px;color:#526158;margin-bottom:4px;line-height:1.4"><strong style="color:#192A21">Phát thải:</strong> NT ${p.nt || 0} m³/ngđ • KT ${p.kt || 0} m³/h</div>` : ''}
+      <div style="font-size:12px;color:#526158;margin-bottom:8px;line-height:1.4"><strong style="color:#192A21">Phụ trách:</strong> ${p.user_name || '—'}</div>
+      ${qcvnMeta ? `
+      <div style="font-size:12px;margin-bottom:8px;display:flex;align-items:center;gap:6px;line-height:1.4">
+        <strong style="color:#192A21">Quan trắc:</strong>
+        <span style="padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;background:${qcvnMeta.bg};color:${qcvnMeta.color}">
+          ${qcvnMeta.popupLabel}
+        </span>
+      </div>` : ''}
+      <div style="margin-top:10px">
+        <button type="button" class="gis-popup-btn" onclick="window.__gisViewProject(${p.id})">
+          Mở chi tiết hồ sơ dự án <i class="ti ti-arrow-right" style="vertical-align:-1px"></i>
+        </button>
+      </div>
+    </div>
+  `
+
+  marker.bindPopup(popupContent)
+  clusterGroup.addLayer(marker)
+
+  return { project: p, marker, bufferCircle, signature }
+}
+
+const removeLayerEntry = (id, entry) => {
+  if (!entry) return
+  if (entry.marker && clusterGroup) {
+    clusterGroup.removeLayer(entry.marker)
+  }
+  if (entry.bufferCircle && bufferLayerGroup) {
+    bufferLayerGroup.removeLayer(entry.bufferCircle)
+  }
+  markerMap.delete(id)
+  markerEntryMap.delete(id)
+}
+
 const updateMapMarkers = (shouldFit = true) => {
   if (!map || !clusterGroup || !window.L) return
 
-  clusterGroup.clearLayers()
-  if (bufferLayerGroup) bufferLayerGroup.clearLayers()
-  markerMap.clear()
+  const nextList = filteredProjects.value
+  const { toAdd, toUpdate, toRemove, unchanged } = diffProjectMarkers(
+    markerEntryMap,
+    nextList,
+    showImpactBuffers.value
+  )
 
-  filteredProjects.value.forEach(p => {
-    const color = getNhomColor(p.nhom_du_an)
-    const radiusMeters = Number(p.impact_radius_meters) || 1000
+  lastMarkerMetrics.created = toAdd.length
+  lastMarkerMetrics.updated = toUpdate.length
+  lastMarkerMetrics.removed = toRemove.length
+  lastMarkerMetrics.reused = unchanged.length
 
-    if (showImpactBuffers.value && bufferLayerGroup) {
-      const impactCircle = window.L.circle([p.latitude, p.longitude], {
-        radius: radiusMeters,
-        color,
-        weight: 1.5,
-        dashArray: '5, 4',
-        fillColor: color,
-        fillOpacity: 0.12
-      })
-      impactCircle.bindTooltip(
-        `<strong>${p.ten_du_an}</strong><br/>Phạm vi ảnh hưởng dự kiến: ${(radiusMeters / 1000).toFixed(1)} km`,
-        { sticky: true }
-      )
-      bufferLayerGroup.addLayer(impactCircle)
-    }
+  if (toAdd.length === 0 && toUpdate.length === 0 && toRemove.length === 0) {
+    return
+  }
 
-    const iconHtml = `
-      <div class="gis-pin" style="--pin-color: ${color}">
-        <svg viewBox="0 0 24 36" width="28" height="38">
-          <path fill="${color}" stroke="#ffffff" stroke-width="1.8" d="M12 0C5.38 0 0 5.38 0 12c0 9 12 24 12 24s12-15 12-24c0-6.62-5.38-12-12-12z" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.35))"/>
-          <circle cx="12" cy="12" r="4.5" fill="#ffffff"/>
-        </svg>
-      </div>
-    `
+  for (const { id, entry } of toRemove) {
+    removeLayerEntry(id, entry)
+  }
 
-    const customIcon = window.L.divIcon({
-      html: iconHtml,
-      className: 'custom-gis-pin-icon',
-      iconSize: [28, 38],
-      iconAnchor: [14, 38],
-      popupAnchor: [0, -38]
-    })
+  for (const { id, project, signature, existing } of toUpdate) {
+    removeLayerEntry(id, existing)
+    const entry = createProjectLayerEntry(project, signature)
+    markerEntryMap.set(id, entry)
+    markerMap.set(id, entry.marker)
+  }
 
-    const marker = window.L.marker([p.latitude, p.longitude], { icon: customIcon })
+  for (const { id, project, signature } of toAdd) {
+    const entry = createProjectLayerEntry(project, signature)
+    markerEntryMap.set(id, entry)
+    markerMap.set(id, entry.marker)
+  }
 
-    const qcvnMeta = p.quan_trac_gan_nhat_trang_thai ? getQcvnBadgeMeta(p.quan_trac_gan_nhat_trang_thai) : null
-
-    const popupContent = `
-      <div style="min-width:250px;max-width:290px;font-family:'Be Vietnam Pro',sans-serif;padding:4px 2px">
-        <div style="font-weight:700;font-size:14px;margin-bottom:4px;color:#192A21;line-height:1.4">${p.ten_du_an || 'Chưa có tên'}</div>
-        <div style="font-size:12px;color:#526158;margin-bottom:8px;line-height:1.4">${p.dia_chi || p.tinh || 'Chưa có địa chỉ'}</div>
-        <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
-          <span style="background:${color};color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px">${p.nhom_du_an || 'Cần rà soát'}</span>
-          <span style="background:#EFF4F8;color:#5681A5;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px">${formatHoSoLabel(p.loai_ho_so)}</span>
-          <span style="background:#F0F4F1;color:#286B4F;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px">R=${(radiusMeters / 1000).toFixed(1)}km</span>
-        </div>
-        <div style="font-size:12px;color:#526158;margin-bottom:4px;line-height:1.4"><strong style="color:#192A21">Thẩm quyền:</strong> ${p.co_quan || '—'}</div>
-        ${(p.nt || p.kt) ? `<div style="font-size:12px;color:#526158;margin-bottom:4px;line-height:1.4"><strong style="color:#192A21">Phát thải:</strong> NT ${p.nt || 0} m³/ngđ • KT ${p.kt || 0} m³/h</div>` : ''}
-        <div style="font-size:12px;color:#526158;margin-bottom:8px;line-height:1.4"><strong style="color:#192A21">Phụ trách:</strong> ${p.user_name || '—'}</div>
-        ${qcvnMeta ? `
-        <div style="font-size:12px;margin-bottom:8px;display:flex;align-items:center;gap:6px;line-height:1.4">
-          <strong style="color:#192A21">Quan trắc:</strong>
-          <span style="padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;background:${qcvnMeta.bg};color:${qcvnMeta.color}">
-            ${qcvnMeta.popupLabel}
-          </span>
-        </div>` : ''}
-        <div style="margin-top:10px">
-          <button type="button" class="gis-popup-btn" onclick="window.__gisViewProject(${p.id})">
-            Mở chi tiết hồ sơ dự án <i class="ti ti-arrow-right" style="vertical-align:-1px"></i>
-          </button>
-        </div>
-      </div>
-    `
-
-    marker.bindPopup(popupContent)
-    clusterGroup.addLayer(marker)
-    markerMap.set(p.id, marker)
-  })
-
-  if (shouldFit && filteredProjects.value.length > 0) {
-    if (filteredProjects.value.length === 1) {
-      const p = filteredProjects.value[0]
+  const displaySetChanged = toAdd.length > 0 || toRemove.length > 0
+  if (shouldFit && displaySetChanged && nextList.length > 0) {
+    if (nextList.length === 1) {
+      const p = nextList[0]
       map.flyTo([p.latitude, p.longitude], 13, { duration: 1 })
     } else {
-      const bounds = window.L.latLngBounds(filteredProjects.value.map(p => [p.latitude, p.longitude]))
+      const bounds = window.L.latLngBounds(nextList.map(p => [p.latitude, p.longitude]))
       map.fitBounds(bounds, { padding: [60, 60], maxZoom: 14 })
     }
   }
@@ -370,7 +429,17 @@ const focusProject = (p) => {
   }
 }
 
-watch([filterNhom, filterHoSo, filterQcvn, filterTinh, searchQuery], () => {
+watch(searchQuery, (nextVal) => {
+  if (searchDebounceTimer) {
+    clearTimeout(searchDebounceTimer)
+  }
+  searchDebounceTimer = setTimeout(() => {
+    debouncedSearchQuery.value = nextVal
+    updateMapMarkers(true)
+  }, 300)
+})
+
+watch([filterNhom, filterHoSo, filterQcvn, filterTinh], () => {
   updateMapMarkers(true)
   if (filterTinh.value) {
     highlightProjectBoundary({ provinceName: filterTinh.value, fitBounds: true })
@@ -385,35 +454,51 @@ const isLeafletLoading = ref(false)
 const leafletError = ref('')
 let isUnmounted = false
 
-const fetchData = async () => {
-  isLoadingMap.value = true
-  error.value = ''
+const fetchData = async ({ silent = false, forceRefresh = false } = {}) => {
+  const showLoading = !silent && projects.value.length === 0
+  if (showLoading) {
+    isLoadingMap.value = true
+  }
+  if (!silent) {
+    error.value = ''
+  }
   try {
     renderStaticGisOverlays()
-    const [geoRes, layersRes] = await Promise.all([
-      apiFetch(API.PROJECTS_GEO),
-      apiFetch(API.CLASSIFY_GIS_LAYERS)
+    const [geoPayload, layersPayload] = await Promise.all([
+      cachedGetJson(API.PROJECTS_GEO, {
+        abortKey: 'map-projects-geo',
+        forceRefresh,
+        onBackgroundUpdate: (fresh) => {
+          if (Array.isArray(fresh?.data)) {
+            projects.value = fresh.data
+            updateMapMarkers(false)
+          }
+        },
+      }),
+      cachedGetJson(API.CLASSIFY_GIS_LAYERS, {
+        abortKey: 'map-gis-layers',
+      }).catch(() => null),
     ])
-    if (!geoRes.ok) throw new Error('Không thể tải dữ liệu bản đồ dự án')
-    projects.value = await geoRes.json()
 
-    if (layersRes.ok) {
-      const ct = layersRes.headers.get('content-type') || ''
-      if (ct.includes('application/json')) {
-        const lData = await layersRes.json()
-        if (lData && lData.industrialParks) {
-          gisStaticLayers = lData
-          renderStaticGisOverlays()
-        }
-      }
+    projects.value = Array.isArray(geoPayload?.data) ? geoPayload.data : []
+
+    if (layersPayload?.data?.industrialParks) {
+      gisStaticLayers = layersPayload.data
+      renderStaticGisOverlays()
     }
 
-    updateMapMarkers(true)
+    isDirty = false
+    updateMapMarkers(!silent)
   } catch (err) {
-    error.value = err.message
+    if (err && err.name === 'AbortError') return
+    if (!silent || projects.value.length === 0) {
+      error.value = err.message || 'Không thể tải dữ liệu bản đồ dự án'
+    }
     logger.error(err)
   } finally {
-    isLoadingMap.value = false
+    if (showLoading) {
+      isLoadingMap.value = false
+    }
   }
 }
 
@@ -422,14 +507,40 @@ const handleWindowResize = () => {
 }
 
 const handleVisibilityChange = () => {
-  if (document.visibilityState === 'visible' && map) {
+  if (document.visibilityState === 'visible' && map && isActiveTab) {
     setTimeout(() => {
-      if (map) map.invalidateSize()
+      if (map && isActiveTab) map.invalidateSize()
     }, 120)
   }
 }
 
+const handleDataInvalidated = (evt) => {
+  const groups = evt?.detail?.groups || []
+  if (!groups.includes('projects') && !groups.includes('qcvn-samples')) return
+  if (isActiveTab) {
+    fetchData({ silent: true, forceRefresh: true })
+  } else {
+    isDirty = true
+  }
+}
+
+const attachMapListeners = () => {
+  if (listenersAttached) return
+  listenersAttached = true
+  window.addEventListener('resize', handleWindowResize)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+}
+
+const detachMapListeners = () => {
+  if (!listenersAttached) return
+  listenersAttached = false
+  window.removeEventListener('resize', handleWindowResize)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
+}
+
 const initMap = async () => {
+  if (map || isMapInitializing) return
+  isMapInitializing = true
   isLeafletLoading.value = true
   leafletError.value = ''
   try {
@@ -439,12 +550,8 @@ const initMap = async () => {
     await nextTick()
     if (isUnmounted || !document.getElementById('gis-map')) return
 
-    if (map) {
-      map.remove()
-      map = null
-    }
-
     map = L.map('gis-map', { zoomControl: false }).setView([DEFAULT_LAT, DEFAULT_LNG], DEFAULT_ZOOM)
+    mapInitCount += 1
     L.control.zoom({ position: 'bottomleft' }).addTo(map)
 
     switchBaseMap(activeBaseMap.value)
@@ -475,23 +582,62 @@ const initMap = async () => {
     logger.error('Lỗi tải thư viện bản đồ Leaflet:', err)
     leafletError.value = 'Không thể tải thư viện bản đồ. Vui lòng kiểm tra kết nối mạng và thử lại.'
     isLeafletLoading.value = false
+  } finally {
+    isMapInitializing = false
   }
 }
 
 onMounted(() => {
   isUnmounted = false
+  isActiveTab = true
   window.__gisViewProject = (id) => {
     emit('view-project', id)
   }
-  window.addEventListener('resize', handleWindowResize)
-  document.addEventListener('visibilitychange', handleVisibilityChange)
+  window.addEventListener(DATA_INVALIDATED_EVENT, handleDataInvalidated)
+  attachMapListeners()
   initMap()
+})
+
+onActivated(() => {
+  isActiveTab = true
+  attachMapListeners()
+  nextTick(() => {
+    if (map) {
+      map.invalidateSize()
+    }
+  })
+  if (isDirty) {
+    fetchData({ silent: true, forceRefresh: true })
+  }
+})
+
+onDeactivated(() => {
+  isActiveTab = false
+  detachMapListeners()
+  if (searchDebounceTimer) {
+    clearTimeout(searchDebounceTimer)
+    searchDebounceTimer = null
+  }
+  abortPendingRequest('map-projects-geo')
+  abortPendingRequest('map-gis-layers')
+  if (map) {
+    map.closePopup()
+  }
 })
 
 onUnmounted(() => {
   isUnmounted = true
-  window.removeEventListener('resize', handleWindowResize)
-  document.removeEventListener('visibilitychange', handleVisibilityChange)
+  isActiveTab = false
+  detachMapListeners()
+  window.removeEventListener(DATA_INVALIDATED_EVENT, handleDataInvalidated)
+  if (searchDebounceTimer) {
+    clearTimeout(searchDebounceTimer)
+    searchDebounceTimer = null
+  }
+  abortPendingRequest('map-projects-geo')
+  abortPendingRequest('map-gis-layers')
+  markerMap.clear()
+  markerEntryMap.clear()
   if (map) {
     map.remove()
     map = null

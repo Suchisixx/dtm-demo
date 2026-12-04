@@ -18,6 +18,8 @@ const props = defineProps({
 
 const emit = defineEmits(['navigate'])
 
+defineOptions({ name: 'GuideTab' })
+
 // 2. Trạng thái giao diện (Ref)
 const activeRoleTab = ref(props.currentUser?.role === 'admin' ? 'admin' : 'staff')
 const searchQuery = ref('')

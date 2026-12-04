@@ -1,10 +1,12 @@
 <script setup>
 // Phân hệ Bảng điều khiển & Thống kê: tổng hợp chỉ số dự án, mẫu quan trắc và lịch nhắc hạn tuân thủ.
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated, watch } from 'vue'
 import { API, REMINDER_ALERT_META, reminderComplete } from '../utils/constants.js'
-import { apiFetch } from '../services/apiClient.js'
+import { apiFetch, cachedGetJson, abortPendingRequest, DATA_INVALIDATED_EVENT } from '../services/apiClient.js'
 import { logger } from '../utils/logger.js'
 import { normalizeString } from '../utils/string-helpers.js'
+
+defineOptions({ name: 'DashboardTab' })
 
 const props = defineProps({
   currentUser: {
@@ -94,8 +96,10 @@ watch(pageSize, () => {
 })
 
 let hasLoadedOnce = false
+let isActiveTab = true
+let isDirty = false
 
-const fetchDashboardStats = async ({ silent = false } = {}) => {
+const fetchDashboardStats = async ({ silent = false, forceRefresh = false } = {}) => {
   const showSpinner = !silent && !hasLoadedOnce
   if (showSpinner) {
     loading.value = true
@@ -108,17 +112,24 @@ const fetchDashboardStats = async ({ silent = false } = {}) => {
     if (props.currentUser?.role === 'admin' && selectedStaffId.value !== 'all') {
       url += `?user_id=${encodeURIComponent(selectedStaffId.value)}`
     }
-    const res = await apiFetch(url)
-    if (!res.ok) {
-      throw new Error('Không thể tải dữ liệu thống kê từ máy chủ')
-    }
-    const data = await res.json()
+    const { data } = await cachedGetJson(url, {
+      abortKey: 'dashboard-stats',
+      forceRefresh,
+      onBackgroundUpdate: (fresh) => {
+        if (fresh?.data) {
+          stats.value = fresh.data
+          hasLoadedOnce = true
+        }
+      },
+    })
     stats.value = data
     hasLoadedOnce = true
+    isDirty = false
     if (!silent) {
       currentPage.value = 1
     }
   } catch (err) {
+    if (err && err.name === 'AbortError') return
     logger.error('Lỗi tải Dashboard:', err)
     if (!silent || !hasLoadedOnce) {
       errorMsg.value = err.message || 'Đã xảy ra lỗi khi tải bảng điều khiển.'
@@ -130,17 +141,51 @@ const fetchDashboardStats = async ({ silent = false } = {}) => {
   }
 }
 
-const handleSilentRefresh = () => {
-  fetchDashboardStats({ silent: true })
+const handleSilentRefresh = (evt) => {
+  const targetPage = evt?.detail?.activePage
+  if (targetPage && targetPage !== 'dashboard') return
+  if (isActiveTab) {
+    fetchDashboardStats({ silent: true })
+  }
+}
+
+const handleDataInvalidated = (evt) => {
+  const groups = evt?.detail?.groups || []
+  const relevant = groups.some((g) => ['dashboard', 'projects', 'qcvn-samples', 'reminders', 'laws'].includes(g))
+  if (!relevant) return
+  if (isActiveTab) {
+    fetchDashboardStats({ silent: true, forceRefresh: true })
+  } else {
+    isDirty = true
+  }
 }
 
 onMounted(() => {
+  isActiveTab = true
   fetchDashboardStats()
   window.addEventListener('app:silent-refresh', handleSilentRefresh)
+  window.addEventListener(DATA_INVALIDATED_EVENT, handleDataInvalidated)
+})
+
+onActivated(() => {
+  isActiveTab = true
+  if (isDirty) {
+    fetchDashboardStats({ silent: true, forceRefresh: true })
+  } else if (hasLoadedOnce) {
+    fetchDashboardStats({ silent: true })
+  }
+})
+
+onDeactivated(() => {
+  isActiveTab = false
+  abortPendingRequest('dashboard-stats')
 })
 
 onUnmounted(() => {
+  isActiveTab = false
+  abortPendingRequest('dashboard-stats')
   window.removeEventListener('app:silent-refresh', handleSilentRefresh)
+  window.removeEventListener(DATA_INVALIDATED_EVENT, handleDataInvalidated)
 })
 
 const GROUP_META = [

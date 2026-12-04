@@ -362,3 +362,29 @@ test('D2: gia hạn phiên trượt cấp Set-Cookie khi token còn < 6 giờ, g
     assert.equal(resExpired.status, 401);
   });
 });
+
+test('Task 2 Mục 5: DB_PASSWORD ở production từ chối giá trị rỗng, mặc định "admin" hoặc mật khẩu yếu, vẫn giữ fallback ở dev', () => {
+  const prevEnv = process.env.NODE_ENV;
+  const prevPwd = process.env.DB_PASSWORD;
+  const { resolveDbPassword } = require('../config/db');
+
+  try {
+    process.env.NODE_ENV = 'production';
+    for (const badPwd of ['', '   ', 'admin', 'ADMIN', 'password', 'postgres', '123456', 'short']) {
+      process.env.DB_PASSWORD = badPwd;
+      assert.throws(() => resolveDbPassword(), /DB_PASSWORD/);
+    }
+
+    process.env.DB_PASSWORD = 'StrongPg#Password2026!';
+    assert.equal(resolveDbPassword(), 'StrongPg#Password2026!');
+
+    process.env.NODE_ENV = 'development';
+    delete process.env.DB_PASSWORD;
+    assert.equal(resolveDbPassword(), 'admin');
+  } finally {
+    if (prevEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = prevEnv;
+    if (prevPwd === undefined) delete process.env.DB_PASSWORD;
+    else process.env.DB_PASSWORD = prevPwd;
+  }
+});

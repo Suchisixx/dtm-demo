@@ -24,6 +24,8 @@ import {
 } from '../utils/formValidation.js'
 import ModerationWorkspace from './moderation/ModerationWorkspace.vue'
 
+defineOptions({ name: 'AdminTab' })
+
 // 2. Thuộc tính đầu vào (Props) và Trạng thái giao diện (Ref)
 const props = defineProps({
   currentUser: Object,

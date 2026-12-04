@@ -2,11 +2,18 @@
 // Phân hệ Phân loại Dự án & Xác định Hồ sơ Môi trường: nhập thông tin, định vị GIS, đánh giá 3 bước và quản lý hồ sơ.
 
 // 1. Khai báo thư viện, thành phần con và hằng số
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated, watch, nextTick } from 'vue'
 import { useAdministrativeDivisions, loadDivisions } from '../composables/useAdministrativeDivisions.js'
 import { useClassificationCatalog } from '../composables/useClassificationCatalog.js'
 import { loadLeaflet } from '../composables/useLeaflet.js'
-import { apiFetch } from '../services/apiClient.js'
+import {
+  apiFetch,
+  cachedGetJson,
+  abortPendingRequest,
+  DATA_INVALIDATED_EVENT,
+} from '../services/apiClient.js'
+
+defineOptions({ name: 'ClassifyTab' })
 import SearchableSelect from './SearchableSelect.vue'
 import SavedProjectsDrawer from './classify/SavedProjectsDrawer.vue'
 import LegalDetailModal from './LegalDetailModal.vue'
@@ -360,22 +367,34 @@ const estimatedImpactRadius = computed(() => {
   return base
 })
 
-const fetchProjects = async (page = 1) => {
+let isProjectsDirty = false
+let isActiveClassifyTab = true
+
+const fetchProjects = async (page = 1, { forceRefresh = false } = {}) => {
   isLoadingProjects.value = true
   projectsLoadError.value = ''
   try {
-    const res = await apiFetch(`${API.PROJECTS}?page=${page}&limit=5`)
-    if (res.status === 401) {
+    const { data } = await cachedGetJson(`${API.PROJECTS}?page=${page}&limit=5`, {
+      abortKey: 'classify-projects',
+      forceRefresh,
+      onBackgroundUpdate: (fresh) => {
+        if (fresh?.data) {
+          projects.value = Array.isArray(fresh.data.projects) ? fresh.data.projects : []
+          totalPages.value = fresh.data.pagination?.totalPages || 1
+        }
+      },
+    })
+    projects.value = Array.isArray(data?.projects) ? data.projects : []
+    totalPages.value = data?.pagination?.totalPages || 1
+    currentPage.value = page
+    isProjectsDirty = false
+  } catch (err) {
+    if (err && err.name === 'AbortError') return
+    if (err && err.status === 401) {
       projectsLoadError.value = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để xem hồ sơ đã lưu.'
       return
     }
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) throw new Error(data.error || `Máy chủ trả về mã HTTP ${res.status}.`)
-    projects.value = Array.isArray(data.projects) ? data.projects : []
-    totalPages.value = data.pagination?.totalPages || 1
-    currentPage.value = page
-  } catch (err) {
-    projectsLoadError.value = err instanceof TypeError
+    projectsLoadError.value = err?.isNetworkError
       ? 'Không kết nối được máy chủ API. Hãy kiểm tra backend đang chạy tại cổng 5000.'
       : `Không tải được hồ sơ đã lưu: ${err.message || 'Lỗi máy chủ'}`
     logger.error('Lỗi khi fetch projects:', err)
@@ -386,20 +405,14 @@ const fetchProjects = async (page = 1) => {
 
 const openProjectsDrawer = () => {
   showProjectsDrawer.value = true
-  fetchProjects(1)
+  fetchProjects(1, { forceRefresh: isProjectsDirty })
 }
 
 const fetchStaticGisLayers = async () => {
   try {
-    const res = await apiFetch(API.CLASSIFY_GIS_LAYERS)
-    if (res.ok) {
-      const contentType = res.headers.get('content-type') || ''
-      if (contentType.includes('application/json')) {
-        const data = await res.json()
-        if (data && data.industrialParks) {
-          gisStaticLayers = data
-        }
-      }
+    const { data } = await cachedGetJson(API.CLASSIFY_GIS_LAYERS)
+    if (data && data.industrialParks) {
+      gisStaticLayers = data
     }
   } catch (err) {
     logger.warn('Sử dụng lớp GIS nhúng sẵn:', err)
@@ -2059,21 +2072,58 @@ watch(() => props.loadProjectId, async (newId) => {
   }
 }, { immediate: true })
 
+const handleClassifyDataInvalidated = (evt) => {
+  const groups = evt?.detail?.groups || []
+  if (!groups.includes('projects')) return
+  if (isActiveClassifyTab) {
+    fetchProjects(currentPage.value, { forceRefresh: true })
+  } else {
+    isProjectsDirty = true
+  }
+}
+
 onMounted(async () => {
   isUnmounted = false
+  isActiveClassifyTab = true
   document.addEventListener('visibilitychange', handleMapVisibilityChange)
+  window.addEventListener(DATA_INVALIDATED_EVENT, handleClassifyDataInvalidated)
   await fetchClassificationMetadata()
   await fetchStaticGisLayers()
   fetchProjects()
   initMap()
 })
 
-onUnmounted(() => {
-  isUnmounted = true
+onActivated(() => {
+  isActiveClassifyTab = true
+  document.addEventListener('visibilitychange', handleMapVisibilityChange)
+  nextTick(() => {
+    if (mapInstance) {
+      mapInstance.invalidateSize()
+    }
+  })
+  if (isProjectsDirty) {
+    fetchProjects(currentPage.value, { forceRefresh: true })
+  }
+})
+
+onDeactivated(() => {
+  isActiveClassifyTab = false
   document.removeEventListener('visibilitychange', handleMapVisibilityChange)
   clearTimeout(searchTimeout)
   clearTimeout(spatialTimeout)
   clearTimeout(overpassTimeout)
+  abortPendingRequest('classify-projects')
+})
+
+onUnmounted(() => {
+  isUnmounted = true
+  isActiveClassifyTab = false
+  document.removeEventListener('visibilitychange', handleMapVisibilityChange)
+  window.removeEventListener(DATA_INVALIDATED_EVENT, handleClassifyDataInvalidated)
+  clearTimeout(searchTimeout)
+  clearTimeout(spatialTimeout)
+  clearTimeout(overpassTimeout)
+  abortPendingRequest('classify-projects')
   if (mapInstance) {
     mapInstance.remove()
     mapInstance = null

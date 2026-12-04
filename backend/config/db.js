@@ -4,14 +4,38 @@ const { Pool } = require('pg');
 const logger = require('../utils/logger');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
+const WEAK_DB_PASSWORDS = new Set([
+  'admin',
+  'admin123',
+  '123456',
+  '12345678',
+  'password',
+  'postgres',
+  'root',
+  'etc_legalhub',
+]);
+const MIN_PRODUCTION_DB_PASSWORD_LENGTH = 8;
+
 function resolveDbPassword() {
   const isProduction = process.env.NODE_ENV === 'production';
   const configuredPassword = typeof process.env.DB_PASSWORD === 'string'
     ? process.env.DB_PASSWORD
     : '';
+  const trimmedPassword = configuredPassword.trim();
 
-  if (isProduction && !configuredPassword.trim()) {
-    throw new Error('Cấu hình bảo mật không hợp lệ: biến môi trường DB_PASSWORD là bắt buộc ở môi trường production.');
+  if (isProduction) {
+    if (!trimmedPassword) {
+      throw new Error('Cấu hình bảo mật không hợp lệ: biến môi trường DB_PASSWORD là bắt buộc ở môi trường production.');
+    }
+    if (
+      WEAK_DB_PASSWORDS.has(trimmedPassword.toLowerCase())
+      || trimmedPassword.length < MIN_PRODUCTION_DB_PASSWORD_LENGTH
+    ) {
+      throw new Error(
+        `Cấu hình bảo mật không hợp lệ: DB_PASSWORD ở môi trường production không được sử dụng mật khẩu mặc định/yếu (như "admin", "password", "postgres") và phải có tối thiểu ${MIN_PRODUCTION_DB_PASSWORD_LENGTH} ký tự.`
+      );
+    }
+    return configuredPassword;
   }
 
   return configuredPassword || 'admin';
@@ -35,4 +59,5 @@ pool.on('error', (err) => {
 module.exports = {
   query: (text, params) => pool.query(text, params),
   pool,
+  resolveDbPassword,
 };
