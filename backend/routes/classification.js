@@ -6,13 +6,46 @@ const db = require('../config/db');
 const logger = require('../utils/logger');
 const { evaluateClassificationWithDb, getClassificationMetadata } = require('../services/classification-service');
 const { analyzeSpatialContextWithDb, getAllGisLayersWithDb, haversineDistanceKm } = require('../services/spatial-gis-service');
-const { getBoundaryByCode, locateAdministrativeUnit } = require('../services/administrative-boundary-service');
+const {
+  getBoundaryByCode,
+  getAllProvinceBoundaries,
+  fetchAdminWmsTile,
+  locateAdministrativeUnit,
+} = require('../services/administrative-boundary-service');
 const { parseFiniteNumber, sendValidationError } = require('../utils/validation');
+
+// GET /api/classification/administrative-units/provinces/boundaries — GeoJSON ranh giới toàn bộ 34 tỉnh/TP (cache 24h)
+router.get('/administrative-units/provinces/boundaries', async (req, res) => {
+  try {
+    const featureCollection = await getAllProvinceBoundaries();
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.json({ success: true, featureCollection });
+  } catch (error) {
+    const status = error.status || 502;
+    if (status >= 500) logger.warn('Không thể tải ranh giới 34 tỉnh/TP:', error.message);
+    return res.status(status).json({ error: 'Không thể tải dữ liệu ranh giới 34 tỉnh/thành phố lúc này.' });
+  }
+});
+
+// GET /api/classification/admin-wms — proxy cache tile WMS ranh giới cấp xã/phường
+router.get('/admin-wms', async (req, res) => {
+  try {
+    const { buffer, contentType } = await fetchAdminWmsTile(req.query);
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.send(buffer);
+  } catch (error) {
+    const status = error.status || 502;
+    if (status >= 500) logger.warn('Lỗi proxy tile WMS ranh giới:', error.message);
+    return res.status(status).json({ error: error.message || 'Không thể tải tile ranh giới hành chính.' });
+  }
+});
 
 // GET /api/classification/administrative-units/:code/boundary — ranh giới theo mã địa giới hiện hành
 router.get('/administrative-units/:code/boundary', async (req, res) => {
   try {
     const featureCollection = await getBoundaryByCode(req.params.code);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
     return res.json({ success: true, featureCollection });
   } catch (error) {
     const status = error.status || 502;

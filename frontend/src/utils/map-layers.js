@@ -7,11 +7,22 @@ import {
   OSM_LANDUSE_URL,
   OSM_ATTRIBUTION,
   ESRI_IMAGERY_URL,
-  ADMIN_WMS_URL,
-  ADMIN_WMS_MAP_PATH,
   API,
 } from './constants.js'
-import { apiFetch } from '../services/apiClient.js'
+import { cachedGetJson } from '../services/apiClient.js'
+
+const BOUNDARY_CACHE_TTL_MS = 24 * 60 * 60 * 1000
+const sharedCanvasRenderers = new WeakMap()
+
+function getSharedCanvasRenderer(L) {
+  if (!L || typeof L.canvas !== 'function') return undefined
+  let renderer = sharedCanvasRenderers.get(L)
+  if (!renderer) {
+    renderer = L.canvas({ padding: 0.5 })
+    sharedCanvasRenderers.set(L, renderer)
+  }
+  return renderer
+}
 
 /**
  * Tạo lớp nền bản đồ Leaflet và tự động chuyển sang nguồn dự phòng nếu tile chính bị lỗi.
@@ -61,37 +72,89 @@ export function createBaseTileLayer(L, mode, map, onLayerReplaced) {
 }
 
 /**
- * Tạo lớp WMS ranh giới hành chính (Tỉnh/TP và Phường/Xã) từ dịch vụ bản đồ địa giới Việt Nam.
+ * Tạo lớp WMS ranh giới hành chính cấp xã/phường qua proxy cache backend (tileSize 512px, minZoom 10, tự thử lại khi lỗi tile).
  */
 export function createAdminBoundaryWmsLayer(L) {
   if (!L) return null
-  return L.tileLayer.wms(ADMIN_WMS_URL, {
+  const layer = L.tileLayer.wms(API.CLASSIFY_ADMIN_WMS, {
     layers: 'bando',
-    map: ADMIN_WMS_MAP_PATH,
     format: 'image/png',
     transparent: true,
     version: '1.3.0',
-    opacity: 0.78,
+    tileSize: 512,
+    minZoom: 10,
     maxZoom: 20,
+    opacity: 0.78,
     zIndex: 350,
+    keepBuffer: 4,
+    updateWhenZooming: false,
   })
+
+  layer.on('tileerror', (evt) => {
+    const img = evt?.tile
+    if (!img) return
+    const attempt = Number(img.dataset?.wmsRetry || 0)
+    if (attempt >= 2 || !img.src) return
+    img.dataset.wmsRetry = String(attempt + 1)
+    setTimeout(() => {
+      try {
+        const url = new URL(img.src, window.location.origin)
+        url.searchParams.set('_retry', String(attempt + 1))
+        img.src = url.toString()
+      } catch {}
+    }, 350 * (attempt + 1))
+  })
+
+  return layer
 }
 
 /**
- * Tải GeoJSON ranh giới hành chính theo mã tỉnh hoặc mã phường/xã và vẽ lên layerGroup.
+ * Tải và vẽ đồng bộ ranh giới toàn bộ 34 tỉnh/thành phố bằng Canvas (trải đều mọi mức zoom, cache 24 giờ).
+ */
+export async function fetchAndRenderAllProvinceBoundaries(L, layerGroup, options = {}) {
+  if (!L || !layerGroup) return null
+  if (!options.forceRefresh && typeof layerGroup.getLayers === 'function' && layerGroup.getLayers().length > 0) {
+    return { reused: true }
+  }
+
+  const { data } = await cachedGetJson(API.CLASSIFY_PROVINCE_BOUNDARIES, {
+    ttlMs: BOUNDARY_CACHE_TTL_MS,
+    abortKey: options.abortKey || 'province-boundaries-all',
+  })
+
+  if (!data?.featureCollection?.features?.length) return null
+
+  layerGroup.clearLayers()
+  const renderer = getSharedCanvasRenderer(L)
+  const layer = L.geoJSON(data.featureCollection, {
+    renderer,
+    interactive: false,
+    style: {
+      color: options.color || '#0f766e',
+      weight: options.weight || 1.4,
+      opacity: options.opacity ?? 0.72,
+      dashArray: options.dashArray ?? '5, 3',
+      fill: false,
+    },
+  })
+  layerGroup.addLayer(layer)
+  return { layer, count: data.featureCollection.features.length }
+}
+
+/**
+ * Tải GeoJSON ranh giới hành chính theo mã tỉnh hoặc mã phường/xã và vẽ lên layerGroup (có cache 24 giờ).
  */
 export async function fetchAndRenderAdminBoundary(L, map, layerGroup, code, options = {}) {
   if (!L || !layerGroup || !code) return null
-  const response = await apiFetch(`${API.CLASSIFY_ADMIN_BOUNDARY}/${encodeURIComponent(code)}/boundary`)
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}))
-    throw new Error(errorData.error || `HTTP_${response.status}`)
-  }
-  const data = await response.json()
-  if (!data.featureCollection) throw new Error('Ranh giới không hợp lệ')
+  const { data } = await cachedGetJson(`${API.CLASSIFY_ADMIN_BOUNDARY}/${encodeURIComponent(code)}/boundary`, {
+    ttlMs: BOUNDARY_CACHE_TTL_MS,
+  })
+  if (!data?.featureCollection) throw new Error('Ranh giới không hợp lệ')
 
   layerGroup.clearLayers()
+  const renderer = getSharedCanvasRenderer(L)
   const layer = L.geoJSON(data.featureCollection, {
+    renderer,
     style: {
       color: options.color || '#15803d',
       weight: options.weight || 2.8,

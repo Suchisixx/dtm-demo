@@ -14,7 +14,8 @@ import {
 import {
   createBaseTileLayer,
   createAdminBoundaryWmsLayer,
-  fetchAndRenderAdminBoundary
+  fetchAndRenderAdminBoundary,
+  fetchAndRenderAllProvinceBoundaries,
 } from '../utils/map-layers.js'
 import { diffProjectMarkers } from '../utils/map-markers.js'
 import { logger } from '../utils/logger.js'
@@ -51,6 +52,7 @@ let map = null
 let baseTileLayer = null
 let labelTileLayer = null
 let adminBoundaryWmsLayer = null
+let provinceBoundaryLayerGroup = null
 let adminBoundaryLayerGroup = null
 let clusterGroup = null
 let bufferLayerGroup = null
@@ -154,13 +156,30 @@ const switchBaseMap = (mode) => {
 const syncAdminWmsLayer = () => {
   if (!map || !window.L) return
   if (showAdminBoundary.value) {
+    if (provinceBoundaryLayerGroup && !map.hasLayer(provinceBoundaryLayerGroup)) {
+      provinceBoundaryLayerGroup.addTo(map)
+    }
+    if (provinceBoundaryLayerGroup) {
+      fetchAndRenderAllProvinceBoundaries(window.L, provinceBoundaryLayerGroup, {
+        abortKey: 'map-province-boundaries',
+      }).catch((err) => {
+        if (err && err.name !== 'AbortError') {
+          logger.warn('Không tải được lớp nền ranh giới 34 tỉnh/TP:', err)
+        }
+      })
+    }
     if (!adminBoundaryWmsLayer) {
       adminBoundaryWmsLayer = createAdminBoundaryWmsLayer(window.L)
     }
     if (adminBoundaryWmsLayer && !map.hasLayer(adminBoundaryWmsLayer)) {
       adminBoundaryWmsLayer.addTo(map)
+    } else if (adminBoundaryWmsLayer && typeof adminBoundaryWmsLayer.redraw === 'function') {
+      adminBoundaryWmsLayer.redraw()
     }
   } else {
+    if (provinceBoundaryLayerGroup && map.hasLayer(provinceBoundaryLayerGroup)) {
+      map.removeLayer(provinceBoundaryLayerGroup)
+    }
     if (adminBoundaryWmsLayer && map.hasLayer(adminBoundaryWmsLayer)) {
       map.removeLayer(adminBoundaryWmsLayer)
     }
@@ -174,14 +193,26 @@ const syncAdminWmsLayer = () => {
 const toggleAdminBoundary = () => {
   showAdminBoundary.value = !showAdminBoundary.value
   syncAdminWmsLayer()
+  if (showAdminBoundary.value) {
+    const selectedProj = selectedProjectId.value
+      ? projects.value.find((p) => p.id === selectedProjectId.value)
+      : null
+    if (selectedProj) {
+      const wardName = selectedProj.phuong_xa || selectedProj.form_data?.phuongXa || selectedProj.form_data?.ward || ''
+      highlightProjectBoundary({ provinceName: selectedProj.tinh, wardName, fitBounds: false })
+    } else if (filterTinh.value) {
+      highlightProjectBoundary({ provinceName: filterTinh.value, fitBounds: false })
+    }
+  }
 }
 
 const findAdminUnitCode = (provinceName, wardName) => {
   const list = divisions.value || []
   if (!provinceName || list.length === 0) return null
   const cleanName = (s) => normalizeString(s || '')
+    .replace(/\([^)]*\)/g, '')
     .replace(/^(tinh|thanh pho|tp\.|tp)\s+/i, '')
-    .replace(/^(phuong|xa|thi tran)\s+/i, '')
+    .replace(/^(phuong|xa|thi tran|dac khu)\s+/i, '')
     .replace(/\s+/g, ' ')
     .trim()
   const normProv = cleanName(provinceName)
@@ -190,7 +221,7 @@ const findAdminUnitCode = (provinceName, wardName) => {
 
   if (wardName && Array.isArray(prov.wards)) {
     const normWard = cleanName(wardName)
-    const ward = prov.wards.find(w => cleanName(w.name) === normWard)
+    const ward = prov.wards.find(w => cleanName(w.name) === normWard || cleanName(w.wardName) === normWard)
     if (ward) {
       return { code: ward.code, label: `${ward.name}, ${prov.name}` }
     }
@@ -419,7 +450,7 @@ const focusProject = (p) => {
   selectedProjectId.value = p.id
   if (!map) return
   map.flyTo([p.latitude, p.longitude], 15, { duration: 1 })
-  const wardName = p.form_data?.phuongXa || p.form_data?.ward || ''
+  const wardName = p.phuong_xa || p.form_data?.phuongXa || p.form_data?.ward || ''
   highlightProjectBoundary({ provinceName: p.tinh, wardName, fitBounds: false })
   const marker = markerMap.get(p.id)
   if (marker) {
@@ -556,6 +587,7 @@ const initMap = async () => {
 
     switchBaseMap(activeBaseMap.value)
 
+    provinceBoundaryLayerGroup = L.layerGroup()
     adminBoundaryLayerGroup = L.layerGroup().addTo(map)
     syncAdminWmsLayer()
     sensitiveLayerGroup = L.layerGroup().addTo(map)

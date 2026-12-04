@@ -1,7 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const divisions = require('../../frontend/src/data/vietnam-divisions.json');
-const { getBoundaryByCode, locateAdministrativeUnit } = require('../services/administrative-boundary-service');
+const {
+  getBoundaryByCode,
+  getAllProvinceBoundaries,
+  fetchAdminWmsTile,
+  locateAdministrativeUnit,
+} = require('../services/administrative-boundary-service');
 const classificationRouter = require('../routes/classification');
 
 test('danh mục địa giới hiện hành có đủ tỉnh và đơn vị cấp xã, mã duy nhất', () => {
@@ -53,11 +58,71 @@ test('API tra cứu ranh giới nhận mã đơn vị và trả GeoJSON', async 
   global.fetch = async () => ({ ok: true, json: async () => ({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[106, 10], [107, 10], [106, 10]]] }, properties: {} }] }) });
   let statusCode = 200;
   let body;
-  const response = { status(code) { statusCode = code; return this; }, json(data) { body = data; return this; } };
+  const response = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(code) { statusCode = code; return this; }, json(data) { body = data; return this; } };
   try {
     await handler({ params: { code: '26743' } }, response);
     assert.equal(statusCode, 200);
     assert.equal(body.success, true);
     assert.equal(body.featureCollection.type, 'FeatureCollection');
   } finally { global.fetch = originalFetch; }
+});
+
+test('getAllProvinceBoundaries tổng hợp đủ 34 tỉnh, làm tròn tọa độ và dùng cache 24h', async () => {
+  const originalFetch = global.fetch;
+  let calls = 0;
+  global.fetch = async () => {
+    calls += 1;
+    return {
+      ok: true,
+      json: async () => ({
+        type: 'FeatureCollection',
+        features: [{
+          type: 'Feature',
+          geometry: { type: 'Polygon', coordinates: [[[106.123456789, 10.987654321], [106.2, 10.9], [106.123456789, 10.987654321]]] },
+          properties: {},
+        }],
+      }),
+    };
+  };
+  try {
+    const first = await getAllProvinceBoundaries();
+    assert.equal(first.type, 'FeatureCollection');
+    assert.equal(first.features.length, 34);
+    assert.deepEqual(first.features[0].geometry.coordinates[0][0], [106.12346, 10.98765]);
+    const callsAfterFirst = calls;
+
+    const second = await getAllProvinceBoundaries();
+    assert.equal(calls, callsAfterFirst, 'Lần gọi thứ 2 phải dùng cache 24h');
+    assert.equal(second.features.length, 34);
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('fetchAdminWmsTile kiểm tra tham số và cache tile PNG', async () => {
+  await assert.rejects(() => fetchAdminWmsTile({}), { status: 400 });
+  await assert.rejects(() => fetchAdminWmsTile({ BBOX: '0,0,1,1', WIDTH: '2048', HEIGHT: '512' }), { status: 400 });
+
+  const originalFetch = global.fetch;
+  let calls = 0;
+  global.fetch = async (url) => {
+    calls += 1;
+    assert.match(String(url), /WIDTH=512&HEIGHT=512/);
+    return {
+      ok: true,
+      headers: { get: () => 'image/png' },
+      arrayBuffer: async () => Uint8Array.from([137, 80, 78, 71]).buffer,
+    };
+  };
+  try {
+    const t1 = await fetchAdminWmsTile({ BBOX: '11858134,1203424,11877702,1222992', WIDTH: '512', HEIGHT: '512', CRS: 'EPSG:3857' });
+    assert.equal(t1.contentType, 'image/png');
+    assert.equal(calls, 1);
+
+    const t2 = await fetchAdminWmsTile({ BBOX: '11858134,1203424,11877702,1222992', WIDTH: '512', HEIGHT: '512', CRS: 'EPSG:3857' });
+    assert.equal(calls, 1, 'Cùng BBOX/WIDTH/HEIGHT phải trả từ LRU cache');
+    assert.equal(t2.buffer.length, 4);
+  } finally {
+    global.fetch = originalFetch;
+  }
 });

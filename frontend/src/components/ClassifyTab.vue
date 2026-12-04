@@ -36,7 +36,8 @@ import {
 import {
   createBaseTileLayer,
   createAdminBoundaryWmsLayer,
-  fetchAndRenderAdminBoundary
+  fetchAndRenderAdminBoundary,
+  fetchAndRenderAllProvinceBoundaries,
 } from '../utils/map-layers.js'
 import { logger } from '../utils/logger.js'
 import { normalizeString } from '../utils/string-helpers.js'
@@ -128,6 +129,7 @@ const activeBaseMap = ref('voyager') // 'voyager' | 'landuse' | 'satellite'
 const showAdminBoundary = ref(true)
 const showLanduseOverlay = ref(true)
 let adminBoundaryWmsLayer = null
+let provinceBoundaryLayerGroup = null
 const showImpactBuffer = ref(true)
 const isLoadingLanduse = ref(false)
 const landuseZonesCount = ref(0)
@@ -448,6 +450,18 @@ const applyBaseMapLayer = (mode) => {
 const syncAdminWmsLayer = () => {
   if (!mapInstance || !window.L) return
   if (showAdminBoundary.value) {
+    if (provinceBoundaryLayerGroup && !mapInstance.hasLayer(provinceBoundaryLayerGroup)) {
+      provinceBoundaryLayerGroup.addTo(mapInstance)
+    }
+    if (provinceBoundaryLayerGroup) {
+      fetchAndRenderAllProvinceBoundaries(window.L, provinceBoundaryLayerGroup, {
+        abortKey: 'classify-province-boundaries',
+      }).catch((err) => {
+        if (err && err.name !== 'AbortError') {
+          logger.warn('Không tải được lớp nền ranh giới 34 tỉnh/TP:', err)
+        }
+      })
+    }
     if (!adminBoundaryWmsLayer) {
       adminBoundaryWmsLayer = createAdminBoundaryWmsLayer(window.L)
     }
@@ -455,6 +469,9 @@ const syncAdminWmsLayer = () => {
       adminBoundaryWmsLayer.addTo(mapInstance)
     }
   } else {
+    if (provinceBoundaryLayerGroup && mapInstance.hasLayer(provinceBoundaryLayerGroup)) {
+      mapInstance.removeLayer(provinceBoundaryLayerGroup)
+    }
     if (adminBoundaryWmsLayer && mapInstance.hasLayer(adminBoundaryWmsLayer)) {
       mapInstance.removeLayer(adminBoundaryWmsLayer)
     }
@@ -548,6 +565,7 @@ const initMap = async () => {
 
     applyBaseMapLayer(activeBaseMap.value)
 
+    provinceBoundaryLayerGroup = L.layerGroup()
     boundaryLayerGroup = L.layerGroup().addTo(mapInstance)
     syncAdminWmsLayer()
     landuseLayerGroup = L.layerGroup().addTo(mapInstance)

@@ -5,10 +5,14 @@ const divisions = require('../../frontend/src/data/vietnam-divisions.json');
 const BASE_URL = 'https://sapnhap.bando.com.vn';
 const MAP_PATH = '/opt/sapnhap/vnsapnhap10.qgz';
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const WMS_TILE_CACHE_MAX = 600;
+const PROVINCE_BATCH_SIZE = 8;
 const provinceByCode = new Map();
 const unitByCode = new Map();
 const unitByMalk = new Map();
 const boundaryCache = new Map();
+const wmsTileCache = new Map();
+let allProvincesCache = null;
 
 for (const province of divisions) {
   provinceByCode.set(String(province.code), province);
@@ -119,4 +123,171 @@ const locateAdministrativeUnit = async (latitude, longitude) => {
   return null;
 };
 
-module.exports = { getBoundaryByCode, locateAdministrativeUnit, _catalog: { divisions, unitByCode } };
+const roundCoordinates = (value, decimals = 5) => {
+  if (typeof value === 'number') {
+    const factor = 10 ** decimals;
+    return Math.round(value * factor) / factor;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => roundCoordinates(item, decimals));
+  }
+  return value;
+};
+
+const getAllProvinceBoundaries = async () => {
+  if (allProvincesCache && allProvincesCache.expiresAt > Date.now()) {
+    return allProvincesCache.promise || allProvincesCache.value;
+  }
+
+  const promise = (async () => {
+    const features = [];
+    for (let i = 0; i < divisions.length; i += PROVINCE_BATCH_SIZE) {
+      const batch = divisions.slice(i, i + PROVINCE_BATCH_SIZE);
+      const batchResults = await Promise.all(
+        batch.map(async (prov) => {
+          for (let attempt = 0; attempt < 2; attempt += 1) {
+            try {
+              const fc = await getBoundaryByCode(prov.code);
+              return (fc?.features || []).map((f) => ({
+                type: 'Feature',
+                properties: {
+                  ...(f.properties || {}),
+                  provinceCode: String(prov.code),
+                  provinceName: prov.name,
+                },
+                geometry: f.geometry
+                  ? {
+                      type: f.geometry.type,
+                      coordinates: roundCoordinates(f.geometry.coordinates, 5),
+                    }
+                  : null,
+              })).filter((f) => f.geometry);
+            } catch {
+              if (attempt === 1) return [];
+            }
+          }
+          return [];
+        })
+      );
+      for (const items of batchResults) {
+        features.push(...items);
+      }
+    }
+
+    if (features.length === 0) {
+      throw new Error('Không thể tải ranh giới 34 tỉnh/thành phố từ dịch vụ bản đồ');
+    }
+
+    const collection = { type: 'FeatureCollection', features };
+    allProvincesCache = { value: collection, expiresAt: Date.now() + CACHE_TTL_MS };
+    return collection;
+  })();
+
+  allProvincesCache = { promise, expiresAt: Date.now() + CACHE_TTL_MS };
+  try {
+    return await promise;
+  } catch (error) {
+    allProvincesCache = null;
+    throw error;
+  }
+};
+
+const ALLOWED_WMS_PARAMS = [
+  'SERVICE',
+  'REQUEST',
+  'LAYERS',
+  'STYLES',
+  'FORMAT',
+  'TRANSPARENT',
+  'VERSION',
+  'CRS',
+  'SRS',
+  'BBOX',
+  'WIDTH',
+  'HEIGHT',
+];
+
+const fetchAdminWmsTile = async (rawQuery = {}) => {
+  const normalized = {};
+  for (const key of ALLOWED_WMS_PARAMS) {
+    const val = rawQuery[key] ?? rawQuery[key.toLowerCase()];
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      normalized[key] = String(val).trim();
+    }
+  }
+
+  if (!normalized.BBOX) {
+    const err = new Error('Thiếu tham số BBOX cho yêu cầu tile WMS');
+    err.status = 400;
+    throw err;
+  }
+
+  const width = Number(normalized.WIDTH || 512);
+  const height = Number(normalized.HEIGHT || 512);
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 64 || width > 1024 || height < 64 || height > 1024) {
+    const err = new Error('Kích thước tile WMS không hợp lệ');
+    err.status = 400;
+    throw err;
+  }
+
+  const params = new URLSearchParams({
+    SERVICE: 'WMS',
+    REQUEST: 'GetMap',
+    LAYERS: normalized.LAYERS || 'bando',
+    MAP: MAP_PATH,
+    STYLES: normalized.STYLES || '',
+    FORMAT: normalized.FORMAT || 'image/png',
+    TRANSPARENT: normalized.TRANSPARENT || 'true',
+    VERSION: normalized.VERSION || '1.3.0',
+    ...(normalized.CRS ? { CRS: normalized.CRS } : {}),
+    ...(normalized.SRS ? { SRS: normalized.SRS } : {}),
+    BBOX: normalized.BBOX,
+    WIDTH: String(width),
+    HEIGHT: String(height),
+  });
+
+  const cacheKey = params.toString();
+  const cached = wmsTileCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    // Cập nhật vị trí LRU
+    wmsTileCache.delete(cacheKey);
+    wmsTileCache.set(cacheKey, cached);
+    return cached.value;
+  }
+
+  let lastError = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetch(`${BASE_URL}/gis/?${cacheKey}`, {
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) {
+        throw new Error(`Dịch vụ WMS trả HTTP ${response.status}`);
+      }
+      const contentType = response.headers.get('content-type') || 'image/png';
+      const buffer = Buffer.from(await response.arrayBuffer());
+      const result = { buffer, contentType };
+
+      if (wmsTileCache.size >= WMS_TILE_CACHE_MAX) {
+        const oldestKey = wmsTileCache.keys().next().value;
+        if (oldestKey) wmsTileCache.delete(oldestKey);
+      }
+      wmsTileCache.set(cacheKey, { value: result, expiresAt: Date.now() + CACHE_TTL_MS });
+      return result;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  const error = new Error(lastError?.message || 'Không thể tải tile ranh giới hành chính');
+  error.status = 502;
+  throw error;
+};
+
+module.exports = {
+  getBoundaryByCode,
+  getAllProvinceBoundaries,
+  fetchAdminWmsTile,
+  locateAdministrativeUnit,
+  _catalog: { divisions, unitByCode },
+};
