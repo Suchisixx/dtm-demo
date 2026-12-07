@@ -1,4 +1,4 @@
-# Báo cáo nâng cấp ETC LegalHub
+# Báo cáo nâng cấp ETCL
 
 - **Nhánh thực hiện:** `chore/nang-cap-hieu-nang-bao-mat`
 - **Ngày hoàn tất:** `04/12/2026`
