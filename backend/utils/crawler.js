@@ -5,6 +5,10 @@ const defaultDb = require('../config/db');
 const logger = require('./logger');
 const { syncCrawlerEvents } = require('../services/crawler-sync-service');
 const { parseJsonSafe } = require('../services/repository-shared');
+const {
+  taoMaBamNoiDungVanBan,
+  taoThongBaoPhapLy,
+} = require('../services/thong-bao-phap-ly-service');
 
 // Khóa không cho nhiều phiên thu thập dữ liệu chạy chồng nhau
 let isCrawlerRunning = false;
@@ -575,6 +579,19 @@ async function runCrawler(updatedByUserId = null, options = {}) {
           ? doc.lastmod.slice(0, 10)
           : `${docData.year}-01-01`;
 
+        const maBamMoi = taoMaBamNoiDungVanBan(docData);
+        if (existsInDb) {
+          const maBamCu = taoMaBamNoiDungVanBan(existingRecord);
+          if (maBamCu === maBamMoi) {
+            if (doc.lastmod && existingRecord.last_crawled_mod !== doc.lastmod) {
+              await db.query('UPDATE laws SET last_crawled_mod = $1 WHERE id = $2', [doc.lastmod, targetLawId]);
+              existingRecord.last_crawled_mod = doc.lastmod;
+            }
+            skippedExistingCount++;
+            continue;
+          }
+        }
+
         if (!existsInDb) {
           // Văn bản mới hoàn toàn -> Đưa vào hàng đợi chờ kiểm duyệt (cho_duyet), ẩn khỏi API tra cứu công khai
           try {
@@ -633,6 +650,7 @@ async function runCrawler(updatedByUserId = null, options = {}) {
             lawTitle: docData.ten,
             so: docData.so,
             eventAction: 'AUTO_CRAWL_CREATE',
+            maBamNoiDung: maBamMoi,
             docData,
           });
           registerLawInCache({
@@ -672,6 +690,7 @@ async function runCrawler(updatedByUserId = null, options = {}) {
             lawTitle: existingRecord.ten || docData.ten,
             so: existingRecord.so || docData.so,
             eventAction: 'AUTO_CRAWL_UPDATE',
+            maBamNoiDung: maBamMoi,
             docData: { ...docData, id: targetLawId, so: existingRecord.so || docData.so },
           });
           logger.info(`✔ Bảo toàn văn bản đã xác minh "${existingRecord.so || targetLawId}" và ghi nhận sự kiện rà soát.`);
@@ -722,6 +741,7 @@ async function runCrawler(updatedByUserId = null, options = {}) {
             lawTitle: docData.ten,
             so: docData.so,
             eventAction: 'AUTO_CRAWL_UPDATE',
+            maBamNoiDung: maBamMoi,
             docData: { ...docData, id: targetLawId },
           });
           logger.info(`✔ Đã cập nhật bản nháp chờ duyệt: ${docData.ten}`);
@@ -744,6 +764,38 @@ async function runCrawler(updatedByUserId = null, options = {}) {
         );
       } catch (syncErr) {
         logger.warn('Không thể đồng bộ sự kiện crawler sang Rule Engine:', syncErr.message);
+      }
+
+      for (const suKien of crawlEvents) {
+        try {
+          const laHetHieuLuc = suKien.eventAction === 'AUTO_CRAWL_EXPIRE';
+          const laVanBanMoi = suKien.eventAction === 'AUTO_CRAWL_CREATE';
+          const maBam = suKien.maBamNoiDung || taoMaBamNoiDungVanBan(suKien.docData || {});
+          await taoThongBaoPhapLy({
+            db,
+            khoaChongTrung: `crawl:${suKien.eventAction}:${suKien.lawId}:${maBam}`,
+            loaiThayDoi: laHetHieuLuc ? 'thay_the_van_ban' : (laVanBanMoi ? 'van_ban_moi' : 'sua_doi_bo_sung'),
+            trangThaiXacMinh: 'cho_xac_minh',
+            doiTuongNhan: 'quan_tri',
+            tieuDe: laHetHieuLuc
+              ? `[Chờ xác minh] Phát hiện dấu hiệu hết hiệu lực: ${suKien.so || suKien.lawTitle}`
+              : (laVanBanMoi
+                  ? `[Chờ xác minh] Phát hiện văn bản mới: ${suKien.so || suKien.lawTitle}`
+                  : `[Chờ xác minh] Phát hiện cập nhật nội dung: ${suKien.so || suKien.lawTitle}`),
+            moTaNgan: laHetHieuLuc
+              ? `Trình thu thập phát hiện văn bản "${suKien.lawTitle}" có dấu hiệu hết hiệu lực trên trang nguồn, đang chờ Quản trị viên thẩm định.`
+              : `Trình thu thập phát hiện thay đổi nội dung thực tế cho "${suKien.lawTitle}", đang chờ Quản trị viên xác minh trước khi công bố.`,
+            maLuat: suKien.lawId,
+            soHieuVanBan: suKien.so || null,
+            tenVanBanLienQuan: suKien.lawTitle || null,
+            lienKetVanBanGoc: suKien.docData?.link || null,
+            suKienNguon: suKien.eventAction,
+            maBamNoiDung: maBam,
+            nguoiTao: updatedByUserId,
+          });
+        } catch {
+          // Bỏ qua nếu môi trường kiểm thử tối giản chưa khởi tạo bảng thông báo
+        }
       }
     }
 

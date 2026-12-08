@@ -127,5 +127,5 @@ Nguồn văn bản pháp luật (Sitemap XML / HTML)
 
 ## 4. Cơ chế Ánh xạ Lược đồ Tiếng Việt Hai chiều
 
-- Trong PostgreSQL, toàn bộ **19 bảng nghiệp vụ vật lý** và các cột đều được đặt tên tiếng Việt không dấu, chữ thường (`snake_case`) như `nguoi_dung`, `du_an`, `luat`, `nganh_nghe`, `nguong_phan_loai`, `quy_chuan_qcvn`, `mau_quan_trac_qcvn`...
+- Trong PostgreSQL, toàn bộ **21 bảng nghiệp vụ vật lý** và các cột đều được đặt tên tiếng Việt không dấu, chữ thường (`snake_case`) như `nguoi_dung`, `du_an`, `luat`, `nganh_nghe`, `nguong_phan_loai`, `quy_chuan_qcvn`, `mau_quan_trac_qcvn`, `thong_bao_phap_ly`, `trang_thai_thong_bao_nguoi_dung`...
 - Mô-đun `backend/services/vietnamese-schema.js` và `repository-shared.js` duy trì lớp khung nhìn SQL tương thích cùng bộ chuyển đổi trạng thái hai chiều, giúp cơ sở dữ liệu thuần Việt 100% trong khi vẫn giữ nguyên cấu trúc khóa JSON ổn định cho toàn bộ REST API và các bài kiểm thử tự động.

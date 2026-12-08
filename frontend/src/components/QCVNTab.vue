@@ -1687,7 +1687,7 @@ watch(() => props.loadSampleId, async (newId) => {
     <LegalDetailModal
       :open="qcvnDetailOpen"
       mode="qcvn"
-      :qcvn="currentQcvn ? { ...currentQcvn, id: selectedSubType, sourceType: selectedType, ruleSource: qcvnRuleSource, ruleVersion: serverSelection?.ruleVersion } : null"
+      :qcvn="currentQcvn ? { ...currentQcvn, id: selectedSubType, sourceType: selectedType, ruleSource: qcvnRuleSource, ruleVersion: serverSelection?.ruleVersion || currentQcvn.ruleVersion } : null"
       @close="qcvnDetailOpen = false"
     />
   </div>

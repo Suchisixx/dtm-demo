@@ -1,4 +1,4 @@
-// Định nghĩa ánh xạ 19 bảng vật lý tiếng Việt (chuẩn khóa ma_*), cột tương ứng và hàm di cư tạo lớp VIEW tương thích SQL.
+// Định nghĩa ánh xạ 21 bảng vật lý tiếng Việt (chuẩn khóa ma_*), cột tương ứng và hàm di cư tạo lớp VIEW tương thích SQL cho 19 bảng cũ.
 
 const TABLES = {
   users: { table: 'nguoi_dung', columns: { id: 'ma_nguoi_dung', username: 'ten_dang_nhap', password_hash: 'mat_khau_bam', reset_token_hash: 'ma_dat_lai_mat_khau_bam', reset_token_expires: 'ma_dat_lai_het_han_luc', full_name: 'ho_ten', role: 'vai_tro', created_at: 'tao_luc' } },
@@ -82,6 +82,43 @@ const TABLES = {
       updated_at: 'cap_nhat_luc',
     },
   },
+  thong_bao_phap_ly: {
+    table: 'thong_bao_phap_ly',
+    thuanViet: true,
+    columns: {
+      id: 'ma_tbpl',
+      khoa_chong_trung: 'khoa_chong_trung',
+      loai_thay_doi: 'loai_thay_doi',
+      trang_thai_xac_minh: 'trang_thai_xac_minh',
+      doi_tuong_nhan: 'doi_tuong_nhan',
+      tieu_de: 'tieu_de',
+      mo_ta_ngan: 'mo_ta_ngan',
+      noi_dung_chi_tiet: 'noi_dung_chi_tiet',
+      ma_luat: 'ma_luat',
+      ma_qcvn: 'ma_qcvn',
+      so_hieu_van_ban: 'so_hieu_van_ban',
+      ten_van_ban_lien_quan: 'ten_van_ban_lien_quan',
+      lien_ket_van_ban_goc: 'lien_ket_van_ban_goc',
+      su_kien_nguon: 'su_kien_nguon',
+      ma_bam_noi_dung: 'ma_bam_noi_dung',
+      phat_hien_luc: 'phat_hien_luc',
+      cong_bo_luc: 'cong_bo_luc',
+      nguoi_tao: 'nguoi_tao',
+      tao_luc: 'tao_luc',
+    },
+  },
+  trang_thai_thong_bao_nguoi_dung: {
+    table: 'trang_thai_thong_bao_nguoi_dung',
+    thuanViet: true,
+    columns: {
+      id: 'ma_tttb',
+      ma_nguoi_dung: 'ma_nguoi_dung',
+      ma_tbpl: 'ma_tbpl',
+      da_doc: 'da_doc',
+      doc_luc: 'doc_luc',
+      cap_nhat_luc: 'cap_nhat_luc',
+    },
+  },
 };
 
 // Ánh xạ các tên cột trung gian cũ bị ngược (*_ma / loai_con) sang tên chuẩn hóa ma_*
@@ -129,15 +166,16 @@ async function migrateVietnameseSchema(db) {
   try {
     await client.query('BEGIN');
     for (const [oldTable, spec] of Object.entries(TABLES)) {
-      const oldKind = await relationKind(client, oldTable);
+      const laBangThuanVietMoi = Boolean(spec.thuanViet) || oldTable === spec.table;
+      const oldKind = laBangThuanVietMoi ? null : await relationKind(client, oldTable);
       const newKind = await relationKind(client, spec.table);
-      const oldIsTable = oldKind === 'r' || oldKind === 'p';
+      const oldIsTable = !laBangThuanVietMoi && (oldKind === 'r' || oldKind === 'p');
       const newIsTable = newKind === 'r' || newKind === 'p';
       if (oldIsTable && newKind) throw new Error(`SCHEMA_RENAME_CONFLICT:${oldTable}:${spec.table}`);
       if (oldIsTable) await client.query(`ALTER TABLE public.${oldTable} RENAME TO ${spec.table}`);
       else if (!newIsTable) throw new Error(`SCHEMA_TABLE_MISSING:${oldTable}`);
 
-      if (oldKind === 'v') {
+      if (!laBangThuanVietMoi && oldKind === 'v') {
         await client.query(`DROP VIEW IF EXISTS public.${oldTable}`);
       }
 
@@ -187,16 +225,18 @@ async function migrateVietnameseSchema(db) {
         }
       }
 
-      const currentColumns = await client.query(
-        `SELECT column_name FROM information_schema.columns
-         WHERE table_schema = 'public' AND table_name = $1`, [spec.table]
-      );
-      const currentColumnSet = new Set(currentColumns.rows.map(row => row.column_name));
-      const projection = Object.entries(spec.columns)
-        .filter(([, newColumn]) => currentColumnSet.has(newColumn))
-        .map(([oldColumn, newColumn]) => `t.${newColumn} AS ${oldColumn}`).join(', ');
-      await client.query(`DROP VIEW IF EXISTS public.${oldTable}`);
-      await client.query(`CREATE VIEW public.${oldTable} AS SELECT ${projection} FROM public.${spec.table} t`);
+      if (!laBangThuanVietMoi) {
+        const currentColumns = await client.query(
+          `SELECT column_name FROM information_schema.columns
+           WHERE table_schema = 'public' AND table_name = $1`, [spec.table]
+        );
+        const currentColumnSet = new Set(currentColumns.rows.map(row => row.column_name));
+        const projection = Object.entries(spec.columns)
+          .filter(([, newColumn]) => currentColumnSet.has(newColumn))
+          .map(([oldColumn, newColumn]) => `t.${newColumn} AS ${oldColumn}`).join(', ');
+        await client.query(`DROP VIEW IF EXISTS public.${oldTable}`);
+        await client.query(`CREATE VIEW public.${oldTable} AS SELECT ${projection} FROM public.${spec.table} t`);
+      }
     }
 
     await client.query('COMMIT');

@@ -55,7 +55,7 @@
 
 ### 2.8. `routes-and-parity.test.js` (`10` kịch bản)
 - Kiểm chứng tính lại kết quả tại máy chủ trên `POST /api/projects`, `POST /api/qcvns/samples`, `GET /api/dashboard/stats`, `GET /api/admin/audit-logs` và `GET /api/laws/active-basis`.
-- Kiểm tra đồng bộ 1-1 giữa các tệp giao diện Vue, động cơ xử lý máy chủ và bảng ánh xạ **19 bảng vật lý tiếng Việt** trong PostgreSQL.
+- Kiểm tra đồng bộ 1-1 giữa các tệp giao diện Vue, động cơ xử lý máy chủ và bảng ánh xạ **21 bảng vật lý tiếng Việt** trong PostgreSQL.
 
 ### 2.9. `spatial-postgis.test.js` (`4` kịch bản)
 - Kiểm chứng truy vấn kiểm tra điểm nằm trong đa giác bằng `ST_Covers`, đo khoảng cách mặt cầu `geography`, từ chối đa giác lỗi hình học và chuyển về chế độ dự phòng an toàn khi môi trường thiếu PostGIS.

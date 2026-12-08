@@ -1,4 +1,4 @@
-// Kịch bản sao lưu dữ liệu JSON và di cư 19 bảng vật lý sang lược đồ tiếng Việt kèm các VIEW tương thích ngược.
+// Kịch bản sao lưu dữ liệu JSON và di cư 21 bảng vật lý sang lược đồ tiếng Việt kèm các VIEW tương thích ngược.
 
 const fs = require('fs/promises');
 const path = require('path');
@@ -11,6 +11,7 @@ async function createSnapshot() {
   try {
     await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
     for (const [legacyName, spec] of Object.entries(TABLES)) {
+      if (spec.thuanViet || legacyName === spec.table) continue;
       const kind = await client.query(
         `SELECT c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
          WHERE n.nspname = 'public' AND c.relname = $1`, [legacyName]

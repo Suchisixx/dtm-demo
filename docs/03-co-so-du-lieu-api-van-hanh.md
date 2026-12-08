@@ -29,6 +29,8 @@ Lược đồ vật lý có thể được mở rộng qua migration. Tên bản
 | 17 | `nhat_ky_kiem_toan` | Nhật ký kiểm toán ghi vết mọi thao tác thêm, sửa, xóa, phê duyệt của người dùng |
 | 18 | `nhat_ky_truy_van` | Nhật ký phục vụ thống kê tra cứu và đánh giá vận hành |
 | 19 | `cai_dat_he_thong` | Lưu trữ cấu hình hệ thống |
+| 20 | `thong_bao_phap_ly` | Thông báo biến động văn bản pháp luật và cập nhật dữ liệu QCVN |
+| 21 | `trang_thai_thong_bao_nguoi_dung` | Trạng thái đã đọc/chưa đọc thông báo pháp lý riêng theo từng tài khoản |
 
 *(Lược đồ định nghĩa chi tiết các bảng, khóa ngoại, ràng buộc và chỉ mục được lưu tại tệp [docs/etc_legalhub_schema.sql](etc_legalhub_schema.sql)).*
 

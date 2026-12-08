@@ -24,6 +24,7 @@ const TAB_LOADERS = {
   map: () => import('./components/MapTab.vue'),
   dashboard: () => import('./components/DashboardTab.vue'),
   guide: () => import('./components/GuideTab.vue'),
+  notifications: () => import('./components/ThongBaoPhapLyTab.vue'),
 }
 
 const asyncTabRetryKey = ref(0)
@@ -88,6 +89,7 @@ const AdminTab = createAsyncTab(TAB_LOADERS.admin)
 const MapTab = createAsyncTab(TAB_LOADERS.map)
 const DashboardTab = createAsyncTab(TAB_LOADERS.dashboard)
 const GuideTab = createAsyncTab(TAB_LOADERS.guide)
+const ThongBaoPhapLyTab = createAsyncTab(TAB_LOADERS.notifications)
 
 const prefetchedTabs = new Set()
 const prefetchTab = (page) => {
@@ -102,6 +104,7 @@ const prefetchTab = (page) => {
 const PAGE_META = {
   dashboard: { title: 'Bảng điều khiển & Thống kê', group: 'Tổng quan' },
   laws: { title: 'Thư viện văn bản pháp lý', group: 'Tra cứu' },
+  notifications: { title: 'Thông báo cập nhật pháp lý', group: 'Tra cứu' },
   classify: { title: 'Phân loại & Xác định hồ sơ', group: 'Nghiệp vụ' },
   qcvn: { title: 'Đối chiếu quy chuẩn QCVN', group: 'Nghiệp vụ' },
   map: { title: 'Bản đồ GIS dự án', group: 'Không gian' },
@@ -131,6 +134,7 @@ const pendingProjectId = ref(null)
 const pendingSampleId = ref(null)
 const pendingLawId = ref(null)
 const urgentReminderCount = ref(0)
+const soThongBaoChuaDoc = ref(0)
 const legalBasis = ref({
   ndVbhnSo: '49/VBHN-BNNMT',
   ttVbhnSo: '55/VBHN-BNNMT',
@@ -187,6 +191,22 @@ const fetchUrgentReminderCount = async ({ forceRefresh = false } = {}) => {
     urgentReminderCount.value = (s.qua_han || 0) + (s.sap_den_han || 0)
   } catch {
     // Không chặn giao diện nếu tuyến API nhắc hạn chưa sẵn sàng
+  }
+}
+
+const taiSoThongBaoChuaDoc = async () => {
+  if (!currentUser.value) {
+    soThongBaoChuaDoc.value = 0
+    return
+  }
+  try {
+    const phanHoi = await apiFetch(API.THONG_BAO_CHUA_DOC)
+    if (phanHoi.ok) {
+      const duLieu = await phanHoi.json()
+      soThongBaoChuaDoc.value = Math.max(0, Number(duLieu?.soLuongChuaDoc) || 0)
+    }
+  } catch {
+    // Không chặn giao diện nếu API thông báo chưa sẵn sàng
   }
 }
 
@@ -339,12 +359,14 @@ watch(currentUser, (newUser, oldUser) => {
   }
   if (!newUser) {
     urgentReminderCount.value = 0
+    soThongBaoChuaDoc.value = 0
     if (PRIVATE_PAGES.includes(activePage.value) || activePage.value === 'admin') {
       activePage.value = DEFAULT_PAGE
       window.history.pushState({ page: DEFAULT_PAGE }, '', `/${DEFAULT_PAGE}`)
     }
   } else {
     fetchUrgentReminderCount()
+    taiSoThongBaoChuaDoc()
   }
 })
 
@@ -355,6 +377,7 @@ const handleAuthExpired = () => {
   sessionEpoch.value += 1
   currentUser.value = null
   urgentReminderCount.value = 0
+  soThongBaoChuaDoc.value = 0
   if (wasLoggedIn || !showLogin.value) {
     authNotice.value = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.'
     showLogin.value = true
@@ -390,6 +413,7 @@ const handleVisibilityChange = () => {
   fetchActiveLegalBasis()
   if (currentUser.value) {
     fetchUrgentReminderCount({ forceRefresh: true })
+    taiSoThongBaoChuaDoc()
   }
   window.dispatchEvent(new CustomEvent('app:silent-refresh', { detail: { activePage: activePage.value } }))
 }
@@ -402,6 +426,7 @@ onMounted(() => {
   reminderPollTimer = setInterval(() => {
     if (document.visibilityState === 'visible' && currentUser.value) {
       fetchUrgentReminderCount()
+      taiSoThongBaoChuaDoc()
     }
   }, REMINDER_POLL_INTERVAL_MS)
 
@@ -458,6 +483,18 @@ onUnmounted(() => {
            title="Văn bản pháp lý" @mouseenter="prefetchTab('laws')" @click.prevent="handlePageChange('laws')">
           <i class="ti ti-scale"></i>
           <span class="sidebar-link-label">Văn bản pháp lý</span>
+        </a>
+
+        <a href="/notifications" class="sidebar-link" :class="{ active: activePage === 'notifications' }"
+           title="Thông báo pháp lý" @mouseenter="prefetchTab('notifications')" @click.prevent="handlePageChange('notifications')">
+          <i class="ti ti-bell"></i>
+          <span class="sidebar-link-label">Thông báo pháp lý</span>
+          <span v-if="currentUser && soThongBaoChuaDoc > 0 && !sidebarCollapsed"
+                style="margin-left:auto;background:var(--accent);color:#FFFFFF;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;line-height:1.4"
+                :title="`${soThongBaoChuaDoc} thông báo chưa đọc`">
+            {{ soThongBaoChuaDoc }}
+          </span>
+          <i v-if="!currentUser" class="ti ti-lock sidebar-lock-icon"></i>
         </a>
 
         <a href="/classify" class="sidebar-link" :class="{ active: activePage === 'classify' }"
@@ -551,6 +588,7 @@ onUnmounted(() => {
       <main class="app-content" :key="asyncTabRetryKey">
         <KeepAlive :include="KEEP_ALIVE_TABS" :max="5">
           <LawsTab v-if="activePage === 'laws'" :key="`${sessionCacheKey}:laws`" :loadLawId="pendingLawId" :legalBasis="legalBasis" @law-loaded="pendingLawId = null" />
+          <ThongBaoPhapLyTab v-else-if="activePage === 'notifications' && currentUser" :key="`${sessionCacheKey}:notifications`" :currentUser="currentUser" @cap-nhat-chua-doc="soThongBaoChuaDoc = $event" @view-law="handleViewLaw" />
           <DashboardTab v-else-if="activePage === 'dashboard'" :key="`${sessionCacheKey}:dashboard`" :currentUser="currentUser" :legalBasis="legalBasis" @view-project="handleViewProject" @view-qcvn-sample="handleViewQcvnSample" @navigate="handlePageChange" />
           <ClassifyTab v-else-if="activePage === 'classify'" :key="`${sessionCacheKey}:classify`" :currentUser="currentUser" :legalBasis="legalBasis" :loadProjectId="pendingProjectId" @project-loaded="pendingProjectId = null" @view-qcvn-sample="handleViewQcvnSample" @view-law="handleViewLaw" />
           <QCVNTab v-else-if="activePage === 'qcvn'" :key="`${sessionCacheKey}:qcvn`" :loadSampleId="pendingSampleId" @sample-loaded="pendingSampleId = null" />

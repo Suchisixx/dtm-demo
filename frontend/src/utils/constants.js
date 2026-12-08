@@ -50,6 +50,9 @@ export const API = {
   DASHBOARD_STATS: '/api/dashboard/stats',
   REMINDERS: '/api/reminders',
   REMINDERS_SCAN: '/api/reminders/scan',
+  THONG_BAO: '/api/thong-bao',
+  THONG_BAO_CHUA_DOC: '/api/thong-bao/chua-doc',
+  THONG_BAO_DANH_DAU_TAT_CA: '/api/thong-bao/danh-dau-tat-ca-da-doc',
 }
 
 // Hàm hỗ trợ tạo địa chỉ API có tham số
@@ -180,8 +183,8 @@ export const LANDUSE_STYLES = {
 }
 
 // Các trang và đường dẫn
-export const PAGES = ['laws', 'dashboard', 'classify', 'qcvn', 'map', 'guide', 'admin']
-export const PRIVATE_PAGES = ['dashboard', 'classify', 'qcvn', 'map', 'guide']
+export const PAGES = ['laws', 'notifications', 'dashboard', 'classify', 'qcvn', 'map', 'guide', 'admin']
+export const PRIVATE_PAGES = ['notifications', 'dashboard', 'classify', 'qcvn', 'map', 'guide']
 export const DEFAULT_PAGE = 'laws'
 
 // Nhóm dự án → màu

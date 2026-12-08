@@ -564,3 +564,21 @@ export function getRuleVersionTargetLabel(targetCode) {
   }
   return raw;
 }
+
+export const NHAN_LOAI_THAY_DOI_THONG_BAO = {
+  van_ban_moi: { nhan: 'Văn bản mới', mauChip: 'chip-info' },
+  sua_doi_bo_sung: { nhan: 'Sửa đổi, bổ sung', mauChip: 'chip-warn' },
+  thay_the_van_ban: { nhan: 'Thay thế / Hết hiệu lực', mauChip: 'chip-danger' },
+  cap_nhat_du_lieu: { nhan: 'Cập nhật dữ liệu', mauChip: 'chip-gray' },
+};
+
+export function layNhanLoaiThayDoiThongBao(loaiThayDoi) {
+  return NHAN_LOAI_THAY_DOI_THONG_BAO[loaiThayDoi] || { nhan: 'Cập nhật pháp lý', mauChip: 'chip-gray' };
+}
+
+export function layNhanTrangThaiXacMinhThongBao(trangThaiXacMinh) {
+  if (trangThaiXacMinh === 'cho_xac_minh') {
+    return { nhan: 'Chờ xác minh', mauChip: 'chip-warn' };
+  }
+  return { nhan: 'Đã xác minh', mauChip: 'chip-success' };
+}

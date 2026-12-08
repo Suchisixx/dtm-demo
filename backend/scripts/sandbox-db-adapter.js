@@ -298,6 +298,8 @@ function loadSnapshotDataset() {
     nghia_vu_tuan_thu: compliance_obligations.length,
     quy_chuan_qcvn: qcvns.length,
     mau_quan_trac_qcvn: qcvn_samples.length,
+    thong_bao_phap_ly: 0,
+    trang_thai_thong_bao_nguoi_dung: 0,
   };
 
   return {
@@ -334,7 +336,7 @@ function createSnapshotQueryHandler() {
       return { rows: [{ ver: 'PostgreSQL 16.4 on x86_64-pc-mingw64, compiled by Visual C++ build 1938, 64-bit' }], rowCount: 1 };
     }
 
-    // Đếm dòng 19 bảng vật lý
+    // Đếm dòng 21 bảng vật lý
     const countMatch = q.match(/^SELECT COUNT\(\*\)::int AS cnt FROM (\w+)$/i);
     if (countMatch) {
       const tbl = countMatch[1].toLowerCase();

@@ -2,7 +2,7 @@
 -- CƠ SỞ DỮ LIỆU: etc_legalhub (PostgreSQL + PostGIS)
 -- Hệ thống: ETC LegalHub — Quản lý & Giám sát Tuân thủ Pháp lý Môi trường Doanh nghiệp
 -- Ghi chú kiến trúc:
---   - Gồm 19 bảng vật lý nghiệp vụ chuẩn hóa tiếng Việt không dấu, mỗi bảng có khóa chính (PK) riêng
+--   - Gồm 21 bảng vật lý nghiệp vụ chuẩn hóa tiếng Việt không dấu, mỗi bảng có khóa chính (PK) riêng
 --     và toàn bộ khóa ngoại (FK) chuẩn tiền tố ma_* khớp tên khóa chính bảng cha.
 --   - Bao gồm đầy đủ khóa ngoại (22 FK), ràng buộc miền giá trị (10 CHECK), chỉ mục B-Tree & GiST,
 --     hàm/trigger đồng bộ hình học không gian tự động và 19 View tương thích 1-1.
@@ -371,6 +371,40 @@ CREATE TABLE IF NOT EXISTS mau_quan_trac_qcvn (
     trang_thai_xac_minh_da_danh_gia VARCHAR(50)
 );
 
+-- 20. Thông báo cập nhật pháp lý
+CREATE TABLE IF NOT EXISTS thong_bao_phap_ly (
+    ma_tbpl SERIAL PRIMARY KEY,
+    khoa_chong_trung VARCHAR(180) NOT NULL UNIQUE,
+    loai_thay_doi VARCHAR(40) NOT NULL,
+    trang_thai_xac_minh VARCHAR(30) NOT NULL DEFAULT 'da_xac_minh',
+    doi_tuong_nhan VARCHAR(20) NOT NULL DEFAULT 'tat_ca',
+    tieu_de VARCHAR(300) NOT NULL,
+    mo_ta_ngan TEXT NOT NULL,
+    noi_dung_chi_tiet TEXT,
+    ma_luat VARCHAR(120) REFERENCES luat(ma_luat) ON DELETE SET NULL,
+    ma_qcvn VARCHAR(120) REFERENCES quy_chuan_qcvn(ma_qcvn) ON DELETE SET NULL,
+    so_hieu_van_ban VARCHAR(120),
+    ten_van_ban_lien_quan VARCHAR(350),
+    lien_ket_van_ban_goc TEXT,
+    su_kien_nguon VARCHAR(60),
+    ma_bam_noi_dung VARCHAR(64),
+    phat_hien_luc TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    cong_bo_luc TIMESTAMP,
+    nguoi_tao INTEGER REFERENCES nguoi_dung(ma_nguoi_dung) ON DELETE SET NULL,
+    tao_luc TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 21. Trạng thái đọc thông báo theo từng người dùng
+CREATE TABLE IF NOT EXISTS trang_thai_thong_bao_nguoi_dung (
+    ma_tttb SERIAL PRIMARY KEY,
+    ma_nguoi_dung INTEGER NOT NULL REFERENCES nguoi_dung(ma_nguoi_dung) ON DELETE CASCADE,
+    ma_tbpl INTEGER NOT NULL REFERENCES thong_bao_phap_ly(ma_tbpl) ON DELETE CASCADE,
+    da_doc BOOLEAN NOT NULL DEFAULT FALSE,
+    doc_luc TIMESTAMP,
+    cap_nhat_luc TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (ma_nguoi_dung, ma_tbpl)
+);
+
 -- ----------------------------------------------------------------------------
 -- CHỈ MỤC KHÔNG GIAN (GiST) & CHỈ MỤC HIỆU NĂNG TRUY VẤN (B-TREE)
 -- ----------------------------------------------------------------------------
@@ -390,6 +424,9 @@ CREATE INDEX IF NOT EXISTS idx_nghia_vu_du_an_han_nop ON nghia_vu_tuan_thu (ma_d
 CREATE INDEX IF NOT EXISTS idx_anh_huong_trang_thai_luat ON anh_huong_quy_tac_van_ban (trang_thai, ma_luat);
 CREATE INDEX IF NOT EXISTS idx_de_xuat_trang_thai_luat ON de_xuat_quy_tac (trang_thai, ma_luat);
 CREATE INDEX IF NOT EXISTS idx_nhat_ky_kiem_toan_tao_luc ON nhat_ky_kiem_toan (tao_luc DESC, ma_nguoi_dung);
+CREATE INDEX IF NOT EXISTS idx_thong_bao_phap_ly_doi_tuong_thoi_gian ON thong_bao_phap_ly (doi_tuong_nhan, phat_hien_luc DESC, ma_tbpl DESC);
+CREATE INDEX IF NOT EXISTS idx_thong_bao_phap_ly_ma_luat ON thong_bao_phap_ly (ma_luat);
+CREATE INDEX IF NOT EXISTS idx_trang_thai_tb_nguoi_dung_da_doc ON trang_thai_thong_bao_nguoi_dung (ma_nguoi_dung, da_doc, ma_tbpl);
 
 -- ----------------------------------------------------------------------------
 -- HÀM & TRIGGER ĐỒNG BỘ HÌNH HỌC POSTGIS TỰ ĐỘNG (SRID 4326)

@@ -316,20 +316,68 @@ const collapseAllProvisions = () => {
   expandedProvisions.value = new Set()
 }
 
+// Định dạng chu kỳ lấy mẫu / trung bình sang tiếng Việt dễ hiểu
+const formatAveragingPeriod = (period) => {
+  if (!period) return '—'
+  const map = {
+    grab: 'Mẫu đơn (tức thời)',
+    composite: 'Mẫu tổ hợp',
+    '1h': 'Trung bình 1 giờ',
+    '8h': 'Trung bình 8 giờ',
+    '24h': 'Trung bình 24 giờ',
+    annual: 'Trung bình năm',
+  }
+  return map[period] || period
+}
+
+// Định dạng ngưỡng giới hạn từ cả cấu trúc `tham_so` (DB/qcvn-db) và `parameters`
+const formatQcvnParamLimit = (p) => {
+  if (p.limitDisplay) return p.limitDisplay
+  if (p.loai === 'range' || (p.min !== undefined && p.max !== undefined)) {
+    return `${p.min} – ${p.max}`
+  }
+  if (p.loai === 'min') {
+    return p.gioi_han !== undefined ? `≥ ${p.gioi_han}` : 'Theo bảng quy chuẩn'
+  }
+  if (p.note === 'Không phát hiện' || p.gioi_han === 0) {
+    return p.note || 'Không phát hiện (0)'
+  }
+  if (p.gioi_han !== undefined && p.gioi_han !== null) {
+    return `≤ ${p.gioi_han}`
+  }
+  if (p.max !== undefined) return `≤ ${p.max}`
+  if (p.colA !== undefined) return `Cột A: ${p.colA} · Cột B: ${p.colB ?? '—'}`
+  return p.note || 'Theo bảng quy chuẩn'
+}
+
 // Danh sách thông số cho chế độ QCVN
 const qcvnParameterRows = computed(() => {
   const q = props.qcvn
   if (!q) return []
-  const params = Array.isArray(q.parameters) ? q.parameters : []
-  return params.map((p, idx) => ({
-    key: p.code || p.ten || idx,
-    name: p.ten || p.name || p.code || `Chỉ tiêu #${idx + 1}`,
-    unit: p.unit || '—',
-    period: p.averagingPeriod || p.period || '—',
-    limitDisplay: p.limitDisplay
-      || (p.min !== undefined && p.max !== undefined ? `${p.min} – ${p.max}` : (p.max !== undefined ? `≤ ${p.max}` : (p.colA !== undefined ? `Cột A: ${p.colA} · Cột B: ${p.colB ?? '—'}` : 'Theo bảng quy chuẩn'))),
-  }))
+  const params = Array.isArray(q.parameters)
+    ? q.parameters
+    : (Array.isArray(q.tham_so) ? q.tham_so : [])
+  return params.map((p, idx) => {
+    if (p && p.nhom && !p.key && !p.ten && !p.name && !p.code) {
+      return {
+        key: `group-${idx}`,
+        isGroup: true,
+        name: p.nhom,
+      }
+    }
+    return {
+      key: p.key || p.code || p.ten || idx,
+      isGroup: false,
+      name: p.ten || p.name || p.code || p.key || `Chỉ tiêu #${idx + 1}`,
+      unit: p.don_vi || p.unit || '—',
+      period: formatAveragingPeriod(p.averagingPeriod || p.period),
+      limitDisplay: formatQcvnParamLimit(p),
+      note: p.note && p.gioi_han !== undefined && p.gioi_han !== 0 && p.loai !== 'range' ? p.note : '',
+    }
+  })
 })
+
+const qcvnParamCount = computed(() => qcvnParameterRows.value.filter(r => !r.isGroup).length)
 
 // Tiêu đề, nhãn loại và trạng thái tổng hợp ở Header
 const resolvedTitle = computed(() => {
@@ -723,7 +771,7 @@ onUnmounted(() => {
               <div class="mod-kv-grid">
                 <div>
                   <div class="mod-kv-label">Mã / Số hiệu quy chuẩn</div>
-                  <div class="mod-kv-value">{{ qcvn.applicableStandard || qcvn.standard_code || qcvn.id }}</div>
+                  <div class="mod-kv-value">{{ qcvn.applicableStandard || qcvn.standardCode || qcvn.standard_code || qcvn.id }}</div>
                 </div>
                 <div>
                   <div class="mod-kv-label">Lĩnh vực áp dụng</div>
@@ -737,6 +785,10 @@ onUnmounted(() => {
                   <div class="mod-kv-label">Ngày có hiệu lực</div>
                   <div class="mod-kv-value">{{ qcvn.effectiveFrom || qcvn.effective_from || 'Đang áp dụng' }}</div>
                 </div>
+                <div v-if="qcvn.ap_dung && qcvn.ap_dung !== (qcvn.sourceDocument || qcvn.source_document)" style="grid-column:1 / -1">
+                  <div class="mod-kv-label">Phạm vi &amp; Mục đích áp dụng</div>
+                  <div class="mod-kv-value">{{ qcvn.ap_dung }}</div>
+                </div>
                 <div v-if="qcvn.ruleSource">
                   <div class="mod-kv-label">Nguồn dữ liệu quy chuẩn</div>
                   <div class="mod-kv-value">{{ getRuleSourceLabel(qcvn.ruleSource) }}</div>
@@ -749,8 +801,8 @@ onUnmounted(() => {
             </div>
 
             <div class="mod-col-card">
-              <div class="mod-col-title"><span>Danh mục thông số &amp; Ngưỡng giới hạn ({{ qcvnParameterRows.length }})</span></div>
-              <div v-if="qcvnParameterRows.length === 0" style="font-size:13px;color:var(--text3)">
+              <div class="mod-col-title"><span>Danh mục thông số &amp; Ngưỡng giới hạn ({{ qcvnParamCount }})</span></div>
+              <div v-if="qcvnParamCount === 0" style="font-size:13px;color:var(--text3)">
                 Chưa có bảng thông số chi tiết cho quy chuẩn này trong cơ sở dữ liệu.
               </div>
               <div v-else class="table-wrap" style="max-height:360px;overflow-y:auto">
@@ -765,10 +817,18 @@ onUnmounted(() => {
                   </thead>
                   <tbody>
                     <tr v-for="row in qcvnParameterRows" :key="row.key">
-                      <td><strong>{{ row.name }}</strong></td>
-                      <td>{{ row.unit }}</td>
-                      <td>{{ row.period }}</td>
-                      <td>{{ row.limitDisplay }}</td>
+                      <td v-if="row.isGroup" colspan="4" style="background:var(--bg);font-weight:700;font-size:12.5px;color:var(--text2)">
+                        {{ row.name }}
+                      </td>
+                      <template v-else>
+                        <td>
+                          <strong>{{ row.name }}</strong>
+                          <div v-if="row.note" style="font-size:11.5px;color:var(--text3);margin-top:2px">{{ row.note }}</div>
+                        </td>
+                        <td>{{ row.unit }}</td>
+                        <td>{{ row.period }}</td>
+                        <td><strong>{{ row.limitDisplay }}</strong></td>
+                      </template>
                     </tr>
                   </tbody>
                 </table>

@@ -886,9 +886,9 @@ test('Kiểm soát nguồn dữ liệu trực tuyến từ CSDL, bí danh ngành
   );
 });
 
-test('Bảng ánh xạ 19 bảng vật lý tiếng Việt trong PostgreSQL đầy đủ và tương thích định danh API', () => {
+test('Bảng ánh xạ 21 bảng vật lý tiếng Việt trong PostgreSQL đầy đủ và tương thích định danh API', () => {
   const { TABLES } = require('../services/vietnamese-schema');
-  assert.equal(Object.keys(TABLES).length, 19);
+  assert.equal(Object.keys(TABLES).length, 21);
   const physicalNames = new Set();
   const pkNames = new Set();
   for (const [legacyName, spec] of Object.entries(TABLES)) {
@@ -914,6 +914,10 @@ test('Bảng ánh xạ 19 bảng vật lý tiếng Việt trong PostgreSQL đầ
   assert.equal(TABLES.laws.columns.year, 'nam');
   assert.equal(TABLES.laws.columns.type, 'loai');
   assert.equal(TABLES.laws.columns.mo_ta, 'mo_ta');
+  assert.equal(TABLES.thong_bao_phap_ly.table, 'thong_bao_phap_ly');
+  assert.equal(TABLES.thong_bao_phap_ly.columns.id, 'ma_tbpl');
+  assert.equal(TABLES.trang_thai_thong_bao_nguoi_dung.table, 'trang_thai_thong_bao_nguoi_dung');
+  assert.equal(TABLES.trang_thai_thong_bao_nguoi_dung.columns.id, 'ma_tttb');
 });
 
 test('Chuyển đổi hai chiều các mã trạng thái tiếng Việt giữa PostgreSQL và động cơ suy diễn chính xác', async () => {

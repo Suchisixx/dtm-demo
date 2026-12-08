@@ -15,6 +15,18 @@ const { requireAdmin } = require('../middleware/auth');
 const { logAudit } = require('../utils/audit');
 const { ACTIONS } = require('../utils/constants');
 const { toVietnameseErrorMessage } = require('../utils/error-messages');
+const {
+  taoThongBaoPhapLy,
+  taoMaBamNoiDungVanBan,
+} = require('../services/thong-bao-phap-ly-service');
+
+async function phatThongBaoPheDuyetAnToan(thamSo) {
+  try {
+    await taoThongBaoPhapLy(thamSo);
+  } catch (loi) {
+    logger.warn('Không thể ghi thông báo pháp lý sau khi phê duyệt:', loi?.message || loi);
+  }
+}
 const logger = require('../utils/logger');
 const {
   listLawRuleImpacts,
@@ -170,6 +182,37 @@ router.post('/laws/:id/review', async (req, res) => {
     });
 
     if (txClient) await txClient.query('COMMIT');
+
+    const sauDuyet = result.after;
+    const truocDuyet = result.before;
+    const daPheDuyet = sauDuyet.verification_status === 'da_xac_minh';
+    const daHetHieuLuc = sauDuyet.status === 'het_hieu_luc';
+    if (daPheDuyet || daHetHieuLuc) {
+      const laVanBanMoi = truocDuyet?.verification_status === 'cho_duyet' && !daHetHieuLuc;
+      const loaiThayDoi = daHetHieuLuc ? 'thay_the_van_ban' : (laVanBanMoi ? 'van_ban_moi' : 'sua_doi_bo_sung');
+      const maBam = taoMaBamNoiDungVanBan(sauDuyet);
+      await phatThongBaoPheDuyetAnToan({
+        db,
+        khoaChongTrung: `admin_law:${sauDuyet.id}:${loaiThayDoi}:${maBam}`,
+        loaiThayDoi,
+        trangThaiXacMinh: 'da_xac_minh',
+        doiTuongNhan: 'tat_ca',
+        tieuDe: daHetHieuLuc
+          ? `Văn bản hết hiệu lực / được thay thế: ${sauDuyet.so || sauDuyet.ten}`
+          : (laVanBanMoi
+              ? `Văn bản pháp luật mới được xác minh: ${sauDuyet.so || sauDuyet.ten}`
+              : `Cập nhật sửa đổi, bổ sung văn bản: ${sauDuyet.so || sauDuyet.ten}`),
+        moTaNgan: noteText || sauDuyet.mo_ta || `Quản trị viên đã xác minh văn bản "${sauDuyet.ten || sauDuyet.so}".`,
+        noiDungChiTiet: [sauDuyet.ten, noteText ? `Ghi chú kiểm duyệt: ${noteText}` : null, sauDuyet.mo_ta].filter(Boolean).join('\n\n'),
+        maLuat: sauDuyet.id,
+        soHieuVanBan: sauDuyet.so || null,
+        tenVanBanLienQuan: sauDuyet.ten || null,
+        lienKetVanBanGoc: sauDuyet.link || null,
+        suKienNguon: 'QUAN_TRI_DUYET_LUAT',
+        maBamNoiDung: maBam,
+        nguoiTao: req.user.id,
+      });
+    }
 
     await logAudit(req.user.id, ACTIONS.REVIEW_LAW, req, {
       law_id: result.after.id,
@@ -330,6 +373,24 @@ router.post('/candidates/:id/approve', async (req, res) => {
     });
 
     if (txClient) await txClient.query('COMMIT');
+
+    await phatThongBaoPheDuyetAnToan({
+      db,
+      khoaChongTrung: `admin_candidate:${result.candidate.id}`,
+      loaiThayDoi: 'cap_nhat_du_lieu',
+      trangThaiXacMinh: 'da_xac_minh',
+      doiTuongNhan: 'tat_ca',
+      tieuDe: `Cập nhật dữ liệu quy chuẩn / ngưỡng từ đề xuất: ${result.candidate.title || result.candidate.target_code}`,
+      moTaNgan: `Quản trị viên đã phê duyệt cập nhật dữ liệu (${result.candidate.target_type}) theo căn cứ ${sourceDocument || result.candidate.law_title || 'hiện hành'}.`,
+      noiDungChiTiet: [result.candidate.diff_summary, reviewNote ? `Ghi chú duyệt: ${reviewNote}` : null].filter(Boolean).join('\n\n'),
+      maLuat: result.candidate.law_id || null,
+      maQcvn: result.candidate.target_type === 'QCVN' ? result.candidate.target_code : null,
+      soHieuVanBan: sourceDocument || null,
+      tenVanBanLienQuan: result.candidate.law_title || result.candidate.title || null,
+      suKienNguon: 'QUAN_TRI_DUYET_DE_XUAT',
+      nguoiTao: req.user.id,
+    });
+
     await logAudit(req.user.id, ACTIONS.APPROVE_RULE_CANDIDATE, req, {
       candidateId: result.candidate.id,
       targetType: result.candidate.target_type,
@@ -698,6 +759,24 @@ router.post('/qcvns/:id/review', async (req, res) => {
 
     if (txClient) await txClient.query('COMMIT');
 
+    if (result.after.verification_status === 'da_xac_minh') {
+      await phatThongBaoPheDuyetAnToan({
+        db,
+        khoaChongTrung: `admin_qcvn:${result.after.id}:${result.after.rule_version || 'v1'}:${result.after.updated_at || ''}`,
+        loaiThayDoi: 'cap_nhat_du_lieu',
+        trangThaiXacMinh: 'da_xac_minh',
+        doiTuongNhan: 'tat_ca',
+        tieuDe: `Cập nhật dữ liệu quy chuẩn: ${result.after.ten || result.after.id}`,
+        moTaNgan: `Dữ liệu quy chuẩn ${result.after.ten || result.after.id} đã được xác minh (${result.after.source_document || 'theo văn bản hiện hành'}).`,
+        noiDungChiTiet: noteText || result.after.ap_dung || null,
+        maQcvn: result.after.id,
+        soHieuVanBan: result.after.standard_code || result.after.id,
+        tenVanBanLienQuan: result.after.ten || null,
+        suKienNguon: 'QUAN_TRI_DUYET_QCVN',
+        nguoiTao: req.user.id,
+      });
+    }
+
     await logAudit(req.user.id, ACTIONS.REVIEW_QCVN_CATALOG, req, {
       id: result.after.id,
       ten: result.after.ten,
@@ -755,6 +834,20 @@ router.put('/qcvns/:id/verify', async (req, res) => {
       ...body,
       id: req.params.id,
       verifiedBy: verifier,
+    });
+    await phatThongBaoPheDuyetAnToan({
+      db,
+      khoaChongTrung: `admin_qcvn_verify:${qcvn.id}:${qcvn.rule_version || 'v1'}:${qcvn.verified_at || ''}`,
+      loaiThayDoi: 'cap_nhat_du_lieu',
+      trangThaiXacMinh: 'da_xac_minh',
+      doiTuongNhan: 'tat_ca',
+      tieuDe: `Cập nhật dữ liệu quy chuẩn: ${qcvn.ten || qcvn.id}`,
+      moTaNgan: `Dữ liệu quy chuẩn ${qcvn.ten || qcvn.id} đã được xác minh (${qcvn.source_document || 'theo công báo'}).`,
+      maQcvn: qcvn.id,
+      soHieuVanBan: qcvn.standard_code || qcvn.id,
+      tenVanBanLienQuan: qcvn.ten || null,
+      suKienNguon: 'QUAN_TRI_XAC_MINH_QCVN',
+      nguoiTao: req.user.id,
     });
     await logAudit(req.user.id, ACTIONS.VERIFY_RULE_CATALOG, req, {
       targetType: 'QCVN',

@@ -1,4 +1,4 @@
-// Kịch bản đối chiếu toàn vẹn sau di cư lược đồ tiếng Việt (19 bảng vật lý, 19 VIEW tương thích, số bản ghi, khóa ngoại và bộ nạp danh mục).
+// Kịch bản đối chiếu toàn vẹn sau di cư lược đồ tiếng Việt (21 bảng vật lý, 19 VIEW tương thích, số bản ghi, khóa ngoại và bộ nạp danh mục).
 
 const fs = require('fs');
 const path = require('path');
@@ -25,7 +25,11 @@ async function main() {
     `SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public'`
   );
   const physicalTables = new Set(Object.values(TABLES).map(item => item.table));
-  const legacyViews = new Set(Object.keys(TABLES));
+  const legacyViews = new Set(
+    Object.entries(TABLES)
+      .filter(([legacyName, spec]) => !spec.thuanViet && legacyName !== spec.table)
+      .map(([legacyName]) => legacyName)
+  );
   const expectedRelationCount = Object.keys(TABLES).length;
   const physicalTableCount = inventory.rows.filter(row => row.table_type === 'BASE TABLE' && physicalTables.has(row.table_name)).length;
   const compatibilityViewCount = inventory.rows.filter(row => row.table_type === 'VIEW' && legacyViews.has(row.table_name)).length;

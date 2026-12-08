@@ -1,5 +1,5 @@
 // Kịch bản thực nghiệm toàn diện Chương 3:
-// 1. Khảo sát môi trường phần cứng, phần mềm & thống kê 19 bảng vật lý PostgreSQL
+// 1. Khảo sát môi trường phần cứng, phần mềm & thống kê 21 bảng vật lý PostgreSQL
 // 2. Thực nghiệm Chức năng (10 kịch bản Phân loại hồ sơ, 6 kịch bản QCVN, 4 kịch bản GIS & Nhắc hạn)
 // 3. Thực nghiệm Phi chức năng / Hiệu năng (Đo độ trễ Min, Avg, P95, Max qua 20 lần gọi mỗi API)
 // 4. Thực nghiệm Bảo mật & Phân quyền (JWT, RBAC, chống giả mạo từ client, truy vết nhật ký kiểm toán)
@@ -121,6 +121,8 @@ async function runEvaluation() {
     { name: 'nghia_vu_tuan_thu', desc: 'Lịch nhắc hạn nghĩa vụ báo cáo và quan trắc môi trường định kỳ' },
     { name: 'quy_chuan_qcvn', desc: 'Danh mục Quy chuẩn kỹ thuật quốc gia về môi trường và bảng giới hạn thông số' },
     { name: 'mau_quan_trac_qcvn', desc: 'Hồ sơ mẫu quan trắc môi trường và kết quả đối chiếu chi tiết từng chỉ tiêu' },
+    { name: 'thong_bao_phap_ly', desc: 'Thông báo biến động văn bản pháp luật và cập nhật dữ liệu quy chuẩn' },
+    { name: 'trang_thai_thong_bao_nguoi_dung', desc: 'Trạng thái đã đọc/chưa đọc thông báo pháp lý riêng theo từng tài khoản' },
   ];
 
   const tableCounts = [];
