@@ -5,166 +5,166 @@
       <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.06"/>
     </filter>
     <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#334155"/>
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#000000"/>
     </marker>
     <marker id="arrow-red" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#DC2626"/>
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#000000"/>
     </marker>
     <marker id="arrow-green" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#16A34A"/>
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#000000"/>
     </marker>
     <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#D97706"/>
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#000000"/>
     </marker>
     <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#2563EB"/>
+      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#000000"/>
     </marker>
   </defs>
   <rect width="100%" height="100%" fill="#FFFFFF"/>
   
   <g>
-    <polyline points="325,66 325,92" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    <polyline points="325,66 325,92" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
     
   </g>
   <g>
-    <polyline points="325,156 325,182" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    <polyline points="325,156 325,182" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
     
   </g>
   <g>
-    <polyline points="325,240 325,266" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    <polyline points="325,240 325,266" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
     
   </g>
   <g>
-    <polyline points="325,330 325,356" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    <polyline points="325,330 325,356" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
     
   </g>
   <g>
-    <polyline points="325,418 325,444" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    <polyline points="325,418 325,444" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
     
   </g>
   <g>
-    <polyline points="515,485 645,485" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
+    <polyline points="515,485 645,485" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
     
-    <rect x="561.0" y="476.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="580" y="488.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">Đúng</text>
+    <rect x="561.0" y="476.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+    <text x="580" y="488.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Đúng</text>
   </g>
   <g>
-    <polyline points="325,526 325,554" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    <polyline points="325,526 325,554" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
     
-    <rect x="308.0" y="531.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="325" y="543.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Sai</text>
+    <rect x="308.0" y="531.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+    <text x="325" y="543.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Sai</text>
   </g>
   <g>
-    <polyline points="530,597 645,597" fill="none" stroke="#D97706" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
+    <polyline points="530,597 645,597" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
     
-    <rect x="569.0" y="588.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="588" y="600.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">Đúng</text>
+    <rect x="569.0" y="588.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+    <text x="588" y="600.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Đúng</text>
   </g>
   <g>
-    <polyline points="325,640 325,668" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    <polyline points="325,640 325,668" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
     
-    <rect x="280.0" y="645.5" width="90.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="325" y="657.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Sai (Δt &gt; W)</text>
+    <rect x="280.0" y="645.5" width="90.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+    <text x="325" y="657.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Sai (Δt &gt; W)</text>
   </g>
   <g>
-    <polyline points="325,724 325,752" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-  </g>
-  <g>
-    <polyline points="1010,485 1048,485 1048,784 575,784" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    <polyline points="325,724 325,752" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
     
   </g>
   <g>
-    <polyline points="1010,597 1048,597" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="1048" cy="597" r="3.2" fill="#334155"/>
-  </g>
-  <g>
-    <polyline points="325,816 325,844" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    <polyline points="1010,485 1048,485 1048,784 575,784" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
     
   </g>
   <g>
-    <polyline points="530,887 825,887 825,972" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-    <rect x="646.0" y="878.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="665" y="890.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">Chưa</text>
+    <polyline points="1010,597 1048,597" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1048" cy="597" r="3.2" fill="#FFFFFF"/>
   </g>
   <g>
-    <polyline points="325,930 325,960" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    <polyline points="325,816 325,844" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
     
-    <rect x="306.0" y="937.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="325" y="949.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Đúng</text>
   </g>
   <g>
-    <polyline points="575,994 720,994" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    <polyline points="530,887 825,887 825,972" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
+    
+    <rect x="646.0" y="878.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+    <text x="665" y="890.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Chưa</text>
+  </g>
+  <g>
+    <polyline points="325,930 325,960" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
+    
+    <rect x="306.0" y="937.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
+    <text x="325" y="949.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Đúng</text>
+  </g>
+  <g>
+    <polyline points="575,994 720,994" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
     
   </g>
   <g id="start" filter="url(#soft-shadow)">
-    <rect x="215" y="22" width="220" height="44" rx="22" ry="22" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.7"/>
-    <text x="325" y="48.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Bắt đầu</text>
+    <rect x="215" y="22" width="220" height="44" rx="22" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.7"/>
+    <text x="325" y="48.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">Bắt đầu</text>
   </g>
   <g id="io_init" filter="url(#soft-shadow)">
-    <polygon points="86,92 580,92 564,156 70,156" fill="#FEF3C7" stroke="#B45309" stroke-width="1.6"/>
-    <text x="325" y="119.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Khởi tạo nghĩa vụ trong bảng nghia_vu_tuan_thu:</text>
-    <text x="325" y="136.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Gắn han_nop, chu_ky &amp; ngưỡng cảnh báo cấu hình so_ngay_nhac_truoc</text>
+    <polygon points="86,92 580,92 564,156 70,156" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="325" y="119.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#000000">Khởi tạo nghĩa vụ trong bảng nghia_vu_tuan_thu:</text>
+    <text x="325" y="136.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#000000">Gắn han_nop, chu_ky &amp; ngưỡng cảnh báo cấu hình so_ngay_nhac_truoc</text>
   </g>
   <g id="proc_cron" filter="url(#soft-shadow)">
-    <rect x="85" y="182" width="480" height="58" rx="7" ry="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
-    <text x="325" y="206.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">Kích hoạt quét hạn: Tự động lúc 07:00 sáng hằng ngày</text>
-    <text x="325" y="223.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">(node-cron &quot;0 7 * * *&quot;) hoặc quét thủ công qua API</text>
+    <rect x="85" y="182" width="480" height="58" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="325" y="206.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">Kích hoạt quét hạn: Tự động lúc 07:00 sáng hằng ngày</text>
+    <text x="325" y="223.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">(node-cron &quot;0 7 * * *&quot;) hoặc quét thủ công qua API</text>
   </g>
   <g id="db_read" filter="url(#soft-shadow)">
-    <path d="M 95 275 L 95 321 A 230 9 0 0 0 555 321 L 555 275 Z" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
-    <ellipse cx="325" cy="275" rx="230" ry="9" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
-    <text x="325" y="297.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Đọc các nghĩa vụ chưa hoàn thành từ PostgreSQL</text>
-    <text x="325" y="314.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">(trang_thai = &quot;chua_hoan_thanh&quot; trong nghia_vu_tuan_thu)</text>
+    <path d="M 95 275 L 95 321 A 230 9 0 0 0 555 321 L 555 275 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <ellipse cx="325" cy="275" rx="230" ry="9" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="325" y="297.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#000000">Đọc các nghĩa vụ chưa hoàn thành từ PostgreSQL</text>
+    <text x="325" y="314.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#000000">(trang_thai = &quot;chua_hoan_thanh&quot; trong nghia_vu_tuan_thu)</text>
   </g>
   <g id="proc_delta" filter="url(#soft-shadow)">
-    <rect x="80" y="356" width="490" height="62" rx="7" ry="7" fill="#F8FAFC" stroke="#334155" stroke-width="1.6"/>
-    <text x="325" y="382.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">Tính số ngày còn lại theo UTC: Δt = han_nop - ngay_hien_tai</text>
-    <text x="325" y="399.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">Đọc ngưỡng cấu hình W = so_ngay_nhac_truoc (VD: 15 / 30 / 180 ngày)</text>
+    <rect x="80" y="356" width="490" height="62" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="325" y="382.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">Tính số ngày còn lại theo UTC: Δt = han_nop - ngay_hien_tai</text>
+    <text x="325" y="399.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">Đọc ngưỡng cấu hình W = so_ngay_nhac_truoc (VD: 15 / 30 / 180 ngày)</text>
   </g>
   <g id="dec_overdue" filter="url(#soft-shadow)">
-    <polygon points="325,444 515,485 325,526 135,485" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="325" y="481.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Δt &lt; 0</text>
-    <text x="325" y="496.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">(Đã quá ngày đến hạn)?</text>
+    <polygon points="325,444 515,485 325,526 135,485" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="325" y="481.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">Δt &lt; 0</text>
+    <text x="325" y="496.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">(Đã quá ngày đến hạn)?</text>
   </g>
   <g id="st_overdue" filter="url(#soft-shadow)">
-    <rect x="645" y="455" width="365" height="60" rx="7" ry="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
-    <text x="827.5" y="480.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#7F1D1D">Phân mức: QUÁ HẠN (qua_han)</text>
-    <text x="827.5" y="497.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#7F1D1D">Ưu tiên khẩn cấp mức cao nhất (Mức 0)</text>
+    <rect x="645" y="455" width="365" height="60" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="827.5" y="480.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#FFFFFF">Phân mức: QUÁ HẠN (qua_han)</text>
+    <text x="827.5" y="497.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#FFFFFF">Ưu tiên khẩn cấp mức cao nhất (Mức 0)</text>
   </g>
   <g id="dec_duesoon" filter="url(#soft-shadow)">
-    <polygon points="325,554 530,597 325,640 120,597" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="325" y="593.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">0 ≤ Δt ≤ W</text>
-    <text x="325" y="608.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">(Trong ngưỡng cấu hình so_ngay_nhac_truoc)?</text>
+    <polygon points="325,554 530,597 325,640 120,597" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="325" y="593.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">0 ≤ Δt ≤ W</text>
+    <text x="325" y="608.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">(Trong ngưỡng cấu hình so_ngay_nhac_truoc)?</text>
   </g>
   <g id="st_duesoon" filter="url(#soft-shadow)">
-    <rect x="645" y="567" width="365" height="60" rx="7" ry="7" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
-    <text x="827.5" y="592.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#78350F">Phân mức: SẮP ĐẾN HẠN (sap_den_han)</text>
-    <text x="827.5" y="609.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#78350F">Hiển thị cảnh báo chuẩn bị hồ sơ (Mức 1)</text>
+    <rect x="645" y="567" width="365" height="60" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="827.5" y="592.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#FFFFFF">Phân mức: SẮP ĐẾN HẠN (sap_den_han)</text>
+    <text x="827.5" y="609.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#FFFFFF">Hiển thị cảnh báo chuẩn bị hồ sơ (Mức 1)</text>
   </g>
   <g id="st_ontrack" filter="url(#soft-shadow)">
-    <rect x="120" y="668" width="410" height="56" rx="7" ry="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
-    <text x="325" y="691.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#064E3B">Phân mức: TRONG HẠN (trong_han)</text>
-    <text x="325" y="708.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#064E3B">Tiến độ tuân thủ an toàn (Mức 2)</text>
+    <rect x="120" y="668" width="410" height="56" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="325" y="691.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#000000">Phân mức: TRONG HẠN (trong_han)</text>
+    <text x="325" y="708.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#000000">Tiến độ tuân thủ an toàn (Mức 2)</text>
   </g>
   <g id="proc_dedup" filter="url(#soft-shadow)">
-    <rect x="75" y="752" width="500" height="64" rx="7" ry="7" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.6"/>
-    <text x="325" y="779.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">Chống nhắc trùng: Chỉ cập nhật muc_canh_bao_cuoi &amp; canh_bao_luc</text>
-    <text x="325" y="796.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">khi mức cảnh báo thay đổi; tổng hợp số liệu lên Dashboard</text>
+    <rect x="75" y="752" width="500" height="64" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="325" y="779.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">Chống nhắc trùng: Chỉ cập nhật muc_canh_bao_cuoi &amp; canh_bao_luc</text>
+    <text x="325" y="796.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">khi mức cảnh báo thay đổi; tổng hợp số liệu lên Dashboard</text>
   </g>
   <g id="dec_done" filter="url(#soft-shadow)">
-    <polygon points="325,844 530,887 325,930 120,887" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="325" y="883.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Chuyên viên xác nhận đã hoàn thành</text>
-    <text x="325" y="898.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">(POST /api/reminders/:id/complete)?</text>
+    <polygon points="325,844 530,887 325,930 120,887" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="325" y="883.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">Chuyên viên xác nhận đã hoàn thành</text>
+    <text x="325" y="898.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">(POST /api/reminders/:id/complete)?</text>
   </g>
   <g id="proc_recur" filter="url(#soft-shadow)">
-    <rect x="75" y="960" width="500" height="68" rx="7" ry="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
-    <text x="325" y="989.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">Lưu trang_thai = &quot;da_hoan_thanh&quot;; nếu chu_ky lặp lại</text>
-    <text x="325" y="1006.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">(Hàng quý / 6 tháng / Hàng năm) tự tạo kỳ mới kế thừa ngưỡng W</text>
+    <rect x="75" y="960" width="500" height="68" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+    <text x="325" y="989.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">Lưu trang_thai = &quot;da_hoan_thanh&quot;; nếu chu_ky lặp lại</text>
+    <text x="325" y="1006.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#FFFFFF">(Hàng quý / 6 tháng / Hàng năm) tự tạo kỳ mới kế thừa ngưỡng W</text>
   </g>
   <g id="end" filter="url(#soft-shadow)">
-    <rect x="720" y="972" width="210" height="44" rx="22" ry="22" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.7"/>
-    <text x="825" y="998.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Kết thúc</text>
+    <rect x="720" y="972" width="210" height="44" rx="22" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.7"/>
+    <text x="825" y="998.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">Kết thúc</text>
   </g>
 </svg>

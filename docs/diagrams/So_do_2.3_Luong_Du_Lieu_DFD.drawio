@@ -1,54 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="Electron" agent="ETC-LegalHub-DFD">
   <diagram id="sd23_dfd" name="Sơ đồ 2.3: Sơ đồ Luồng dữ liệu DFD">
     <mxGraphModel dx="1030" dy="1186" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1150" pageHeight="560" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#1E293B;" value="SƠ ĐỒ 2.3: SƠ ĐỒ LUỒNG DỮ LIỆU DFD" vertex="1">
+        <mxCell id="2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#000000;" value="SƠ ĐỒ 2.3: SƠ ĐỒ LUỒNG DỮ LIỆU DFD" vertex="1">
           <mxGeometry height="28" width="700" x="200" y="-30" as="geometry" />
         </mxCell>
-        <mxCell id="3" parent="1" style="shape=rect;fillColor=#A5B4FC;strokeColor=#1E293B;strokeWidth=1.5;fontStyle=1;fontColor=#1E293B;align=center;" value="Chuyên viên tư vấn" vertex="1">
+        <mxCell id="3" parent="1" style="shape=rect;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Chuyên viên tư vấn" vertex="1">
           <mxGeometry height="56" width="170" x="105" y="56" as="geometry" />
         </mxCell>
-        <mxCell id="4" parent="1" style="ellipse;fillColor=#DCFCE7;strokeColor=#1E293B;strokeWidth=1.5;fontStyle=1;fontColor=#1E293B;align=center;" value="Xác thực &#xa; phân quyền" vertex="1">
+        <mxCell id="4" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Xác thực &#10; phân quyền" vertex="1">
           <mxGeometry height="106" width="106" x="480" y="31" as="geometry" />
         </mxCell>
-        <mxCell id="5" parent="1" style="shape=rect;fillColor=#BAE6FD;strokeColor=#1E293B;strokeWidth=1.5;fontStyle=1;fontColor=#1E293B;align=center;" value="Quản trị viên" vertex="1">
+        <mxCell id="5" parent="1" style="shape=rect;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Quản trị viên" vertex="1">
           <mxGeometry height="56" width="165" x="730" y="56" as="geometry" />
         </mxCell>
-        <mxCell id="6" parent="1" style="ellipse;fillColor=#DCFCE7;strokeColor=#1E293B;strokeWidth=1.5;fontStyle=1;fontColor=#1E293B;align=center;" value="Phân loại hồ sơ, &#xa;kiểm tra GIS" vertex="1">
+        <mxCell id="6" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Phân loại hồ sơ, &#10;kiểm tra GIS" vertex="1">
           <mxGeometry height="112" width="112" x="135" y="215" as="geometry" />
         </mxCell>
-        <mxCell id="7" parent="1" style="ellipse;fillColor=#DCFCE7;strokeColor=#1E293B;strokeWidth=1.5;fontStyle=1;fontColor=#1E293B;align=center;" value="Đối chiếu QCVN&#xa;và nhắc hạn" vertex="1">
+        <mxCell id="7" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Đối chiếu QCVN&#10;và nhắc hạn" vertex="1">
           <mxGeometry height="112" width="112" x="452" y="215" as="geometry" />
         </mxCell>
-        <mxCell id="8" parent="1" style="ellipse;fillColor=#DCFCE7;strokeColor=#1E293B;strokeWidth=1.5;fontStyle=1;fontColor=#1E293B;align=center;" value="Đồng bộ, Duyệt&#xa; và tra cứu luật" vertex="1">
+        <mxCell id="8" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Đồng bộ, Duyệt&#10; và tra cứu luật" vertex="1">
           <mxGeometry height="112" width="112" x="756" y="215" as="geometry" />
         </mxCell>
-        <mxCell id="9" parent="1" style="shape=rect;fillColor=#A5B4FC;strokeColor=#1E293B;strokeWidth=1.5;fontStyle=1;fontColor=#1E293B;align=center;" value="Nguồn dữ liệu ngoài &#xa;(luatmoitruong.vn và bản đồ)" vertex="1">
+        <mxCell id="9" parent="1" style="shape=rect;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Nguồn dữ liệu ngoài &#10;(luatmoitruong.vn và bản đồ)" vertex="1">
           <mxGeometry height="58" width="180" x="1080" y="170" as="geometry" />
         </mxCell>
-        <mxCell id="10" parent="1" style="shape=rect;fillColor=#E0E7FF;strokeColor=#1E293B;strokeWidth=1.5;fontStyle=1;fontColor=#1E293B;align=center;" value="Khách vãng lai" vertex="1">
+        <mxCell id="10" parent="1" style="shape=rect;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Khách vãng lai" vertex="1">
           <mxGeometry height="54" width="180" x="1080" y="273" as="geometry" />
         </mxCell>
-        <mxCell id="11" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;fillColor=#F5F3FF;strokeColor=none;strokeWidth=1.5;fontStyle=1;fontColor=#1E293B;align=center;" value="Kho Hồ sơ dự án, giám sát" vertex="1">
+        <mxCell id="11" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Kho Hồ sơ dự án, giám sát" vertex="1">
           <mxGeometry height="60" width="180" x="210" y="416" as="geometry" />
         </mxCell>
-        <mxCell id="12" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;fillColor=#F5F3FF;strokeColor=none;strokeWidth=2.5;fontStyle=1;fontColor=#1E293B;align=center;" value="Kho tri thức pháp lý và GIS " vertex="1">
+        <mxCell id="12" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;fillColor=#FFFFFF;strokeColor=none;strokeWidth=2.5;fontStyle=1;fontColor=#000000;align=center;" value="Kho tri thức, thông báo pháp lý và GIS" vertex="1">
           <mxGeometry height="60" width="216" x="620" y="416" as="geometry" />
         </mxCell>
-        <mxCell id="13" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" target="4" value="Tài khoản, Phiên JWT">
+        <mxCell id="13" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="4" value="Tài khoản, Phiên JWT">
           <mxGeometry relative="1" x="0.0047" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="14" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" target="4" value="Xác thực quản trị">
+        <mxCell id="14" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="4" value="Xác thực quản trị">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="15" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" target="6" value="Hồ sơ, tọa độ&amp;nbsp;&amp;nbsp;&lt;div&gt;Kết quả 3 bước và GIS&lt;/div&gt;">
+        <mxCell id="15" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="6" value="Hồ sơ, tọa độ&amp;nbsp;&amp;nbsp;&lt;div&gt;Kết quả 3 bước và GIS&lt;/div&gt;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="16" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" target="7" value="Mẫu đo, lưu lượng F&amp;nbsp;&lt;div&gt;&amp;nbsp;Kết quả QCVN và nhắc hạn&lt;/div&gt;">
+        <mxCell id="16" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="7" value="Mẫu đo, lưu lượng F&amp;nbsp;&lt;div&gt;&amp;nbsp;Kết quả QCVN và nhắc hạn&lt;/div&gt;">
           <mxGeometry relative="1" x="0.1131" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -58,10 +59,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="17" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" target="8" value="Kích hoạt Crawler, duyệt 5 bước&amp;nbsp;&lt;div&gt;Đề xuất và nhật ký kiểm toán&lt;/div&gt;">
+        <mxCell id="17" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="8" value="Kích hoạt Crawler thủ công, duyệt 5 bước&#10;Đề xuất, thông báo và nhật ký kiểm toán">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="18" edge="1" parent="1" source="9" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" target="8" value="Sitemap, HTML luật&amp;nbsp;&lt;div&gt;Ranh giới HC&lt;/div&gt;">
+        <mxCell id="18" edge="1" parent="1" source="9" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="8" value="Sitemap, HTML luật&amp;nbsp;&lt;div&gt;Ranh giới HC&lt;/div&gt;">
           <mxGeometry relative="1" x="-0.248" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -70,7 +71,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="19" edge="1" parent="1" source="10" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="8" value="Tra cứu&lt;div&gt;Văn bản công khai&lt;/div&gt;">
+        <mxCell id="19" edge="1" parent="1" source="10" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="8" value="Tra cứu&lt;div&gt;Văn bản công khai&lt;/div&gt;">
           <mxGeometry relative="1" x="-0.0756" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -82,10 +83,10 @@
             <mxPoint x="1140" y="300" as="sourcePoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="20" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" target="11" value="Đọc&lt;div&gt;lưu dự án&lt;/div&gt;">
+        <mxCell id="20" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="11" value="Đọc&lt;div&gt;lưu dự án&lt;/div&gt;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="21" edge="1" parent="1" source="7" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" target="11" value="Lưu mẫu đo,&amp;nbsp;&lt;div&gt;quét nhắc hạn&lt;/div&gt;">
+        <mxCell id="21" edge="1" parent="1" source="7" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="11" value="Lưu mẫu đo,&amp;nbsp;&lt;div&gt;quét nhắc hạn&lt;/div&gt;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="482" y="370" />
@@ -93,7 +94,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="22" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" target="12" value="Đọc quy tắc ngành&lt;div&gt;lớp bản đồ GIS&lt;/div&gt;">
+        <mxCell id="22" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="12" value="Đọc quy tắc, thông báo pháp lý, lớp GIS">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="86" y="292" />
@@ -102,7 +103,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="23" edge="1" parent="1" source="7" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" target="12" value="Đọc quy chuẩn">
+        <mxCell id="23" edge="1" parent="1" source="7" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="12" value="Đọc quy chuẩn">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="534" y="370" />
@@ -110,7 +111,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="24" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#1E293B;strokeWidth=1.4;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" target="12" value="Duyệt VBPL">
+        <mxCell id="24" edge="1" parent="1" source="8" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="12" value="Duyệt VBPL, tạo thông báo pháp lý">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

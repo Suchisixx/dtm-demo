@@ -39,6 +39,46 @@ const danhSachBoLoc = [
 
 const coThongBaoChuaDoc = computed(() => soLuongChuaDoc.value > 0)
 
+const TU_DIEN_MA_KY_THUAT = {
+  CLASSIFICATION_THRESHOLD: 'ngưỡng phân loại hồ sơ',
+  CLASSIFICATION_RULE: 'quy tắc phân loại',
+  QCVN_THRESHOLD: 'ngưỡng quy chuẩn QCVN',
+  NEEDS_LEGAL_VERIFICATION: 'cần xác minh pháp lý',
+  PENDING_REVIEW: 'chờ duyệt',
+  EXTRACTED: 'đã trích xuất',
+  VERIFIED: 'đã xác minh',
+  PUBLISHED: 'đã công bố',
+  REJECTED: 'đã từ chối',
+  INDUSTRY: 'danh mục ngành nghề',
+  DRAFT: 'bản nháp',
+}
+
+const vietHoaMaKyThuat = (vanBan) => {
+  if (!vanBan) return ''
+  let ketQua = String(vanBan)
+  for (const [ma, nhan] of Object.entries(TU_DIEN_MA_KY_THUAT)) {
+    ketQua = ketQua.replace(new RegExp(`\\b${ma}\\b`, 'g'), nhan)
+  }
+  return ketQua
+}
+
+const hienThiNoiDungThayDoi = (muc) => {
+  if (!muc) return ''
+  const chiTiet = muc.noiDungChiTiet
+  if (typeof chiTiet === 'string') {
+    const sach = chiTiet.trim()
+    if (sach && sach !== '[object Object]') return vietHoaMaKyThuat(sach)
+  } else if (chiTiet && typeof chiTiet === 'object') {
+    const tomTat = chiTiet.summary || chiTiet.tomTat || chiTiet.moTa || chiTiet.description || chiTiet.note
+    if (tomTat) return vietHoaMaKyThuat(String(tomTat))
+    const cacDong = Object.entries(chiTiet)
+      .filter(([, v]) => v !== null && v !== undefined && v !== '')
+      .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`)
+    if (cacDong.length) return vietHoaMaKyThuat(cacDong.join('\n'))
+  }
+  return vietHoaMaKyThuat(muc.moTaNgan || '')
+}
+
 const dinhDangThoiGian = (giaTri) => {
   if (!giaTri) return '—'
   try {
@@ -333,7 +373,7 @@ onUnmounted(() => {
         :key="muc.maThongBao"
         class="card"
         :style="!muc.daDoc
-          ? 'border-left:3px solid var(--accent);background:var(--accent2, #F5FBF8);padding:16px 18px'
+          ? 'background:var(--accent2, #F5FBF8);padding:16px 18px'
           : 'padding:16px 18px'"
       >
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">
@@ -361,7 +401,7 @@ onUnmounted(() => {
             </div>
 
             <h3 style="margin:0 0 4px;font-size:15px;font-weight:700;color:var(--text);line-height:1.4">
-              {{ muc.tieuDe }}
+              {{ vietHoaMaKyThuat(muc.tieuDe) }}
             </h3>
 
             <div v-if="muc.soHieuVanBan || muc.tenVanBanLienQuan" style="font-size:12.5px;color:var(--text2);font-weight:500;margin-bottom:6px">
@@ -370,7 +410,7 @@ onUnmounted(() => {
             </div>
 
             <p style="margin:0;font-size:13px;color:var(--text2);line-height:1.55">
-              {{ muc.moTaNgan }}
+              {{ vietHoaMaKyThuat(muc.moTaNgan) }}
             </p>
           </div>
 
@@ -443,7 +483,7 @@ onUnmounted(() => {
                 </span>
               </div>
               <h3 style="margin:0;font-size:17px;font-weight:700;color:var(--text);line-height:1.35">
-                {{ thongBaoDangXem.tieuDe }}
+                {{ vietHoaMaKyThuat(thongBaoDangXem.tieuDe) }}
               </h3>
             </div>
             <button type="button" class="drawer-close-btn" title="Đóng" @click="dongChiTietThongBao">
@@ -481,7 +521,7 @@ onUnmounted(() => {
             <div class="mod-col-card">
               <div class="mod-col-title"><span>Nội dung thay đổi</span></div>
               <p style="margin:0;font-size:13.5px;color:var(--text2);line-height:1.65;white-space:pre-line">
-                {{ thongBaoDangXem.noiDungChiTiet || thongBaoDangXem.moTaNgan }}
+                {{ hienThiNoiDungThayDoi(thongBaoDangXem) }}
               </p>
             </div>
           </div>

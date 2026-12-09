@@ -1,202 +1,116 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1150" viewBox="0 0 1120 1150" font-family="'Segoe UI', Inter, Arial, sans-serif">
-  <defs>
-    <filter id="soft-shadow" x="-4%" y="-4%" width="108%" height="112%">
-      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.06"/>
-    </filter>
-    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#334155"/>
-    </marker>
-    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#DC2626"/>
-    </marker>
-    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#16A34A"/>
-    </marker>
-    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#D97706"/>
-    </marker>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#2563EB"/>
-    </marker>
-  </defs>
-  <rect width="100%" height="100%" fill="#FFFFFF"/>
-  <g id="grp_3steps">
-    <rect x="42" y="402" width="985" height="512" rx="10" ry="10" fill="#F8FAFC" fill-opacity="0.65" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="6,4"/>
-    <rect x="545" y="391" width="460" height="22" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.2"/>
-    <text x="775" y="406" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1D4ED8">ĐỘNG CƠ SUY DIỄN 3 BƯỚC ĐỘC LẬP (CLASSIFICATION SERVICE)</text>
-  </g>
-  <g>
-    <polyline points="310,66 310,92" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="310,156 310,182" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="310,250 310,276" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="505,320 640,320" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-    
-    <rect x="553.0" y="311.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="570" y="323.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">Sai</text>
-  </g>
-  <g>
-    <polyline points="1005,320 1078,320 1078,1090 928,1090" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-    
-  </g>
-  <g>
-    <polyline points="310,364 310,432" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-    <rect x="291.0" y="373.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="310" y="385.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Đúng</text>
-  </g>
-  <g>
-    <polyline points="310,496 310,522" fill="none" stroke="#2563EB" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
-    
-  </g>
-  <g>
-    <polyline points="505,566 565,566" fill="none" stroke="#D97706" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
-    
-    <rect x="517.0" y="557.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="534" y="569.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">Có</text>
-  </g>
-  <g>
-    <polyline points="755,616 755,632 592,632 592,650" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-    <rect x="646.0" y="623.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="665" y="635.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Đúng</text>
-  </g>
-  <g>
-    <polyline points="945,566 975,566 975,650" fill="none" stroke="#D97706" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
-    
-    <rect x="958.0" y="599.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="975" y="611.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">Sai</text>
-  </g>
-  <g>
-    <polyline points="310,610 310,734" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-    <rect x="287.8" y="661.5" width="44.5" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="310" y="673.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Không</text>
-  </g>
-  <g>
-    <polyline points="592,714 592,756 550,756" fill="none" stroke="#059669" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-  </g>
-  <g>
-    <polyline points="877,714 877,784 550,784" fill="none" stroke="#D97706" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
-    
-  </g>
-  <g>
-    <polyline points="310,806 310,830" fill="none" stroke="#059669" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-  </g>
-  <g>
-    <polyline points="310,894 310,928" fill="none" stroke="#7C3AED" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="510,974 640,974" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-    
-    <rect x="555.0" y="965.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="572" y="977.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">Sai</text>
-  </g>
-  <g>
-    <polyline points="823,1006 823,1068" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-    
-  </g>
-  <g>
-    <polyline points="310,1020 310,1058" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-    <rect x="291.0" y="1029.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="310" y="1041.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Đúng</text>
-  </g>
-  <g>
-    <polyline points="547,1090 718,1090" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-  </g>
-  <g id="start" filter="url(#soft-shadow)">
-    <rect x="200" y="22" width="220" height="44" rx="22" ry="22" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.7"/>
-    <text x="310" y="48.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Bắt đầu</text>
-  </g>
-  <g id="io_in" filter="url(#soft-shadow)">
-    <polygon points="81,92 555,92 539,156 65,156" fill="#FEF3C7" stroke="#B45309" stroke-width="1.6"/>
-    <text x="310" y="119.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Nhập thông số dự án: Ngành nghề, công đoạn, công suất,</text>
-    <text x="310" y="136.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">vị trí, KCN, xả thải, yếu tố nhạy cảm &amp; ngày đánh giá</text>
-  </g>
-  <g id="db_rule" filter="url(#soft-shadow)">
-    <path d="M 80 191 L 80 241 A 230 9 0 0 0 540 241 L 540 191 Z" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
-    <ellipse cx="310" cy="191" rx="230" ry="9" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
-    <text x="310" y="215.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Truy vấn quy tắc đã công bố trong PostgreSQL</text>
-    <text x="310" y="232.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">(nganh_nghe, nguong_phan_loai, phu_luc_phap_ly)</text>
-  </g>
-  <g id="dec_valid" filter="url(#soft-shadow)">
-    <polygon points="310,276 505,320 310,364 115,320" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="310" y="316.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Ngành, công đoạn bắt buộc,</text>
-    <text x="310" y="331.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">công suất ≥ 0 &amp; ngày hợp lệ?</text>
-  </g>
-  <g id="warn_input" filter="url(#soft-shadow)">
-    <rect x="640" y="288" width="365" height="64" rx="7" ry="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
-    <text x="822.5" y="315.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#7F1D1D">Chặn an toàn (NEEDS_REVIEW): Không gán mặc định</text>
-    <text x="822.5" y="332.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#7F1D1D">Nhóm IV / ĐKMT; trả cảnh báo thiếu/sai dữ liệu</text>
-  </g>
-  <g id="step1_tier" filter="url(#soft-shadow)">
-    <rect x="70" y="432" width="480" height="64" rx="7" ry="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
-    <text x="310" y="459.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0F172A">BƯỚC 1 (Độc lập) — Xác định Nhóm dự án cơ sở:</text>
-    <text x="310" y="476.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">So khớp công suất với nguong_phan_loai → Nhóm I / II / III / IV</text>
-  </g>
-  <g id="dec_sens" filter="url(#soft-shadow)">
-    <polygon points="310,522 505,566 310,610 115,566" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="310" y="562.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Có khai báo / phát hiện</text>
-    <text x="310" y="577.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">yếu tố nhạy cảm (Điều 25)?</text>
-  </g>
-  <g id="dec_srv_verif" filter="url(#soft-shadow)">
-    <polygon points="755,516 945,566 755,616 565,566" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="755" y="554.4" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Đã xác minh trên máy chủ?</text>
-    <text x="755" y="569.9" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">(xac_minh_yeu_to_nhay_cam_du_an</text>
-    <text x="755" y="585.4" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">= VERIFIED kèm chứng cứ)</text>
-  </g>
-  <g id="proc_up" filter="url(#soft-shadow)">
-    <rect x="460" y="650" width="265" height="64" rx="7" ry="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
-    <text x="592.5" y="677.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#064E3B">Nâng nhóm hợp thức:</text>
-    <text x="592.5" y="694.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#064E3B">Lớn/TB → Nhóm I | Nhỏ → Nhóm II</text>
-  </g>
-  <g id="warn_hold" filter="url(#soft-shadow)">
-    <rect x="745" y="650" width="265" height="64" rx="7" ry="7" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
-    <text x="877.5" y="677.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#78350F">Giữ nguyên Nhóm cơ sở (bác cờ client)</text>
-    <text x="877.5" y="694.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#78350F">&amp; gắn cờ chờ xác minh pháp lý</text>
-  </g>
-  <g id="step2_obl" filter="url(#soft-shadow)">
-    <rect x="70" y="734" width="480" height="72" rx="7" ry="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
-    <text x="310" y="758.0" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0F172A">BƯỚC 2 (Độc lập) — Xác định Thủ tục môi trường:</text>
-    <text x="310" y="773.9" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0F172A">Từ Nhóm dự án + phát sinh chất thải → ĐTM / GPMT / ĐKMT</text>
-    <text x="310" y="789.8" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0F172A">(Không làm đổi Nhóm dự án, không tự miễn ĐTM do cờ KCN)</text>
-  </g>
-  <g id="step3_auth" filter="url(#soft-shadow)">
-    <rect x="70" y="830" width="480" height="64" rx="7" ry="7" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.6"/>
-    <text x="310" y="857.9" text-anchor="middle" font-size="11.4" font-weight="700" fill="#0F172A">BƯỚC 3 (Độc lập) — Xác định Cơ quan có thẩm quyền:</text>
-    <text x="310" y="873.8" text-anchor="middle" font-size="11.4" font-weight="500" fill="#0F172A">Theo Nhóm + Thủ tục + mốc 02 cấp (01/07/2025) → Bộ NN&amp;MT / Tỉnh / Xã</text>
-  </g>
-  <g id="dec_official" filter="url(#soft-shadow)">
-    <polygon points="310,928 510,974 310,1020 110,974" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="310" y="970.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Nguồn từ CSDL &amp; quy tắc, thẩm quyền,</text>
-    <text x="310" y="985.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">yếu tố nhạy cảm đều VERIFIED?</text>
-  </g>
-  <g id="warn_prelim" filter="url(#soft-shadow)">
-    <rect x="640" y="942" width="365" height="64" rx="7" ry="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
-    <text x="822.5" y="969.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#7F1D1D">Kết luận sơ bộ (Cần rà soát / xác minh pháp lý):</text>
-    <text x="822.5" y="986.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#7F1D1D">Lưu bảng du_an &amp; khóa xuất báo cáo chính thức</text>
-  </g>
-  <g id="io_out" filter="url(#soft-shadow)">
-    <polygon points="81,1058 555,1058 539,1122 65,1122" fill="#FEF3C7" stroke="#B45309" stroke-width="1.6"/>
-    <text x="310" y="1085.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Xuất kết luận chính thức kèm căn cứ pháp lý,</text>
-    <text x="310" y="1102.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">lưu bảng du_an &amp; đồng bộ nghĩa vụ nhắc hạn</text>
-  </g>
-  <g id="end" filter="url(#soft-shadow)">
-    <rect x="718" y="1068" width="210" height="44" rx="22" ry="22" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.7"/>
-    <text x="823" y="1094.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Kết thúc</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-48 -28 1213 1224" width="1213" height="1224">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#000000"/></marker></defs>
+<rect x="-48" y="-28" width="1213" height="1224" fill="#FFFFFF"/>
+<rect x="42" y="402" width="985" height="512" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4" stroke-dasharray="6,4"/>
+<foreignObject x="42" y="402" width="985" height="512">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:flex-start;justify-content:center;padding:8px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>ĐỘNG CƠ 3 BƯỚC ĐỘC LẬP</div></div>
+</foreignObject>
+<polygon points="310,942 510,988 310,1034 110,988" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="110" y="942" width="400" height="92">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Nguồn từ CSDL, quy tắc, thẩm quyền, yếu tố nhạy cảm đều đã được xác minh?</div></div>
+</foreignObject>
+<polygon points="310,276 505,320 310,364 115,320" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="115" y="276" width="390" height="88">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Ngành, công đoạn bắt buộc, công suất ≥ 0 &amp; ngày hợp lệ?</div></div>
+</foreignObject>
+<polygon points="310,522 505,566 310,610 115,566" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="115" y="522" width="390" height="88">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Có khai báo hay phát hiện yếu tố nhạy cảm (Điều 25)?</div></div>
+</foreignObject>
+<rect x="92.5" y="830" width="435" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="92.5" y="830" width="435" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>BƯỚC 3 (Độc lập) : Xác định Cơ quan có thẩm quyền: Theo Nhóm + Thủ tục + mốc 02 cấp (01/07/2025) đến Bộ NN&amp;MT / Tỉnh / Xã</div></div>
+</foreignObject>
+<rect x="105" y="432" width="410" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="105" y="432" width="410" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>BƯỚC 1 (Độc lập) : Xác định Nhóm dự án cơ sở: So khớp công suất với ngưỡng phân loại suy ra Nhóm I / II / III / IV</div></div>
+</foreignObject>
+<rect x="115" y="92" width="390" height="64" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="115" y="92" width="390" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Nhập thông số dự án: Ngành nghề, công đoạn, công suất</div></div>
+</foreignObject>
+<polygon points="752.5,510 875,560 752.5,610 630,560" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="630" y="510" width="245" height="100">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Đã xác minh trên máy chủ?</div></div>
+</foreignObject>
+<rect x="140" y="720" width="340" height="72" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="140" y="720" width="340" height="72">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>BƯỚC 2 (Độc lập) : Xác định thủ tục môi trường: Từ nhóm dự án + phát sinh chất thải đến ĐTM / GPMT / ĐKMT</div></div>
+</foreignObject>
+<rect x="150" y="182" width="320" height="68" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="150" y="182" width="320" height="68">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Truy vấn quy tắc đã công bố trong CSDL<br/>(lọc ngày hiệu lực, ưu tiên khi chồng lấn)</div></div>
+</foreignObject>
+<rect x="640" y="288" width="305" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="640" y="288" width="305" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Chặn an toàn: Không gán mặc định Nhóm IV / ĐKMT, trả cảnh báo thiếu hoặc sai dữ liệu</div></div>
+</foreignObject>
+<rect x="157.5" y="1082" width="305" height="64" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="157.5" y="1082" width="305" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Xuất kết luận chính thức kèm căn cứ pháp lý, lưu dự án và đồng bộ nghĩa vụ nhắc hạn</div></div>
+</foreignObject>
+<rect x="683.25" y="956" width="279.5" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="683.25" y="956" width="279.5" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Kết luận sơ bộ (Cần rà soát / xác minh pháp lý): Lưu dự án nhưng khóa xuất báo cáo chính thức</div></div>
+</foreignObject>
+<rect x="490" y="650" width="200" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="490" y="650" width="200" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Nâng nhóm hợp thức: Lớn/TB → Nhóm I | Nhỏ → Nhóm II</div></div>
+</foreignObject>
+<rect x="780" y="650" width="183" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="780" y="650" width="183" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Giữ nguyên Nhóm cơ sở &amp; gắn cờ chờ xác minh pháp lý</div></div>
+</foreignObject>
+<rect x="757" y="1092" width="132" height="44" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="757" y="1092" width="132" height="44">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Kết thúc</div></div>
+</foreignObject>
+<rect x="250" y="22" width="120" height="44" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="250" y="22" width="120" height="44">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Bắt đầu</div></div>
+</foreignObject>
+<path d="M 310.0 66.0 L 310.0 92.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M 310.0 156.0 L 310.0 182.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M 310.0 250.0 L 310.0 276.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M 505.0 320.0 L 640.0 320.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<foreignObject x="537.5" y="310" width="70" height="20">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Sai</div>
+</foreignObject>
+<path d="M 945.0 320.0 L 1075.0 320.0 L 1075.0 1114.0 L 889.0 1114.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M 310.0 364.0 L 310.0 432.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<foreignObject x="275" y="388" width="70" height="20">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Đúng</div>
+</foreignObject>
+<path d="M 310.0 496.0 L 310.0 522.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M 505.0 563.4 L 630.0 561.7" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<foreignObject x="532.5" y="552.5084745762712" width="70" height="20">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Có</div>
+</foreignObject>
+<path d="M 754.2 610.0 L 755.0 632.0 L 592.0 632.0 L 591.3 650.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<foreignObject x="638.5" y="622" width="70" height="20">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Đúng</div>
+</foreignObject>
+<path d="M 875.0 560.0 L 881.6 560.0 L 874.1 650.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<foreignObject x="843.3" y="550" width="70" height="20">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Sai</div>
+</foreignObject>
+<path d="M 310.0 610.0 L 310.0 720.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<foreignObject x="275" y="655" width="70" height="20">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Không</div>
+</foreignObject>
+<path d="M 590.9 714.0 L 592.0 756.0 L 480.0 756.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M 873.2 714.0 L 877.0 784.0 L 480.0 764.4" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M 310.0 792.0 L 310.0 830.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M 310.0 894.0 L 310.0 942.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M 510.0 988.0 L 683.3 988.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<foreignObject x="561.625" y="978" width="70" height="20">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Sai</div>
+</foreignObject>
+<path d="M 823.0 1020.0 L 823.0 1092.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M 310.0 1034.0 L 310.0 1082.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<foreignObject x="275" y="1048" width="70" height="20">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Đúng</div>
+</foreignObject>
+<path d="M 462.5 1114.0 L 757.0 1114.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
 </svg>

@@ -75,17 +75,76 @@ function xacDinhDoiTuongDuocXem(vaiTro) {
   return vaiTro === ROLES.ADMIN ? ['tat_ca', 'quan_tri'] : ['tat_ca'];
 }
 
+const TU_DIEN_MA_KY_THUAT_TIENG_VIET = {
+  CLASSIFICATION_THRESHOLD: 'ngưỡng phân loại hồ sơ',
+  CLASSIFICATION_RULE: 'quy tắc phân loại',
+  QCVN_THRESHOLD: 'ngưỡng quy chuẩn QCVN',
+  NEEDS_LEGAL_VERIFICATION: 'cần xác minh pháp lý',
+  PENDING_REVIEW: 'chờ duyệt',
+  EXTRACTED: 'đã trích xuất',
+  VERIFIED: 'đã xác minh',
+  PUBLISHED: 'đã công bố',
+  REJECTED: 'đã từ chối',
+  INDUSTRY: 'danh mục ngành nghề',
+  DRAFT: 'bản nháp',
+  QCVN: 'quy chuẩn QCVN',
+  LAW: 'văn bản pháp luật',
+};
+
+function vietHoaMaKyThuat(vanBan) {
+  if (!vanBan) return '';
+  let ketQua = String(vanBan);
+  for (const [ma, nhan] of Object.entries(TU_DIEN_MA_KY_THUAT_TIENG_VIET)) {
+    const bieuThuc = new RegExp(`\\b${ma}\\b`, 'g');
+    ketQua = ketQua.replace(bieuThuc, nhan);
+  }
+  return ketQua;
+}
+
+function dinhDangNoiDungChiTiet(giaTri, moTaDuPhong = '') {
+  if (giaTri === null || giaTri === undefined) return vietHoaMaKyThuat(moTaDuPhong || '');
+  if (typeof giaTri === 'string') {
+    const daCat = giaTri.trim();
+    if (!daCat || daCat === '[object Object]') return vietHoaMaKyThuat(moTaDuPhong || '');
+    return vietHoaMaKyThuat(daCat);
+  }
+  if (Array.isArray(giaTri)) {
+    const danhSach = giaTri.map((muc) => dinhDangNoiDungChiTiet(muc, '')).filter(Boolean);
+    return danhSach.length ? danhSach.join('\n') : (moTaDuPhong || '');
+  }
+  if (typeof giaTri === 'object') {
+    const uuTien = ['summary', 'tomTat', 'moTa', 'description', 'message', 'note', 'ghiChu', 'detail', 'chiTiet'];
+    const cacDong = [];
+    for (const khoa of uuTien) {
+      if (giaTri[khoa] !== undefined && giaTri[khoa] !== null && String(giaTri[khoa]).trim() !== '') {
+        cacDong.push(dinhDangNoiDungChiTiet(giaTri[khoa], ''));
+      }
+    }
+    if (cacDong.length === 0) {
+      for (const [k, v] of Object.entries(giaTri)) {
+        if (v === undefined || v === null || v === '') continue;
+        const giaTriChuoi = typeof v === 'object' ? JSON.stringify(v) : String(v);
+        cacDong.push(`${k}: ${giaTriChuoi}`);
+      }
+    }
+    const gop = cacDong.filter(Boolean).join('\n');
+    return gop || moTaDuPhong || '';
+  }
+  return String(giaTri).trim() || moTaDuPhong || '';
+}
+
 function chuyenDongThongBao(dong) {
   if (!dong) return null;
+  const moTa = vietHoaMaKyThuat(dong.mo_ta_ngan || '');
   return {
     maThongBao: Number(dong.ma_tbpl),
     khoaChongTrung: dong.khoa_chong_trung,
     loaiThayDoi: dong.loai_thay_doi,
     trangThaiXacMinh: dong.trang_thai_xac_minh,
     doiTuongNhan: dong.doi_tuong_nhan,
-    tieuDe: dong.tieu_de,
-    moTaNgan: dong.mo_ta_ngan,
-    noiDungChiTiet: dong.noi_dung_chi_tiet || dong.mo_ta_ngan || '',
+    tieuDe: vietHoaMaKyThuat(dong.tieu_de),
+    moTaNgan: moTa,
+    noiDungChiTiet: dinhDangNoiDungChiTiet(dong.noi_dung_chi_tiet, moTa),
     maLuat: dong.ma_luat || null,
     maQcvn: dong.ma_qcvn || null,
     soHieuVanBan: dong.so_hieu_van_ban || null,
@@ -126,8 +185,8 @@ async function taoThongBaoPhapLy({
   if (!CAC_TRANG_THAI_XAC_MINH_HOP_LE.has(trangThaiXacMinh)) throw new Error('TRANG_THAI_XAC_MINH_KHONG_HOP_LE');
   if (!CAC_DOI_TUONG_NHAN_HOP_LE.has(doiTuongNhan)) throw new Error('DOI_TUONG_NHAN_KHONG_HOP_LE');
 
-  const tieuDeSach = chuanHoaChuoi(tieuDe).slice(0, 300);
-  const moTaSach = chuanHoaChuoi(moTaNgan);
+  const tieuDeSach = vietHoaMaKyThuat(chuanHoaChuoi(tieuDe)).slice(0, 300);
+  const moTaSach = vietHoaMaKyThuat(chuanHoaChuoi(moTaNgan));
   if (!tieuDeSach || !moTaSach) throw new Error('THIEU_NOI_DUNG_THONG_BAO');
 
   const thoiDiemCongBo = trangThaiXacMinh === 'da_xac_minh' ? new Date() : null;
@@ -149,7 +208,7 @@ async function taoThongBaoPhapLy({
       doiTuongNhan,
       tieuDeSach,
       moTaSach,
-      noiDungChiTiet ? String(noiDungChiTiet).trim() : moTaSach,
+      dinhDangNoiDungChiTiet(noiDungChiTiet, moTaSach),
       maLuat || null,
       maQcvn || null,
       soHieuVanBan ? String(soHieuVanBan).trim().slice(0, 120) : null,

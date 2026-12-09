@@ -2,35 +2,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1080" viewBox="0 0 1640 1080" style="background:#FFFFFF">
   <defs>
     <marker id="one" viewBox="0 0 12 12" refX="2" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
-      <line x1="6" y1="2" x2="6" y2="10" stroke="#475569" stroke-width="1.4" />
+      <line x1="6" y1="2" x2="6" y2="10" stroke="#000000" stroke-width="1.4" />
     </marker>
     <marker id="many" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="12" markerHeight="12" orient="auto">
-      <path d="M 2,7 L 12,2 M 2,7 L 12,7 M 2,7 L 12,12" fill="none" stroke="#475569" stroke-width="1.3" />
-      <circle cx="2" cy="7" r="2" fill="#FFFFFF" stroke="#475569" stroke-width="1.2" />
+      <path d="M 2,7 L 12,2 M 2,7 L 12,7 M 2,7 L 12,12" fill="none" stroke="#000000" stroke-width="1.3" />
+      <circle cx="2" cy="7" r="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     </marker>
   </defs>
   <rect width="1640" height="1080" fill="#FFFFFF" />
-  <polyline points="260,110 310,110" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="260,315 310,315" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="310,520 285,520 285,510 260,510" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="310,565 285,565 285,705 260,705" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="445,485 445,434" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="640,90 580,90" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="640,240 605,240 605,135 580,135" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="580,535 640,535" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="580,585 620,585 620,765 640,765" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="775,205 775,151" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="775,652 775,700" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="910,235 935,235 935,100 970,100" fill="none" stroke="#475569" stroke-width="1.25" stroke-dasharray="5,4" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="910,275 970,275" fill="none" stroke="#475569" stroke-width="1.25" stroke-dasharray="5,4" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="910,320 945,320 945,450 970,450" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="910,560 945,560 945,635 970,635" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="910,605 930,605 930,785 970,785" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="970,985 930,985 930,835 910,835" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="910,367 1320,367" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="1250,985 1285,985 1285,465 1320,465" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="1465,516 1465,620" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
-  <polyline points="580,615 606,615 606,675 935,675 935,717 1270,717 1270,690 1320,690" fill="none" stroke="#475569" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="260,110 310,110" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="260,315 310,315" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="310,520 285,520 285,510 260,510" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="310,565 285,565 285,705 260,705" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="445,485 445,434" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="640,90 580,90" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="640,240 605,240 605,135 580,135" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="580,535 640,535" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="580,585 620,585 620,765 640,765" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="775,205 775,151" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="775,652 775,700" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="910,235 935,235 935,100 970,100" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="910,275 970,275" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="5,4" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="910,320 945,320 945,450 970,450" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="910,560 945,560 945,635 970,635" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="910,605 930,605 930,785 970,785" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="970,985 930,985 930,835 910,835" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="910,367 1320,367" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="1250,985 1285,985 1285,465 1320,465" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="1465,516 1465,620" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
+  <polyline points="580,615 606,615 606,675 935,675 935,717 1270,717 1270,690 1320,690" fill="none" stroke="#000000" stroke-width="1.25" marker-start="url(#one)" marker-end="url(#many)" />
   
   <g>
     <defs>
@@ -38,28 +38,28 @@
         <rect x="30" y="30" width="230" height="159" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="30" y="30" width="230" height="159" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="30" y="30" width="230" height="159" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_nganh_nghe)">
-      <rect x="30" y="30" width="230" height="26" fill="#E6A88A" />
-      <line x1="30" y1="56" x2="260" y2="56" stroke="#64748B" stroke-width="1" />
+      <rect x="30" y="30" width="230" height="26" fill="#FFFFFF" />
+      <line x1="30" y1="56" x2="260" y2="56" stroke="#000000" stroke-width="1" />
       
       <rect x="30" y="56" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="69" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nganh [PK] : varchar</text>
-      <rect x="30" y="75" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ten_nganh : varchar</text>
+      <text x="38" y="69" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_nganh [PK] : varchar</text>
+      <rect x="30" y="75" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ten_nganh : varchar</text>
       <rect x="30" y="94" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="107" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">muc_do_rui_ro : varchar</text>
-      <rect x="30" y="113" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">don_vi : varchar</text>
+      <text x="38" y="107" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">muc_do_rui_ro : varchar</text>
+      <rect x="30" y="113" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">don_vi : varchar</text>
       <rect x="30" y="132" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">mo_ta_cong_doan : jsonb</text>
-      <rect x="30" y="151" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai_xac_minh : varchar</text>
+      <text x="38" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">mo_ta_cong_doan : jsonb</text>
+      <rect x="30" y="151" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">trang_thai_xac_minh : varchar</text>
       <rect x="30" y="170" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">phien_ban_quy_tac : varchar</text>
+      <text x="38" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">phien_ban_quy_tac : varchar</text>
     </g>
-    <rect x="30" y="30" width="230" height="159" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="145" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">nganh_nghe</text>
+    <rect x="30" y="30" width="230" height="159" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="145" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">nganh_nghe</text>
   </g>
   
   <g>
@@ -68,26 +68,26 @@
         <rect x="30" y="245" width="230" height="140" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="30" y="245" width="230" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="30" y="245" width="230" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_quy_tac)">
-      <rect x="30" y="245" width="230" height="26" fill="#E6A88A" />
-      <line x1="30" y1="271" x2="260" y2="271" stroke="#64748B" stroke-width="1" />
+      <rect x="30" y="245" width="230" height="26" fill="#FFFFFF" />
+      <line x1="30" y1="271" x2="260" y2="271" stroke="#000000" stroke-width="1" />
       
       <rect x="30" y="271" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_quy_tac [PK] : serial</text>
-      <rect x="30" y="290" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="303" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ten_quy_tac : varchar</text>
+      <text x="38" y="284" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_quy_tac [PK] : serial</text>
+      <rect x="30" y="290" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="303" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ten_quy_tac : varchar</text>
       <rect x="30" y="309" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">loai_quy_tac : varchar</text>
-      <rect x="30" y="328" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">bieu_thuc : text</text>
+      <text x="38" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">loai_quy_tac : varchar</text>
+      <rect x="30" y="328" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="341" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">bieu_thuc : text</text>
       <rect x="30" y="347" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="360" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">dang_hoat_dong : boolean</text>
-      <rect x="30" y="366" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="379" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">phien_ban : integer</text>
+      <text x="38" y="360" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">dang_hoat_dong : boolean</text>
+      <rect x="30" y="366" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="379" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">phien_ban : integer</text>
     </g>
-    <rect x="30" y="245" width="230" height="140" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="145" y="262" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">quy_tac</text>
+    <rect x="30" y="245" width="230" height="140" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="145" y="262" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">quy_tac</text>
   </g>
   
   <g>
@@ -96,26 +96,26 @@
         <rect x="30" y="440" width="230" height="140" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="30" y="440" width="230" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="30" y="440" width="230" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_nhat_ky_kiem_toan)">
-      <rect x="30" y="440" width="230" height="26" fill="#E6A88A" />
-      <line x1="30" y1="466" x2="260" y2="466" stroke="#64748B" stroke-width="1" />
+      <rect x="30" y="440" width="230" height="26" fill="#FFFFFF" />
+      <line x1="30" y1="466" x2="260" y2="466" stroke="#000000" stroke-width="1" />
       
       <rect x="30" y="466" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="479" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nkkt [PK] : serial</text>
-      <rect x="30" y="485" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="498" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_dung [FK] : integer</text>
+      <text x="38" y="479" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_nkkt [PK] : serial</text>
+      <rect x="30" y="485" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="498" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_nguoi_dung [FK] : integer</text>
       <rect x="30" y="504" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="517" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">hanh_dong : varchar</text>
-      <rect x="30" y="523" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="536" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">dia_chi_ip : varchar</text>
+      <text x="38" y="517" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">hanh_dong : varchar</text>
+      <rect x="30" y="523" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="536" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">dia_chi_ip : varchar</text>
       <rect x="30" y="542" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="555" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">du_lieu : jsonb</text>
-      <rect x="30" y="561" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="574" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">tao_luc : timestamp</text>
+      <text x="38" y="555" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">du_lieu : jsonb</text>
+      <rect x="30" y="561" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="574" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">tao_luc : timestamp</text>
     </g>
-    <rect x="30" y="440" width="230" height="140" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="145" y="457" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">nhat_ky_kiem_toan</text>
+    <rect x="30" y="440" width="230" height="140" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="145" y="457" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">nhat_ky_kiem_toan</text>
   </g>
   
   <g>
@@ -124,26 +124,26 @@
         <rect x="30" y="635" width="230" height="140" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="30" y="635" width="230" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="30" y="635" width="230" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_nhat_ky_truy_van)">
-      <rect x="30" y="635" width="230" height="26" fill="#E6A88A" />
-      <line x1="30" y1="661" x2="260" y2="661" stroke="#64748B" stroke-width="1" />
+      <rect x="30" y="635" width="230" height="26" fill="#FFFFFF" />
+      <line x1="30" y1="661" x2="260" y2="661" stroke="#000000" stroke-width="1" />
       
       <rect x="30" y="661" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="674" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nktv [PK] : serial</text>
-      <rect x="30" y="680" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="693" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_dung [FK] : integer</text>
+      <text x="38" y="674" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_nktv [PK] : serial</text>
+      <rect x="30" y="680" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="693" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_nguoi_dung [FK] : integer</text>
       <rect x="30" y="699" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="712" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">loai_truy_van : varchar</text>
-      <rect x="30" y="718" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="731" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">tham_so_dau_vao : jsonb</text>
+      <text x="38" y="712" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">loai_truy_van : varchar</text>
+      <rect x="30" y="718" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="731" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">tham_so_dau_vao : jsonb</text>
       <rect x="30" y="737" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="750" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ket_qua_dau_ra : jsonb</text>
-      <rect x="30" y="756" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="769" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">truy_van_luc : timestamp</text>
+      <text x="38" y="750" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ket_qua_dau_ra : jsonb</text>
+      <rect x="30" y="756" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="769" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">truy_van_luc : timestamp</text>
     </g>
-    <rect x="30" y="635" width="230" height="140" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="145" y="652" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">nhat_ky_truy_van</text>
+    <rect x="30" y="635" width="230" height="140" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="145" y="652" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">nhat_ky_truy_van</text>
   </g>
   
   <g>
@@ -152,18 +152,18 @@
         <rect x="30" y="830" width="230" height="64" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="30" y="830" width="230" height="64" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="30" y="830" width="230" height="64" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_cai_dat_he_thong)">
-      <rect x="30" y="830" width="230" height="26" fill="#E6A88A" />
-      <line x1="30" y1="856" x2="260" y2="856" stroke="#64748B" stroke-width="1" />
+      <rect x="30" y="830" width="230" height="26" fill="#FFFFFF" />
+      <line x1="30" y1="856" x2="260" y2="856" stroke="#000000" stroke-width="1" />
       
       <rect x="30" y="856" width="230" height="19" fill="#FFFFFF" />
-      <text x="38" y="869" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">khoa [PK] : varchar</text>
-      <rect x="30" y="875" width="230" height="19" fill="#F3F4F6" />
-      <text x="38" y="888" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">gia_tri : text</text>
+      <text x="38" y="869" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">khoa [PK] : varchar</text>
+      <rect x="30" y="875" width="230" height="19" fill="#FFFFFF" />
+      <text x="38" y="888" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">gia_tri : text</text>
     </g>
-    <rect x="30" y="830" width="230" height="64" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="145" y="847" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">cai_dat_he_thong</text>
+    <rect x="30" y="830" width="230" height="64" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="145" y="847" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">cai_dat_he_thong</text>
   </g>
   
   <g>
@@ -172,34 +172,34 @@
         <rect x="310" y="30" width="270" height="216" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="310" y="30" width="270" height="216" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="310" y="30" width="270" height="216" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_nguong_phan_loai)">
-      <rect x="310" y="30" width="270" height="26" fill="#E6A88A" />
-      <line x1="310" y1="56" x2="580" y2="56" stroke="#64748B" stroke-width="1" />
+      <rect x="310" y="30" width="270" height="26" fill="#FFFFFF" />
+      <line x1="310" y1="56" x2="580" y2="56" stroke="#000000" stroke-width="1" />
       
       <rect x="310" y="56" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="69" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_npl [PK] : serial</text>
-      <rect x="310" y="75" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nganh [FK] : varchar</text>
+      <text x="318" y="69" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_npl [PK] : serial</text>
+      <rect x="310" y="75" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_nganh [FK] : varchar</text>
       <rect x="310" y="94" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="107" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_plpl [FK] : varchar</text>
-      <rect x="310" y="113" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_luat [FK] : varchar</text>
+      <text x="318" y="107" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_plpl [FK] : varchar</text>
+      <rect x="310" y="113" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_luat [FK] : varchar</text>
       <rect x="310" y="132" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">cong_doan : varchar</text>
-      <rect x="310" y="151" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">gia_tri_toi_thieu / toi_da : decimal</text>
+      <text x="318" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">cong_doan : varchar</text>
+      <rect x="310" y="151" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">gia_tri_toi_thieu / toi_da : decimal</text>
       <rect x="310" y="170" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">nhom_du_an / ho_so_phap_ly : varchar</text>
-      <rect x="310" y="189" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">tham_quyen : varchar</text>
+      <text x="318" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">nhom_du_an / ho_so_phap_ly : varchar</text>
+      <rect x="310" y="189" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">tham_quyen : varchar</text>
       <rect x="310" y="208" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="221" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">hieu_luc_tu / hieu_luc_den : date</text>
-      <rect x="310" y="227" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="240" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai_xac_minh : varchar</text>
+      <text x="318" y="221" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">hieu_luc_tu / hieu_luc_den : date</text>
+      <rect x="310" y="227" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="240" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">trang_thai_xac_minh : varchar</text>
     </g>
-    <rect x="310" y="30" width="270" height="216" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="445" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">nguong_phan_loai</text>
+    <rect x="310" y="30" width="270" height="216" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="445" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">nguong_phan_loai</text>
   </g>
   
   <g>
@@ -208,28 +208,28 @@
         <rect x="310" y="275" width="270" height="159" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="310" y="275" width="270" height="159" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="310" y="275" width="270" height="159" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_phien_ban_quy_tac)">
-      <rect x="310" y="275" width="270" height="26" fill="#E6A88A" />
-      <line x1="310" y1="301" x2="580" y2="301" stroke="#64748B" stroke-width="1" />
+      <rect x="310" y="275" width="270" height="26" fill="#FFFFFF" />
+      <line x1="310" y1="301" x2="580" y2="301" stroke="#000000" stroke-width="1" />
       
       <rect x="310" y="301" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="314" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_pbqt [PK] : serial</text>
-      <rect x="310" y="320" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="333" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_quy_tac [FK] : integer</text>
+      <text x="318" y="314" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_pbqt [PK] : serial</text>
+      <rect x="310" y="320" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="333" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_quy_tac [FK] : integer</text>
       <rect x="310" y="339" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_thay_doi [FK] : integer</text>
-      <rect x="310" y="358" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">phien_ban : integer</text>
+      <text x="318" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nguoi_thay_doi [FK] : integer</text>
+      <rect x="310" y="358" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">phien_ban : integer</text>
       <rect x="310" y="377" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="390" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">bieu_thuc : text</text>
-      <rect x="310" y="396" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="409" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ly_do_thay_doi : text</text>
+      <text x="318" y="390" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">bieu_thuc : text</text>
+      <rect x="310" y="396" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="409" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ly_do_thay_doi : text</text>
       <rect x="310" y="415" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="428" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">thay_doi_luc : timestamp</text>
+      <text x="318" y="428" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">thay_doi_luc : timestamp</text>
     </g>
-    <rect x="310" y="275" width="270" height="159" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="445" y="292" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">phien_ban_quy_tac</text>
+    <rect x="310" y="275" width="270" height="159" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="445" y="292" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">phien_ban_quy_tac</text>
   </g>
   
   <g>
@@ -238,26 +238,26 @@
         <rect x="310" y="485" width="270" height="140" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="310" y="485" width="270" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="310" y="485" width="270" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_nguoi_dung)">
-      <rect x="310" y="485" width="270" height="26" fill="#E6A88A" />
-      <line x1="310" y1="511" x2="580" y2="511" stroke="#64748B" stroke-width="1" />
+      <rect x="310" y="485" width="270" height="26" fill="#FFFFFF" />
+      <line x1="310" y1="511" x2="580" y2="511" stroke="#000000" stroke-width="1" />
       
       <rect x="310" y="511" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_dung [PK] : serial</text>
-      <rect x="310" y="530" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="543" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ten_dang_nhap [UQ] : varchar</text>
+      <text x="318" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nguoi_dung [PK] : serial</text>
+      <rect x="310" y="530" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="543" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ten_dang_nhap [UQ] : varchar</text>
       <rect x="310" y="549" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="562" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">mat_khau_bam : varchar</text>
-      <rect x="310" y="568" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="581" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ho_ten : varchar</text>
+      <text x="318" y="562" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">mat_khau_bam : varchar</text>
+      <rect x="310" y="568" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="581" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ho_ten : varchar</text>
       <rect x="310" y="587" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">vai_tro : varchar</text>
-      <rect x="310" y="606" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="619" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">tao_luc : timestamp</text>
+      <text x="318" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">vai_tro : varchar</text>
+      <rect x="310" y="606" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="619" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">tao_luc : timestamp</text>
     </g>
-    <rect x="310" y="485" width="270" height="140" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="445" y="502" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">nguoi_dung</text>
+    <rect x="310" y="485" width="270" height="140" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="445" y="502" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">nguoi_dung</text>
   </g>
   
   <g>
@@ -266,32 +266,32 @@
         <rect x="310" y="700" width="270" height="197" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="310" y="700" width="270" height="197" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="310" y="700" width="270" height="197" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_lop_ban_do)">
-      <rect x="310" y="700" width="270" height="26" fill="#B7E1CD" />
-      <line x1="310" y1="726" x2="580" y2="726" stroke="#64748B" stroke-width="1" />
+      <rect x="310" y="700" width="270" height="26" fill="#FFFFFF" />
+      <line x1="310" y1="726" x2="580" y2="726" stroke="#000000" stroke-width="1" />
       
       <rect x="310" y="726" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="739" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_lbd [PK] : varchar</text>
-      <rect x="310" y="745" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="758" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">loai_lop / ten_lop : varchar</text>
+      <text x="318" y="739" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_lbd [PK] : varchar</text>
+      <rect x="310" y="745" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="758" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">loai_lop / ten_lop : varchar</text>
       <rect x="310" y="764" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="777" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_co : varchar</text>
-      <rect x="310" y="783" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="796" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">vi_do / kinh_do : double</text>
+      <text x="318" y="777" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_co : varchar</text>
+      <rect x="310" y="783" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="796" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">vi_do / kinh_do : double</text>
       <rect x="310" y="802" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="815" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ban_kinh_km : double</text>
-      <rect x="310" y="821" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="834" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">hinh_hoc : jsonb</text>
+      <text x="318" y="815" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ban_kinh_km : double</text>
+      <rect x="310" y="821" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="834" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">hinh_hoc : jsonb</text>
       <rect x="310" y="840" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="853" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">hinh_hoc_khong_gian : geometry</text>
-      <rect x="310" y="859" width="270" height="19" fill="#F3F4F6" />
-      <text x="318" y="872" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">tinh : varchar</text>
+      <text x="318" y="853" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">hinh_hoc_khong_gian : geometry</text>
+      <rect x="310" y="859" width="270" height="19" fill="#FFFFFF" />
+      <text x="318" y="872" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">tinh : varchar</text>
       <rect x="310" y="878" width="270" height="19" fill="#FFFFFF" />
-      <text x="318" y="891" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai_xac_minh : varchar</text>
+      <text x="318" y="891" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">trang_thai_xac_minh : varchar</text>
     </g>
-    <rect x="310" y="700" width="270" height="197" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="445" y="717" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">lop_ban_do</text>
+    <rect x="310" y="700" width="270" height="197" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="445" y="717" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">lop_ban_do</text>
   </g>
   
   <g>
@@ -300,24 +300,24 @@
         <rect x="640" y="30" width="270" height="121" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="640" y="30" width="270" height="121" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="640" y="30" width="270" height="121" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_phu_luc_phap_ly)">
-      <rect x="640" y="30" width="270" height="26" fill="#E6A88A" />
-      <line x1="640" y1="56" x2="910" y2="56" stroke="#64748B" stroke-width="1" />
+      <rect x="640" y="30" width="270" height="26" fill="#FFFFFF" />
+      <line x1="640" y1="56" x2="910" y2="56" stroke="#000000" stroke-width="1" />
       
       <rect x="640" y="56" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="69" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_plpl [PK] : varchar</text>
-      <rect x="640" y="75" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_luat [FK] : varchar</text>
+      <text x="648" y="69" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_plpl [PK] : varchar</text>
+      <rect x="640" y="75" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_luat [FK] : varchar</text>
       <rect x="640" y="94" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="107" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ten_phu_luc : varchar</text>
-      <rect x="640" y="113" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">so_muc : varchar</text>
+      <text x="648" y="107" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ten_phu_luc : varchar</text>
+      <rect x="640" y="113" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">so_muc : varchar</text>
       <rect x="640" y="132" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">tom_tat_noi_dung : text</text>
+      <text x="648" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">tom_tat_noi_dung : text</text>
     </g>
-    <rect x="640" y="30" width="270" height="121" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="775" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">phu_luc_phap_ly</text>
+    <rect x="640" y="30" width="270" height="121" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="775" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">phu_luc_phap_ly</text>
   </g>
   
   <g>
@@ -326,32 +326,32 @@
         <rect x="640" y="205" width="270" height="197" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="640" y="205" width="270" height="197" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="640" y="205" width="270" height="197" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_luat)">
-      <rect x="640" y="205" width="270" height="26" fill="#E6A88A" />
-      <line x1="640" y1="231" x2="910" y2="231" stroke="#64748B" stroke-width="1" />
+      <rect x="640" y="205" width="270" height="26" fill="#FFFFFF" />
+      <line x1="640" y1="231" x2="910" y2="231" stroke="#000000" stroke-width="1" />
       
       <rect x="640" y="231" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="244" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_luat [PK] : varchar</text>
-      <rect x="640" y="250" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="263" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">loai : varchar</text>
+      <text x="648" y="244" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_luat [PK] : varchar</text>
+      <rect x="640" y="250" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="263" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">loai : varchar</text>
       <rect x="640" y="269" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">nam : integer</text>
-      <rect x="640" y="288" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="301" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">so_hieu : varchar</text>
+      <text x="648" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">nam : integer</text>
+      <rect x="640" y="288" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="301" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">so_hieu : varchar</text>
       <rect x="640" y="307" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="320" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ten_van_ban : text</text>
-      <rect x="640" y="326" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="339" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai : varchar</text>
+      <text x="648" y="320" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ten_van_ban : text</text>
+      <rect x="640" y="326" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="339" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">trang_thai : varchar</text>
       <rect x="640" y="345" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">dieu_khoan : jsonb</text>
-      <rect x="640" y="364" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="377" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai_kiem_duyet : text</text>
+      <text x="648" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">dieu_khoan : jsonb</text>
+      <rect x="640" y="364" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="377" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">trang_thai_kiem_duyet : text</text>
       <rect x="640" y="383" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="396" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">crawler_cap_nhat_luc : varchar</text>
+      <text x="648" y="396" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">crawler_cap_nhat_luc : varchar</text>
     </g>
-    <rect x="640" y="205" width="270" height="197" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="775" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">luat</text>
+    <rect x="640" y="205" width="270" height="197" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="775" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">luat</text>
   </g>
   
   <g>
@@ -360,32 +360,32 @@
         <rect x="640" y="455" width="270" height="197" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="640" y="455" width="270" height="197" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="640" y="455" width="270" height="197" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_du_an)">
-      <rect x="640" y="455" width="270" height="26" fill="#E6A88A" />
-      <line x1="640" y1="481" x2="910" y2="481" stroke="#64748B" stroke-width="1" />
+      <rect x="640" y="455" width="270" height="26" fill="#FFFFFF" />
+      <line x1="640" y1="481" x2="910" y2="481" stroke="#000000" stroke-width="1" />
       
       <rect x="640" y="481" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="494" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_du_an [PK] : serial</text>
-      <rect x="640" y="500" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="513" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_dung [FK] : integer</text>
+      <text x="648" y="494" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_du_an [PK] : serial</text>
+      <rect x="640" y="500" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="513" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nguoi_dung [FK] : integer</text>
       <rect x="640" y="519" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="532" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ten_du_an : varchar</text>
-      <rect x="640" y="538" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="551" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">vi_do / kinh_do : numeric</text>
+      <text x="648" y="532" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ten_du_an : varchar</text>
+      <rect x="640" y="538" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="551" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">vi_do / kinh_do : numeric</text>
       <rect x="640" y="557" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="570" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">vi_tri_khong_gian : geometry</text>
-      <rect x="640" y="576" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="589" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">quan_huyen / phuong_xa : text</text>
+      <text x="648" y="570" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">vi_tri_khong_gian : geometry</text>
+      <rect x="640" y="576" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="589" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">quan_huyen / phuong_xa : text</text>
       <rect x="640" y="595" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="608" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">du_lieu_bieu_mau : jsonb</text>
-      <rect x="640" y="614" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="627" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ket_qua_phan_loai : jsonb</text>
+      <text x="648" y="608" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">du_lieu_bieu_mau : jsonb</text>
+      <rect x="640" y="614" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="627" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ket_qua_phan_loai : jsonb</text>
       <rect x="640" y="633" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="646" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">tao_luc : timestamp</text>
+      <text x="648" y="646" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">tao_luc : timestamp</text>
     </g>
-    <rect x="640" y="455" width="270" height="197" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="775" y="472" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">du_an</text>
+    <rect x="640" y="455" width="270" height="197" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="775" y="472" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">du_an</text>
   </g>
   
   <g>
@@ -394,30 +394,30 @@
         <rect x="640" y="700" width="270" height="178" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="640" y="700" width="270" height="178" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="640" y="700" width="270" height="178" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_mau_quan_trac_qcvn)">
-      <rect x="640" y="700" width="270" height="26" fill="#E6A88A" />
-      <line x1="640" y1="726" x2="910" y2="726" stroke="#64748B" stroke-width="1" />
+      <rect x="640" y="700" width="270" height="26" fill="#FFFFFF" />
+      <line x1="640" y1="726" x2="910" y2="726" stroke="#000000" stroke-width="1" />
       
       <rect x="640" y="726" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="739" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_mqt [PK] : serial</text>
-      <rect x="640" y="745" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="758" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_dung [FK] : integer</text>
+      <text x="648" y="739" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_mqt [PK] : serial</text>
+      <rect x="640" y="745" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="758" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nguoi_dung [FK] : integer</text>
       <rect x="640" y="764" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="777" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_du_an [FK] : integer</text>
-      <rect x="640" y="783" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="796" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_qcvn [FK] : varchar</text>
+      <text x="648" y="777" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_du_an [FK] : integer</text>
+      <rect x="640" y="783" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="796" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_qcvn [FK] : varchar</text>
       <rect x="640" y="802" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="815" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ten_mau / loai : varchar</text>
-      <rect x="640" y="821" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="834" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">gia_tri_quan_trac : jsonb</text>
+      <text x="648" y="815" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ten_mau / loai : varchar</text>
+      <rect x="640" y="821" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="834" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">gia_tri_quan_trac : jsonb</text>
       <rect x="640" y="840" width="270" height="19" fill="#FFFFFF" />
-      <text x="648" y="853" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai_danh_gia : varchar</text>
-      <rect x="640" y="859" width="270" height="19" fill="#F3F4F6" />
-      <text x="648" y="872" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">tao_luc : timestamp</text>
+      <text x="648" y="853" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">trang_thai_danh_gia : varchar</text>
+      <rect x="640" y="859" width="270" height="19" fill="#FFFFFF" />
+      <text x="648" y="872" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">tao_luc : timestamp</text>
     </g>
-    <rect x="640" y="700" width="270" height="178" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="775" y="717" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">mau_quan_trac_qcvn</text>
+    <rect x="640" y="700" width="270" height="178" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="775" y="717" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">mau_quan_trac_qcvn</text>
   </g>
   
   <g>
@@ -426,26 +426,26 @@
         <rect x="970" y="30" width="280" height="140" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="970" y="30" width="280" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="970" y="30" width="280" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_lich_su_cap_nhat_van_ban)">
-      <rect x="970" y="30" width="280" height="26" fill="#B7E1CD" />
-      <line x1="970" y1="56" x2="1250" y2="56" stroke="#64748B" stroke-width="1" />
+      <rect x="970" y="30" width="280" height="26" fill="#FFFFFF" />
+      <line x1="970" y1="56" x2="1250" y2="56" stroke="#000000" stroke-width="1" />
       
       <rect x="970" y="56" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="69" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_lscnvb [PK] : serial</text>
-      <rect x="970" y="75" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_luat : varchar</text>
+      <text x="978" y="69" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_lscnvb [PK] : serial</text>
+      <rect x="970" y="75" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#000000">ma_luat : varchar</text>
       <rect x="970" y="94" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="107" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_cap_nhat [FK] : integer</text>
-      <rect x="970" y="113" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">hanh_dong : varchar</text>
+      <text x="978" y="107" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nguoi_cap_nhat [FK] : integer</text>
+      <rect x="970" y="113" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">hanh_dong : varchar</text>
       <rect x="970" y="132" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">mo_ta : text</text>
-      <rect x="970" y="151" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">cap_nhat_luc : timestamp</text>
+      <text x="978" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">mo_ta : text</text>
+      <rect x="970" y="151" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="164" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">cap_nhat_luc : timestamp</text>
     </g>
-    <rect x="970" y="30" width="280" height="140" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="1110" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">lich_su_cap_nhat_van_ban</text>
+    <rect x="970" y="30" width="280" height="140" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="1110" y="47" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">lich_su_cap_nhat_van_ban</text>
   </g>
   
   <g>
@@ -454,28 +454,28 @@
         <rect x="970" y="195" width="280" height="159" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="970" y="195" width="280" height="159" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="970" y="195" width="280" height="159" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_anh_huong_quy_tac_van_ban)">
-      <rect x="970" y="195" width="280" height="26" fill="#B7E1CD" />
-      <line x1="970" y1="221" x2="1250" y2="221" stroke="#64748B" stroke-width="1" />
+      <rect x="970" y="195" width="280" height="26" fill="#FFFFFF" />
+      <line x1="970" y1="221" x2="1250" y2="221" stroke="#000000" stroke-width="1" />
       
       <rect x="970" y="221" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_ahqtvb [PK] : serial</text>
-      <rect x="970" y="240" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_luat [FK] : varchar</text>
+      <text x="978" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_ahqtvb [PK] : serial</text>
+      <rect x="970" y="240" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_luat [FK] : varchar</text>
       <rect x="970" y="259" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="272" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_xu_ly [FK] : integer</text>
-      <rect x="970" y="278" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">hanh_dong_su_kien : varchar</text>
+      <text x="978" y="272" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nguoi_xu_ly [FK] : integer</text>
+      <rect x="970" y="278" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">hanh_dong_su_kien : varchar</text>
       <rect x="970" y="297" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">loai_doi_tuong / ma_doi_tuong : varchar</text>
-      <rect x="970" y="316" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="329" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">muc_do : varchar</text>
+      <text x="978" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">loai_doi_tuong / ma_doi_tuong : varchar</text>
+      <rect x="970" y="316" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="329" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">muc_do : varchar</text>
       <rect x="970" y="335" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai : varchar</text>
+      <text x="978" y="348" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">trang_thai : varchar</text>
     </g>
-    <rect x="970" y="195" width="280" height="159" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="1110" y="212" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">anh_huong_quy_tac_van_ban</text>
+    <rect x="970" y="195" width="280" height="159" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="1110" y="212" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">anh_huong_quy_tac_van_ban</text>
   </g>
   
   <g>
@@ -484,28 +484,28 @@
         <rect x="970" y="380" width="280" height="159" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="970" y="380" width="280" height="159" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="970" y="380" width="280" height="159" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_de_xuat_quy_tac)">
-      <rect x="970" y="380" width="280" height="26" fill="#B7E1CD" />
-      <line x1="970" y1="406" x2="1250" y2="406" stroke="#64748B" stroke-width="1" />
+      <rect x="970" y="380" width="280" height="26" fill="#FFFFFF" />
+      <line x1="970" y1="406" x2="1250" y2="406" stroke="#000000" stroke-width="1" />
       
       <rect x="970" y="406" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="419" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_dxqt [PK] : serial</text>
-      <rect x="970" y="425" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="438" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_luat [FK] : varchar</text>
+      <text x="978" y="419" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_dxqt [PK] : serial</text>
+      <rect x="970" y="425" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="438" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_luat [FK] : varchar</text>
       <rect x="970" y="444" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="457" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_duyet [FK] : integer</text>
-      <rect x="970" y="463" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="476" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">loai_doi_tuong / ma_doi_tuong : varchar</text>
+      <text x="978" y="457" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nguoi_duyet [FK] : integer</text>
+      <rect x="970" y="463" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="476" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">loai_doi_tuong / ma_doi_tuong : varchar</text>
       <rect x="970" y="482" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="495" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">du_lieu_de_xuat : jsonb</text>
-      <rect x="970" y="501" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="514" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">do_tin_cay_trich_xuat : varchar</text>
+      <text x="978" y="495" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">du_lieu_de_xuat : jsonb</text>
+      <rect x="970" y="501" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="514" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">do_tin_cay_trich_xuat : varchar</text>
       <rect x="970" y="520" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="533" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai : varchar</text>
+      <text x="978" y="533" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">trang_thai : varchar</text>
     </g>
-    <rect x="970" y="380" width="280" height="159" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="1110" y="397" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">de_xuat_quy_tac</text>
+    <rect x="970" y="380" width="280" height="159" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="1110" y="397" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">de_xuat_quy_tac</text>
   </g>
   
   <g>
@@ -514,26 +514,26 @@
         <rect x="970" y="565" width="280" height="140" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="970" y="565" width="280" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="970" y="565" width="280" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_xac_minh_yeu_to_nhay_cam_du_an)">
-      <rect x="970" y="565" width="280" height="26" fill="#B7E1CD" />
-      <line x1="970" y1="591" x2="1250" y2="591" stroke="#64748B" stroke-width="1" />
+      <rect x="970" y="565" width="280" height="26" fill="#FFFFFF" />
+      <line x1="970" y1="591" x2="1250" y2="591" stroke="#000000" stroke-width="1" />
       
       <rect x="970" y="591" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="604" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_xmytnc [PK] : serial</text>
-      <rect x="970" y="610" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="623" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_du_an [FK, UQ] : integer</text>
+      <text x="978" y="604" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_xmytnc [PK] : serial</text>
+      <rect x="970" y="610" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="623" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_du_an [FK, UQ] : integer</text>
       <rect x="970" y="629" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="642" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_xac_minh [FK] : integer</text>
-      <rect x="970" y="648" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="661" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">co_yeu_to_khai_bao : jsonb</text>
+      <text x="978" y="642" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nguoi_xac_minh [FK] : integer</text>
+      <rect x="970" y="648" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="661" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">co_yeu_to_khai_bao : jsonb</text>
       <rect x="970" y="667" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="680" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">du_lieu_khong_gian : jsonb</text>
-      <rect x="970" y="686" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="699" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai_xac_minh : varchar</text>
+      <text x="978" y="680" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">du_lieu_khong_gian : jsonb</text>
+      <rect x="970" y="686" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="699" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">trang_thai_xac_minh : varchar</text>
     </g>
-    <rect x="970" y="565" width="280" height="140" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="1110" y="582" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">xac_minh_yeu_to_nhay_cam_du_an</text>
+    <rect x="970" y="565" width="280" height="140" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="1110" y="582" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">xac_minh_yeu_to_nhay_cam_du_an</text>
   </g>
   
   <g>
@@ -542,28 +542,28 @@
         <rect x="970" y="730" width="280" height="159" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="970" y="730" width="280" height="159" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="970" y="730" width="280" height="159" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_nghia_vu_tuan_thu)">
-      <rect x="970" y="730" width="280" height="26" fill="#B7E1CD" />
-      <line x1="970" y1="756" x2="1250" y2="756" stroke="#64748B" stroke-width="1" />
+      <rect x="970" y="730" width="280" height="26" fill="#FFFFFF" />
+      <line x1="970" y1="756" x2="1250" y2="756" stroke="#000000" stroke-width="1" />
       
       <rect x="970" y="756" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="769" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nvtt [PK] : serial</text>
-      <rect x="970" y="775" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="788" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_du_an [FK] : integer</text>
+      <text x="978" y="769" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nvtt [PK] : serial</text>
+      <rect x="970" y="775" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="788" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_du_an [FK] : integer</text>
       <rect x="970" y="794" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="807" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_dung [FK] : integer</text>
-      <rect x="970" y="813" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="826" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nghia_vu / tieu_de : varchar</text>
+      <text x="978" y="807" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nguoi_dung [FK] : integer</text>
+      <rect x="970" y="813" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="826" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nghia_vu / tieu_de : varchar</text>
       <rect x="970" y="832" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="845" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">chu_ky : varchar</text>
-      <rect x="970" y="851" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="864" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">han_nop : date</text>
+      <text x="978" y="845" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">chu_ky : varchar</text>
+      <rect x="970" y="851" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="864" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">han_nop : date</text>
       <rect x="970" y="870" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="883" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai : varchar</text>
+      <text x="978" y="883" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">trang_thai : varchar</text>
     </g>
-    <rect x="970" y="730" width="280" height="159" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="1110" y="747" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">nghia_vu_tuan_thu</text>
+    <rect x="970" y="730" width="280" height="159" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="1110" y="747" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">nghia_vu_tuan_thu</text>
   </g>
   
   <g>
@@ -572,26 +572,26 @@
         <rect x="970" y="915" width="280" height="140" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="970" y="915" width="280" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="970" y="915" width="280" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_quy_chuan_qcvn)">
-      <rect x="970" y="915" width="280" height="26" fill="#E6A88A" />
-      <line x1="970" y1="941" x2="1250" y2="941" stroke="#64748B" stroke-width="1" />
+      <rect x="970" y="915" width="280" height="26" fill="#FFFFFF" />
+      <line x1="970" y1="941" x2="1250" y2="941" stroke="#000000" stroke-width="1" />
       
       <rect x="970" y="941" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="954" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_qcvn [PK] : varchar</text>
-      <rect x="970" y="960" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="973" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ten_quy_chuan : varchar</text>
+      <text x="978" y="954" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_qcvn [PK] : varchar</text>
+      <rect x="970" y="960" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="973" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ten_quy_chuan : varchar</text>
       <rect x="970" y="979" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="992" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_tieu_chuan : varchar</text>
-      <rect x="970" y="998" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="1011" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">loai_nguon / ma_cot : varchar</text>
+      <text x="978" y="992" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_tieu_chuan : varchar</text>
+      <rect x="970" y="998" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="1011" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">loai_nguon / ma_cot : varchar</text>
       <rect x="970" y="1017" width="280" height="19" fill="#FFFFFF" />
-      <text x="978" y="1030" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">tham_so : jsonb</text>
-      <rect x="970" y="1036" width="280" height="19" fill="#F3F4F6" />
-      <text x="978" y="1049" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai_xac_minh : varchar</text>
+      <text x="978" y="1030" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">tham_so : jsonb</text>
+      <rect x="970" y="1036" width="280" height="19" fill="#FFFFFF" />
+      <text x="978" y="1049" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">trang_thai_xac_minh : varchar</text>
     </g>
-    <rect x="970" y="915" width="280" height="140" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="1110" y="932" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">quy_chuan_qcvn</text>
+    <rect x="970" y="915" width="280" height="140" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="1110" y="932" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">quy_chuan_qcvn</text>
   </g>
   
   <g>
@@ -600,34 +600,34 @@
         <rect x="1320" y="300" width="290" height="216" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="1320" y="300" width="290" height="216" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="1320" y="300" width="290" height="216" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_thong_bao_phap_ly)">
-      <rect x="1320" y="300" width="290" height="26" fill="#B7E1CD" />
-      <line x1="1320" y1="326" x2="1610" y2="326" stroke="#64748B" stroke-width="1" />
+      <rect x="1320" y="300" width="290" height="26" fill="#FFFFFF" />
+      <line x1="1320" y1="326" x2="1610" y2="326" stroke="#000000" stroke-width="1" />
       
       <rect x="1320" y="326" width="290" height="19" fill="#FFFFFF" />
-      <text x="1328" y="339" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_tbpl [PK] : serial</text>
-      <rect x="1320" y="345" width="290" height="19" fill="#F3F4F6" />
-      <text x="1328" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">khoa_chong_trung [UQ] : varchar</text>
+      <text x="1328" y="339" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_tbpl [PK] : serial</text>
+      <rect x="1320" y="345" width="290" height="19" fill="#FFFFFF" />
+      <text x="1328" y="358" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">khoa_chong_trung [UQ] : varchar</text>
       <rect x="1320" y="364" width="290" height="19" fill="#FFFFFF" />
-      <text x="1328" y="377" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">loai_thay_doi : varchar</text>
-      <rect x="1320" y="383" width="290" height="19" fill="#F3F4F6" />
-      <text x="1328" y="396" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">trang_thai_xac_minh : varchar</text>
+      <text x="1328" y="377" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">loai_thay_doi : varchar</text>
+      <rect x="1320" y="383" width="290" height="19" fill="#FFFFFF" />
+      <text x="1328" y="396" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">trang_thai_xac_minh : varchar</text>
       <rect x="1320" y="402" width="290" height="19" fill="#FFFFFF" />
-      <text x="1328" y="415" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">doi_tuong_nhan : varchar</text>
-      <rect x="1320" y="421" width="290" height="19" fill="#F3F4F6" />
-      <text x="1328" y="434" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">tieu_de / mo_ta_ngan : text</text>
+      <text x="1328" y="415" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">doi_tuong_nhan : varchar</text>
+      <rect x="1320" y="421" width="290" height="19" fill="#FFFFFF" />
+      <text x="1328" y="434" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">tieu_de / mo_ta_ngan : text</text>
       <rect x="1320" y="440" width="290" height="19" fill="#FFFFFF" />
-      <text x="1328" y="453" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_luat [FK] : varchar</text>
-      <rect x="1320" y="459" width="290" height="19" fill="#F3F4F6" />
-      <text x="1328" y="472" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_qcvn [FK] : varchar</text>
+      <text x="1328" y="453" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_luat [FK] : varchar</text>
+      <rect x="1320" y="459" width="290" height="19" fill="#FFFFFF" />
+      <text x="1328" y="472" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_qcvn [FK] : varchar</text>
       <rect x="1320" y="478" width="290" height="19" fill="#FFFFFF" />
-      <text x="1328" y="491" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">nguoi_tao [FK] : integer</text>
-      <rect x="1320" y="497" width="290" height="19" fill="#F3F4F6" />
-      <text x="1328" y="510" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">phat_hien_luc / cong_bo_luc : timestamp</text>
+      <text x="1328" y="491" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">nguoi_tao [FK] : integer</text>
+      <rect x="1320" y="497" width="290" height="19" fill="#FFFFFF" />
+      <text x="1328" y="510" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">phat_hien_luc / cong_bo_luc : timestamp</text>
     </g>
-    <rect x="1320" y="300" width="290" height="216" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="1465" y="317" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">thong_bao_phap_ly</text>
+    <rect x="1320" y="300" width="290" height="216" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="1465" y="317" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">thong_bao_phap_ly</text>
   </g>
   
   <g>
@@ -636,25 +636,25 @@
         <rect x="1320" y="620" width="290" height="140" rx="6" ry="6" />
       </clipPath>
     </defs>
-    <rect x="1320" y="620" width="290" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2" />
+    <rect x="1320" y="620" width="290" height="140" rx="6" ry="6" fill="#FFFFFF" stroke="#000000" stroke-width="1.2" />
     <g clip-path="url(#clip_trang_thai_thong_bao_nguoi_dung)">
-      <rect x="1320" y="620" width="290" height="26" fill="#B7E1CD" />
-      <line x1="1320" y1="646" x2="1610" y2="646" stroke="#64748B" stroke-width="1" />
+      <rect x="1320" y="620" width="290" height="26" fill="#FFFFFF" />
+      <line x1="1320" y1="646" x2="1610" y2="646" stroke="#000000" stroke-width="1" />
       
       <rect x="1320" y="646" width="290" height="19" fill="#FFFFFF" />
-      <text x="1328" y="659" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_tttb [PK] : serial</text>
-      <rect x="1320" y="665" width="290" height="19" fill="#F3F4F6" />
-      <text x="1328" y="678" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_nguoi_dung [FK, UQ*] : integer</text>
+      <text x="1328" y="659" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_tttb [PK] : serial</text>
+      <rect x="1320" y="665" width="290" height="19" fill="#FFFFFF" />
+      <text x="1328" y="678" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_nguoi_dung [FK, UQ*] : integer</text>
       <rect x="1320" y="684" width="290" height="19" fill="#FFFFFF" />
-      <text x="1328" y="697" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">ma_tbpl [FK, UQ*] : integer</text>
-      <rect x="1320" y="703" width="290" height="19" fill="#F3F4F6" />
-      <text x="1328" y="716" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">da_doc : boolean</text>
+      <text x="1328" y="697" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">ma_tbpl [FK, UQ*] : integer</text>
+      <rect x="1320" y="703" width="290" height="19" fill="#FFFFFF" />
+      <text x="1328" y="716" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">da_doc : boolean</text>
       <rect x="1320" y="722" width="290" height="19" fill="#FFFFFF" />
-      <text x="1328" y="735" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">doc_luc : timestamp</text>
-      <rect x="1320" y="741" width="290" height="19" fill="#F3F4F6" />
-      <text x="1328" y="754" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1E293B">cap_nhat_luc : timestamp</text>
+      <text x="1328" y="735" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">doc_luc : timestamp</text>
+      <rect x="1320" y="741" width="290" height="19" fill="#FFFFFF" />
+      <text x="1328" y="754" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#FFFFFF">cap_nhat_luc : timestamp</text>
     </g>
-    <rect x="1320" y="620" width="290" height="140" rx="6" ry="6" fill="none" stroke="#64748B" stroke-width="1.2" />
-    <text x="1465" y="637" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E293B">trang_thai_thong_bao_nguoi_dung</text>
+    <rect x="1320" y="620" width="290" height="140" rx="6" ry="6" fill="none" stroke="#000000" stroke-width="1.2" />
+    <text x="1465" y="637" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">trang_thai_thong_bao_nguoi_dung</text>
   </g>
 </svg>

@@ -435,3 +435,29 @@ test('Kịch bản 6 & 7: Chống trùng lặp thông báo và không tạo thô
   });
   assert.equal(sauDoc.soLuongChuaDoc, 0);
 });
+
+test('Kịch bản 11: Tự động Việt hóa mã kỹ thuật (CLASSIFICATION_THRESHOLD) và loại bỏ [object Object] khi đọc/ghi', async () => {
+  const csdl = taoCsdlGiaLapThongBao();
+  const ketQua = await taoThongBaoPhapLy({
+    db: csdl,
+    khoaChongTrung: 'legacy:threshold:test',
+    loaiThayDoi: 'cap_nhat_du_lieu',
+    trangThaiXacMinh: 'da_xac_minh',
+    doiTuongNhan: 'tat_ca',
+    tieuDe: 'Cập nhật ngưỡng (CLASSIFICATION_THRESHOLD)',
+    moTaNgan: 'Quản trị viên đã phê duyệt cập nhật dữ liệu (CLASSIFICATION_THRESHOLD) theo căn cứ 02/2022/TT-BTNMT.',
+    noiDungChiTiet: { summary: 'Điều chỉnh ngưỡng ngành dệt nhuộm.' },
+  });
+
+  assert.equal(ketQua.thongBao.tieuDe.includes('CLASSIFICATION_THRESHOLD'), false);
+  assert.equal(ketQua.thongBao.moTaNgan.includes('CLASSIFICATION_THRESHOLD'), false);
+  assert.equal(ketQua.thongBao.moTaNgan.includes('ngưỡng phân loại hồ sơ'), true);
+  assert.equal(ketQua.thongBao.noiDungChiTiet, 'Điều chỉnh ngưỡng ngành dệt nhuộm.');
+
+  // Mô phỏng bản ghi cũ trong DB bị lưu sẵn chuỗi '[object Object]' và 'CLASSIFICATION_THRESHOLD'
+  csdl.danhSachThongBao[0].noi_dung_chi_tiet = '[object Object]';
+  csdl.danhSachThongBao[0].mo_ta_ngan = 'Cập nhật (CLASSIFICATION_THRESHOLD)';
+  const danhSach = await layDanhSachThongBao({ db: csdl, maNguoiDung: 1, vaiTro: 'admin' });
+  assert.equal(danhSach.danhSach[0].noiDungChiTiet, 'Cập nhật (ngưỡng phân loại hồ sơ)');
+  assert.equal(danhSach.danhSach[0].moTaNgan, 'Cập nhật (ngưỡng phân loại hồ sơ)');
+});

@@ -374,6 +374,27 @@ router.post('/candidates/:id/approve', async (req, res) => {
 
     if (txClient) await txClient.query('COMMIT');
 
+    const loaiDoiTuongNhan =
+      result.candidate.target_type === 'CLASSIFICATION_THRESHOLD'
+        ? 'ngưỡng phân loại hồ sơ'
+        : result.candidate.target_type === 'QCVN'
+          ? 'quy chuẩn kỹ thuật QCVN'
+          : result.candidate.target_type === 'INDUSTRY'
+            ? 'danh mục ngành nghề'
+            : (result.candidate.target_type || 'quy định pháp lý');
+    const tomTatThayDoi =
+      result.candidate.diff_summary && typeof result.candidate.diff_summary === 'object'
+        ? (
+            result.candidate.diff_summary.summary ||
+            result.candidate.diff_summary.note ||
+            result.candidate.diff_summary.description ||
+            Object.entries(result.candidate.diff_summary)
+              .filter(([, v]) => v !== null && v !== undefined && v !== '')
+              .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`)
+              .join('\n')
+          )
+        : result.candidate.diff_summary;
+
     await phatThongBaoPheDuyetAnToan({
       db,
       khoaChongTrung: `admin_candidate:${result.candidate.id}`,
@@ -381,8 +402,8 @@ router.post('/candidates/:id/approve', async (req, res) => {
       trangThaiXacMinh: 'da_xac_minh',
       doiTuongNhan: 'tat_ca',
       tieuDe: `Cập nhật dữ liệu quy chuẩn / ngưỡng từ đề xuất: ${result.candidate.title || result.candidate.target_code}`,
-      moTaNgan: `Quản trị viên đã phê duyệt cập nhật dữ liệu (${result.candidate.target_type}) theo căn cứ ${sourceDocument || result.candidate.law_title || 'hiện hành'}.`,
-      noiDungChiTiet: [result.candidate.diff_summary, reviewNote ? `Ghi chú duyệt: ${reviewNote}` : null].filter(Boolean).join('\n\n'),
+      moTaNgan: `Quản trị viên đã phê duyệt cập nhật dữ liệu (${loaiDoiTuongNhan}) theo căn cứ ${sourceDocument || result.candidate.law_title || 'hiện hành'}.`,
+      noiDungChiTiet: [tomTatThayDoi, reviewNote ? `Ghi chú duyệt: ${reviewNote}` : null].filter(Boolean).join('\n\n') || null,
       maLuat: result.candidate.law_id || null,
       maQcvn: result.candidate.target_type === 'QCVN' ? result.candidate.target_code : null,
       soHieuVanBan: sourceDocument || null,
