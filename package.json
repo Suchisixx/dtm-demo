@@ -7,11 +7,22 @@
     "dev:backend": "npm start --prefix backend",
     "dev:frontend": "npm run dev --prefix frontend",
     "build:frontend": "npm run build --prefix frontend",
-    "dev": "npx concurrently \"npm run dev:backend\" \"npm run dev:frontend\""
+    "dev": "npx concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:all": "npm run lint && npm test --prefix backend && npm run build:frontend"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.0",
     "@types/node": "^26.6.6",
-    "concurrently": "^8.2.2"
+    "concurrently": "^8.2.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
   }
 }

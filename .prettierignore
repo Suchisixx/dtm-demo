@@ -1,0 +1,13 @@
+node_modules/
+**/node_modules/
+frontend/dist/
+backend/public/
+package-lock.json
+**/package-lock.json
+frontend/src/data/vietnam-divisions.json
+backend/seeds/
+backend/fixtures/
+shared/*.json
+docs/
+CLEANUP_REPORT.md
+.agents/
