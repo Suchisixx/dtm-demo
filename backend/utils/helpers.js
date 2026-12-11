@@ -31,7 +31,7 @@ const logQuery = async (userId, queryType, inputParams, outputResult) => {
       'INSERT INTO query_logs (user_id, query_type, input_params, output_result) VALUES ($1, $2, $3, $4)',
       [userId, queryType, JSON.stringify(inputParams), JSON.stringify(outputResult)]
     );
-  } catch (err) {
+  } catch {
     // Ghi log không được phép làm sập request chính
   }
 };

@@ -452,7 +452,7 @@ async function migrateVietnameseSchema(db) {
         throw new Error(`SCHEMA_RENAME_CONFLICT:${oldTable}:${spec.table}`);
       if (oldIsTable) await client.query(`ALTER TABLE public.${oldTable} RENAME TO ${spec.table}`);
       else if (!newIsTable && spec.thuanViet) {
-        const { ensureThongBaoPhapLySchema } = require('./db-bootstrap');
+        const { ensureThongBaoPhapLySchema } = require('./thong-bao-phap-ly-schema');
         await ensureThongBaoPhapLySchema(client);
         newKind = await relationKind(client, spec.table);
         newIsTable = newKind === 'r' || newKind === 'p';

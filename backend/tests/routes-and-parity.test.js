@@ -1059,11 +1059,7 @@ test('Kiểm soát nguồn dữ liệu trực tuyến từ CSDL, bí danh ngành
     evaluateClassificationWithDb,
     resolveIndustryCode,
   } = require('../services/classification-service');
-  const {
-    listThresholdRules,
-    updateThresholdRule,
-    verifyThresholdRule,
-  } = require('../services/rule-repository');
+  const { updateThresholdRule, verifyThresholdRule } = require('../services/rule-repository');
 
   // 1. Chính sách thực thi và cơ chế chặn an toàn khi thiếu dữ liệu trong môi trường production.
   const prevAllow = process.env.ALLOW_STATIC_FALLBACK;
@@ -1207,10 +1203,6 @@ test('Kiểm soát nguồn dữ liệu trực tuyến từ CSDL, bí danh ngành
   );
   const adminVue = fs.readFileSync(
     path.join(__dirname, '../../frontend/src/components/AdminTab.vue'),
-    'utf8'
-  );
-  const moderationWorkspaceVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/moderation/ModerationWorkspace.vue'),
     'utf8'
   );
   const classRulesJs = fs.readFileSync(

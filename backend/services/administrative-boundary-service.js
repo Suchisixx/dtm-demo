@@ -25,7 +25,7 @@ for (const province of divisions) {
   }
 }
 
-const getProvinceCatalog = () => divisions.map(({ wards, ...province }) => province);
+const getProvinceCatalog = () => divisions.map(({ wards: _wards, ...province }) => province);
 
 const getProvinceUnits = (provinceCode) => {
   const province = provinceByCode.get(String(provinceCode || '').trim());

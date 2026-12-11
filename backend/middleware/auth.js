@@ -41,7 +41,7 @@ function requireAuth(req, res, next) {
     }
 
     next();
-  } catch (error) {
+  } catch {
     res.clearCookie(COOKIE_NAME, getClearCookieOptions());
     return res
       .status(401)

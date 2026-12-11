@@ -41,6 +41,44 @@ test('Golden master: classification-service va rule-repository giu nguyen JSON k
   const expectedSamples = golden.classificationSamples.map(normalizeClassificationOutput);
   assert.deepEqual(actualSamples, expectedSamples);
 
+  const historicalCatalog = {
+    thuc_pham: {
+      ...cs.IND_DB.thuc_pham,
+      t: [
+        {
+          min: 0,
+          hs: 'DKMT',
+          tq: 'cap_xa',
+          historicalTq: 'cap_huyen',
+          effectiveFrom: '2022-01-10',
+          effectiveTo: null,
+          verificationStatus: 'VERIFIED',
+          publicationStatus: 'PUBLISHED',
+        },
+      ],
+    },
+  };
+  const actualPre2025 = normalizeClassificationOutput(
+    cs.evaluateClassification(
+      { nganh: 'thuc_pham', capacity: 50, evaluationDate: '2025-05-01' },
+      { catalog: historicalCatalog, ruleSource: 'DATABASE', allowVerified: true }
+    )
+  );
+  const actualPost2025 = normalizeClassificationOutput(
+    cs.evaluateClassification(
+      { nganh: 'thuc_pham', capacity: 50, evaluationDate: '2026-03-01' },
+      { catalog: historicalCatalog, ruleSource: 'DATABASE', allowVerified: true }
+    )
+  );
+  assert.deepEqual(
+    actualPre2025,
+    normalizeClassificationOutput(golden.historicalBoundarySamples.pre2025)
+  );
+  assert.deepEqual(
+    actualPost2025,
+    normalizeClassificationOutput(golden.historicalBoundarySamples.post2025)
+  );
+
   const actualHelpers = {
     activeDraft: rr.isActivePublicationStatus('DRAFT'),
     activePublished: rr.isActivePublicationStatus('da_cong_bo'),

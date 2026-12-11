@@ -422,7 +422,7 @@ async function createModerationProposal(
     proposedData = {},
     sourceExcerpt = '',
     reason = '',
-    createdByUserId = null,
+    createdByUserId: _createdByUserId = null,
     createdByName = 'admin',
   } = {}
 ) {

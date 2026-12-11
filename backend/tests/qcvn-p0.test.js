@@ -8,7 +8,6 @@ const {
   invalidateRuleCache,
 } = require('../services/rule-repository');
 const {
-  selectApplicableQcvn,
   evaluateQcvnSample,
   selectApplicableQcvnWithDb,
   evaluateQcvnSampleWithDb,

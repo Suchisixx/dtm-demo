@@ -46,6 +46,8 @@ export default [
       },
     },
     rules: {
+      'no-undef': 'error',
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       // Cấm backend import/require trực tiếp từ frontend/; chỉ cho phép import từ shared/.
       'no-restricted-syntax': [
         'error',

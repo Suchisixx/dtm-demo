@@ -124,7 +124,7 @@ async function listThresholdRules({ status = null, db = defaultDb } = {}) {
 async function updateThresholdRule(
   id,
   patch = {},
-  { asDraft = false, user = null, db = defaultDb } = {}
+  { asDraft = false, user: _user = null, db = defaultDb } = {}
 ) {
   const existingRes = await db.query('SELECT * FROM classification_thresholds WHERE id = $1', [id]);
   if (!existingRes || existingRes.rowCount === 0) {

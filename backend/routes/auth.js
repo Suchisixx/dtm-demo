@@ -93,7 +93,7 @@ router.post('/logout', async (req, res) => {
     try {
       const decoded = jwt.verify(token, JWT_SECRET);
       await logAudit(decoded.id, ACTIONS.LOGOUT, req);
-    } catch (e) {
+    } catch {
       // Bỏ qua lỗi khi xóa cookie phiên
     }
   }
@@ -115,7 +115,7 @@ router.get('/me', async (req, res) => {
       loggedIn: true,
       user: decoded,
     });
-  } catch (error) {
+  } catch {
     res.clearCookie(COOKIE_NAME, getClearCookieOptions());
     return res.json({ loggedIn: false });
   }

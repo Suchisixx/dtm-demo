@@ -2,7 +2,6 @@
 const logger = require('../utils/logger');
 const {
   defaultDb,
-  EXCLUDED_PUBLICATION_STATUSES,
   isActivePublicationStatus,
   isVerifiedStatusValue,
   isVietnamesePhysicalSchema,

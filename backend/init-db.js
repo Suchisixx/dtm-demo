@@ -357,7 +357,7 @@ async function initDatabase() {
     await targetClient.query(createAuditLogsTable);
     console.log('✔ Bảng "audit_logs" đã sẵn sàng.');
 
-    const { ensureThongBaoPhapLySchema } = require('./services/db-bootstrap');
+    const { ensureThongBaoPhapLySchema } = require('./services/thong-bao-phap-ly-schema');
     await ensureThongBaoPhapLySchema(targetClient);
     console.log('✔ Bảng "thong_bao_phap_ly" và "trang_thai_thong_bao_nguoi_dung" đã sẵn sàng.');
 

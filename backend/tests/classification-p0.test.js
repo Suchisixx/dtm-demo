@@ -8,11 +8,7 @@ const {
   evaluateClassificationWithDb,
   getClassificationMetadata,
 } = require('../services/classification-service');
-const {
-  seedClassificationCatalog,
-  loadClassificationCatalog,
-  invalidateRuleCache,
-} = require('../services/rule-repository');
+const { seedClassificationCatalog, invalidateRuleCache } = require('../services/rule-repository');
 
 function createMockClassificationDb({ failQuery = false } = {}) {
   const state = {

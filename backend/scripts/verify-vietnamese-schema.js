@@ -1,7 +1,6 @@
 // Kịch bản đối chiếu toàn vẹn sau di cư lược đồ tiếng Việt (21 bảng vật lý, 19 VIEW tương thích, số bản ghi, khóa ngoại và bộ nạp danh mục).
 
 const fs = require('fs');
-const path = require('path');
 const db = require('../config/db');
 const { TABLES } = require('../services/vietnamese-schema');
 const {

@@ -2,7 +2,6 @@
 // trong môi trường hộp cát (khi kết nối mạng tới PostgreSQL 127.0.0.1:5432 bị chặn).
 
 const fs = require('fs');
-const path = require('path');
 const bcrypt = require('bcryptjs');
 
 const SNAPSHOT_PATH = process.env.SANDBOX_SNAPSHOT_PATH || '';
