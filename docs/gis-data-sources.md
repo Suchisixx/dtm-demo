@@ -4,13 +4,18 @@
 
 ## 1. Cấu hình bán kính kiểm tra không gian (`backend/config/gis-constants.js`)
 
-| Hằng số | Giá trị | Ý nghĩa & Lý do kỹ thuật | Trạng thái xác minh |
-| :--- | :---: | :--- | :--- |
-| `NEARBY_PROJECTS_RADIUS_KM` | 15 km | Lọc các dự án đầu tư lân cận trên kết quả phân loại theo địa bàn cấp huyện/vùng phụ cận | `TODO-VERIFY`: Cần xác nhận cơ sở pháp lý/kỹ thuật chính thức |
-| `NEAREST_KCN_RADIUS_KM` | 15 km | Tìm KCN gần nhất để gợi ý ngữ cảnh hạ tầng xử lý nước thải tập trung | `TODO-VERIFY`: Cần xác nhận cơ sở chọn ngưỡng 15 km |
-| `SENSITIVE_BUFFER_KM` | 5 km | Phạm vi kiểm tra lân cận / vùng đệm xung quanh khu vực nhạy cảm (giao cắt polygon hoặc `radiusKm + 5 km`) | `TODO-VERIFY`: Cần xác nhận căn cứ pháp lý khoảng cách tối thiểu 5 km |
-| `COASTLINE_PROXIMITY_KM` | 5 km | Cảnh báo tham khảo dự án gần đường bờ biển để đối chiếu hành lang bảo vệ bờ biển | `TODO-VERIFY`: Cần đối chiếu ranh giới hành lang bảo vệ bờ biển từng tỉnh |
-| `LAND_BORDER_PROXIMITY_KM` | 50 km | Cảnh báo tham khảo khu vực gần đường biên giới đất liền | `TODO-VERIFY`: Cần xác nhận cơ sở chọn ngưỡng 50 km |
+> **Phân biệt vai trò các tham số bán kính (T6):**
+> - **Bán kính từng lớp tâm–bán kính (`zone.radiusKm`):** 53 lớp tâm–bán kính **không** dùng một hằng số mặc định toàn cục; mỗi lớp tự lưu `radiusKm` riêng trong danh mục (`VIETNAM_SENSITIVE_ZONES`: `4–20 km`; `VIETNAM_INDUSTRIAL_PARKS`: `1.8–4.5 km`).
+> - **Vùng đệm kiểm tra lân cận (`SENSITIVE_BUFFER_KM = 5 km`):** Khoảng cách cộng thêm ra ngoài lõi (`zone.radiusKm + 5 km` với lớp tâm–bán kính, hoặc `5 km` quanh biên đối với 4 lớp đa giác Polygon).
+> - **Bán kính tìm kiếm lân cận (`NEARBY_PROJECTS_RADIUS_KM = 15 km`, `NEAREST_KCN_RADIUS_KM = 15 km`):** Chỉ dùng để lọc các dự án đầu tư lân cận và gợi ý KCN gần nhất tính từ tọa độ dự án, **không** phải bán kính mặc định của lớp nhạy cảm.
+
+| Hằng số | Giá trị | Vai trò | Ý nghĩa & Lý do kỹ thuật | Trạng thái xác minh |
+| :--- | :---: | :--- | :--- | :--- |
+| `NEARBY_PROJECTS_RADIUS_KM` | 15 km | Tìm dự án lân cận | Lọc các dự án đầu tư lân cận trên kết quả phân loại theo địa bàn cấp huyện/vùng phụ cận (`routes/classification.js`) | `TODO-VERIFY`: Cần xác nhận cơ sở pháp lý/kỹ thuật chính thức |
+| `NEAREST_KCN_RADIUS_KM` | 15 km | Tìm KCN gần nhất | Tìm KCN gần nhất để gợi ý ngữ cảnh hạ tầng xử lý nước thải tập trung (`spatial-gis-service.js`) | `TODO-VERIFY`: Cần xác nhận cơ sở chọn ngưỡng 15 km |
+| `SENSITIVE_BUFFER_KM` | 5 km | Vùng đệm nhạy cảm | Phạm vi kiểm tra lân cận xung quanh khu vực nhạy cảm (`ST_DWithin` 5 km quanh Polygon hoặc `zone.radiusKm + 5 km`) | `TODO-VERIFY`: Cần xác nhận căn cứ pháp lý khoảng cách tối thiểu 5 km |
+| `COASTLINE_PROXIMITY_KM` | 5 km | Tham chiếu ven biển | Cảnh báo tham khảo dự án gần đường bờ biển để đối chiếu hành lang bảo vệ bờ biển | `TODO-VERIFY`: Cần đối chiếu ranh giới hành lang bảo vệ bờ biển từng tỉnh |
+| `LAND_BORDER_PROXIMITY_KM` | 50 km | Tham chiếu biên giới | Cảnh báo tham khảo khu vực gần đường biên giới đất liền | `TODO-VERIFY`: Cần xác nhận cơ sở chọn ngưỡng 50 km |
 
 ## 2. Thống kê tổng quan 57 lớp dữ liệu không gian
 

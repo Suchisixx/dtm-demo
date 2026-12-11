@@ -1,4 +1,10 @@
 // Cấu hình tập trung các hằng số bán kính kiểm tra không gian GIS (km).
+// Lưu ý phân biệt (T6):
+// - Các lớp nhạy cảm / KCN dạng tâm–bán kính (53 lớp) KHÔNG dùng một hằng số bán kính mặc định toàn cục ở đây;
+//   mỗi lớp tự khai báo `radiusKm` riêng trong `spatial-gis-service.js` / bảng `gis_layers`
+//   (vùng nhạy cảm tâm–bán kính: 4–20 km; KCN tâm–bán kính: 1.8–4.5 km).
+// - `SENSITIVE_BUFFER_KM` (5 km) là vùng đệm kiểm tra lân cận cộng thêm ngoài lõi (`zone.radiusKm + 5 km` hoặc 5 km quanh Polygon).
+// - `NEARBY_PROJECTS_RADIUS_KM` (15 km) và `NEAREST_KCN_RADIUS_KM` (15 km) là bán kính TÌM KIẾM dự án/KCN lân cận, KHÔNG phải bán kính của lớp nhạy cảm.
 
 /**
  * Bán kính lọc các dự án đầu tư lân cận trên bản đồ và kết quả phân loại (km).
