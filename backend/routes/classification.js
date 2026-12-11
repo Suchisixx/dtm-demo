@@ -3,6 +3,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
+const { NEARBY_PROJECTS_RADIUS_KM } = require('../config/gis-constants');
 const logger = require('../utils/logger');
 const {
   evaluateClassificationWithDb,
@@ -167,7 +168,7 @@ router.post('/spatial-check', async (req, res) => {
         const pLng = parseFloat(row.longitude);
         if (isNaN(pLat) || isNaN(pLng)) continue;
         const distKm = haversineDistanceKm(lat, lng, pLat, pLng);
-        if (distKm <= 15) {
+        if (distKm <= NEARBY_PROJECTS_RADIUS_KM) {
           const cr = row.classification_result || {};
           const fd = row.form_data || {};
           nearbyProjects.push({

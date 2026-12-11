@@ -3,6 +3,12 @@
 
 const EARTH_RADIUS_KM = 6371;
 const defaultDb = require('../config/db');
+const {
+  NEAREST_KCN_RADIUS_KM,
+  SENSITIVE_BUFFER_KM,
+  COASTLINE_PROXIMITY_KM,
+  LAND_BORDER_PROXIMITY_KM,
+} = require('../config/gis-constants');
 const { loadGisLayers } = require('./rule-repository');
 const { evaluateSpatialLayers } = require('./project-verification-repository');
 
@@ -814,11 +820,11 @@ function analyzeSpatialContext(lat, lng, options = {}) {
 
   // 1. Khoảng cách tới đường biên giới đất liền
   const borderCheck = minDistanceToPolyline(numLat, numLng, VIETNAM_LAND_BORDER_POLYLINE);
-  const isNearBorder = borderCheck.distanceKm <= 50;
+  const isNearBorder = borderCheck.distanceKm <= LAND_BORDER_PROXIMITY_KM;
 
   // 2. Khoảng cách tới đường bờ biển
   const coastCheck = minDistanceToPolyline(numLat, numLng, VIETNAM_COASTLINE_POLYLINE);
-  const isNearCoast = coastCheck.distanceKm <= 5;
+  const isNearCoast = coastCheck.distanceKm <= COASTLINE_PROXIMITY_KM;
 
   // 3. Kiểm tra giao cắt / lân cận với các Vùng nhạy cảm môi trường (VQG, Di sản, Đất ngập nước, Nguồn nước cấp)
   const detectedSensitiveZones = [];
@@ -843,7 +849,7 @@ function analyzeSpatialContext(lat, lng, options = {}) {
       match.geometry_json &&
       ['Polygon', 'MultiPolygon'].includes(match.geometry_json.type)
     );
-    const bufferThreshold = hasPolygon ? 5 : zone.radiusKm + 5;
+    const bufferThreshold = hasPolygon ? SENSITIVE_BUFFER_KM : zone.radiusKm + SENSITIVE_BUFFER_KM;
     const inCore = hasPolygon ? match.covers_point === true : dist <= zone.radiusKm;
     if (inCore || dist <= bufferThreshold) {
       detectedSensitiveZones.push({
@@ -956,7 +962,7 @@ function analyzeSpatialContext(lat, lng, options = {}) {
     coastDistanceKm: coastCheck.distanceKm,
     coastClosestPoint: coastCheck.closestPoint,
     detectedSensitiveZones,
-    nearestKcn: nearestKcn && nearestKcn.distanceKm <= 15 ? nearestKcn : null,
+    nearestKcn: nearestKcn && nearestKcn.distanceKm <= NEAREST_KCN_RADIUS_KM ? nearestKcn : null,
     autoFlags,
     spatialAlerts,
   };

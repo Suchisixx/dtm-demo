@@ -735,3 +735,67 @@ test('Tích hợp PostgreSQL: Quy trình kiểm duyệt toàn trình văn bản,
   await pgPool.query(`DELETE FROM law_update_history WHERE law_id = 'tt_kiem_duyet_pg_2026'`);
   await pgPool.query(`DELETE FROM laws WHERE id IN ('tt_kiem_duyet_pg_2026', 'vbhn_49_2026')`);
 });
+
+test('Tích hợp PostGIS (T2): Kiểm tra giao cắt ST_Intersects và ST_DWithin cho toàn bộ 4 lớp đa giác Polygon trên DB test', async (t) => {
+  if (!postgisAvailable) {
+    t.skip('PostGIS server files are not installed in this PostgreSQL instance');
+    return;
+  }
+  const { SENSITIVE_BUFFER_KM } = require('../config/gis-constants');
+  const schemaRes = await pgPool.query(
+    `SELECT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relname = 'lop_ban_do' AND c.relkind IN ('r', 'p')) AS vietnamese`
+  );
+  const vietnamese = schemaRes.rows[0].vietnamese;
+  const table = vietnamese ? 'lop_ban_do' : 'gis_layers';
+  const idCol = vietnamese ? 'ma_lbd' : 'id';
+  const geomCol = vietnamese ? 'hinh_hoc_khong_gian' : 'spatial_geometry';
+
+  const polygonCases = [
+    { id: 'vqg_cat_tien', insideLat: 11.4, insideLng: 107.4 },
+    { id: 'kdt_can_gio', insideLat: 10.5, insideLng: 106.86 },
+    { id: 'kcn_hiep_phuoc', insideLat: 10.624, insideLng: 106.744 },
+    { id: 'kcn_vsip_1', insideLat: 10.926, insideLng: 106.71 },
+  ];
+  const farLat = 21.0285;
+  const farLng = 105.8542;
+
+  for (const item of polygonCases) {
+    const res = await pgPool.query(
+      `SELECT ${idCol} AS id,
+              ST_IsValid(${geomCol}) AS geom_valid,
+              GeometryType(${geomCol}) AS geom_type,
+              ST_Intersects(${geomCol}, ST_SetSRID(ST_MakePoint($2, $3), 4326)) AS intersects_inside,
+              ST_Intersects(${geomCol}, ST_SetSRID(ST_MakePoint($4, $5), 4326)) AS intersects_far,
+              ST_DWithin(${geomCol}::geography, ST_SetSRID(ST_MakePoint($2, $3), 4326)::geography, $6) AS dwithin_inside,
+              ST_DWithin(${geomCol}::geography, ST_SetSRID(ST_MakePoint($4, $5), 4326)::geography, $6) AS dwithin_far
+       FROM ${table}
+       WHERE ${idCol} = $1`,
+      [item.id, item.insideLng, item.insideLat, farLng, farLat, SENSITIVE_BUFFER_KM * 1000]
+    );
+
+    assert.equal(res.rows.length, 1, `Phải tồn tại lớp polygon ${item.id} trong gis_layers`);
+    const row = res.rows[0];
+    assert.equal(row.geom_valid, true, `${item.id} phải có hình học hợp lệ`);
+    assert.ok(
+      ['POLYGON', 'MULTIPOLYGON'].includes(row.geom_type),
+      `${item.id} phải có kiểu hình học Polygon/MultiPolygon`
+    );
+    assert.equal(row.intersects_inside, true, `${item.id}: điểm tâm phải ST_Intersects = true`);
+    assert.equal(
+      row.intersects_far,
+      false,
+      `${item.id}: điểm xa (Hà Nội) phải ST_Intersects = false`
+    );
+    assert.equal(
+      row.dwithin_inside,
+      true,
+      `${item.id}: ST_DWithin(${SENSITIVE_BUFFER_KM}km) bên trong phải true`
+    );
+    assert.equal(
+      row.dwithin_far,
+      false,
+      `${item.id}: ST_DWithin(${SENSITIVE_BUFFER_KM}km) tại Hà Nội phải false`
+    );
+  }
+});
