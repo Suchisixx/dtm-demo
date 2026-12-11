@@ -155,3 +155,36 @@ d:\ĐATN\demo\
   - **Giai đoạn 2A:** Thêm ESLint + Prettier (kèm `.git-blame-ignore-revs`) và luật ESLint cấm `backend` import từ `frontend` và ngược lại (chỉ cho phép import từ `shared/`).
   - **Giai đoạn 2B:** Tạo `shared/` chứa `qcvn-evaluator`, `QCVN_DATA`/`SUB_TYPES` và `vietnam-divisions.json` theo định dạng module tương thích cả CommonJS (`require`) và Vite (`import` + alias + `server.fs.allow`), giữ nguyên `QCVNTab` chưa chuyển sang API trong đợt này.
   - **Giai đoạn 3:** Tách theo thứ tự `backend repositories/services` -> `styles.css` -> `Dashboard/Map/Admin/QCVN` -> `ClassifyTab.vue` cuối cùng (mỗi file 1 commit riêng).
+
+
+---
+
+## 7. Tổng kết Sau Dọn dẹp & Tái cấu trúc (Giai đoạn 1–4)
+
+### 7.1. Bảng so sánh Trước / Sau (`main` vs `chore/cleanup-structure`)
+
+| Chỉ số | Trước (`main`) | Sau (`chore/cleanup-structure`) | Ghi chú |
+| :--- | :---: | :---: | :--- |
+| Số thư mục theo dõi trong Git | 30 | 41 | Bổ sung `shared/`, `e2e/`, `backend/services/{rule-repository,moderation,classification}/`, `backend/tests/{fixtures,helpers}/`, `frontend/src/components/{admin,qcvn,dashboard,map}/` |
+| Số tệp mã nguồn `> 400` dòng (`*.js`, `*.mjs`, `*.vue`, `*.css`) | 46 | 58 | Tăng do tách `styles.css` (3.912 dòng) thành 7 tệp CSS theo thứ tự (5 tệp nằm ở mức 572–879 dòng) và tách các monolith lớn thành module/component vừa phải |
+| Kích thước các file monolith đã tách | `rule-repository.js` (1.584), `moderation-repository.js` (1.462), `classification-service.js` (1.077), `styles.css` (3.912), `DashboardTab.vue` (1.806), `MapTab.vue` (1.540), `AdminTab.vue` (2.456), `QCVNTab.vue` (2.497) | Facade `21–34` dòng; `styles.css` (7 dòng `@import`); `DashboardTab.vue` (577), `MapTab.vue` (1.058), `AdminTab.vue` (1.557), `QCVNTab.vue` (1.896) | Giữ nguyên 100% export, prop/emit, logic nghiệp vụ và kích thước bundle CSS chính (`index-BF_U2P7h.css`: `316.91 kB` / `81.99 kB` gzip) |
+| Kiểm thử đơn vị & parity (`npm test --prefix backend`) | 89/89 | 93/93 | Bổ sung snapshot export, golden master 13 ca, test `loadSensitiveVerifMap(db)` và `readCssWithImports` |
+| Kiểm thử PostgreSQL/PostGIS (`npm run test:pg --prefix backend`) | 0/7 (lỗi thiếu bảng `thong_bao_phap_ly` trước khi sửa DDL) | 7/7 | Đạt 100% sau commit `e44d387` (`fix(db)`) |
+| Kiểm thử E2E (`npx playwright test`) | 6/6 | 6/6 | Đã chuyển từ `tests/` sang `e2e/` và tích hợp vào `.github/workflows/ci.yml` |
+| Ảnh chuẩn giao diện local (`npm run test:visual`) | Chưa có | 10/10 test (20 PNG) | Chạy cục bộ với `maxDiffPixelRatio: 0.002` (không đưa vào CI) |
+| Cảnh báo ESLint (`npm run lint`) | Chưa cấu hình (50 cảnh báo khi bật ESLint) | 0 lỗi, 50 cảnh báo | Bật `no-undef` & `no-unused-vars` ở mức `error` cho `backend/`, cấm `backend` ↔ `frontend` import chéo |
+| Phụ thuộc vòng (`madge --circular backend/services`) | 1 vòng (`db-bootstrap.js` > `vietnamese-schema.js`) | 0 vòng (35 files) | Đã tách `thong-bao-phap-ly-schema.js` và đưa kiểm tra vào CI |
+
+### 7.2. Các lỗi tiềm ẩn phát hiện và xử lý trong quá trình dọn dẹp
+
+1. **Thiếu DDL bảng `thong_bao_phap_ly` khi khởi tạo DB mới (`e44d387`):**
+   - `init-db.js` và `migrateVietnameseSchema` chưa gọi `ensureThongBaoPhapLySchema`, khiến cơ sở dữ liệu kiểm thử `etc_legalhub_test` báo lỗi `SCHEMA_TABLE_MISSING:thong_bao_phap_ly` (`0/7` fail ở lần chạy `test:pg` đầu tiên). Đã bổ sung gọi `ensureThongBaoPhapLySchema` trong cả hai điểm khởi tạo; `test:pg` phục hồi lên `7/7`.
+2. **Lỗi `loadSensitiveVerifMap()` thiếu tham số `db` trong `dashboard-service.js` (`0308d25`):**
+   - Hàm `loadSensitiveVerifMap()` trước đây không nhận tham số `db`, nhưng bên trong gọi `db.query(...)` nằm trong `try/catch { return new Map(); }`. Mọi lần gọi `getDashboardStats()` đều ném `ReferenceError: db is not defined` âm thầm và trả `Map` rỗng, khiến bản ghi xác minh nhạy cảm trong `project_sensitive_verifications` không bao giờ áp dụng vào `evaluateStoredProject` trên Dashboard. Đã sửa chữ ký thành `loadSensitiveVerifMap(db = defaultDb)`, truyền `db` từ `getDashboardStats`, và bổ sung kiểm thử hồi quy `backend/tests/dashboard-sensitive-verif.test.js`.
+
+### 7.3. Việc chưa làm (hoãn sang đợt sau)
+
+- **Chưa tách `frontend/src/components/ClassifyTab.vue` (5.351 dòng):** Hoãn lại theo quyết định dừng kiểm soát rủi ro sau khi hoàn tất `DashboardTab`, `MapTab`, `AdminTab` và `QCVNTab`.
+- **Chưa tách tiếp 4 module backend `> 600` dòng:** `backend/services/moderation/moderation-entity-actions.js` (947 dòng), `backend/services/rule-repository/catalog-repository.js` (890 dòng), `backend/services/rule-repository/sync-and-moderation-repository.js` (777 dòng) và `backend/services/classification/classification-steps.js` (700 dòng).
+- **Chưa chuyển `QCVNTab.vue` sang đánh giá thuần qua API backend hoàn toàn:** Hiện dùng chung `shared/qcvn-evaluator.js` giữa backend và frontend theo phương án 2B đã duyệt.
+- **Chưa dọn/tách thêm các tệp >400 dòng mức trung bình khác** (`ModerationWorkspace.vue`, `ModerationDetailDrawer.vue`, `LegalDetailModal.vue`, `admin-rules.js`, `spatial-gis-service.js`).

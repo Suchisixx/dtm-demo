@@ -75,3 +75,9 @@ jobs:
 
       - name: Đóng gói giao diện Frontend (Vite build)
         run: npm run build --prefix frontend
+
+      - name: Cài đặt trình duyệt Chromium cho Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Chạy kiểm thử đầu-cuối trên trình duyệt (Playwright E2E)
+        run: npx playwright test

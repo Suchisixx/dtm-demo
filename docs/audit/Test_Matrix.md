@@ -11,7 +11,7 @@
 | **A. Kiểm thử Đơn vị & Tích hợp Nội bộ** | `npm test --prefix backend` | 10 tệp trong `backend/tests/` | **53** | Giả lập CSDL trong bộ nhớ + danh mục chuẩn + kiểm tra tĩnh giao diện Vue | **53/53 Đạt** (`01_Unit_And_Coverage.log`) |
 | **B. Kiểm thử Tích hợp PostgreSQL + PostGIS Thật** | `npm run test:pg --prefix backend` | `backend/tests/postgres-integration.test.js` | **7** | Cơ sở dữ liệu PostgreSQL thật (`etc_legalhub_test`) bật tiện ích mở rộng `postgis` | **7/7 Đạt** (`02_Postgres_Postgis.log`) |
 | **C. Kịch bản Thực nghiệm Nghiệp vụ Chương 3** | `node backend/scripts/run-chapter3-evaluation.js` | `backend/scripts/run-chapter3-evaluation.js` | **32** kịch bản + đo độ trễ **8** tuyến API | Máy chủ Express + PostgreSQL thật (hoặc bộ điều phối dữ liệu dự phòng khi chạy hộp cát) | **32/32 Đạt** (`chapter3-empirical-results.json`) |
-| **D. Kiểm thử Đầu-Cuối trên Trình duyệt (E2E)** | `npx playwright test` | `tests/e2e-system.spec.js` | **6** | Trình duyệt Chromium + Express phục vụ gói giao diện `backend/public` (`03_Frontend_Build.log`) | **6/6 Đạt** (`04_Playwright_E2e.log`) |
+| **D. Kiểm thử Đầu-Cuối trên Trình duyệt (E2E)** | `npx playwright test` | `e2e/e2e-system.spec.js` | **6** | Trình duyệt Chromium + Express phục vụ gói giao diện `backend/public` (`03_Frontend_Build.log`) | **6/6 Đạt** (`04_Playwright_E2e.log`) |
 
 > **Lưu ý chống đếm trùng số liệu:**  
 > Bốn bộ kiểm thử A (`53`), B (`7`), C (`32`) và D (`6`) được chạy bằng 4 lệnh riêng biệt và không bao hàm lẫn nhau. Khi trích dẫn trong báo cáo tổng kết cần nêu rõ tên từng bộ kiểm thử và môi trường tương ứng.
@@ -21,7 +21,7 @@
 ## 2. Chi tiết 10 Tệp Kiểm thử thuộc Bộ A (`npm test --prefix backend` — 53 Kịch bản)
 
 ### 2.1. `administrative-boundaries.test.js` (`5` kịch bản)
-- Kiểm tra tính toàn vẹn của danh mục **34 tỉnh/thành phố** và **3.321 xã, phường, đặc khu** trong `vietnam-divisions.json` (mã duy nhất, không trùng lặp).
+- Kiểm tra tính toàn vẹn của danh mục **34 tỉnh/thành phố** và **3.321 xã, phường, đặc khu** trong `shared/vietnam-divisions.json` (mã duy nhất, không trùng lặp).
 - Kiểm tra chuẩn hóa tọa độ GeoJSON, xác định đúng phường hiện hành sau sáp nhập từ tọa độ trung tâm Quận 1 cũ, chặn tọa độ ngoài phạm vi lãnh thổ và hợp đồng tuyến API ranh giới.
 
 ### 2.2. `boundary-and-temporal.test.js` (`4` kịch bản)
@@ -77,7 +77,7 @@
 
 ---
 
-## 4. Chi tiết Bộ D (`tests/e2e-system.spec.js` — 6 Kịch bản Trình duyệt Playwright)
+## 4. Chi tiết Bộ D (`e2e/e2e-system.spec.js` — 6 Kịch bản Trình duyệt Playwright)
 
 1. **E2E-01:** Khách vãng lai mở Thư viện văn bản pháp luật, tìm kiếm và xem chuẩn pháp lý hợp nhất tải động từ cơ sở dữ liệu.
 2. **E2E-02:** Khách vãng lai truy cập phân hệ nội bộ bị chặn và tự động hiển thị hộp thoại Đăng nhập.
