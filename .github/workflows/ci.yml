@@ -56,6 +56,11 @@ jobs:
       - name: Cài đặt phụ thuộc toàn dự án
         run: npm run install:all
 
+      - name: Kiểm tra quy tắc mã nguồn (ESLint) và định dạng (Prettier)
+        run: |
+          npm run lint
+          npm run format:check
+
       - name: Khởi tạo lược đồ và dữ liệu nền PostgreSQL
         run: npm run init-db --prefix backend
 
