@@ -15,7 +15,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:all": "npm run lint && npm test --prefix backend && npm run build:frontend"
+    "test:all": "npm run lint && npm test --prefix backend && npm run build:frontend",
+    "test:visual": "playwright test --config=playwright.visual.config.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

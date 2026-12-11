@@ -100,7 +100,12 @@ export default [
     },
   },
   {
-    files: ['e2e/**/*.js', 'playwright.config.js', 'eslint.config.mjs'],
+    files: [
+      'e2e/**/*.js',
+      'playwright.config.js',
+      'playwright.visual.config.js',
+      'eslint.config.mjs',
+    ],
     languageOptions: {
       sourceType: 'module',
       globals: {
