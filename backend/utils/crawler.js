@@ -9,6 +9,7 @@ const {
   taoMaBamNoiDungVanBan,
   taoThongBaoPhapLy,
 } = require('../services/thong-bao-phap-ly-service');
+const { buildCrawlRunMetrics, recordCrawlRunMetrics } = require('../services/crawler-metrics');
 
 // Khóa không cho nhiều phiên thu thập dữ liệu chạy chồng nhau
 let isCrawlerRunning = false;
@@ -551,6 +552,9 @@ async function runCrawler(updatedByUserId = null, options = {}) {
     let skippedExistingCount = 0;
     let skippedExpiredCount = 0;
     let protectedVerifiedCount = 0;
+    let extractedCount = 0;
+    let missedCount = 0;
+    let errorCount = 0;
     const crawlEvents = [];
 
     for (const doc of mainDocs) {
@@ -587,6 +591,15 @@ async function runCrawler(updatedByUserId = null, options = {}) {
         logger.info(`Phát hiện tài liệu cần kiểm tra: ${doc.loc} (Mới: ${!existingRecord})`);
 
         const docData = await crawlDocument(doc.loc, subPages[slug] || [], { fetchImpl, delayMs });
+        if (
+          docData &&
+          (docData.isExpired ||
+            (Array.isArray(docData.dieu_khoang) && docData.dieu_khoang.length > 0))
+        ) {
+          extractedCount++;
+        } else {
+          missedCount++;
+        }
 
         // Sau khi đọc tiêu đề thực tế từ HTML, đối chiếu thêm lần nữa theo số hiệu chuẩn xác để không tạo dòng trùng
         if (!existingRecord && docData.so) {
@@ -847,6 +860,7 @@ async function runCrawler(updatedByUserId = null, options = {}) {
           await new Promise((resolve) => setTimeout(resolve, docDelayMs));
         }
       } catch (err) {
+        errorCount++;
         logger.error(`Lỗi khi xử lý tài liệu ${doc.loc}:`, err.message);
       }
     }
@@ -910,11 +924,20 @@ async function runCrawler(updatedByUserId = null, options = {}) {
       protectedVerifiedCount,
       skippedExistingCount,
       skippedExpiredCount,
+      extractedCount,
+      missedCount,
+      errorCount,
       impactsCreated: syncStats.impactsCreated,
       candidatesCreated: syncStats.candidatesCreated,
       durationMs,
       scannedAt: new Date().toISOString(),
     };
+    stats.metrics = buildCrawlRunMetrics(stats);
+    try {
+      recordCrawlRunMetrics(stats.metrics, { logFilePath: options.metricsLogPath });
+    } catch {
+      // Không làm gián đoạn phản hồi crawler nếu lỗi ghi tệp log chỉ số cục bộ
+    }
 
     logger.info(
       `--- Hoàn tất quét (${durationMs}ms): Tạo mới ${createdCount}, Cập nhật ${updatedCount} (Bảo toàn đã duyệt: ${protectedVerifiedCount}), Chuyển hết HL ${expiredUpdatedCount}, Bỏ qua không đổi ${skippedExistingCount} ---`
