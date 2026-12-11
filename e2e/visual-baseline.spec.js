@@ -81,9 +81,9 @@ async function prepareDeterministicPage(page, { authenticated = false } = {}) {
 }
 
 async function waitForUiSettled(page) {
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('domcontentloaded');
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(600);
 }
 
 test.describe('Ảnh chuẩn giao diện Playwright (chỉ chạy local trước khi tách CSS/Vue)', () => {
@@ -113,7 +113,7 @@ test.describe('Ảnh chuẩn giao diện Playwright (chỉ chạy local trước
     await waitForUiSettled(page);
     await expect(page).toHaveScreenshot('01-login-modal.png', {
       animations: 'disabled',
-      maxDiffPixelRatio: 0.01,
+      maxDiffPixelRatio: 0.002,
     });
   });
 
@@ -124,7 +124,36 @@ test.describe('Ảnh chuẩn giao diện Playwright (chỉ chạy local trước
     await waitForUiSettled(page);
     await expect(page).toHaveScreenshot('02-classify.png', {
       animations: 'disabled',
-      maxDiffPixelRatio: 0.01,
+      maxDiffPixelRatio: 0.002,
+      mask: [page.locator('.leaflet-container')],
+    });
+  });
+
+  test('VS-02b: ClassifyTab sau khi có kết quả phân loại và checklist hồ sơ', async ({ page }) => {
+    await prepareDeterministicPage(page, { authenticated: true });
+    await page.goto(`${baseUrl}/classify`);
+    await expect(page.locator('body')).toContainText('Dự án đã lưu');
+    await page.locator('button', { hasText: 'Dự án đã lưu' }).click();
+    await expect(page.locator('.drawer-panel .project-btn').first()).toBeVisible();
+    await page.locator('.drawer-panel .project-btn').first().click();
+    await expect(page.locator('#result-area')).toContainText('Danh mục tài liệu cần chuẩn bị');
+    await waitForUiSettled(page);
+    await expect(page).toHaveScreenshot('02b-classify-result.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.002,
+      mask: [page.locator('.leaflet-container')],
+    });
+  });
+
+  test('VS-02c: ClassifyTab trên viewport hẹp (390x844)', async ({ page }) => {
+    await prepareDeterministicPage(page, { authenticated: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${baseUrl}/classify`);
+    await expect(page.locator('body')).toContainText('Thông tin định danh');
+    await waitForUiSettled(page);
+    await expect(page).toHaveScreenshot('02c-classify-mobile.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.002,
       mask: [page.locator('.leaflet-container')],
     });
   });
@@ -136,7 +165,58 @@ test.describe('Ảnh chuẩn giao diện Playwright (chỉ chạy local trước
     await waitForUiSettled(page);
     await expect(page).toHaveScreenshot('03-qcvn.png', {
       animations: 'disabled',
-      maxDiffPixelRatio: 0.01,
+      maxDiffPixelRatio: 0.002,
+    });
+  });
+
+  test('VS-03b: QCVNTab có kết quả đối chiếu và hai hộp thoại (mẫu đã lưu & chi tiết QCVN)', async ({
+    page,
+  }) => {
+    await prepareDeterministicPage(page, { authenticated: true });
+    await page.goto(`${baseUrl}/qcvn`);
+    await waitForUiSettled(page);
+
+    // Mở khung dán nhanh và điền bảng số liệu mẫu
+    await page.locator('button', { hasText: 'Dán nhanh từ Excel / Lab' }).click();
+    await expect(page.locator('textarea')).toBeVisible();
+    await page
+      .locator('textarea')
+      .fill('pH: 7.2\nDO: 5.8\nBOD5: 10\nCOD: 22\nTSS: 18\nAmoni: 0.2\nPhotphat: 0.1');
+    await page.locator('button', { hasText: 'Tự động nhận diện' }).click();
+
+    await page.locator('input[placeholder*="NM-01"]').fill('NM-VISUAL-01');
+    const recCheckbox = page
+      .locator('label', { hasText: 'Đã xác nhận nguồn tiếp nhận' })
+      .locator('input');
+    if (await recCheckbox.count()) {
+      await recCheckbox.check();
+    }
+    await page.locator('button', { hasText: 'Đối chiếu quy chuẩn' }).click();
+    await expect(page.locator('body')).toContainText('Thông số đã nhập');
+    await waitForUiSettled(page);
+
+    await expect(page).toHaveScreenshot('03b-qcvn-result.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.002,
+    });
+
+    // Hộp thoại / ngăn trượt 1: Danh sách Mẫu quan trắc đã lưu
+    await page.locator('button', { hasText: 'Mẫu đã lưu' }).click();
+    await expect(page.locator('.drawer-panel')).toContainText('Danh sách Mẫu quan trắc đã lưu');
+    await waitForUiSettled(page);
+    await expect(page).toHaveScreenshot('03c-qcvn-samples-drawer.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.002,
+    });
+    await page.locator('.drawer-panel .drawer-close-btn').click();
+
+    // Hộp thoại 2: Xem chi tiết quy chuẩn (LegalDetailModal)
+    await page.locator('button', { hasText: 'Xem chi tiết quy chuẩn' }).click();
+    await expect(page.locator('.legal-modal-card')).toBeVisible();
+    await waitForUiSettled(page);
+    await expect(page).toHaveScreenshot('03d-qcvn-detail-modal.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.002,
     });
   });
 
@@ -147,30 +227,59 @@ test.describe('Ảnh chuẩn giao diện Playwright (chỉ chạy local trước
     await waitForUiSettled(page);
     await expect(page).toHaveScreenshot('04-map.png', {
       animations: 'disabled',
-      maxDiffPixelRatio: 0.01,
+      maxDiffPixelRatio: 0.002,
       mask: [page.locator('.leaflet-container')],
     });
   });
 
-  test('VS-05: Màn hình Bảng điều khiển thống kê (Dashboard)', async ({ page }) => {
+  test('VS-05: Màn hình Bảng điều khiển thống kê (Dashboard có dữ liệu)', async ({ page }) => {
     await prepareDeterministicPage(page, { authenticated: true });
     await page.goto(`${baseUrl}/dashboard`);
     await expect(page.locator('body')).toContainText('Phân bố Nhóm Dự án');
+    await expect(page.locator('.kpi-grid').first()).toBeVisible();
     await waitForUiSettled(page);
     await expect(page).toHaveScreenshot('05-dashboard.png', {
       animations: 'disabled',
-      maxDiffPixelRatio: 0.01,
+      maxDiffPixelRatio: 0.002,
     });
   });
 
-  test('VS-06: Màn hình Quản trị hệ thống', async ({ page }) => {
+  test('VS-05b: DashboardTab trên viewport hẹp (390x844)', async ({ page }) => {
+    await prepareDeterministicPage(page, { authenticated: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${baseUrl}/dashboard`);
+    await expect(page.locator('body')).toContainText('Phân bố Nhóm Dự án');
+    await waitForUiSettled(page);
+    await expect(page).toHaveScreenshot('05b-dashboard-mobile.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.002,
+    });
+  });
+
+  test('VS-06: Màn hình Quản trị hệ thống — từng bảng chức năng', async ({ page }) => {
     await prepareDeterministicPage(page, { authenticated: true });
     await page.goto(`${baseUrl}/admin`);
-    await expect(page.locator('body')).toContainText('Quản trị');
+    await expect(page.locator('#admin-users')).toBeVisible();
     await waitForUiSettled(page);
     await expect(page).toHaveScreenshot('06-admin.png', {
       animations: 'disabled',
-      maxDiffPixelRatio: 0.01,
+      maxDiffPixelRatio: 0.002,
     });
+
+    const adminPanels = [
+      { label: 'Dự án toàn hệ thống', shot: '06b-admin-projects.png' },
+      { label: 'Văn bản & Quy chuẩn', shot: '06c-admin-laws.png' },
+      { label: 'Kiểm duyệt dữ liệu pháp lý', shot: '06d-admin-rules.png' },
+      { label: 'Đồng bộ dữ liệu pháp lý', shot: '06e-admin-crawler.png' },
+      { label: 'Truy vết dữ liệu', shot: '06f-admin-audit.png' },
+    ];
+    for (const panel of adminPanels) {
+      await page.locator('.admin-tabs-bar button.admin-tab-btn', { hasText: panel.label }).click();
+      await waitForUiSettled(page);
+      await expect(page).toHaveScreenshot(panel.shot, {
+        animations: 'disabled',
+        maxDiffPixelRatio: 0.002,
+      });
+    }
   });
 });
