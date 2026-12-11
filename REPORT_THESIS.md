@@ -1,7 +1,7 @@
 # Báo cáo Hoàn thiện Hạng mục Luận văn (`REPORT_THESIS.md`)
 
 - **Nhánh thực hiện:** `feat/thesis-hardening` (rẽ từ tag `pre-thesis-work` tại `a24ecdd`)
-- **Giới hạn đã tuân thủ:** 8/8 commit, hoàn thành toàn bộ T1–T6, không `git push` / `git merge` vào `main`, không sửa assertion/regex trong test cũ (chỉ bỏ qua trường mới `conflictResolution` trong `normalizeClassificationOutput` của `stage3-refactor-parity.test.js` theo đúng phạm vi T5), không đụng `etc_legalhub` (chỉ chạy trên `etc_legalhub_test`).
+- **Giới hạn đã tuân thủ:** Hoàn thành toàn bộ T1–T7, không `git push` / `git merge` vào `main`, không sửa assertion/regex trong test cũ (chỉ bỏ qua trường mới `conflictResolution` trong `normalizeClassificationOutput` của `stage3-refactor-parity.test.js` theo đúng phạm vi T5), không đụng `etc_legalhub` (chỉ chạy trên `etc_legalhub_test`).
 
 ---
 
@@ -16,13 +16,14 @@
 |  5  | `8f5a2be`           | `docs: tao bao cao tong ket REPORT_THESIS.md`                                        | Tổng kết |
 |  6  | `c180330`           | `feat(classification): noi legal-conflict-service advisory va sua thu bac vbhn`      |    T5    |
 |  7  | `f3a4525`           | `feat(gis): phan biet ban kinh lop tam-ban kinh va phan tich do nhay 5-20km`         |    T6    |
-|  8  | _(commit hiện tại)_ | `docs: cap nhat REPORT_THESIS.md sau T5 va T6`                                       | Tổng kết |
+|  8  | `08083d9`           | `docs: cap nhat REPORT_THESIS.md sau T5 va T6`                                       | Tổng kết |
+|  9  | _(commit hiện tại)_ | `perf(load-test): mo rong test tai theo quy mo 100/1000/10000 du an (T7)`            |    T7    |
 
 ---
 
-## 2. Trạng thái Tác vụ (T1 – T6)
+## 2. Trạng thái Tác vụ (T1 – T7)
 
-- **Hoàn thành (6/6):**
+- **Hoàn thành (7/7):**
   - **T1:** Xây dựng `backend/services/legal-conflict-service.js` (facade) + `backend/services/legal-conflict/{conflict-config,conflict-resolver}.js`, 6 unit test (`backend/tests/legal-conflict-resolution.test.js`) và tài liệu `docs/thuat-toan-xung-dot.md` (thuật toán, mã giả, 3 ví dụ từ test). Không đổi golden master hiện có.
   - **T2:** Gom hằng số bán kính (`15 km`, `5 km`, `50 km`) vào `backend/config/gis-constants.js` kèm `TODO-VERIFY`; liệt kê đủ 57 lớp GIS (4 Polygon + 53 Tâm–bán kính) và nguồn trong `docs/gis-data-sources.md`; bổ sung kiểm thử `ST_Intersects` & `ST_DWithin` cho toàn bộ 4 lớp polygon (`vqg_cat_tien`, `kdt_can_gio`, `kcn_hiep_phuoc`, `kcn_vsip_1`) trên `etc_legalhub_test` trong `backend/tests/postgres-integration.test.js`.
   - **T3:** Viết `backend/scripts/load-test.js` kiểm thử 4 endpoint chính (`GET /api/laws`, `POST /api/classification/evaluate`, `GET /api/qcvns`, `POST /api/qcvns/evaluate`) ở 10/50/100 CCU trên `etc_legalhub_test` và ghi kết quả (RPS, p50/p95/p99, 0% lỗi trên cả 12 tổ hợp) kèm cấu hình máy vào `docs/ket-qua-tai.md`.
@@ -36,6 +37,10 @@
   - **T6:**
     - Ghi rõ trong `backend/config/gis-constants.js` và `docs/gis-data-sources.md` sự phân biệt giữa `radiusKm` riêng của từng lớp trong 53 lớp tâm–bán kính (`4–20 km` cho vùng nhạy cảm; `1.8–4.5 km` cho KCN) với `SENSITIVE_BUFFER_KM` (`5 km`) và bán kính tìm kiếm lân cận (`NEARBY_PROJECTS_RADIUS_KM = 15 km`, `NEAREST_KCN_RADIUS_KM = 15 km`). Không thay đổi giá trị mặc định đang chạy.
     - Viết `backend/scripts/gis-sensitivity.js` (chỉ chạy trên `etc_legalhub_test`) đánh giá 11 dự án (1 dự án sẵn trong `etc_legalhub_test` + 10 dự án mẫu chuẩn hóa) tại các mức `5 / 10 / 15 / 20 km` và xuất bảng kết quả vào `docs/gis-sensitivity.md` (tổng dự án bị gắn cờ nhạy cảm: `8/11` ở `5 km`, `9/11` ở `10 km`, `9/11` ở `15 km`, `10/11` ở `20 km`).
+  - **T7:**
+    - Viết `backend/scripts/seed-load-data.js` với seed cố định `20261212` (PRNG Mulberry32) sinh 100 / 1.000 / 10.000 dự án vào `etc_legalhub_test` (tọa độ đất liền VN, ngành từ danh mục thật, ~25% có khai báo nhạy cảm và ~12,5% xác minh `VERIFIED`) kèm chế độ `--clean` dọn sạch sau đo.
+    - Mở rộng `backend/scripts/load-test.js` chạy cả 3 quy mô x 10/50/100 CCU cho 7 endpoint (bổ sung `GET /api/dashboard/stats`, `GET /api/projects/geo`, `POST /api/classification/spatial-check`), ghi bảng kết quả (RPS, p50/p95/p99, tỷ lệ lỗi), cấu hình máy và 3 hạn chế (cùng máy, vòng kín, dữ liệu giả) vào `docs/ket-qua-tai.md`.
+    - Ghi nhận và phân tích `EXPLAIN (ANALYZE, BUFFERS)` cho các truy vấn vượt ngưỡng `p95 > 1.000 ms` hoặc lỗi `> 0%` (tầng SQL chạy ~1.8–7.5 ms ở 10.000 bản ghi; nghẽn ở tính toán lặp trên Node.js và tranh chấp `pg-pool` khi 50–100 CCU), không tự tối ưu mã hay thêm index.
 - **Bị chặn:** Không có (`BLOCKED.md` không phát sinh).
 
 ---
@@ -62,6 +67,7 @@
 - **D-05:** Ghi log metrics crawler dạng NDJSON vào `backend/crawler-metrics.log` (đã được `*.log` trong `.gitignore` chặn) và dùng mẫu benchmark rỗng gắn `TODO-VERIFY` thay vì bịa dữ liệu.
 - **D-06:** Gỡ `vbhn` khỏi `DOCUMENT_HIERARCHY_RANK`, kế thừa thứ bậc theo văn bản gốc; nối `legal-conflict-service` vào `evaluateClassification` ở chế độ chú thích (`conflictResolution`) và bỏ qua trường mới trong `normalizeClassificationOutput` của `stage3-refactor-parity.test.js`.
 - **D-07:** Phân biệt rõ `radiusKm` riêng theo từng lớp tâm–bán kính với `SENSITIVE_BUFFER_KM = 5 km` và `NEARBY_PROJECTS_RADIUS_KM = 15 km`; dùng tập 11 dự án (DB test + 10 dự án mẫu chuẩn hóa) trong `gis-sensitivity.js` mà không đổi mặc định runtime.
+- **D-08:** Dùng PRNG Mulberry32 seed cố định `20261212` trong `seed-load-data.js` (`--clean` dọn sạch sau đo), ký JWT cookie hợp lệ để đo Dashboard & Bản đồ trong `load-test.js`, và chạy `EXPLAIN ANALYZE` tự động khi `p95 > 1000 ms` hoặc lỗi `> 0%` mà không sửa mã ứng dụng.
 
 ---
 

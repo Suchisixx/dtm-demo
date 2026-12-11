@@ -11,3 +11,4 @@
 | T4     | Metrics crawler (log mỗi lần chạy) & script tính tỷ lệ thành công trên danh sách chuẩn                                         | Hoàn thành | Commit 4  | `101/101` unit test, mẫu rỗng `TODO-VERIFY`                    |
 | T5     | Nối `legal-conflict-service` vào `classification-service` (advisory), sửa `vbhn` theo văn bản gốc, hiển thị trên `ClassifyTab` | Hoàn thành | Commit 5  | 103/103 unit, 8/8 PG, 6/6 E2E, 10/10 visual                    |
 | T6     | Xác định rõ bán kính mặc định lớp tâm–bán kính vs tìm dự án lân cận & viết `gis-sensitivity.js` (5/10/15/20 km)                | Hoàn thành | Commit 6  | 11 dự án trên `etc_legalhub_test`; không đổi mặc định runtime  |
+| T7     | Test tải theo quy mô dữ liệu (`100` / `1.000` / `10.000` dự án), dashboard/bản đồ/GIS lân cận & `EXPLAIN ANALYZE` nếu chậm     | Hoàn thành | Commit 9  | Đã đo đủ 3 quy mô x 7 endpoint, dọn sạch dữ liệu giả sau đo    |
