@@ -11,7 +11,7 @@ Toàn bộ trọng số thứ bậc văn bản và chuỗi tiêu chí giải quy
 
 1. **Lọc hiệu lực theo thời gian (`[effectiveFrom, effectiveTo]`):** Chỉ giữ các quy định đang có hiệu lực tại `evaluationDate`.
 2. **`transitionalClause` (Điều khoản chuyển tiếp):** Nếu ngữ cảnh là cơ sở hiện hữu (`isTransitionalContext = true`) và điều khoản chuyển tiếp vẫn nằm trong thời hạn chuyển tiếp tại `evaluationDate`, ưu tiên điều khoản chuyển tiếp. *(TODO-VERIFY: Xác nhận phạm vi ưu tiên điều khoản chuyển tiếp theo từng văn bản chuyên ngành).*
-3. **`hierarchyRank` (Thứ bậc hiệu lực — *Lex superior*):** Văn bản cấp cao hơn thắng (`hien_phap: 100` > `luat: 90` > `nghi_dinh: 70` > `quyet_dinh_ttg: 60` > `vbhn: 55` > `thong_tu: 50` > `qcvn: 45` > `quyet_dinh: 40`). *(TODO-VERIFY: Xác nhận vị trí xếp hạng của `vbhn` và `qcvn` theo Luật Ban hành VBQPPL).*
+3. **`hierarchyRank` (Thứ bậc hiệu lực — *Lex superior*):** Văn bản cấp cao hơn thắng (`hien_phap: 100` > `luat: 90` > `nghi_dinh: 70` > `quyet_dinh_ttg: 60` > `thong_tu: 50` > `qcvn: 45` > `quyet_dinh: 40`). Văn bản hợp nhất (`vbhn`) **không xếp cấp riêng** mà kế thừa thứ bậc của văn bản gốc được hợp nhất (`baseDocType`). *(TODO-VERIFY: Xác nhận thứ bậc quy chuẩn `qcvn` khi đối chiếu với Thông tư).*
 4. **`specializedScope` (Quy định chuyên ngành — *Lex specialis*):** Quy định chuyên ngành (`isSpecialized: true`) thắng quy định chung cùng bậc. *(TODO-VERIFY: Xác nhận ranh giới áp dụng lex specialis trong thủ tục ĐTM/GPMT/ĐKMT).*
 5. **`newerIssuedDate` (Thời điểm ban hành — *Lex posterior*):** Văn bản có `issuedDate` (hoặc `effectiveFrom`) mới hơn thắng.
 6. **`deterministicOrder` & `idTieBreaker`:** Dùng `tierOrder` và so sánh mã định danh khi mọi tiêu chí trên bằng nhau.

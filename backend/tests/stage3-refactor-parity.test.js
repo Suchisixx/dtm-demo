@@ -31,6 +31,7 @@ function normalizeClassificationOutput(item) {
   if (!item || typeof item !== 'object') return item;
   const copy = { ...item };
   if ('retrievedAt' in copy && copy.retrievedAt) copy.retrievedAt = '<TIMESTAMP>';
+  delete copy.conflictResolution;
   return copy;
 }
 

@@ -43,10 +43,37 @@ function isRuleEffectiveOnDate(rule = {}, evaluationDate = null) {
   return { effective: true, reason: 'EFFECTIVE_ON_DATE' };
 }
 
-function getHierarchyScore(rule, hierarchyMap) {
-  const key = String(rule.docType || rule.loai || 'khac')
+function resolveEffectiveDocType(rule = {}) {
+  const rawType = String(rule.docType || rule.loai || 'khac')
     .trim()
     .toLowerCase();
+  // Văn bản hợp nhất (vbhn) kế thừa thứ bậc pháp lý của văn bản gốc được hợp nhất
+  if (rawType === 'vbhn' || rule.isConsolidated) {
+    if (rule.baseDocType) {
+      return String(rule.baseDocType).trim().toLowerCase();
+    }
+    if (rule.consolidatedFromDocType) {
+      return String(rule.consolidatedFromDocType).trim().toLowerCase();
+    }
+    const refText =
+      `${rule.baseLawRef || ''} ${rule.sourceRef || ''} ${rule.lawId || ''}`.toUpperCase();
+    if (refText.includes('NĐ-CP') || refText.includes('ND-CP') || refText.includes('NGHỊ ĐỊNH')) {
+      return 'nghi_dinh';
+    }
+    if (
+      refText.includes('TT-BTNMT') ||
+      refText.includes('TT-BNNMT') ||
+      refText.includes('THÔNG TƯ')
+    ) {
+      return 'thong_tu';
+    }
+    return 'khac';
+  }
+  return rawType;
+}
+
+function getHierarchyScore(rule, hierarchyMap) {
+  const key = resolveEffectiveDocType(rule);
   return hierarchyMap[key] ?? hierarchyMap.khac ?? 0;
 }
 
@@ -80,7 +107,9 @@ function describeCriterionWin(criterion, winner, loser, context, config) {
     case 'hierarchyRank': {
       const wRank = getHierarchyScore(winner, config.hierarchyRank);
       const lRank = getHierarchyScore(loser, config.hierarchyRank);
-      return `Văn bản cấp cao hơn thắng (${winner.docType || 'khac'} bậc ${wRank} > ${loser.docType || 'khac'} bậc ${lRank}).`;
+      const wType = resolveEffectiveDocType(winner);
+      const lType = resolveEffectiveDocType(loser);
+      return `Văn bản cấp cao hơn thắng (${wType} bậc ${wRank} > ${lType} bậc ${lRank}).`;
     }
     case 'specializedScope':
       return `Quy định chuyên ngành (${winner.lawId || winner.id}) được ưu tiên hơn quy định chung (${loser.lawId || loser.id}).`;

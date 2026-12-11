@@ -12,7 +12,9 @@ const {
 const {
   getAvailableProcessStages,
   formatAuditTextForUser,
+  matchesThreshold,
 } = require('../classification-rule-helpers');
+const { resolveLegalConflicts } = require('../legal-conflict-service');
 const {
   RULE_SCHEMA_VERSION,
   TWO_TIER_GOV_EFFECTIVE_DATE,
@@ -23,6 +25,66 @@ const {
   determineCompetentAuthority,
   getLawChangeWarnings,
 } = require('./classification-steps');
+
+function inferTierDocType(tier = {}) {
+  if (tier.docType) return tier.docType;
+  const ref = String(tier.ref || tier.lawId || '').toUpperCase();
+  if (ref.includes('VBHN')) return 'vbhn';
+  if (ref.includes('LUẬT') || ref.includes('LUAT') || ref.includes('QH')) return 'luat';
+  if (ref.includes('NĐ') || ref.includes('ND-CP') || ref.includes('NGHỊ ĐỊNH')) return 'nghi_dinh';
+  if (ref.includes('TT') || ref.includes('THÔNG TƯ')) return 'thong_tu';
+  if (ref.includes('QCVN')) return 'qcvn';
+  return 'khac';
+}
+
+function buildAdvisoryConflictResolution(industryObj, capacity, processStage, evalDate, formData) {
+  const tierList =
+    processStage && industryObj?.processRules?.[processStage]
+      ? industryObj.processRules[processStage]
+      : Array.isArray(industryObj?.t)
+        ? industryObj.t
+        : [];
+  const matchingTiers = tierList.filter((t) =>
+    matchesThreshold(capacity, t.min, t.operator || '>=')
+  );
+  if (matchingTiers.length === 0) return null;
+
+  const candidates = matchingTiers.map((t, idx) => ({
+    id: t.id || `tier-${idx}`,
+    lawId: t.lawId || t.ref || `tier-${idx}`,
+    docType: inferTierDocType(t),
+    baseDocType: t.baseDocType || null,
+    baseLawRef: t.ref || '',
+    issuedDate: t.issuedDate || t.effectiveFrom || null,
+    effectiveFrom: t.effectiveFrom || null,
+    effectiveTo: t.effectiveTo || null,
+    isSpecialized: Boolean(t.isSpecialized),
+    isTransitional: Boolean(t.isTransitional),
+    tierOrder: t.tierOrder ?? 0,
+    sourceRef: t.ref || '',
+  }));
+
+  const resolved = resolveLegalConflicts(candidates, {
+    evaluationDate: evalDate,
+    isTransitionalContext: Boolean(formData?.isExistingFacility),
+  });
+  const firstResolution = resolved.resolutionSteps.find((s) => s.step === 'PRIORITY_RESOLUTION');
+  return {
+    conflictDetected: resolved.conflictDetected,
+    activeCount: resolved.activeCount,
+    winnerRuleId: resolved.winner?.id || null,
+    winnerLawId: resolved.winner?.lawId || null,
+    decidingCriterion: firstResolution?.decidingCriterion || null,
+    explanation: resolved.explanation,
+    excluded: resolved.excluded.map((e) => ({
+      id: e.rule?.id || null,
+      lawId: e.rule?.lawId || null,
+      reasonCode: e.reasonCode,
+      decidingCriterion: e.decidingCriterion || null,
+      explanation: e.explanation,
+    })),
+  };
+}
 
 function evaluateClassification(formData = {}, options = {}) {
   const catalog = options.catalog || IND_DB;
@@ -386,6 +448,13 @@ function evaluateClassification(formData = {}, options = {}) {
   };
 
   const officialConclusion = isOfficialConclusion ? { ...preliminary } : null;
+  const conflictResolution = buildAdvisoryConflictResolution(
+    industryObj,
+    validation.numericCap,
+    normalizedFormData.processStage,
+    evalDate,
+    normalizedFormData
+  );
 
   return {
     // Trạng thái & Cổng kiểm soát kết luận pháp lý
@@ -437,6 +506,7 @@ function evaluateClassification(formData = {}, options = {}) {
     luyTien,
     industryNote,
     classificationRationale,
+    conflictResolution,
   };
 }
 

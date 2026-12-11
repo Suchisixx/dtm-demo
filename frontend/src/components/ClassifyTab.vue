@@ -3810,6 +3810,38 @@ onUnmounted(() => {
                   </div>
                 </div>
 
+                <div
+                  v-if="result?.conflictResolution?.conflictDetected"
+                  style="
+                    margin-top: 6px;
+                    padding: 8px 10px;
+                    background: var(--bg);
+                    border: 1px solid var(--border);
+                    border-radius: var(--radius-sm);
+                  "
+                >
+                  <strong style="color: var(--text)"
+                    >Phân giải xung đột quy định (tham khảo):</strong
+                  >
+                  <div style="margin-top: 4px; line-height: 1.5">
+                    {{ result.conflictResolution.explanation }}
+                  </div>
+                  <ul
+                    v-if="
+                      result.conflictResolution.excluded &&
+                      result.conflictResolution.excluded.length > 0
+                    "
+                    style="margin: 4px 0 0 18px; padding: 0; line-height: 1.45"
+                  >
+                    <li
+                      v-for="(ex, eIdx) in result.conflictResolution.excluded"
+                      :key="'ex-' + eIdx"
+                    >
+                      Loại <strong>{{ ex.lawId || ex.id }}</strong>: {{ ex.explanation }}
+                    </li>
+                  </ul>
+                </div>
+
                 <div v-if="displayRationale.legalRefs && displayRationale.legalRefs.length">
                   <div
                     style="

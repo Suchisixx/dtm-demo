@@ -2,8 +2,9 @@
 
 /**
  * Thứ bậc hiệu lực văn bản pháp quy (số càng lớn thì hiệu lực pháp lý càng cao).
- * TODO-VERIFY: Xác nhận thứ bậc pháp lý chính thức giữa văn bản hợp nhất (`vbhn`) so với
- * Nghị định/Thông tư gốc và các văn bản quy chuẩn (`qcvn`) theo Luật Ban hành VBQPPL hiện hành.
+ * Lưu ý: Văn bản hợp nhất (`vbhn`) KHÔNG là một cấp riêng; được quy chiếu về thứ bậc của
+ * văn bản gốc được hợp nhất (ví dụ VBHN của Nghị định -> `nghi_dinh: 70`, VBHN của Thông tư -> `thong_tu: 50`).
+ * TODO-VERIFY: Xác nhận thứ bậc quy chuẩn kỹ thuật quốc gia (`qcvn`) khi xung đột với Thông tư ban hành.
  */
 const DOCUMENT_HIERARCHY_RANK = Object.freeze({
   hien_phap: 100,
@@ -15,7 +16,6 @@ const DOCUMENT_HIERARCHY_RANK = Object.freeze({
   nd: 70,
   quyet_dinh_ttg: 60,
   qd_ttg: 60,
-  vbhn: 55, // TODO-VERIFY: Xác nhận vị trí xếp hạng của VBHN khi đối chiếu song song với văn bản gốc
   thong_tu: 50,
   tt: 50,
   qcvn: 45, // TODO-VERIFY: Xác nhận thứ bậc quy chuẩn kỹ thuật quốc gia khi xung đột với Thông tư ban hành

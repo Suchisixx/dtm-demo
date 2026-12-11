@@ -208,3 +208,139 @@ test('T1-06: Mọi quy tắc đều hết hạn hoặc rỗng -> winner null (fa
   assert.equal(custom.winner.id, 'tt-moi');
   assert.equal(custom.excluded[0].decidingCriterion, 'newerIssuedDate');
 });
+
+test('T5-01: VBHN không xếp cấp riêng mà kế thừa thứ bậc của văn bản gốc được hợp nhất', () => {
+  assert.equal('vbhn' in DOCUMENT_HIERARCHY_RANK, false);
+
+  // VBHN hợp nhất Nghị định (bậc 70) thắng Thông tư gốc (bậc 50)
+  const vbhnNdVsTt = resolveLegalConflicts(
+    [
+      {
+        id: 'tt-goc',
+        lawId: '02/2022/TT-BTNMT',
+        docType: 'thong_tu',
+        issuedDate: '2025-02-01',
+      },
+      {
+        id: 'vbhn-nd',
+        lawId: '49/VBHN-BNNMT',
+        docType: 'vbhn',
+        baseDocType: 'nghi_dinh',
+        issuedDate: '2024-01-01',
+      },
+    ],
+    { evaluationDate: '2025-06-01' }
+  );
+  assert.equal(vbhnNdVsTt.winner.id, 'vbhn-nd');
+  assert.equal(vbhnNdVsTt.excluded[0].decidingCriterion, 'hierarchyRank');
+
+  // VBHN hợp nhất Thông tư (bậc 50) thua Nghị định gốc (bậc 70)
+  const vbhnTtVsNd = resolveLegalConflicts(
+    [
+      {
+        id: 'vbhn-tt',
+        lawId: '09/VBHN-BTNMT',
+        docType: 'vbhn',
+        baseDocType: 'thong_tu',
+        issuedDate: '2026-01-01',
+      },
+      {
+        id: 'nd-goc',
+        lawId: '08/2022/NĐ-CP',
+        docType: 'nghi_dinh',
+        issuedDate: '2022-01-10',
+      },
+    ],
+    { evaluationDate: '2026-06-01' }
+  );
+  assert.equal(vbhnTtVsNd.winner.id, 'nd-goc');
+  assert.equal(vbhnTtVsNd.excluded[0].decidingCriterion, 'hierarchyRank');
+});
+
+test('T5-02: evaluateClassification gắn conflictResolution ở chế độ chú thích mà không đổi kết luận phân loại', () => {
+  const { evaluateClassification } = require('../services/classification-service');
+
+  // Ca 1: Hai rule cùng nhóm, khác ngày hiệu lực
+  const sameLevelCatalog = {
+    che_bien_go: {
+      code: 'che_bien_go',
+      name: 'Chế biến gỗ',
+      unit: 'm3/năm',
+      verificationStatus: 'VERIFIED',
+      t: [
+        {
+          id: 'tier-nd-cu',
+          min: 0,
+          projectGroup: 'III',
+          hs: 'GPMT',
+          tq: 'cap_so',
+          docType: 'nghi_dinh',
+          lawId: '08/2022/NĐ-CP',
+          effectiveFrom: '2022-01-10',
+          verificationStatus: 'VERIFIED',
+        },
+        {
+          id: 'tier-nd-moi',
+          min: 0,
+          projectGroup: 'III',
+          hs: 'GPMT',
+          tq: 'cap_so',
+          docType: 'nghi_dinh',
+          lawId: '05/2025/NĐ-CP',
+          effectiveFrom: '2025-01-06',
+          verificationStatus: 'VERIFIED',
+        },
+      ],
+    },
+  };
+  const sameLevelRes = evaluateClassification(
+    { nganh: 'che_bien_go', capacity: 5000, evaluationDate: '2026-03-01' },
+    { catalog: sameLevelCatalog, ruleSource: 'DATABASE' }
+  );
+  assert.equal(sameLevelRes.nhom, 'III');
+  assert.equal(sameLevelRes.hs, 'DKMT');
+  assert.equal(sameLevelRes.conflictResolution.conflictDetected, true);
+  assert.equal(sameLevelRes.conflictResolution.winnerRuleId, 'tier-nd-moi');
+  assert.equal(sameLevelRes.conflictResolution.decidingCriterion, 'newerIssuedDate');
+
+  // Ca 2: Hai rule khác cấp (Luật vs Thông tư)
+  const diffLevelCatalog = {
+    che_bien_go: {
+      code: 'che_bien_go',
+      name: 'Chế biến gỗ',
+      unit: 'm3/năm',
+      verificationStatus: 'VERIFIED',
+      t: [
+        {
+          id: 'tier-tt',
+          min: 0,
+          projectGroup: 'IV',
+          hs: 'DKMT',
+          tq: 'cap_xa',
+          docType: 'thong_tu',
+          lawId: '02/2022/TT-BTNMT',
+          effectiveFrom: '2022-01-10',
+          verificationStatus: 'VERIFIED',
+        },
+        {
+          id: 'tier-luat',
+          min: 0,
+          projectGroup: 'III',
+          hs: 'GPMT',
+          tq: 'cap_so',
+          docType: 'luat',
+          lawId: '72/2020/QH14',
+          effectiveFrom: '2022-01-01',
+          verificationStatus: 'VERIFIED',
+        },
+      ],
+    },
+  };
+  const diffLevelRes = evaluateClassification(
+    { nganh: 'che_bien_go', capacity: 5000, evaluationDate: '2026-03-01' },
+    { catalog: diffLevelCatalog, ruleSource: 'DATABASE' }
+  );
+  assert.equal(diffLevelRes.conflictResolution.conflictDetected, true);
+  assert.equal(diffLevelRes.conflictResolution.winnerRuleId, 'tier-luat');
+  assert.equal(diffLevelRes.conflictResolution.decidingCriterion, 'hierarchyRank');
+});
