@@ -78,9 +78,12 @@ d:\ĐATN\demo\
 ### Cặp 2: `frontend/src/data/*-db.js` vs `backend/fixtures/classification-catalog.js`
 - **`frontend/src/data/classification-db.js` (544 dòng):**
   - Chứa `IND_DB`, `TQ_LABEL`, `THOI_HAN`, `HS_INFO`, `RULE_SCHEMA_VERSION`.
-  - **Kết quả grep toàn repo (`backend/`, `frontend/`, `docs/`, `tests/`):** **0 tham chiếu**.
-  - **Kết quả diff với `backend/fixtures/classification-catalog.js`:** cả hai đều có đúng `39` mã ngành (`Only in FE: []`, `Only in BE: []`); toàn bộ `TWO_TIER_GOV_EFFECTIVE_DATE`, `VBHN_49_EFFECTIVE_DATE`, `TQ_LABEL`, `THOI_HAN`, `HS_INFO` đều có ở backend; chỉ duy nhất hằng `RULE_SCHEMA_VERSION = '2026.2-audit'` cũ chỉ còn ở file frontend.
-  - **Trạng thái:** Chờ người dùng duyệt trước khi xóa.
+  - **Kết quả grep toàn repo (`backend/`, `frontend/`, `docs/`, `e2e/`):** **0 tham chiếu** tới `classification-db.js`.
+  - **Kết quả diff và kiểm tra 4 hằng số còn lại:**
+    - `IND_DB`: khớp **39/39 mã ngành** (`Only in FE: []`, `Only in BE: []`) với `backend/fixtures/classification-catalog.js`.
+    - `TQ_LABEL`, `THOI_HAN`, `HS_INFO`: đều đã có đầy đủ trong `backend/fixtures/classification-catalog.js` và được re-export qua `backend/services/classification-service.js`.
+    - `RULE_SCHEMA_VERSION = '2026.2-audit'`: đã có tại `backend/services/classification-service.js` (dùng bởi `init-db.js` và `db-bootstrap.js`).
+  - **Hành động đã duyệt:** Xóa `frontend/src/data/classification-db.js` trong một commit riêng để dễ `git revert` nếu cần.
 - **`frontend/src/data/qcvn-db.js` (742 dòng):**
   - Chứa `SUB_TYPES`, `QCVN_DATA`, cùng wrapper `selectApplicableQcvn`, `evaluateQcvnSample`.
   - **Nơi đang dùng thật:** Được import ở `QCVNTab.vue` (chủ yếu lấy `SUB_TYPES` và 2 hàm đánh giá) và bị `backend/` (`qcvn-service.js`, `db-bootstrap.js`, `sandbox-db-adapter.js`, và 4 tệp test) `require` trực tiếp làm fixture nền!
@@ -146,7 +149,7 @@ d:\ĐATN\demo\
   - `npm test --prefix backend`: **Đạt 89/89** (0 lỗi, 0 bỏ qua, ~15,09 giây).
   - `npm run build --prefix frontend`: **Đạt** (60 modules, 2,02 giây).
   - `npx playwright test`: **Đạt 6/6** (E2E-01 đến E2E-06, 9,7 giây).
-  - `npm run test:pg --prefix backend`: **0/7 đạt (7/7 lỗi sẵn trên `main`)** với lỗi `SCHEMA_TABLE_MISSING:thong_bao_phap_ly` tại `migrateVietnameseSchema` (`backend/services/vietnamese-schema.js:176`) do CSDL kiểm thử cục bộ chưa có bảng mới `thong_bao_phap_ly`.
+  - `npm run test:pg --prefix backend`: **0/7 đạt (7/7 lỗi sẵn trên `main`)** với lỗi `SCHEMA_TABLE_MISSING:thong_bao_phap_ly` tại `migrateVietnameseSchema` (`backend/services/vietnamese-schema.js:176`). Đã kiểm chứng thêm bằng cách kiểm tra DDL và tạo mới hoàn toàn CSDL kiểm thử `etc_legalhub_test` (không chạm DB dev), chạy lại `test:pg` vẫn ra **0/7 đạt** với cùng lỗi. Nguyên nhân gốc: `db-bootstrap.js` có `ensureThongBaoPhapLySchema` nhưng `init-db.js` chưa có DDL bảng `thong_bao_phap_ly` và `backend/tests/postgres-integration.test.js` chưa gọi `ensureThongBaoPhapLySchema` trước `migrateVietnameseSchema`. Đã ghi nhận để xử lý riêng sau đợt dọn dẹp (không sửa code test trong đợt này).
   - `npm run lint`: **Chưa cấu hình** (sẽ bổ sung ở Giai đoạn 2A).
 - **Lộ trình điều chỉnh đã duyệt:**
   - **Giai đoạn 2A:** Thêm ESLint + Prettier (kèm `.git-blame-ignore-revs`) và luật ESLint cấm `backend` import từ `frontend` và ngược lại (chỉ cho phép import từ `shared/`).
