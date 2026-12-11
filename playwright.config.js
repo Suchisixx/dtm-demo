@@ -2,7 +2,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: './e2e',
   testMatch: /e2e-system\.spec\.js/,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,

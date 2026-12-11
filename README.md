@@ -33,7 +33,10 @@ AGENTS.md         Quy tắc an toàn pháp lý và yêu cầu kiểm thử
 
 - Node.js 20 trở lên.
 - PostgreSQL; cần PostGIS để dùng đầy đủ kiểm tra không gian chính xác. Khi không có PostGIS, kết quả không gian phải được đánh dấu chưa xác minh.
-- Cấu hình môi trường trong `backend/.env`. Các biến kết nối cơ sở dữ liệu và `JWT_SECRET` được đọc tại backend; production yêu cầu mật khẩu DB và khóa JWT đủ an toàn.
+- Cấu hình môi trường trong `backend/.env` (sao chép từ `backend/.env.example`). Các biến kết nối cơ sở dữ liệu và `JWT_SECRET` được đọc tại backend; production yêu cầu mật khẩu DB và khóa JWT đủ an toàn. Để tự sinh `JWT_SECRET` ngẫu nhiên 64 ký tự hex:
+  ```powershell
+  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+  ```
 
 ## Cài đặt và chạy
 
