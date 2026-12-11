@@ -22,7 +22,12 @@ import {
   parseApiErrorResponse,
   scrollToFirstError,
 } from '../utils/formValidation.js';
-import ModerationWorkspace from './moderation/ModerationWorkspace.vue';
+import AdminUsersPanel from './admin/AdminUsersPanel.vue';
+import AdminProjectsPanel from './admin/AdminProjectsPanel.vue';
+import AdminLawsPanel from './admin/AdminLawsPanel.vue';
+import AdminCrawlerPanel from './admin/AdminCrawlerPanel.vue';
+import AdminRulesModerationPanel from './admin/AdminRulesModerationPanel.vue';
+import AdminAuditPanel from './admin/AdminAuditPanel.vue';
 
 defineOptions({ name: 'AdminTab' });
 
@@ -1017,1017 +1022,112 @@ onMounted(() => {
 
     <!-- Vùng nội dung -->
     <div class="admin-content">
-      <!-- Trang con: người dùng -->
-      <div v-if="currentSubpage === 'users'" id="admin-users" class="admin-subpage">
-        <div class="admin-section-header">
-          <div class="admin-section-title" style="display: flex; align-items: center; gap: 8px">
-            <span>Danh sách tài khoản nhân sự</span>
-            <span class="chip chip-gray" style="font-size: 12px">{{ users.length }}</span>
-          </div>
-          <button type="button" class="btn-primary btn-sm" @click="openAddUserModal">
-            <i class="ti ti-user-plus"></i>
-            <span>Thêm nhân viên</span>
-          </button>
-        </div>
+      <AdminUsersPanel
+        v-if="currentSubpage === 'users'"
+        :users="users"
+        :paginated-users="paginatedUsers"
+        :current-user="currentUser"
+        :user-current-page="userCurrentPage"
+        :user-page-size="userPageSize"
+        :user-total-pages="userTotalPages"
+        @add-user="openAddUserModal"
+        @edit-user="openEditUserModal"
+        @delete-user="handleDeleteUser"
+        @update:user-page="userCurrentPage = $event"
+        @update:user-page-size="userPageSize = $event"
+      />
 
-        <div style="overflow-x: auto">
-          <table class="saas-table">
-            <thead>
-              <tr>
-                <th>Tên đăng nhập</th>
-                <th>Họ và tên</th>
-                <th>Vai trò</th>
-                <th>Ngày khởi tạo</th>
-                <th style="width: 150px; text-align: right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="users.length === 0">
-                <td colspan="5" style="text-align: center; color: var(--text3); padding: 32px">
-                  Chưa có tài khoản nào được tạo.
-                </td>
-              </tr>
-              <tr v-for="u in paginatedUsers" :key="u.id">
-                <td>
-                  <strong style="color: var(--text)">{{ u.username }}</strong>
-                </td>
-                <td>{{ u.full_name }}</td>
-                <td>
-                  <span class="chip-status" :class="u.role === 'admin' ? 'valid' : 'amended'">
-                    {{ u.role === 'admin' ? 'Quản trị viên' : 'Chuyên viên' }}
-                  </span>
-                </td>
-                <td style="color: var(--text2)">
-                  {{ new Date(u.created_at).toLocaleDateString('vi-VN') }}
-                </td>
-                <td style="text-align: right">
-                  <div style="display: flex; gap: 6px; justify-content: flex-end">
-                    <button type="button" class="btn-action-edit" @click="openEditUserModal(u)">
-                      <i class="ti ti-edit"></i>
-                      <span>Sửa</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-action-delete"
-                      :disabled="currentUser && currentUser.id === u.id"
-                      @click="handleDeleteUser(u.id, u.username)"
-                    >
-                      <i class="ti ti-trash"></i>
-                      <span>Xóa</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <AdminProjectsPanel
+        v-if="currentSubpage === 'projects'"
+        :projects="projects"
+        :paginated-projects="paginatedProjects"
+        :industries-meta="industriesMeta"
+        :get-project-sensitive-meta="getProjectSensitiveMeta"
+        :project-current-page="projectCurrentPage"
+        :project-page-size="projectPageSize"
+        :project-total-pages="projectTotalPages"
+        @verify-sensitive="openSensitiveVerifyModal"
+        @delete-project="handleDeleteProject"
+        @update:project-page="projectCurrentPage = $event"
+        @update:project-page-size="projectPageSize = $event"
+      />
 
-        <!-- Phân trang người dùng -->
-        <div
-          v-if="users.length > 0"
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 16px;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding-top: 14px;
-            border-top: 1px solid var(--border);
-          "
-        >
-          <div style="font-size: 12.5px; color: var(--text2)">
-            Hiển thị <strong>{{ (userCurrentPage - 1) * userPageSize + 1 }}</strong> –
-            <strong>{{ Math.min(userCurrentPage * userPageSize, users.length) }}</strong> /
-            {{ users.length }} nhân viên
-          </div>
-          <div style="display: flex; align-items: center; gap: 6px">
-            <button
-              type="button"
-              class="pagination-btn"
-              :disabled="userCurrentPage === 1"
-              @click="userCurrentPage--"
-            >
-              ‹
-            </button>
-            <button
-              v-for="pg in userTotalPages"
-              :key="pg"
-              type="button"
-              class="pagination-btn"
-              :class="{ active: pg === userCurrentPage }"
-              @click="userCurrentPage = pg"
-            >
-              {{ pg }}
-            </button>
-            <button
-              type="button"
-              class="pagination-btn"
-              :disabled="userCurrentPage === userTotalPages"
-              @click="userCurrentPage++"
-            >
-              ›
-            </button>
-          </div>
-          <div
-            style="
-              display: flex;
-              align-items: center;
-              gap: 8px;
-              font-size: 12.5px;
-              color: var(--text2);
-            "
-          >
-            <span>Hiển thị:</span>
-            <select
-              v-model.number="userPageSize"
-              style="width: 100px; height: 30px; font-size: 12.5px"
-            >
-              <option :value="10">10 / trang</option>
-              <option :value="20">20 / trang</option>
-              <option :value="50">50 / trang</option>
-            </select>
-          </div>
-        </div>
-      </div>
+      <AdminLawsPanel
+        v-if="currentSubpage === 'laws'"
+        :laws="laws"
+        :filtered-laws="filteredLaws"
+        :paginated-laws="paginatedLaws"
+        :law-search-query="lawSearchQuery"
+        :law-filter-type="lawFilterType"
+        :get-law-type-label="getLawTypeLabel"
+        :law-current-page="lawCurrentPage"
+        :law-page-size="lawPageSize"
+        :law-total-pages="lawTotalPages"
+        @add-law="openAddLawModal"
+        @edit-law="openEditLawModal"
+        @delete-law="handleDeleteLaw"
+        @update:law-search-query="lawSearchQuery = $event"
+        @update:law-filter-type="lawFilterType = $event"
+        @update:law-page="lawCurrentPage = $event"
+        @update:law-page-size="lawPageSize = $event"
+      />
 
-      <!-- Trang con: dự án -->
-      <div v-if="currentSubpage === 'projects'" id="admin-projects" class="admin-subpage">
-        <div class="admin-section-header">
-          <div class="admin-section-title" style="display: flex; align-items: center; gap: 8px">
-            <span>Quản lý hồ sơ dự án toàn hệ thống</span>
-            <span class="chip chip-gray" style="font-size: 12px">{{ projects.length }}</span>
-          </div>
-        </div>
-        <div style="overflow-x: auto">
-          <table class="saas-table">
-            <thead>
-              <tr>
-                <th>Tên dự án</th>
-                <th>Chuyên viên phụ trách</th>
-                <th>Ngành nghề</th>
-                <th>Xác minh nhạy cảm</th>
-                <th>Thời gian tạo</th>
-                <th style="width: 220px; text-align: right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="projects.length === 0">
-                <td colspan="6" style="text-align: center; color: var(--text3); padding: 32px">
-                  Chưa có dự án nào trên hệ thống.
-                </td>
-              </tr>
-              <tr v-for="p in paginatedProjects" :key="p.id">
-                <td>
-                  <strong style="color: var(--text)">{{ p.name }}</strong>
-                  <div
-                    v-if="p.classification_result?.nhom"
-                    style="font-size: 11.5px; color: var(--text3); margin-top: 2px"
-                  >
-                    {{ p.classification_result.nhom }} · {{ p.classification_result.hs || '—' }}
-                  </div>
-                </td>
-                <td style="color: var(--text2)">{{ p.owner_name }} ({{ p.owner_username }})</td>
-                <td>
-                  <span class="chip chip-gray">
-                    {{
-                      industriesMeta[p.form_data?.nganh]?.displayName ||
-                      industriesMeta[p.form_data?.nganh]?.name ||
-                      p.form_data?.nganh ||
-                      'Chưa xác định'
-                    }}
-                  </span>
-                </td>
-                <td>
-                  <span
-                    v-if="getProjectSensitiveMeta(p).cls"
-                    class="chip-status"
-                    :class="getProjectSensitiveMeta(p).cls"
-                  >
-                    {{ getProjectSensitiveMeta(p).label }}
-                  </span>
-                  <span v-else style="font-size: 12px; color: var(--text3)">{{
-                    getProjectSensitiveMeta(p).label
-                  }}</span>
-                </td>
-                <td style="color: var(--text2)">
-                  {{ new Date(p.created_at).toLocaleString('vi-VN') }}
-                </td>
-                <td style="text-align: right">
-                  <div style="display: flex; gap: 6px; justify-content: flex-end">
-                    <button
-                      type="button"
-                      class="btn-action-edit"
-                      @click="openSensitiveVerifyModal(p)"
-                    >
-                      <i class="ti ti-map-pin-check"></i>
-                      <span>Xác minh nhạy cảm</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-action-delete"
-                      @click="handleDeleteProject(p.id, p.name)"
-                    >
-                      <i class="ti ti-trash"></i>
-                      <span>Xóa</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <AdminCrawlerPanel
+        v-if="currentSubpage === 'crawler'"
+        :is-crawling="isCrawling"
+        :crawler-message="crawlerMessage"
+        :crawler-status-type="crawlerStatusType"
+        :last-crawl-stats="lastCrawlStats"
+        :crawl-history="crawlHistory"
+        :get-history-action-class="getHistoryActionClass"
+        :get-history-action-label="getHistoryActionLabel"
+        @trigger-crawl="triggerCrawlNow"
+      />
 
-        <!-- Phân trang dự án -->
-        <div
-          v-if="projects.length > 0"
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 16px;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding-top: 14px;
-            border-top: 1px solid var(--border);
-          "
-        >
-          <div style="font-size: 12.5px; color: var(--text2)">
-            Hiển thị <strong>{{ (projectCurrentPage - 1) * projectPageSize + 1 }}</strong> –
-            <strong>{{ Math.min(projectCurrentPage * projectPageSize, projects.length) }}</strong> /
-            {{ projects.length }} dự án
-          </div>
-          <div style="display: flex; align-items: center; gap: 6px">
-            <button
-              type="button"
-              class="pagination-btn"
-              :disabled="projectCurrentPage === 1"
-              @click="projectCurrentPage--"
-            >
-              ‹
-            </button>
-            <button
-              v-for="pg in projectTotalPages"
-              :key="pg"
-              type="button"
-              class="pagination-btn"
-              :class="{ active: pg === projectCurrentPage }"
-              @click="projectCurrentPage = pg"
-            >
-              {{ pg }}
-            </button>
-            <button
-              type="button"
-              class="pagination-btn"
-              :disabled="projectCurrentPage === projectTotalPages"
-              @click="projectCurrentPage++"
-            >
-              ›
-            </button>
-          </div>
-          <div
-            style="
-              display: flex;
-              align-items: center;
-              gap: 8px;
-              font-size: 12.5px;
-              color: var(--text2);
-            "
-          >
-            <span>Hiển thị:</span>
-            <select
-              v-model.number="projectPageSize"
-              style="width: 100px; height: 30px; font-size: 12.5px"
-            >
-              <option :value="10">10 / trang</option>
-              <option :value="20">20 / trang</option>
-              <option :value="50">50 / trang</option>
-            </select>
-          </div>
-        </div>
-      </div>
+      <AdminRulesModerationPanel
+        v-if="currentSubpage === 'rules'"
+        :rules-feedback-error="rulesFeedbackError"
+        :rules-feedback="rulesFeedback"
+        :law-impacts="lawImpacts"
+        :pending-impacts-count="pendingImpactsCount"
+        :impact-notes="impactNotes"
+        :transitional-form="transitionalForm"
+        :get-admin-status-label="getAdminStatusLabel"
+        @stats-updated="
+          (n) => {
+            if (moderationOverview.stats) moderationOverview.stats.totalPendingCount = n;
+          }
+        "
+        @update:impact-note="
+          (id, val) => {
+            impactNotes[id] = val;
+          }
+        "
+        @resolve-impact="resolveImpactAction"
+        @update:transitional-field="
+          (key, val) => {
+            transitionalForm[key] = val;
+          }
+        "
+        @submit-transitional="submitTransitionalQcvn"
+      />
 
-      <!-- Trang con: văn bản -->
-      <div v-if="currentSubpage === 'laws'" id="admin-laws" class="admin-subpage">
-        <div class="admin-section-header">
-          <div class="admin-section-title" style="display: flex; align-items: center; gap: 8px">
-            <span>Quản lý cơ sở dữ liệu Văn bản pháp lý &amp; Quy chuẩn</span>
-            <span class="chip chip-gray" style="font-size: 12px">{{ laws.length }}</span>
-          </div>
-          <button type="button" class="btn-primary btn-sm" @click="openAddLawModal">
-            <i class="ti ti-plus"></i>
-            <span>Thêm văn bản / quy chuẩn</span>
-          </button>
-        </div>
-
-        <div
-          style="
-            display: flex;
-            gap: 12px;
-            margin-bottom: 16px;
-            align-items: center;
-            flex-wrap: wrap;
-          "
-        >
-          <div style="position: relative; flex: 1; min-width: 240px">
-            <i
-              class="ti ti-search"
-              style="
-                position: absolute;
-                left: 11px;
-                top: 50%;
-                transform: translateY(-50%);
-                color: var(--text3);
-              "
-            ></i>
-            <input
-              v-model="lawSearchQuery"
-              type="text"
-              placeholder="Tìm theo mã, số hiệu hoặc tên văn bản..."
-              style="padding-left: 32px"
-            />
-          </div>
-          <select v-model="lawFilterType" style="width: 200px">
-            <option value="all">Tất cả loại văn bản</option>
-            <option value="luat">Luật</option>
-            <option value="nd">Nghị định</option>
-            <option value="vbhn">Văn bản hợp nhất</option>
-            <option value="tt">Thông tư</option>
-            <option value="qcvn">Quy chuẩn (QCVN)</option>
-          </select>
-        </div>
-
-        <div style="overflow-x: auto">
-          <table class="saas-table">
-            <thead>
-              <tr>
-                <th style="width: 150px">Mã định danh</th>
-                <th style="width: 110px">Loại</th>
-                <th>Số hiệu &amp; Tên văn bản</th>
-                <th style="width: 125px">Trạng thái</th>
-                <th style="width: 150px; text-align: right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="filteredLaws.length === 0">
-                <td colspan="5" style="text-align: center; color: var(--text3); padding: 32px">
-                  Không tìm thấy văn bản phù hợp.
-                </td>
-              </tr>
-              <tr v-for="l in paginatedLaws" :key="l.id">
-                <td>
-                  <code
-                    style="
-                      font-size: 12px;
-                      color: var(--text2);
-                      background: var(--bg);
-                      padding: 2px 6px;
-                      border-radius: 4px;
-                    "
-                    >{{ l.id }}</code
-                  >
-                </td>
-                <td>
-                  <span class="chip chip-gray">{{ getLawTypeLabel(l.type) }}</span>
-                </td>
-                <td>
-                  <div style="font-weight: 600; color: var(--accent)">{{ l.so }}</div>
-                  <div style="font-size: 13px; color: var(--text); margin-top: 2px">
-                    {{ l.ten }}
-                  </div>
-                  <div style="font-size: 11.5px; color: var(--text3); margin-top: 2px">
-                    Năm ban hành: {{ l.year }}
-                  </div>
-                </td>
-                <td>
-                  <span class="chip-status" :class="l.status">
-                    {{
-                      l.status === 'con_hieu_luc' || l.status === 'valid'
-                        ? 'Hiệu lực'
-                        : l.status === 'da_sua_doi' || l.status === 'amended'
-                          ? 'Sửa đổi'
-                          : 'Hết HL'
-                    }}
-                  </span>
-                </td>
-                <td style="text-align: right">
-                  <div style="display: flex; gap: 6px; justify-content: flex-end">
-                    <button type="button" class="btn-action-edit" @click="openEditLawModal(l)">
-                      <i class="ti ti-edit"></i>
-                      <span>Sửa</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-action-delete"
-                      @click="handleDeleteLaw(l.id, l.so)"
-                    >
-                      <i class="ti ti-trash"></i>
-                      <span>Xóa</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Phân trang văn bản -->
-        <div
-          v-if="filteredLaws.length > 0"
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 16px;
-            flex-wrap: wrap;
-            gap: 12px;
-            padding-top: 14px;
-            border-top: 1px solid var(--border);
-          "
-        >
-          <div style="font-size: 12.5px; color: var(--text2)">
-            Hiển thị <strong>{{ (lawCurrentPage - 1) * lawPageSize + 1 }}</strong> –
-            <strong>{{ Math.min(lawCurrentPage * lawPageSize, filteredLaws.length) }}</strong> /
-            {{ filteredLaws.length }} văn bản
-          </div>
-          <div style="display: flex; align-items: center; gap: 6px">
-            <button
-              type="button"
-              class="pagination-btn"
-              :disabled="lawCurrentPage === 1"
-              @click="lawCurrentPage--"
-            >
-              ‹
-            </button>
-            <button
-              v-for="pg in lawTotalPages"
-              :key="pg"
-              type="button"
-              class="pagination-btn"
-              :class="{ active: pg === lawCurrentPage }"
-              @click="lawCurrentPage = pg"
-            >
-              {{ pg }}
-            </button>
-            <button
-              type="button"
-              class="pagination-btn"
-              :disabled="lawCurrentPage === lawTotalPages"
-              @click="lawCurrentPage++"
-            >
-              ›
-            </button>
-          </div>
-          <div
-            style="
-              display: flex;
-              align-items: center;
-              gap: 8px;
-              font-size: 12.5px;
-              color: var(--text2);
-            "
-          >
-            <span>Hiển thị:</span>
-            <select
-              v-model.number="lawPageSize"
-              style="width: 100px; height: 30px; font-size: 12.5px"
-            >
-              <option :value="10">10 / trang</option>
-              <option :value="20">20 / trang</option>
-              <option :value="50">50 / trang</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Trang con: trình thu thập văn bản -->
-      <div v-if="currentSubpage === 'crawler'" id="admin-crawler" class="admin-subpage">
-        <div class="admin-section-header">
-          <div class="admin-section-title">Đồng bộ cơ sở dữ liệu văn bản pháp lý</div>
-        </div>
-
-        <div
-          style="
-            padding: 20px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            margin-bottom: 20px;
-          "
-        >
-          <div
-            style="
-              font-size: 14.5px;
-              font-weight: 600;
-              color: var(--text);
-              margin-bottom: 6px;
-              display: flex;
-              align-items: center;
-              gap: 8px;
-            "
-          >
-            <i class="ti ti-cloud-download" style="color: var(--accent); font-size: 18px"></i>
-            <span>Trình kiểm tra &amp; đồng bộ văn bản pháp lý (luatmoitruong.vn)</span>
-          </div>
-          <p style="font-size: 13px; color: var(--text2); margin-bottom: 14px; line-height: 1.6">
-            Hệ thống vận hành theo cơ chế
-            <strong
-              >Đồng bộ 2 tầng theo yêu cầu (Chủ động kích hoạt &amp; Quản trị viên kiểm
-              duyệt)</strong
-            >: Tầng 1 chạy khi Quản trị viên kích hoạt kiểm tra, quét danh mục văn bản từ nguồn pháp
-            lý và đối chiếu thời gian cập nhật với bộ nhớ đệm PostgreSQL (bỏ qua nhanh văn bản không
-            đổi), đồng thời bóc tách điều khoản và phát hiện văn bản hết hiệu lực. Tầng 2 ghi nhận
-            nhật ký biến động, cảnh báo tác động và đề xuất quy tắc chờ duyệt để Quản trị viên rà
-            soát, không tự động ghi đè ngưỡng phân loại hay QCVN đang hiệu lực.
-          </p>
-
-          <div
-            style="
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              flex-wrap: wrap;
-              gap: 14px;
-              padding-top: 10px;
-              border-top: 1px solid var(--border);
-            "
-          >
-            <div
-              style="
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                font-size: 13px;
-                color: var(--text2);
-              "
-            >
-              <i class="ti ti-hand-click" style="color: var(--accent); font-size: 16px"></i>
-              <span
-                ><strong>Chế độ vận hành:</strong> Kích hoạt thủ công theo yêu cầu (không chạy lịch
-                tự động ngầm)</span
-              >
-            </div>
-
-            <button
-              type="button"
-              class="btn-primary"
-              :disabled="isCrawling"
-              @click="triggerCrawlNow"
-            >
-              <i class="ti" :class="isCrawling ? 'ti-loader' : 'ti-player-play'"></i>
-              <span>{{
-                isCrawling ? 'Đang quét & đồng bộ dữ liệu...' : 'Chạy kiểm tra & cập nhật ngay'
-              }}</span>
-            </button>
-          </div>
-
-          <div
-            v-if="crawlerMessage"
-            style="
-              margin-top: 14px;
-              padding: 10px 14px;
-              border-radius: var(--radius);
-              font-size: 13px;
-              border: 1px solid;
-            "
-            :style="{
-              backgroundColor:
-                crawlerStatusType === 'success'
-                  ? 'var(--success-bg)'
-                  : crawlerStatusType === 'error'
-                    ? 'var(--red-bg)'
-                    : 'var(--info-bg)',
-              color:
-                crawlerStatusType === 'success'
-                  ? 'var(--success)'
-                  : crawlerStatusType === 'error'
-                    ? 'var(--red)'
-                    : 'var(--info)',
-              borderColor:
-                crawlerStatusType === 'success'
-                  ? 'var(--success-border)'
-                  : crawlerStatusType === 'error'
-                    ? 'var(--danger-border)'
-                    : 'var(--info-border)',
-            }"
-          >
-            {{ crawlerMessage }}
-          </div>
-        </div>
-
-        <!-- Bảng thống kê phiên thu thập dữ liệu -->
-        <div v-if="lastCrawlStats" class="kpi-grid fade-up" style="margin-bottom: 24px">
-          <div class="kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-label">Tổng liên kết danh mục đã quét</span>
-              <div class="kpi-icon"><i class="ti ti-sitemap"></i></div>
-            </div>
-            <div class="kpi-value">{{ lastCrawlStats.totalSitemapUrls || 0 }}</div>
-            <div class="kpi-sub">
-              {{ lastCrawlStats.totalMainDocs || 0 }} văn bản gốc ·
-              {{ lastCrawlStats.totalSubPages || 0 }} trang điều khoản
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-label">Đã đồng bộ (Bỏ qua không đổi)</span>
-              <div class="kpi-icon" style="color: var(--success); background: var(--success-bg)">
-                <i class="ti ti-database-check"></i>
-              </div>
-            </div>
-            <div class="kpi-value" style="color: var(--success)">
-              {{ lastCrawlStats.skippedExistingCount || 0 }}
-            </div>
-            <div class="kpi-sub">Khớp dấu thời gian cập nhật trong PostgreSQL</div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-label">Biến động pháp lý ghi nhận</span>
-              <div class="kpi-icon" style="color: var(--info); background: var(--info-bg)">
-                <i class="ti ti-file-diff"></i>
-              </div>
-            </div>
-            <div class="kpi-value" style="color: var(--info)">
-              {{
-                (lastCrawlStats.createdCount || 0) +
-                (lastCrawlStats.updatedCount || 0) +
-                (lastCrawlStats.expiredUpdatedCount || 0)
-              }}
-            </div>
-            <div class="kpi-sub">
-              +{{ lastCrawlStats.createdCount || 0 }} mới ·
-              {{ lastCrawlStats.updatedCount || 0 }} sửa đổi ·
-              {{ lastCrawlStats.expiredUpdatedCount || 0 }} hết HL
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-label">Thời gian thực thi</span>
-              <div class="kpi-icon"><i class="ti ti-clock-bolt"></i></div>
-            </div>
-            <div class="kpi-value">{{ ((lastCrawlStats.durationMs || 0) / 1000).toFixed(2) }}s</div>
-            <div class="kpi-sub">
-              Bỏ qua {{ lastCrawlStats.skippedExpiredCount || 0 }} văn bản ngoài hệ thống đã hết HL
-            </div>
-          </div>
-        </div>
-
-        <div class="admin-section-header" style="margin-top: 8px">
-          <div class="admin-section-title" style="font-size: 15px">
-            Nhật ký cập nhật cơ sở dữ liệu pháp lý
-          </div>
-        </div>
-
-        <div style="overflow-x: auto">
-          <table class="saas-table" style="min-width: 650px">
-            <thead>
-              <tr>
-                <th style="width: 165px">Thời gian</th>
-                <th style="width: 140px">Mã văn bản</th>
-                <th style="width: 125px">Loại thao tác</th>
-                <th style="width: 150px">Thực hiện bởi</th>
-                <th>Chi tiết thay đổi</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="crawlHistory.length === 0">
-                <td colspan="5" style="text-align: center; color: var(--text3); padding: 32px">
-                  Chưa ghi nhận lịch sử cập nhật nào.
-                </td>
-              </tr>
-              <tr v-for="h in crawlHistory" :key="h.id">
-                <td style="color: var(--text2); font-size: 12.5px">
-                  {{ new Date(h.updated_at).toLocaleString('vi-VN') }}
-                </td>
-                <td>
-                  <code style="font-size: 12px">{{ h.law_id }}</code>
-                </td>
-                <td>
-                  <span class="chip-status" :class="getHistoryActionClass(h.action)">
-                    {{ getHistoryActionLabel(h.action) }}
-                  </span>
-                </td>
-                <td style="font-weight: 500">{{ h.updated_by_name || 'Hệ thống tự động' }}</td>
-                <td style="color: var(--text2)">{{ h.description }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Trang con: Kiểm duyệt dữ liệu pháp lý -->
-      <div v-if="currentSubpage === 'rules'" class="admin-subpage">
-        <ModerationWorkspace
-          @stats-updated="
-            (n) => {
-              if (moderationOverview.stats) moderationOverview.stats.totalPendingCount = n;
-            }
-          "
-        />
-
-        <!-- Công cụ quản trị mở rộng thu gọn (mặc định đóng để giữ giao diện kiểm duyệt tối giản) -->
-        <details
-          style="
-            margin-top: 20px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 12px 18px;
-          "
-        >
-          <summary
-            style="
-              cursor: pointer;
-              font-size: 13px;
-              font-weight: 600;
-              color: var(--text2);
-              user-select: none;
-            "
-          >
-            Công cụ chuyên sâu: Nhập bảng QCVN chuyển tiếp (40:2011 / 14:2008) &amp; Cảnh báo tác
-            động văn bản
-          </summary>
-          <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 16px">
-            <div v-if="rulesFeedbackError" class="form-status-banner form-status-banner--error">
-              {{ rulesFeedbackError }}
-            </div>
-            <div v-if="rulesFeedback" class="form-status-banner form-status-banner--success">
-              {{ rulesFeedback }}
-            </div>
-            <div v-if="lawImpacts.length > 0">
-              <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px">
-                Cảnh báo tác động văn bản ({{ pendingImpactsCount }} chờ xử lý)
-              </div>
-              <div style="display: flex; flex-direction: column; gap: 8px">
-                <div
-                  v-for="imp in lawImpacts"
-                  :key="imp.id"
-                  style="
-                    padding: 10px 12px;
-                    background: var(--bg);
-                    border: 1px solid var(--border);
-                    border-radius: var(--radius);
-                    font-size: 12.5px;
-                  "
-                >
-                  <div
-                    style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"
-                  >
-                    <strong>{{ imp.law_id }}: {{ imp.law_title || imp.target_label }}</strong>
-                    <span class="chip chip-gray" style="font-size: 11px">{{
-                      getAdminStatusLabel(imp.status)
-                    }}</span>
-                  </div>
-                  <div style="color: var(--text2); margin: 4px 0">{{ imp.impact_reason }}</div>
-                  <div
-                    v-if="['OPEN', 'dang_mo'].includes(imp.status)"
-                    style="display: flex; gap: 8px; margin-top: 6px"
-                  >
-                    <input
-                      v-model="impactNotes[imp.id]"
-                      type="text"
-                      placeholder="Ghi chú xử lý..."
-                      style="flex: 1; height: 32px; font-size: 12px"
-                    />
-                    <button
-                      type="button"
-                      class="btn-primary btn-sm"
-                      @click="resolveImpactAction(imp.id, 'da_xu_ly')"
-                    >
-                      Đã xử lý
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-secondary btn-sm"
-                      @click="resolveImpactAction(imp.id, 'bo_qua')"
-                    >
-                      Bỏ qua
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <div style="font-size: 13px; font-weight: 600; margin-bottom: 8px">
-                Nhập &amp; Xác nhận Bảng QCVN Chuyển tiếp từ văn bản gốc
-              </div>
-              <div class="form-grid-2" style="gap: 10px; margin-bottom: 10px">
-                <div class="form-group">
-                  <label class="form-label">Mã QCVN chuyển tiếp *</label>
-                  <select v-model="transitionalForm.id">
-                    <option value="qcvn40_2011_a">qcvn40_2011_a (QCVN 40:2011 Cột A)</option>
-                    <option value="qcvn40_2011_b">qcvn40_2011_b (QCVN 40:2011 Cột B)</option>
-                    <option value="qcvn14_2008_a">qcvn14_2008_a (QCVN 14:2008 Cột A)</option>
-                    <option value="qcvn14_2008_b">qcvn14_2008_b (QCVN 14:2008 Cột B)</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Số hiệu chứng từ / Thông tư ban hành *</label>
-                  <input
-                    v-model="transitionalForm.sourceDocument"
-                    type="text"
-                    placeholder="VD: Thông tư 47/2011/TT-BTNMT"
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Tên quy chuẩn *</label>
-                  <input
-                    v-model="transitionalForm.ten"
-                    type="text"
-                    placeholder="VD: QCVN 40:2011/BTNMT, Nước thải công nghiệp (Cột B)"
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Phạm vi áp dụng</label>
-                  <input
-                    v-model="transitionalForm.apDung"
-                    type="text"
-                    placeholder="VD: Cơ sở trước 01/09/2025 trong thời hạn chuyển tiếp"
-                  />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Hiệu lực từ</label>
-                  <input v-model="transitionalForm.effectiveFrom" type="date" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label">Hết hiệu lực / Kết thúc chuyển tiếp</label>
-                  <input v-model="transitionalForm.effectiveTo" type="date" />
-                </div>
-              </div>
-              <div class="form-group">
-                <label class="form-label"
-                  >Danh sách thông số &amp; giới hạn từ văn bản gốc (định dạng JSON) *</label
-                >
-                <textarea
-                  v-model="transitionalForm.thamSoText"
-                  rows="3"
-                  style="font-family: monospace; font-size: 12px"
-                  placeholder='[{"key":"pH","ten":"pH","don_vi":"-","loai":"range","min":5.5,"max":9,"required":true}]'
-                ></textarea>
-              </div>
-              <button type="button" class="btn-primary btn-sm" @click="submitTransitionalQcvn">
-                <i class="ti ti-device-floppy"></i>
-                <span>Lưu &amp; Xác nhận Bảng Chuyển tiếp</span>
-              </button>
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <!-- Trang con: Truy vết dữ liệu (nhat_ky_kiem_toan & lich_su_cap_nhat_van_ban) -->
-      <div v-if="currentSubpage === 'audit'" id="admin-audit" class="admin-subpage">
-        <div class="admin-section-header">
-          <div>
-            <div class="admin-section-title">Truy vết thao tác &amp; Sửa đổi văn bản pháp lý</div>
-            <div style="font-size: 12.5px; color: var(--text3); margin-top: 2px">
-              Tổng hợp từ bảng <code>nhat_ky_kiem_toan</code> và
-              <code>lich_su_cap_nhat_van_ban</code>: sửa luật gì, nội dung sửa đổi, thời gian và
-              người thực hiện.
-            </div>
-          </div>
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
-            <select
-              v-model="auditScope"
-              style="width: auto; min-width: 190px"
-              @change="fetchAuditLogs"
-            >
-              <option value="all">Tất cả thao tác</option>
-              <option value="legal">Văn bản pháp lý &amp; Quy tắc</option>
-              <option value="projects">Hồ sơ dự án &amp; Quan trắc</option>
-              <option value="system">Tài khoản &amp; Hệ thống</option>
-            </select>
-            <input
-              v-model="auditSearch"
-              type="text"
-              placeholder="Tìm số hiệu luật, người sửa, nội dung..."
-              style="width: 240px"
-              @keyup.enter="fetchAuditLogs"
-            />
-            <button
-              type="button"
-              class="btn-secondary btn-sm"
-              :disabled="auditLoading"
-              @click="fetchAuditLogs"
-            >
-              <i class="ti ti-refresh"></i>
-              <span>{{ auditLoading ? 'Đang tải...' : 'Làm mới' }}</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="card" style="padding: 0; overflow: hidden; margin-top: 10px">
-          <div
-            class="table-wrap"
-            style="border: none; border-radius: 0; max-height: 560px; overflow-y: auto"
-          >
-            <table class="saas-table">
-              <thead>
-                <tr>
-                  <th style="width: 165px">Thời gian</th>
-                  <th style="width: 170px">Người thực hiện</th>
-                  <th style="width: 190px">Thao tác</th>
-                  <th style="width: 180px">Luật / Đối tượng</th>
-                  <th>Thông tin sửa đổi / Chi tiết</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-if="auditLoading && auditLogs.length === 0">
-                  <td colspan="5" style="text-align: center; color: var(--text3); padding: 32px">
-                    Đang tải nhật ký truy vết...
-                  </td>
-                </tr>
-                <tr v-else-if="auditLogs.length === 0">
-                  <td colspan="5" style="text-align: center; color: var(--text3); padding: 32px">
-                    Chưa có bản ghi truy vết nào khớp điều kiện lọc.
-                  </td>
-                </tr>
-                <template v-for="item in auditLogs" :key="item.uid">
-                  <tr>
-                    <td style="font-size: 12px; color: var(--text2); white-space: nowrap">
-                      {{ formatAuditDateTime(item.created_at) }}
-                    </td>
-                    <td>
-                      <div style="font-weight: 600; color: var(--text); font-size: 13px">
-                        {{ item.actor_name }}
-                      </div>
-                      <div
-                        v-if="item.actor_username"
-                        style="font-size: 11.5px; color: var(--text3)"
-                      >
-                        @{{ item.actor_username }}
-                      </div>
-                    </td>
-                    <td>
-                      <span class="chip" :class="getAuditCategoryBadgeClass(item.category)">
-                        {{ item.action_label }}
-                      </span>
-                    </td>
-                    <td style="font-weight: 500; color: var(--text)">
-                      {{ item.target_label }}
-                    </td>
-                    <td>
-                      <div
-                        style="
-                          display: flex;
-                          justify-content: space-between;
-                          align-items: flex-start;
-                          gap: 8px;
-                        "
-                      >
-                        <span style="font-size: 12.5px; color: var(--text2); line-height: 1.45">{{
-                          item.summary
-                        }}</span>
-                        <button
-                          v-if="item.details && Object.keys(item.details).length > 0"
-                          type="button"
-                          class="btn-secondary btn-sm"
-                          style="padding: 2px 8px; font-size: 11.5px; flex-shrink: 0"
-                          @click="toggleAuditDetail(item.uid)"
-                        >
-                          {{ expandedAuditUid === item.uid ? 'Ẩn' : 'Chi tiết' }}
-                        </button>
-                      </div>
-                      <div
-                        v-if="expandedAuditUid === item.uid"
-                        style="
-                          margin-top: 8px;
-                          padding: 10px 12px;
-                          background: var(--bg);
-                          border: 1px solid var(--border);
-                          border-radius: 6px;
-                          font-size: 12px;
-                          color: var(--text2);
-                          display: flex;
-                          flex-direction: column;
-                          gap: 5px;
-                        "
-                      >
-                        <div>
-                          <strong>Nguồn ghi nhận:</strong> {{ getAuditSourceLabel(item.source) }}
-                          <span v-if="item.ip_address">
-                            · <strong>Địa chỉ IP:</strong> {{ item.ip_address }}</span
-                          >
-                        </div>
-                        <div
-                          v-for="(row, rIdx) in formatAuditDetailsForUser(item.details)"
-                          :key="rIdx"
-                          style="line-height: 1.45"
-                        >
-                          <strong>{{ row.label }}:</strong> {{ row.value }}
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                </template>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+      <AdminAuditPanel
+        v-if="currentSubpage === 'audit'"
+        :audit-scope="auditScope"
+        :audit-search="auditSearch"
+        :audit-loading="auditLoading"
+        :audit-logs="auditLogs"
+        :expanded-audit-uid="expandedAuditUid"
+        :format-audit-date-time="formatAuditDateTime"
+        :get-audit-category-badge-class="getAuditCategoryBadgeClass"
+        :get-audit-source-label="getAuditSourceLabel"
+        :format-audit-details-for-user="formatAuditDetailsForUser"
+        @update:audit-scope="auditScope = $event"
+        @update:audit-search="auditSearch = $event"
+        @refresh-audit="fetchAuditLogs"
+        @toggle-audit-detail="toggleAuditDetail"
+      />
     </div>
 
     <!-- Hộp thoại thêm/sửa nhân viên -->
