@@ -37,6 +37,11 @@ import {
   scrollToFirstError,
 } from '../utils/formValidation.js';
 import LegalDetailModal from './LegalDetailModal.vue';
+import QcvnPrintHeader from './qcvn/QcvnPrintHeader.vue';
+import QcvnQuickPasteCard from './qcvn/QcvnQuickPasteCard.vue';
+import QcvnSummaryAndAlerts from './qcvn/QcvnSummaryAndAlerts.vue';
+import QcvnParameterTable from './qcvn/QcvnParameterTable.vue';
+import QcvnSavedSamplesDrawer from './qcvn/QcvnSavedSamplesDrawer.vue';
 
 const props = defineProps({
   loadSampleId: { type: Number, default: null },
@@ -1275,85 +1280,13 @@ watch(
 
 <template>
   <div id="qcvn" class="page container fade-up">
-    <!-- Tiêu đề chỉ hiển thị khi in -->
-    <div v-if="currentQcvn" class="print-only-header">
-      <div
-        style="text-align: center; margin-bottom: 24px; font-family: 'Be Vietnam Pro', sans-serif"
-      >
-        <h2 style="font-size: 22px; font-weight: 700; color: #286b4f; margin-bottom: 4px">
-          ETCL: BÁO CÁO QUAN TRẮC MÔI TRƯỜNG
-        </h2>
-        <h3
-          style="
-            font-size: 15px;
-            font-weight: 600;
-            color: #192a21;
-            margin-bottom: 16px;
-            text-transform: uppercase;
-          "
-        >
-          BẢNG ĐỐI CHIẾU KẾT QUẢ QUAN TRẮC VỚI QUY CHUẨN KỸ THUẬT QUỐC GIA (QCVN)
-        </h3>
-        <table
-          style="
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 13px;
-            margin-bottom: 20px;
-          "
-        >
-          <tbody>
-            <tr>
-              <th style="width: 150px; padding: 4px 0; color: #526158">Tên mẫu / Vị trí:</th>
-              <td style="padding: 4px 0; font-weight: 600; color: #192a21">
-                {{ sampleName || 'Mẫu không rõ tên' }}
-              </td>
-            </tr>
-            <tr>
-              <th style="padding: 4px 0; color: #526158">Quy chuẩn đối chiếu:</th>
-              <td style="padding: 4px 0; font-weight: 600; color: #192a21">
-                {{ currentQcvn.ten }}
-              </td>
-            </tr>
-            <tr>
-              <th style="padding: 4px 0; color: #526158">Áp dụng cho:</th>
-              <td style="padding: 4px 0; color: #192a21">
-                {{ cleanQcvnDisplayText(currentQcvn.ap_dung) }}
-              </td>
-            </tr>
-            <tr v-if="linkedProject">
-              <th style="padding: 4px 0; color: #526158">Dự án liên kết:</th>
-              <td style="padding: 4px 0; font-weight: 600; color: #192a21">
-                {{ linkedProject.ten_du_an }}
-              </td>
-            </tr>
-            <tr v-if="linkedProject && linkedProject.loai_ho_so">
-              <th style="padding: 4px 0; color: #526158">Loại hồ sơ / Nhóm:</th>
-              <td style="padding: 4px 0; color: #192a21">
-                {{ linkedProject.loai_ho_so }}, {{ linkedProject.nhom_du_an || '' }}
-              </td>
-            </tr>
-            <tr
-              v-if="linkedProject && (linkedProject.tinh_thanh || linkedProject.dia_chi_hien_thi)"
-            >
-              <th style="padding: 4px 0; color: #526158">Địa chỉ dự án:</th>
-              <td style="padding: 4px 0; color: #192a21">
-                {{ linkedProject.dia_chi_hien_thi || linkedProject.tinh_thanh }}
-              </td>
-            </tr>
-            <tr>
-              <th style="padding: 4px 0; color: #526158">Thời gian xuất báo cáo:</th>
-              <td style="padding: 4px 0; color: #192a21">
-                {{ new Date().toLocaleString('vi-VN') }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <hr style="border: 0; border-top: 1px solid #e5ebe6; margin-bottom: 20px" />
-      </div>
-    </div>
-
+    <QcvnPrintHeader
+      :sample-name="sampleName"
+      :current-qcvn="currentQcvn"
+      :selected-sub-type="selectedSubType"
+      :linked-project="linkedProject"
+      :clean-qcvn-display-text="cleanQcvnDisplayText"
+    />
     <!-- Tiêu đề trang -->
     <div class="page-header no-print">
       <div>
@@ -1467,74 +1400,19 @@ watch(
       </div>
     </div>
 
-    <!-- Khung nhập nhanh có thể thu gọn -->
-    <div
-      v-if="showQuickPaste"
-      class="card no-print fade-up"
-      style="background: var(--surface); border-color: var(--accent)"
-    >
-      <div
-        style="
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 8px;
-        "
-      >
-        <div class="card-title" style="font-size: 13.5px">
-          <i class="ti ti-clipboard-data"></i>
-          <span>Dán nhanh bảng số liệu từ Phòng thí nghiệm (Excel / Word / PDF)</span>
-        </div>
-        <button
-          type="button"
-          class="drawer-close-btn"
-          style="width: 26px; height: 26px"
-          @click="showQuickPaste = false"
-        >
-          <i class="ti ti-x"></i>
-        </button>
-      </div>
-      <div style="font-size: 12px; color: var(--text3); margin-bottom: 8px">
-        Sao chép các dòng thông số kèm kết quả (VD: <code>pH: 7.2</code>, <code>BOD5 18 mg/l</code>,
-        <code>TSS: 24</code>) vào ô bên dưới để tự động điền bảng.
-      </div>
-      <textarea
-        v-model="pasteArea"
-        :class="{ 'is-invalid': pasteFeedback?.type === 'error' }"
-        rows="3"
-        placeholder="Ví dụ:&#13;pH: 7.2&#13;BOD5: 12 mg/l&#13;TSS: 15&#13;Asen: 0.008 mg/l"
-        style="font-family: monospace; font-size: 13px; background: var(--bg)"
-        @input="pasteFeedback = null"
-      ></textarea>
-      <div
-        v-if="pasteFeedback"
-        class="form-status-banner"
-        :class="
-          pasteFeedback.type === 'error'
-            ? 'form-status-banner--error'
-            : 'form-status-banner--success'
-        "
-        style="margin-top: 8px"
-      >
-        <span>{{ pasteFeedback.message }}</span>
-      </div>
-      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px">
-        <button
-          type="button"
-          class="btn-secondary btn-sm"
-          @click="
-            pasteArea = '';
-            pasteFeedback = null;
-          "
-        >
-          Xóa ô dán
-        </button>
-        <button type="button" class="btn-primary btn-sm" @click="handleQuickPaste">
-          <i class="ti ti-bolt"></i>
-          <span>Tự động nhận diện &amp; điền bảng</span>
-        </button>
-      </div>
-    </div>
+    <QcvnQuickPasteCard
+      :show-quick-paste="showQuickPaste"
+      :paste-area="pasteArea"
+      :paste-feedback="pasteFeedback"
+      @close="showQuickPaste = false"
+      @update:paste-area="pasteArea = $event"
+      @clear-feedback="pasteFeedback = null"
+      @clear-all="
+        pasteArea = '';
+        pasteFeedback = null;
+      "
+      @parse-paste="handleQuickPaste"
+    />
 
     <!-- Thẻ cấu hình và liên kết dự án -->
     <div ref="qcvnFormRef" class="card no-print" style="padding: 18px 22px; margin-bottom: 16px">
@@ -1943,539 +1821,59 @@ watch(
       </div>
     </div>
 
-    <!-- Cảnh báo khi bảng chọn thủ công khác với quy chuẩn phù hợp theo thông số xả thải -->
-    <div
-      v-if="selectionMismatchWarning"
-      class="no-print"
-      style="
-        margin-bottom: 14px;
-        padding: 12px 16px;
-        border-radius: var(--radius);
-        border: 1px solid var(--danger-border);
-        background: var(--red-bg);
-        color: var(--red);
-        font-size: 12.5px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
+    <QcvnSummaryAndAlerts
+      :selection-mismatch-warning="selectionMismatchWarning"
+      :server-selection="serverSelection"
+      :qcvn-rule-source="qcvnRuleSource"
+      :sample-evaluation="sampleEvaluation"
+      :qcvn-catalog-error="qcvnCatalogError"
+      :summary="summary"
+      :format-reason-for-end-user="formatReasonForEndUser"
+      :get-qcvn-overall-status-meta="getQcvnOverallStatusMeta"
+      @sync-server-qcvn="requestServerQcvnSelection({ clearSourceType: false })"
+    />
+
+    <QcvnParameterTable
+      :current-qcvn="currentQcvn"
+      :evaluated-params="evaluatedParams"
+      :paginated-params="paginatedParams"
+      :show-permit-limits="showPermitLimits"
+      :param-page-size="paramPageSize"
+      :param-current-page="paramCurrentPage"
+      :total-param-pages="totalParamPages"
+      :custom-permit-limits="customPermitLimits"
+      :measured-values="measuredValues"
+      :clean-qcvn-display-text="cleanQcvnDisplayText"
+      @update:show-permit-limits="showPermitLimits = $event"
+      @update:param-page-size="paramPageSize = $event"
+      @update:param-current-page="paramCurrentPage = $event"
+      @update:custom-permit-limit="
+        (key, val) => {
+          customPermitLimits[key] = val;
+        }
       "
-    >
-      <div>
-        <strong
-          ><i class="ti ti-alert-octagon"></i> Quy chuẩn đang chọn chưa khớp với thông số máy
-          chủ:</strong
-        >
-        {{ formatReasonForEndUser(selectionMismatchWarning) }}
-      </div>
-      <button
-        v-if="serverSelection?.qcvnId"
-        type="button"
-        class="btn-secondary btn-sm"
-        @click="requestServerQcvnSelection({ clearSourceType: false })"
-      >
-        Đồng bộ theo đề xuất ({{ serverSelection.applicableStandard || serverSelection.qcvnId }})
-      </button>
-    </div>
-
-    <!-- Thông báo tình trạng kết luận & kiểm tra độ đầy đủ chỉ tiêu -->
-    <div
-      v-if="qcvnRuleSource === 'FALLBACK_UNVERIFIED' || !sampleEvaluation.isOfficialConclusion"
-      class="no-print"
-      style="
-        margin-bottom: 16px;
-        padding: 12px 16px;
-        border-radius: var(--radius);
-        border: 1px solid #f59e0b;
-        background: #fffbeb;
-        color: #92400e;
-        font-size: 12.5px;
+      @update:measured-value="
+        (key, val) => {
+          measuredValues[key] = val;
+        }
       "
-    >
-      <div
-        style="
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          flex-wrap: wrap;
-          gap: 8px;
-          font-weight: 700;
-        "
-      >
-        <span>
-          <i class="ti ti-alert-triangle"></i>
-          Tình trạng đánh giá: {{ getQcvnOverallStatusMeta(sampleEvaluation.overallStatus).label }}
-          <template
-            v-if="
-              sampleEvaluation.preliminaryStatus &&
-              sampleEvaluation.preliminaryStatus !== sampleEvaluation.overallStatus
-            "
-          >
-            · Đánh giá kỹ thuật sơ bộ:
-            {{ getQcvnOverallStatusMeta(sampleEvaluation.preliminaryStatus).label }}
-          </template>
-        </span>
-        <span style="font-size: 11.5px; font-weight: 600">
-          {{
-            sampleEvaluation.canExportOfficialReport
-              ? 'Đủ điều kiện xuất chính thức'
-              : 'Đã khóa xuất kết luận chính thức'
-          }}
-        </span>
-      </div>
-      <div v-if="qcvnCatalogError" style="margin-top: 4px; font-weight: 600">
-        Chưa tải được danh mục quy chuẩn từ cơ sở dữ liệu, kết quả hiện tại chỉ mang tính tham khảo
-        và cần rà soát.
-      </div>
-      <ul
-        v-if="sampleEvaluation.unverifiedReasons && sampleEvaluation.unverifiedReasons.length"
-        style="margin: 6px 0 0 18px; padding: 0; line-height: 1.5"
-      >
-        <li v-for="(reason, idx) in sampleEvaluation.unverifiedReasons" :key="'qr-' + idx">
-          {{ formatReasonForEndUser(reason) }}
-        </li>
-      </ul>
-      <div v-if="summary.missingRequired > 0" style="margin-top: 4px">
-        • Còn thiếu <strong>{{ summary.missingRequired }}</strong> chỉ tiêu bắt buộc chưa nhập số
-        liệu (chưa thể kết luận Đạt).
-      </div>
-      <div v-if="summary.periodMismatch > 0" style="margin-top: 4px">
-        • Phát hiện <strong>{{ summary.periodMismatch }}</strong> chỉ tiêu lệch chu kỳ trung bình
-        lấy mẫu (cần kiểm tra và rà soát lại).
-      </div>
-    </div>
+      @clear-qcvn-error="clearQcvnError"
+    />
 
-    <!-- Dải chỉ số tổng hợp -->
-    <div v-if="summary.total > 0" class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-card-top">
-          <span class="kpi-label">Thông số đã nhập</span>
-          <div class="kpi-icon"><i class="ti ti-list-numbers"></i></div>
-        </div>
-        <div class="kpi-value">{{ summary.total }}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-card-top">
-          <span class="kpi-label">Đạt quy chuẩn</span>
-          <div class="kpi-icon"><i class="ti ti-circle-check"></i></div>
-        </div>
-        <div class="kpi-value" style="color: var(--success)">{{ summary.pass }}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-card-top">
-          <span class="kpi-label">Cảnh báo (&gt;80% ngưỡng)</span>
-          <div class="kpi-icon warn"><i class="ti ti-alert-triangle"></i></div>
-        </div>
-        <div class="kpi-value" style="color: var(--warn)">{{ summary.near }}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-card-top">
-          <span class="kpi-label">Vượt ngưỡng QCVN</span>
-          <div class="kpi-icon danger"><i class="ti ti-circle-x"></i></div>
-        </div>
-        <div class="kpi-value" style="color: var(--red)">{{ summary.fail }}</div>
-      </div>
-    </div>
-
-    <!-- Bảng thông số quan trắc toàn chiều rộng -->
-    <div v-if="currentQcvn" class="card" style="padding: 0; overflow: hidden">
-      <!-- Thanh công cụ phía trên bảng -->
-      <div
-        class="no-print"
-        style="
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 12px 20px;
-          background: var(--surface);
-          border-bottom: 1px solid var(--border);
-          flex-wrap: wrap;
-          gap: 12px;
-        "
-      >
-        <div
-          style="font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 8px"
-        >
-          <i class="ti ti-table" style="color: var(--accent); font-size: 16px"></i>
-          <span
-            >Danh mục <strong>{{ evaluatedParams.filter((p) => !p.nhom).length }}</strong> chỉ tiêu
-            theo <strong>{{ currentQcvn.ten }}</strong></span
-          >
-          <span v-if="paramPageSize < 999 && totalParamPages > 1" style="color: var(--text3)"
-            >(Trang {{ paramCurrentPage }}/{{ totalParamPages }})</span
-          >
-        </div>
-        <div
-          style="
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 12.5px;
-            color: var(--text2);
-            flex-wrap: wrap;
-          "
-        >
-          <label
-            style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500"
-          >
-            <input v-model="showPermitLimits" type="checkbox" />
-            <span>Nhập giới hạn GPMT riêng</span>
-          </label>
-          <span>Hiển thị:</span>
-          <select
-            v-model.number="paramPageSize"
-            style="width: 140px; height: 32px; font-size: 12.5px"
-          >
-            <option :value="10">10 thông số / trang</option>
-            <option :value="20">20 thông số / trang</option>
-            <option :value="50">50 thông số / trang</option>
-            <option :value="999">Tất cả thông số</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="qv-table-wrap" style="overflow-x: auto">
-        <table class="qcvn-table" style="width: 100%; min-width: 780px">
-          <thead>
-            <tr>
-              <th style="width: 28%">Thông số ô nhiễm</th>
-              <th style="width: 10%">Đơn vị</th>
-              <th style="width: 15%">Giá trị giới hạn</th>
-              <th v-if="showPermitLimits" style="width: 13%">Giới hạn GPMT</th>
-              <th style="width: 13%">Kết quả đo</th>
-              <th style="width: 13%">Kết luận</th>
-              <th style="width: 14%">Tỉ lệ so với ngưỡng</th>
-            </tr>
-          </thead>
-          <tbody>
-            <template v-for="(p, i) in paginatedParams" :key="i">
-              <tr v-if="p.nhom">
-                <td class="param-group-head" :colspan="showPermitLimits ? 7 : 6">
-                  {{ cleanQcvnDisplayText(p.nhom) }}
-                </td>
-              </tr>
-
-              <tr
-                v-else
-                :class="{
-                  'row-pass': p.status === 'pass',
-                  'row-fail': p.status === 'fail',
-                  'row-near': p.status === 'near',
-                }"
-              >
-                <td style="font-weight: 500; color: var(--text)">{{ p.ten }}</td>
-                <td style="color: var(--text3); font-size: 12.5px">{{ p.don_vi }}</td>
-                <td>
-                  <span class="limit-val">
-                    {{
-                      p.loai === 'range'
-                        ? `${p.min} – ${p.max}`
-                        : p.loai === 'min'
-                          ? `≥ ${p.gioi_han}`
-                          : p.note || `≤ ${p.gioi_han}`
-                    }}
-                  </span>
-                </td>
-                <td v-if="showPermitLimits">
-                  <input
-                    v-model.number="customPermitLimits[p.key]"
-                    type="number"
-                    step="any"
-                    min="0"
-                    :class="{ 'is-invalid': Number(customPermitLimits[p.key]) < 0 }"
-                    placeholder="Mặc định"
-                    class="no-print"
-                  />
-                  <span class="print-only">{{
-                    customPermitLimits[p.key] !== undefined &&
-                    customPermitLimits[p.key] !== null &&
-                    customPermitLimits[p.key] !== ''
-                      ? customPermitLimits[p.key]
-                      : '—'
-                  }}</span>
-                </td>
-                <td>
-                  <input
-                    v-model.number="measuredValues[p.key]"
-                    type="number"
-                    step="any"
-                    min="0"
-                    :class="{ 'is-invalid': Number(measuredValues[p.key]) < 0 }"
-                    placeholder="—"
-                    class="no-print"
-                    @input="clearQcvnError('measuredValues')"
-                  />
-                  <span class="print-only">{{
-                    p.value !== undefined && p.value !== null && !isNaN(p.value) ? p.value : '—'
-                  }}</span>
-                </td>
-                <td>
-                  <span v-if="p.status === 'empty'" class="result-empty">
-                    {{ p.required !== false ? 'Chưa nhập (Bắt buộc)' : '—' }}
-                  </span>
-                  <span v-else-if="p.status === 'pass'" class="result-pass">{{
-                    p.label || '✓ Đạt'
-                  }}</span>
-                  <span v-else-if="p.status === 'near'" class="result-near">{{
-                    p.label || 'Cảnh báo'
-                  }}</span>
-                  <span v-else-if="p.status === 'fail'" class="result-fail">{{
-                    p.label || '✗ Vượt ngưỡng'
-                  }}</span>
-                  <span
-                    v-else-if="p.status === 'period_mismatch'"
-                    class="result-near"
-                    :title="p.periodMismatchNote"
-                    >{{ p.label || '⚠ Sai chu kỳ đo' }}</span
-                  >
-                  <span
-                    v-else-if="p.status === 'can_ra_soat'"
-                    class="result-near"
-                    :title="p.permitNote"
-                    >{{ p.label || '⚠ Cần rà soát' }}</span
-                  >
-                </td>
-                <td>
-                  <div
-                    v-if="p.status !== 'empty' && typeof p.ratio === 'number' && !isNaN(p.ratio)"
-                    style="display: flex; align-items: center; gap: 8px"
-                  >
-                    <span class="ratio-bar">
-                      <span
-                        class="ratio-fill"
-                        :style="{ width: p.fillWidth + '%', background: p.fillColor }"
-                      ></span>
-                    </span>
-                    <span style="font-size: 11.5px; color: var(--text2); font-weight: 500">{{
-                      Number.isFinite(p.ratio) ? p.ratio.toFixed(2) + 'x' : '∞'
-                    }}</span>
-                  </div>
-                  <div
-                    v-else-if="p.status !== 'empty' && p.loai === 'range'"
-                    style="display: flex; align-items: center; gap: 8px"
-                  >
-                    <span class="ratio-bar">
-                      <span
-                        class="ratio-fill"
-                        :style="{ width: p.fillWidth + '%', background: p.fillColor }"
-                      ></span>
-                    </span>
-                    <span style="font-size: 11px; color: var(--text3)"
-                      >[{{ p.min }}–{{ p.max }}]</span
-                    >
-                  </div>
-                  <span v-else style="color: var(--text3)">—</span>
-                </td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Phân trang phía dưới bảng -->
-      <div
-        v-if="paramPageSize < 999 && totalParamPages > 1"
-        class="no-print"
-        style="
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 12px 20px;
-          border-top: 1px solid var(--border);
-          background: var(--surface);
-          flex-wrap: wrap;
-          gap: 10px;
-        "
-      >
-        <div style="font-size: 12.5px; color: var(--text2)">
-          Hiển thị dòng <strong>{{ (paramCurrentPage - 1) * paramPageSize + 1 }}</strong> –
-          <strong>{{ Math.min(paramCurrentPage * paramPageSize, evaluatedParams.length) }}</strong>
-          / {{ evaluatedParams.length }}
-        </div>
-        <div style="display: flex; align-items: center; gap: 6px">
-          <button
-            type="button"
-            class="pagination-btn"
-            :disabled="paramCurrentPage === 1"
-            @click="paramCurrentPage--"
-          >
-            ‹ Trước
-          </button>
-          <button
-            v-for="pg in totalParamPages"
-            :key="pg"
-            type="button"
-            class="pagination-btn"
-            :class="{ active: pg === paramCurrentPage }"
-            @click="paramCurrentPage = pg"
-          >
-            {{ pg }}
-          </button>
-          <button
-            type="button"
-            class="pagination-btn"
-            :disabled="paramCurrentPage === totalParamPages"
-            @click="paramCurrentPage++"
-          >
-            Sau ›
-          </button>
-        </div>
-      </div>
-
-      <!-- Ghi chú cuối bảng -->
-      <div
-        style="
-          padding: 12px 20px;
-          border-top: 1px solid var(--border);
-          background: var(--bg);
-          font-size: 12px;
-          color: var(--text3);
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: 12px;
-        "
-      >
-        <span class="no-print"
-          >Nhập giá trị vào cột "Kết quả đo", kết luận đối chiếu được tính toán theo thời gian
-          thực.</span
-        >
-        <span>Áp dụng: {{ cleanQcvnDisplayText(currentQcvn.ap_dung) }}</span>
-      </div>
-    </div>
-
-    <!-- Ngăn trượt chứa các mẫu đã lưu -->
-    <div
-      v-if="showSamplesDrawer"
-      class="drawer-overlay no-print"
-      @click.self="showSamplesDrawer = false"
-    >
-      <div class="drawer-panel drawer-sm">
-        <div class="drawer-header">
-          <div class="drawer-title">
-            <i class="ti ti-flask-2" style="color: var(--accent)"></i>
-            <span>Danh sách Mẫu quan trắc đã lưu</span>
-          </div>
-          <button type="button" class="drawer-close-btn" @click="showSamplesDrawer = false">
-            <i class="ti ti-x"></i>
-          </button>
-        </div>
-
-        <div class="drawer-body">
-          <button
-            type="button"
-            class="btn-primary"
-            style="width: 100%; margin-bottom: 16px"
-            @click="
-              clearValues();
-              showSamplesDrawer = false;
-            "
-          >
-            <i class="ti ti-plus"></i>
-            <span>Tạo mẫu quan trắc mới</span>
-          </button>
-
-          <div
-            v-if="loadedSamples.length === 0"
-            style="text-align: center; padding: 36px 16px; color: var(--text3); font-size: 13px"
-          >
-            Chưa có mẫu quan trắc nào được lưu.
-          </div>
-
-          <div v-else style="display: flex; flex-direction: column; gap: 8px">
-            <div v-for="s in loadedSamples" :key="s.id" class="project-item">
-              <button
-                type="button"
-                class="project-btn"
-                :class="{ active: sampleId === s.id }"
-                @click="
-                  selectSample(s);
-                  showSamplesDrawer = false;
-                "
-              >
-                <div>{{ s.name }}</div>
-                <div
-                  v-if="s.project_name"
-                  style="
-                    font-size: 11.5px;
-                    color: var(--text3);
-                    font-weight: 400;
-                    margin-top: 2px;
-                    display: flex;
-                    align-items: center;
-                    gap: 4px;
-                  "
-                >
-                  <i class="ti ti-link"></i>
-                  <span>{{ s.project_name }}</span>
-                </div>
-              </button>
-              <button
-                type="button"
-                class="btn-delete-project"
-                title="Xóa mẫu"
-                @click="handleDeleteSample(s.id)"
-              >
-                <i class="ti ti-trash"></i>
-              </button>
-            </div>
-          </div>
-
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              margin-top: 16px;
-              font-size: 12px;
-              color: var(--text2);
-            "
-          >
-            <span>Số lượng hiển thị:</span>
-            <select
-              v-model.number="sampleLimit"
-              style="width: 100px; height: 30px; font-size: 12px"
-              @change="fetchSamples(1)"
-            >
-              <option :value="10">10 / trang</option>
-              <option :value="20">20 / trang</option>
-              <option :value="50">50 / trang</option>
-            </select>
-          </div>
-
-          <div v-if="totalPages > 1" class="pagination-container">
-            <button
-              type="button"
-              class="pagination-btn"
-              :disabled="currentPage === 1"
-              @click="fetchSamples(currentPage - 1)"
-            >
-              &lt;
-            </button>
-            <button
-              v-for="page in totalPages"
-              :key="page"
-              type="button"
-              class="pagination-btn"
-              :class="{ active: page === currentPage }"
-              @click="fetchSamples(page)"
-            >
-              {{ page }}
-            </button>
-            <button
-              type="button"
-              class="pagination-btn"
-              :disabled="currentPage === totalPages"
-              @click="fetchSamples(currentPage + 1)"
-            >
-              &gt;
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <QcvnSavedSamplesDrawer
+      :show-samples-drawer="showSamplesDrawer"
+      :loaded-samples="loadedSamples"
+      :sample-id="sampleId"
+      :sample-limit="sampleLimit"
+      :current-page="currentPage"
+      :total-pages="totalPages"
+      @close="showSamplesDrawer = false"
+      @new-sample="clearValues"
+      @select-sample="selectSample"
+      @delete-sample="handleDeleteSample"
+      @update:sample-limit="sampleLimit = $event"
+      @fetch-samples="fetchSamples"
+    />
 
     <LegalDetailModal
       :open="qcvnDetailOpen"
