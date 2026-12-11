@@ -35,10 +35,10 @@ const emit = defineEmits([
       ></i>
       <input
         :value="searchQuery"
-        @input="emit('update:searchQuery', $event.target.value)"
         type="text"
         placeholder="Tìm tên dự án, địa chỉ..."
         style="padding-left: 32px; height: 36px"
+        @input="emit('update:searchQuery', $event.target.value)"
       />
     </div>
 
@@ -46,8 +46,8 @@ const emit = defineEmits([
       <label>Nhóm:</label>
       <select
         :value="filterNhom"
-        @change="emit('update:filterNhom', $event.target.value)"
         style="width: 136px; height: 36px"
+        @change="emit('update:filterNhom', $event.target.value)"
       >
         <option value="">Tất cả nhóm</option>
         <option value="Nhóm I">Nhóm I</option>
@@ -62,8 +62,8 @@ const emit = defineEmits([
       <label>Hồ sơ:</label>
       <select
         :value="filterHoSo"
-        @change="emit('update:filterHoSo', $event.target.value)"
         style="width: 142px; height: 36px"
+        @change="emit('update:filterHoSo', $event.target.value)"
       >
         <option value="">Tất cả hồ sơ</option>
         <option value="DTM">ĐTM</option>
@@ -77,8 +77,8 @@ const emit = defineEmits([
       <label>Quan trắc:</label>
       <select
         :value="filterQcvn"
-        @change="emit('update:filterQcvn', $event.target.value)"
         style="width: 155px; height: 36px"
+        @change="emit('update:filterQcvn', $event.target.value)"
       >
         <option value="">Mọi trạng thái</option>
         <option value="vuot_nguong">Vượt ngưỡng</option>
@@ -93,8 +93,8 @@ const emit = defineEmits([
       <label>Địa phương:</label>
       <select
         :value="filterTinh"
-        @change="emit('update:filterTinh', $event.target.value)"
         style="width: 160px; height: 36px"
+        @change="emit('update:filterTinh', $event.target.value)"
       >
         <option value="">Tất cả Tỉnh/TP</option>
         <option v-for="tinh in uniqueProvinces" :key="tinh" :value="tinh">{{ tinh }}</option>

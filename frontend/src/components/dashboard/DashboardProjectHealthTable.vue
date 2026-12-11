@@ -372,8 +372,8 @@ const emit = defineEmits([
         <span>Hiển thị:</span>
         <select
           :value="pageSize"
-          @change="emit('update:pageSize', Number($event.target.value))"
           style="width: 105px; height: 30px; font-size: 12.5px"
+          @change="emit('update:pageSize', Number($event.target.value))"
         >
           <option :value="10">10 / trang</option>
           <option :value="20">20 / trang</option>
