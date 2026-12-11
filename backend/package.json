@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Ứng dụng ETC LegalHub quản lý xác thực và hồ sơ dự án môi trường",
   "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server.js",
     "init-db": "node init-db.js",

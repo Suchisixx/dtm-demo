@@ -8,8 +8,11 @@ on:
 
 jobs:
   verify:
-    name: Kiểm thử Backend, PostGIS và Build Frontend
+    name: Kiểm thử Backend, PostGIS và Build Frontend (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22, 24]
 
     services:
       postgres:
@@ -40,10 +43,10 @@ jobs:
       - name: Tải mã nguồn
         uses: actions/checkout@v4
 
-      - name: Cài đặt Node.js 20 và cache npm
+      - name: Cài đặt Node.js ${{ matrix.node-version }} và cache npm
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node-version }}
           cache: npm
           cache-dependency-path: |
             package-lock.json
