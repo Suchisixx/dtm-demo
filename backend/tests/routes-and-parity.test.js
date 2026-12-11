@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const db = require('../config/db');
 const { IND_DB, INDUSTRY_META } = require('../services/classification-service');
-const { QCVN_DATA } = require('../../frontend/src/data/qcvn-db.js');
+const { QCVN_DATA } = require('../../shared/qcvn-db.js');
 const projectVerificationRepository = require('../services/project-verification-repository');
 const { seedClassificationCatalog, seedQcvnCatalog } = require('../services/rule-repository');
 

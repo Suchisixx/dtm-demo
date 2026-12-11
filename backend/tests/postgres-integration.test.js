@@ -40,7 +40,7 @@ const {
   ensureDatabaseConstraintsAndIndexes,
 } = require('../services/db-bootstrap');
 
-const { QCVN_DATA } = require('../../frontend/src/data/qcvn-db');
+const { QCVN_DATA } = require('../../shared/qcvn-db');
 
 const {
   IND_DB,

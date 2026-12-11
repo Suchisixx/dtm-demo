@@ -1,12 +1,12 @@
 // Dữ liệu danh mục 35 bảng giới hạn Quy chuẩn Kỹ thuật Quốc gia về Môi trường (QCVN) dùng làm dữ liệu nền ban đầu và kiểm thử.
-// Thuật toán đối chiếu nằm tại frontend/src/utils/qcvn-evaluator.js, dùng chung cho giao diện và máy chủ.
+// Thuật toán đối chiếu nằm tại shared/qcvn-evaluator.js, dùng chung cho giao diện và máy chủ.
 // Lưu ý kiểm toán pháp lý: Các giá trị giới hạn chưa đối chiếu trực tiếp từ bản PDF đóng dấu chính thức
 // được gắn cờ verificationStatus: 'NEEDS_LEGAL_VERIFICATION'.
 
 import {
   selectApplicableQcvn as coreSelectApplicableQcvn,
   evaluateQcvnSample as coreEvaluateQcvnSample,
-} from '../utils/qcvn-evaluator.js';
+} from './qcvn-evaluator.js';
 
 export const QCVN_SCHEMA_VERSION = '2026.6-tt06-2025';
 

@@ -569,10 +569,10 @@ async function initDatabase() {
       return;
     }
 
-    // 5. Bổ sung QCVN an toàn từ frontend/src/data/qcvn-db.js, không ghi đè dữ liệu đã VERIFIED/PUBLISHED
+    // 5. Bổ sung QCVN an toàn từ shared/qcvn-db.js, không ghi đè dữ liệu đã VERIFIED/PUBLISHED
     try {
       console.log('Đang seed danh mục QCVN (idempotent, bảo toàn bản ghi VERIFIED)...');
-      const { QCVN_DATA, QCVN_SCHEMA_VERSION } = require('../frontend/src/data/qcvn-db.js');
+      const { QCVN_DATA, QCVN_SCHEMA_VERSION } = require('../shared/qcvn-db.js');
       const qcvnStats = await seedQcvnCatalog(targetClient, {
         qcvnData: QCVN_DATA || {},
         ruleVersion: QCVN_SCHEMA_VERSION || '2026.2-audit',

@@ -6,11 +6,11 @@ const { evaluateQcvnSample } = require('../services/qcvn-service');
 
 async function loadQcvnFixture() {
   try {
-    return require('../../frontend/src/data/qcvn-db.js');
+    return require('../../shared/qcvn-db.js');
   } catch {
     const path = require('path');
     const { pathToFileURL } = require('url');
-    return import(pathToFileURL(path.join(__dirname, '../../frontend/src/data/qcvn-db.js')).href);
+    return import(pathToFileURL(path.join(__dirname, '../../shared/qcvn-db.js')).href);
   }
 }
 

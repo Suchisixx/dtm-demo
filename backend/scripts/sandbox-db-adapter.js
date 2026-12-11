@@ -11,7 +11,7 @@ function buildDatasetFromFixtures() {
   const { IND_DB, INDUSTRY_META } = require('../fixtures/classification-catalog');
   let qcvnMap = {};
   try {
-    qcvnMap = require('../../frontend/src/data/qcvn-db.js').QCVN_DATA || {};
+    qcvnMap = require('../../shared/qcvn-db.js').QCVN_DATA || {};
   } catch {
     qcvnMap = {};
   }

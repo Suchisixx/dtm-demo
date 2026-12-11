@@ -824,13 +824,11 @@ async function ensureDatabaseConstraintsAndIndexes(db) {
 
 async function loadQcvnSeedModule() {
   try {
-    return require('../../frontend/src/data/qcvn-db.js');
+    return require('../../shared/qcvn-db.js');
   } catch (err) {
     const path = require('path');
     const { pathToFileURL } = require('url');
-    const targetUrl = pathToFileURL(
-      path.join(__dirname, '../../frontend/src/data/qcvn-db.js')
-    ).href;
+    const targetUrl = pathToFileURL(path.join(__dirname, '../../shared/qcvn-db.js')).href;
     return import(targetUrl);
   }
 }

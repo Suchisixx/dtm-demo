@@ -10,7 +10,7 @@ import {
   watch,
   nextTick,
 } from 'vue';
-import { SUB_TYPES, selectApplicableQcvn, evaluateQcvnSample } from '../data/qcvn-db.js';
+import { SUB_TYPES, selectApplicableQcvn, evaluateQcvnSample } from '@shared/qcvn-db.js';
 import { API } from '../utils/constants.js';
 import {
   apiFetch,

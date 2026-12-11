@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const divisions = require('../../frontend/src/data/vietnam-divisions.json');
+const divisions = require('../../shared/vietnam-divisions.json');
 const {
   getProvinceCatalog,
   getProvinceUnits,

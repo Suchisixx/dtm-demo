@@ -4,7 +4,7 @@ frontend/dist/
 backend/public/
 package-lock.json
 **/package-lock.json
-frontend/src/data/vietnam-divisions.json
+shared/vietnam-divisions.json
 backend/seeds/
 backend/fixtures/
 shared/*.json

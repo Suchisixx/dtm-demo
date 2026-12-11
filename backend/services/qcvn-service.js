@@ -10,7 +10,7 @@ const {
   parsePermitLimit,
   selectApplicableQcvn,
   evaluateQcvnSample,
-} = require('../../frontend/src/utils/qcvn-evaluator');
+} = require('../../shared/qcvn-evaluator');
 
 const INDUSTRY_TO_QCVN_SOURCE = {
   che_bien_go: {
@@ -87,7 +87,7 @@ let cachedFallbackData = null;
 function getFallbackQcvnFixture() {
   if (!cachedFallbackData) {
     try {
-      const fixture = require('../../frontend/src/data/qcvn-db');
+      const fixture = require('../../shared/qcvn-db');
       cachedFallbackData = {
         QCVN_DATA: fixture.QCVN_DATA || {},
         SUB_TYPES: fixture.SUB_TYPES || {},

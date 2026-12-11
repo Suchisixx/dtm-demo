@@ -21,7 +21,7 @@ export default [
       'backend/public/**',
       'docs/**',
       '.agents/**',
-      'frontend/src/data/vietnam-divisions.json',
+      'shared/vietnam-divisions.json',
       'backend/fixtures/**',
       'backend/seeds/**',
     ],
@@ -46,10 +46,9 @@ export default [
       },
     },
     rules: {
-      // Giai đoạn chuyển tiếp trước 2B: cảnh báo (warn) khi backend còn require từ frontend;
-      // cho phép import/require từ shared/. Sẽ nâng lên 'error' sau khi hoàn tất Giai đoạn 2B.
+      // Cấm backend import/require trực tiếp từ frontend/; chỉ cho phép import từ shared/.
       'no-restricted-syntax': [
-        'warn',
+        'error',
         {
           selector:
             "CallExpression[callee.name='require'][arguments.0.value=/(^|[\\\\/])frontend([\\\\/]|$)/]",
@@ -91,7 +90,7 @@ export default [
   {
     files: ['shared/**/*.js'],
     languageOptions: {
-      sourceType: 'commonjs',
+      sourceType: 'module',
       globals: {
         ...globals.node,
         ...globals.browser,

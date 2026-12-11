@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { QCVN_DATA } = require('../../frontend/src/data/qcvn-db.js');
+const { QCVN_DATA } = require('../../shared/qcvn-db.js');
 const {
   seedQcvnCatalog,
   loadQcvnCatalog,

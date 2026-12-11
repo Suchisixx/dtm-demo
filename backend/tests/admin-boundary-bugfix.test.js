@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const divisions = require('../../frontend/src/data/vietnam-divisions.json');
+const divisions = require('../../shared/vietnam-divisions.json');
 const boundaryService = require('../services/administrative-boundary-service');
 
 async function loadFrontendHelpers() {

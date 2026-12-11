@@ -891,9 +891,9 @@ async function runEvaluation() {
   }
   let qcvnMod;
   try {
-    qcvnMod = require('../../frontend/src/data/qcvn-db.js');
+    qcvnMod = require('../../shared/qcvn-db.js');
   } catch {
-    qcvnMod = await import('../../frontend/src/data/qcvn-db.js');
+    qcvnMod = await import('../../shared/qcvn-db.js');
   }
   const qcvnIds = Object.keys(qcvnMod.QCVN_DATA || {});
   let covQcvnPassed = 0;
