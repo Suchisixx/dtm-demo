@@ -3,199 +3,213 @@
 // - Cache GET nhẹ theo endpoint + tham số + tài khoản (user scope), chống request trùng lặp (dedup).
 // - Hỗ trợ stale-while-revalidate, AbortController (abortKey) và tự vô hiệu hóa cache sau CRUD.
 
-export const AUTH_EXPIRED_EVENT = 'auth:expired'
-export const DATA_INVALIDATED_EVENT = 'data:invalidated'
+export const AUTH_EXPIRED_EVENT = 'auth:expired';
+export const DATA_INVALIDATED_EVENT = 'data:invalidated';
 
-const AUTH_EXPIRED_IGNORED_PREFIXES = ['/api/auth/login', '/api/auth/me']
-const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+const AUTH_EXPIRED_IGNORED_PREFIXES = ['/api/auth/login', '/api/auth/me'];
+const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 export const CACHE_TTL = {
   LEGAL_REFERENCE_MS: 10 * 60 * 1000, // 10 phút: văn bản pháp lý, danh mục ngành, QCVN, lớp GIS tĩnh
-  OPERATIONAL_MS: 60 * 1000,          // 60 giây: dashboard, dự án, mẫu quan trắc
-  REMINDERS_MS: 30 * 1000,            // 30 giây: nhắc hạn tuân thủ
-}
+  OPERATIONAL_MS: 60 * 1000, // 60 giây: dashboard, dự án, mẫu quan trắc
+  REMINDERS_MS: 30 * 1000, // 30 giây: nhắc hạn tuân thủ
+};
 
-let currentUserScope = 'guest'
-let cacheEpoch = 1
-const responseCache = new Map()
-const inFlightGets = new Map()
-const activeAbortControllers = new Map()
+let currentUserScope = 'guest';
+let cacheEpoch = 1;
+const responseCache = new Map();
+const inFlightGets = new Map();
+const activeAbortControllers = new Map();
 
 function cloneValue(value) {
-  if (value === undefined || value === null) return value
+  if (value === undefined || value === null) return value;
   if (typeof structuredClone === 'function') {
-    return structuredClone(value)
+    return structuredClone(value);
   }
-  return JSON.parse(JSON.stringify(value))
+  return JSON.parse(JSON.stringify(value));
 }
 
 function shouldTriggerAuthExpired(url, status) {
-  if (status !== 401 || typeof url !== 'string') return false
-  if (!url.startsWith('/api')) return false
-  return !AUTH_EXPIRED_IGNORED_PREFIXES.some((prefix) => url === prefix || url.startsWith(`${prefix}?`))
+  if (status !== 401 || typeof url !== 'string') return false;
+  if (!url.startsWith('/api')) return false;
+  return !AUTH_EXPIRED_IGNORED_PREFIXES.some(
+    (prefix) => url === prefix || url.startsWith(`${prefix}?`)
+  );
 }
 
 export function resolveTtlForUrl(url, explicitTtlMs) {
   if (typeof explicitTtlMs === 'number' && explicitTtlMs >= 0) {
-    return explicitTtlMs
+    return explicitTtlMs;
   }
-  const pathOnly = String(url || '').split('?')[0]
+  const pathOnly = String(url || '').split('?')[0];
   if (
-    pathOnly === '/api/laws'
-    || pathOnly === '/api/laws/active-basis'
-    || pathOnly === '/api/classification/metadata'
-    || pathOnly === '/api/classification/gis-layers'
-    || pathOnly === '/api/classification/administrative-units/catalog'
-    || pathOnly === '/api/qcvns'
+    pathOnly === '/api/laws' ||
+    pathOnly === '/api/laws/active-basis' ||
+    pathOnly === '/api/classification/metadata' ||
+    pathOnly === '/api/classification/gis-layers' ||
+    pathOnly === '/api/classification/administrative-units/catalog' ||
+    pathOnly === '/api/qcvns'
   ) {
-    return CACHE_TTL.LEGAL_REFERENCE_MS
+    return CACHE_TTL.LEGAL_REFERENCE_MS;
   }
   if (pathOnly.startsWith('/api/reminders')) {
-    return CACHE_TTL.REMINDERS_MS
+    return CACHE_TTL.REMINDERS_MS;
   }
-  return CACHE_TTL.OPERATIONAL_MS
+  return CACHE_TTL.OPERATIONAL_MS;
 }
 
 function inferInvalidationGroups(url) {
-  const pathOnly = String(url || '').split('?')[0]
-  const groups = new Set()
+  const pathOnly = String(url || '').split('?')[0];
+  const groups = new Set();
 
   if (pathOnly.startsWith('/api/projects')) {
-    groups.add('projects')
-    groups.add('dashboard')
-    groups.add('reminders')
+    groups.add('projects');
+    groups.add('dashboard');
+    groups.add('reminders');
   }
   if (pathOnly.startsWith('/api/qcvns/samples')) {
-    groups.add('qcvn-samples')
-    groups.add('dashboard')
-    groups.add('projects')
+    groups.add('qcvn-samples');
+    groups.add('dashboard');
+    groups.add('projects');
   }
   if (pathOnly.startsWith('/api/reminders')) {
-    groups.add('reminders')
-    groups.add('dashboard')
+    groups.add('reminders');
+    groups.add('dashboard');
   }
   if (pathOnly.startsWith('/api/laws')) {
-    groups.add('laws')
-    groups.add('dashboard')
+    groups.add('laws');
+    groups.add('dashboard');
   }
   if (pathOnly.startsWith('/api/admin/rules') || pathOnly.startsWith('/api/crawler')) {
-    groups.add('laws')
-    groups.add('classification-metadata')
-    groups.add('qcvns')
-    groups.add('dashboard')
+    groups.add('laws');
+    groups.add('classification-metadata');
+    groups.add('qcvns');
+    groups.add('dashboard');
   }
   if (pathOnly.startsWith('/api/admin')) {
-    groups.add('admin')
+    groups.add('admin');
   }
 
-  return Array.from(groups)
+  return Array.from(groups);
 }
 
 function matchGroupPrefix(url, group) {
-  const pathOnly = String(url || '').split('?')[0]
+  const pathOnly = String(url || '').split('?')[0];
   switch (group) {
     case 'projects':
-      return pathOnly.startsWith('/api/projects')
+      return pathOnly.startsWith('/api/projects');
     case 'qcvn-samples':
-      return pathOnly.startsWith('/api/qcvns/samples')
+      return pathOnly.startsWith('/api/qcvns/samples');
     case 'reminders':
-      return pathOnly.startsWith('/api/reminders')
+      return pathOnly.startsWith('/api/reminders');
     case 'dashboard':
-      return pathOnly.startsWith('/api/dashboard')
+      return pathOnly.startsWith('/api/dashboard');
     case 'laws':
-      return pathOnly.startsWith('/api/laws')
+      return pathOnly.startsWith('/api/laws');
     case 'classification-metadata':
-      return pathOnly.startsWith('/api/classification/metadata') || pathOnly.startsWith('/api/classification/gis-layers')
+      return (
+        pathOnly.startsWith('/api/classification/metadata') ||
+        pathOnly.startsWith('/api/classification/gis-layers')
+      );
     case 'qcvns':
-      return pathOnly === '/api/qcvns'
+      return pathOnly === '/api/qcvns';
     case 'admin':
-      return pathOnly.startsWith('/api/admin')
+      return pathOnly.startsWith('/api/admin');
     default:
-      return false
+      return false;
   }
 }
 
 export function setApiCacheUserScope(userOrId) {
-  const nextScope = (userOrId && typeof userOrId === 'object')
-    ? (userOrId.id !== undefined && userOrId.id !== null ? `user:${userOrId.id}` : 'guest')
-    : (userOrId !== undefined && userOrId !== null && String(userOrId).trim() !== '' ? `user:${userOrId}` : 'guest')
+  const nextScope =
+    userOrId && typeof userOrId === 'object'
+      ? userOrId.id !== undefined && userOrId.id !== null
+        ? `user:${userOrId.id}`
+        : 'guest'
+      : userOrId !== undefined && userOrId !== null && String(userOrId).trim() !== ''
+        ? `user:${userOrId}`
+        : 'guest';
 
   if (nextScope !== currentUserScope) {
-    currentUserScope = nextScope
-    clearApiCache()
+    currentUserScope = nextScope;
+    clearApiCache();
   }
 }
 
 export function getApiCacheUserScope() {
-  return currentUserScope
+  return currentUserScope;
 }
 
 export function abortPendingRequest(abortKey) {
-  if (!abortKey) return
-  const existing = activeAbortControllers.get(abortKey)
+  if (!abortKey) return;
+  const existing = activeAbortControllers.get(abortKey);
   if (existing) {
-    existing.abort()
-    activeAbortControllers.delete(abortKey)
+    existing.abort();
+    activeAbortControllers.delete(abortKey);
   }
 }
 
 export function clearApiCache() {
-  cacheEpoch += 1
-  responseCache.clear()
-  inFlightGets.clear()
+  cacheEpoch += 1;
+  responseCache.clear();
+  inFlightGets.clear();
   for (const controller of activeAbortControllers.values()) {
-    controller.abort()
+    controller.abort();
   }
-  activeAbortControllers.clear()
+  activeAbortControllers.clear();
 }
 
 export function invalidateApiCache(groups = []) {
-  const normalizedGroups = Array.isArray(groups) ? groups.filter(Boolean) : [groups].filter(Boolean)
+  const normalizedGroups = Array.isArray(groups)
+    ? groups.filter(Boolean)
+    : [groups].filter(Boolean);
   if (normalizedGroups.length === 0) {
-    responseCache.clear()
-    inFlightGets.clear()
+    responseCache.clear();
+    inFlightGets.clear();
   } else {
     for (const [key, entry] of responseCache.entries()) {
       if (normalizedGroups.some((g) => matchGroupPrefix(entry.url, g))) {
-        responseCache.delete(key)
+        responseCache.delete(key);
       }
     }
     for (const key of Array.from(inFlightGets.keys())) {
-      const separatorIdx = key.indexOf('::')
-      const entryUrl = separatorIdx >= 0 ? key.slice(separatorIdx + 2) : key
+      const separatorIdx = key.indexOf('::');
+      const entryUrl = separatorIdx >= 0 ? key.slice(separatorIdx + 2) : key;
       if (normalizedGroups.some((g) => matchGroupPrefix(entryUrl, g))) {
-        inFlightGets.delete(key)
+        inFlightGets.delete(key);
       }
     }
   }
 
   if (typeof window !== 'undefined' && normalizedGroups.length > 0) {
-    window.dispatchEvent(new CustomEvent(DATA_INVALIDATED_EVENT, { detail: { groups: normalizedGroups } }))
+    window.dispatchEvent(
+      new CustomEvent(DATA_INVALIDATED_EVENT, { detail: { groups: normalizedGroups } })
+    );
   }
 }
 
 export async function apiFetch(url, options = {}) {
-  const { abortKey, ...fetchOptions } = options
-  const headers = new Headers(fetchOptions.headers || {})
-  const method = String(fetchOptions.method || 'GET').toUpperCase()
-  const hasBody = fetchOptions.body !== undefined && fetchOptions.body !== null
-  const isFormData = typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData
+  const { abortKey, ...fetchOptions } = options;
+  const headers = new Headers(fetchOptions.headers || {});
+  const method = String(fetchOptions.method || 'GET').toUpperCase();
+  const hasBody = fetchOptions.body !== undefined && fetchOptions.body !== null;
+  const isFormData = typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData;
 
   if (hasBody && !isFormData && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json')
+    headers.set('Content-Type', 'application/json');
   }
 
-  let localController = null
-  let signal = fetchOptions.signal
+  let localController = null;
+  let signal = fetchOptions.signal;
   if (abortKey && typeof AbortController !== 'undefined') {
-    abortPendingRequest(abortKey)
-    localController = new AbortController()
-    activeAbortControllers.set(abortKey, localController)
+    abortPendingRequest(abortKey);
+    localController = new AbortController();
+    activeAbortControllers.set(abortKey, localController);
     if (signal) {
-      if (signal.aborted) localController.abort()
-      else signal.addEventListener('abort', () => localController.abort(), { once: true })
+      if (signal.aborted) localController.abort();
+      else signal.addEventListener('abort', () => localController.abort(), { once: true });
     }
-    signal = localController.signal
+    signal = localController.signal;
   }
 
   const requestOptions = {
@@ -204,68 +218,70 @@ export async function apiFetch(url, options = {}) {
     credentials: fetchOptions.credentials ?? 'same-origin',
     headers,
     signal,
-  }
+  };
 
-  let response
+  let response;
   try {
-    response = await fetch(url, requestOptions)
+    response = await fetch(url, requestOptions);
   } catch (err) {
     if (err && err.name === 'AbortError') {
-      throw err
+      throw err;
     }
-    const networkError = new Error('Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.')
-    networkError.cause = err
-    networkError.isNetworkError = true
-    throw networkError
+    const networkError = new Error(
+      'Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.'
+    );
+    networkError.cause = err;
+    networkError.isNetworkError = true;
+    throw networkError;
   } finally {
     if (abortKey && localController && activeAbortControllers.get(abortKey) === localController) {
-      activeAbortControllers.delete(abortKey)
+      activeAbortControllers.delete(abortKey);
     }
   }
 
   if (shouldTriggerAuthExpired(url, response.status)) {
-    clearApiCache()
+    clearApiCache();
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT, { detail: { url } }))
+      window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT, { detail: { url } }));
     }
   } else if (response.ok && MUTATION_METHODS.has(method)) {
-    const groups = inferInvalidationGroups(url)
+    const groups = inferInvalidationGroups(url);
     if (groups.length > 0) {
-      invalidateApiCache(groups)
+      invalidateApiCache(groups);
     }
   }
 
-  return response
+  return response;
 }
 
 function buildCacheKey(url) {
-  return `${currentUserScope}::${url}`
+  return `${currentUserScope}::${url}`;
 }
 
 async function performGetAndCache(url, { ttlMs, abortKey, headers } = {}) {
-  const cacheKey = buildCacheKey(url)
-  const requestEpoch = cacheEpoch
-  const requestScope = currentUserScope
+  const cacheKey = buildCacheKey(url);
+  const requestEpoch = cacheEpoch;
+  const requestScope = currentUserScope;
 
   if (!abortKey && inFlightGets.has(cacheKey)) {
-    return inFlightGets.get(cacheKey)
+    return inFlightGets.get(cacheKey);
   }
 
   const execPromise = (async () => {
-    const res = await apiFetch(url, { method: 'GET', abortKey, headers })
-    const headerSource = res.headers?.get ? res.headers.get('X-Rule-Source') : null
+    const res = await apiFetch(url, { method: 'GET', abortKey, headers });
+    const headerSource = res.headers?.get ? res.headers.get('X-Rule-Source') : null;
 
     if (!res.ok) {
-      const errBody = await res.json().catch(() => ({}))
-      const err = new Error(errBody.error || `Yêu cầu thất bại (HTTP ${res.status})`)
-      err.status = res.status
-      err.payload = errBody
-      err.ruleSource = headerSource
-      throw err
+      const errBody = await res.json().catch(() => ({}));
+      const err = new Error(errBody.error || `Yêu cầu thất bại (HTTP ${res.status})`);
+      err.status = res.status;
+      err.payload = errBody;
+      err.ruleSource = headerSource;
+      throw err;
     }
 
-    const data = await res.json()
-    const resolvedTtl = resolveTtlForUrl(url, ttlMs)
+    const data = await res.json();
+    const resolvedTtl = resolveTtlForUrl(url, ttlMs);
 
     if (resolvedTtl > 0 && requestEpoch === cacheEpoch && requestScope === currentUserScope) {
       responseCache.set(cacheKey, {
@@ -274,7 +290,7 @@ async function performGetAndCache(url, { ttlMs, abortKey, headers } = {}) {
         ruleSource: headerSource,
         expiresAt: Date.now() + resolvedTtl,
         cachedAt: Date.now(),
-      })
+      });
     }
 
     return {
@@ -282,19 +298,19 @@ async function performGetAndCache(url, { ttlMs, abortKey, headers } = {}) {
       ruleSource: headerSource,
       fromCache: false,
       stale: false,
-    }
-  })()
+    };
+  })();
 
   if (!abortKey) {
-    inFlightGets.set(cacheKey, execPromise)
+    inFlightGets.set(cacheKey, execPromise);
     execPromise.finally(() => {
       if (inFlightGets.get(cacheKey) === execPromise) {
-        inFlightGets.delete(cacheKey)
+        inFlightGets.delete(cacheKey);
       }
-    })
+    });
   }
 
-  return execPromise
+  return execPromise;
 }
 
 export async function cachedGetJson(url, options = {}) {
@@ -305,11 +321,11 @@ export async function cachedGetJson(url, options = {}) {
     abortKey,
     headers,
     onBackgroundUpdate,
-  } = options
+  } = options;
 
-  const cacheKey = buildCacheKey(url)
-  const existing = responseCache.get(cacheKey)
-  const now = Date.now()
+  const cacheKey = buildCacheKey(url);
+  const existing = responseCache.get(cacheKey);
+  const now = Date.now();
 
   if (!forceRefresh && existing) {
     if (now < existing.expiresAt) {
@@ -318,26 +334,26 @@ export async function cachedGetJson(url, options = {}) {
         ruleSource: existing.ruleSource || null,
         fromCache: true,
         stale: false,
-      }
+      };
     }
 
     if (staleWhileRevalidate) {
       performGetAndCache(url, { ttlMs, abortKey, headers })
         .then((fresh) => {
           if (typeof onBackgroundUpdate === 'function') {
-            onBackgroundUpdate(fresh)
+            onBackgroundUpdate(fresh);
           }
         })
-        .catch(() => {})
+        .catch(() => {});
 
       return {
         data: cloneValue(existing.data),
         ruleSource: existing.ruleSource || null,
         fromCache: true,
         stale: true,
-      }
+      };
     }
   }
 
-  return performGetAndCache(url, { ttlMs, abortKey, headers })
+  return performGetAndCache(url, { ttlMs, abortKey, headers });
 }

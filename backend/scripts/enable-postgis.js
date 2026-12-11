@@ -2,10 +2,7 @@
 // và đồng bộ dữ liệu đa giác GeoJSON mẫu vào bảng lop_ban_do.
 
 const db = require('../config/db');
-const {
-  ensureGisSchema,
-  seedGisLayers,
-} = require('../services/project-verification-repository');
+const { ensureGisSchema, seedGisLayers } = require('../services/project-verification-repository');
 const {
   VIETNAM_SENSITIVE_ZONES,
   VIETNAM_INDUSTRIAL_PARKS,
@@ -20,7 +17,9 @@ async function main() {
   );
   if (availRes.rowCount === 0) {
     console.error('❌ Máy chủ PostgreSQL hiện tại CHƯA cài gói phần mở rộng PostGIS.');
-    console.error('👉 Vui lòng mở Application Stack Builder (PostgreSQL 16) -> Spatial Extensions -> Cài đặt "PostGIS Bundle for PostgreSQL 16 (64-bit)", sau đó chạy lại lệnh này.');
+    console.error(
+      '👉 Vui lòng mở Application Stack Builder (PostgreSQL 16) -> Spatial Extensions -> Cài đặt "PostGIS Bundle for PostgreSQL 16 (64-bit)", sau đó chạy lại lệnh này.'
+    );
     process.exitCode = 1;
     await db.pool.end();
     return;
@@ -55,7 +54,9 @@ async function main() {
   `);
   console.log('✔ Thống kê hình học PostGIS trong lop_ban_do:', statsRes.rows[0]);
 
-  const extRes = await db.query("SELECT extname, extversion FROM pg_extension WHERE extname LIKE 'postgis%'");
+  const extRes = await db.query(
+    "SELECT extname, extversion FROM pg_extension WHERE extname LIKE 'postgis%'"
+  );
   console.log('✔ Extension đang bật:', extRes.rows);
 
   await db.pool.end();
@@ -63,6 +64,8 @@ async function main() {
 
 main().catch(async (err) => {
   console.error('❌ Lỗi khi kích hoạt PostGIS:', err.message);
-  try { await db.pool.end(); } catch {}
+  try {
+    await db.pool.end();
+  } catch {}
   process.exit(1);
 });

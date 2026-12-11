@@ -13,11 +13,31 @@ const {
 } = require('../../frontend/src/utils/qcvn-evaluator');
 
 const INDUSTRY_TO_QCVN_SOURCE = {
-  che_bien_go: { defaultSourceType: 'nuoc_thai_cn', secondarySources: ['khi_thai_cn'], note: 'Chế biến gỗ: nước thải công nghiệp và bụi, khí thải lò hơi.' },
-  xi_mang: { defaultSourceType: 'khi_thai_cn', secondarySources: ['nuoc_thai_cn'], note: 'Xi măng/clinker: trọng tâm bụi, khí thải công nghiệp; kiểm tra thêm nước thải làm mát.' },
-  thep: { defaultSourceType: 'nuoc_thai_cn', secondarySources: ['khi_thai_cn'], note: 'Luyện kim/thép: nước thải giải nhiệt/tẩy rửa và khí thải lò luyện.' },
-  nhiet_dien: { defaultSourceType: 'khi_thai_cn', secondarySources: ['nuoc_thai_cn'], note: 'Nhiệt điện: khí thải ống khói và nước thải làm mát/FGD.' },
-  khai_thac_ks: { defaultSourceType: 'nuoc_thai_cn', secondarySources: ['khong_khi'], note: 'Khai thác khoáng sản: nước thải mỏ và môi trường không khí xung quanh.' },
+  che_bien_go: {
+    defaultSourceType: 'nuoc_thai_cn',
+    secondarySources: ['khi_thai_cn'],
+    note: 'Chế biến gỗ: nước thải công nghiệp và bụi, khí thải lò hơi.',
+  },
+  xi_mang: {
+    defaultSourceType: 'khi_thai_cn',
+    secondarySources: ['nuoc_thai_cn'],
+    note: 'Xi măng/clinker: trọng tâm bụi, khí thải công nghiệp; kiểm tra thêm nước thải làm mát.',
+  },
+  thep: {
+    defaultSourceType: 'nuoc_thai_cn',
+    secondarySources: ['khi_thai_cn'],
+    note: 'Luyện kim/thép: nước thải giải nhiệt/tẩy rửa và khí thải lò luyện.',
+  },
+  nhiet_dien: {
+    defaultSourceType: 'khi_thai_cn',
+    secondarySources: ['nuoc_thai_cn'],
+    note: 'Nhiệt điện: khí thải ống khói và nước thải làm mát/FGD.',
+  },
+  khai_thac_ks: {
+    defaultSourceType: 'nuoc_thai_cn',
+    secondarySources: ['khong_khi'],
+    note: 'Khai thác khoáng sản: nước thải mỏ và môi trường không khí xung quanh.',
+  },
   hoa_chat: { defaultSourceType: 'nuoc_thai_cn', secondarySources: ['khi_thai_cn'] },
   giay_bot: { defaultSourceType: 'nuoc_thai_cn', secondarySources: ['khi_thai_cn'] },
   det_nhuom: { defaultSourceType: 'nuoc_thai_cn', secondarySources: ['khi_thai_cn'] },
@@ -40,13 +60,21 @@ const INDUSTRY_TO_QCVN_SOURCE = {
   cang_hang_khong: { defaultSourceType: 'khong_khi', secondarySources: ['nuoc_thai_sh'] },
   trung_tam_tm: { defaultSourceType: 'nuoc_thai_sh', secondarySources: ['khong_khi'] },
   khach_san: { defaultSourceType: 'nuoc_thai_sh', secondarySources: ['nuoc_mat'] },
-  benh_vien: { defaultSourceType: 'nuoc_thai_sh', secondarySources: ['nuoc_thai_cn', 'khi_thai_cn'], note: 'Cơ sở y tế: đối chiếu quy chuẩn nước thải y tế chuyên ngành (nếu có) và QCVN tương ứng.' },
+  benh_vien: {
+    defaultSourceType: 'nuoc_thai_sh',
+    secondarySources: ['nuoc_thai_cn', 'khi_thai_cn'],
+    note: 'Cơ sở y tế: đối chiếu quy chuẩn nước thải y tế chuyên ngành (nếu có) và QCVN tương ứng.',
+  },
   nuoi_thuy_san: { defaultSourceType: 'nuoc_mat', secondarySources: ['nuoc_thai_cn'] },
   nuoi_ts_bien: { defaultSourceType: 'nuoc_mat', secondarySources: [] },
   xu_ly_ctnh: { defaultSourceType: 'nuoc_thai_cn', secondarySources: ['khi_thai_cn', 'dat'] },
   xu_ly_ctr: { defaultSourceType: 'nuoc_thai_cn', secondarySources: ['khi_thai_cn', 'dat'] },
   bai_rac: { defaultSourceType: 'nuoc_thai_cn', secondarySources: ['nuoc_ngam', 'dat'] },
-  chan_nuoi: { defaultSourceType: 'nuoc_thai_cn', secondarySources: ['nuoc_thai_sh', 'khi_thai_cn'], note: 'Chăn nuôi: cần đối chiếu thêm quy chuẩn nước thải chăn nuôi chuyên ngành.' },
+  chan_nuoi: {
+    defaultSourceType: 'nuoc_thai_cn',
+    secondarySources: ['nuoc_thai_sh', 'khi_thai_cn'],
+    note: 'Chăn nuôi: cần đối chiếu thêm quy chuẩn nước thải chăn nuôi chuyên ngành.',
+  },
   thuy_dien: { defaultSourceType: 'nuoc_mat', secondarySources: ['nuoc_thai_sh'] },
   dien_mat_troi: { defaultSourceType: 'khong_khi', secondarySources: ['nuoc_thai_sh', 'dat'] },
   dien_gio: { defaultSourceType: 'khong_khi', secondarySources: ['nuoc_thai_sh'] },
@@ -85,7 +113,9 @@ async function getRuntimeQcvnCatalog({ db = defaultDb } = {}) {
   }
 
   if (!isStaticFallbackAllowed()) {
-    throw new RuleDataUnavailableError(`Không thể nạp danh mục QCVN từ PostgreSQL: ${loaded.error || 'DB_LOAD_FAILED'}`);
+    throw new RuleDataUnavailableError(
+      `Không thể nạp danh mục QCVN từ PostgreSQL: ${loaded.error || 'DB_LOAD_FAILED'}`
+    );
   }
 
   const fallback = getFallbackQcvnFixture();
@@ -126,9 +156,12 @@ async function evaluateQcvnSampleWithDb(sampleInput = {}, { db = defaultDb } = {
 
 function getIndustryQcvnMapping(industryCode) {
   const { resolvedCode } = resolveIndustryCode(industryCode || '');
-  const matchedCode = (resolvedCode && INDUSTRY_TO_QCVN_SOURCE[resolvedCode])
-    ? resolvedCode
-    : (industryCode && INDUSTRY_TO_QCVN_SOURCE[industryCode] ? industryCode : null);
+  const matchedCode =
+    resolvedCode && INDUSTRY_TO_QCVN_SOURCE[resolvedCode]
+      ? resolvedCode
+      : industryCode && INDUSTRY_TO_QCVN_SOURCE[industryCode]
+        ? industryCode
+        : null;
   if (!matchedCode) return null;
   const entry = INDUSTRY_TO_QCVN_SOURCE[matchedCode];
   return {
@@ -168,9 +201,10 @@ async function selectQcvnForProjectWithDb(options = {}, { db = defaultDb } = {})
       );
       if (projRes && projRes.rowCount > 0) {
         projectRow = projRes.rows[0];
-        projectFormData = typeof projectRow.form_data === 'string'
-          ? JSON.parse(projectRow.form_data || '{}')
-          : (projectRow.form_data || {});
+        projectFormData =
+          typeof projectRow.form_data === 'string'
+            ? JSON.parse(projectRow.form_data || '{}')
+            : projectRow.form_data || {};
       }
     } catch {
       projectRow = null;
@@ -183,38 +217,55 @@ async function selectQcvnForProjectWithDb(options = {}, { db = defaultDb } = {})
 
   let resolvedSourceType = inputSourceType || null;
   if (!resolvedSourceType) {
-    if (projectFormData.nt !== undefined && projectFormData.nt !== null && Number(projectFormData.nt) > 0) {
-      resolvedSourceType = industryMapping?.defaultSourceType === 'nuoc_thai_sh'
-        ? 'nuoc_thai_sh'
-        : 'nuoc_thai_cn';
-    } else if ((!projectFormData.nt || Number(projectFormData.nt) <= 0) && projectFormData.kt && Number(projectFormData.kt) > 0) {
+    if (
+      projectFormData.nt !== undefined &&
+      projectFormData.nt !== null &&
+      Number(projectFormData.nt) > 0
+    ) {
+      resolvedSourceType =
+        industryMapping?.defaultSourceType === 'nuoc_thai_sh' ? 'nuoc_thai_sh' : 'nuoc_thai_cn';
+    } else if (
+      (!projectFormData.nt || Number(projectFormData.nt) <= 0) &&
+      projectFormData.kt &&
+      Number(projectFormData.kt) > 0
+    ) {
       resolvedSourceType = 'khi_thai_cn';
     } else {
       resolvedSourceType = industryMapping?.defaultSourceType || 'nuoc_thai_cn';
     }
   }
 
-  const resolvedFlowRate = (inputFlowRate !== null && inputFlowRate !== undefined && inputFlowRate !== '')
-    ? Number(inputFlowRate)
-    : (projectFormData.nt !== undefined && projectFormData.nt !== null && projectFormData.nt !== '' && Number(projectFormData.nt) > 0
-      ? Number(projectFormData.nt)
-      : null);
+  const resolvedFlowRate =
+    inputFlowRate !== null && inputFlowRate !== undefined && inputFlowRate !== ''
+      ? Number(inputFlowRate)
+      : projectFormData.nt !== undefined &&
+          projectFormData.nt !== null &&
+          projectFormData.nt !== '' &&
+          Number(projectFormData.nt) > 0
+        ? Number(projectFormData.nt)
+        : null;
 
-  const resolvedWaterClass = inputReceivingWaterClass !== null && inputReceivingWaterClass !== undefined && inputReceivingWaterClass !== ''
-    ? inputReceivingWaterClass
-    : (projectFormData.receivingWaterClass || null);
+  const resolvedWaterClass =
+    inputReceivingWaterClass !== null &&
+    inputReceivingWaterClass !== undefined &&
+    inputReceivingWaterClass !== ''
+      ? inputReceivingWaterClass
+      : projectFormData.receivingWaterClass || null;
 
-  const resolvedWaterConfirmed = inputReceivingWaterConfirmed !== undefined
-    ? inputReceivingWaterConfirmed === true
-    : projectFormData.receivingWaterConfirmed === true;
+  const resolvedWaterConfirmed =
+    inputReceivingWaterConfirmed !== undefined
+      ? inputReceivingWaterConfirmed === true
+      : projectFormData.receivingWaterConfirmed === true;
 
-  const resolvedIsUrbanArea = inputIsUrbanArea !== undefined
-    ? Boolean(inputIsUrbanArea)
-    : Boolean(projectFormData.isUrbanArea || resolvedCode === 'do_thi');
+  const resolvedIsUrbanArea =
+    inputIsUrbanArea !== undefined
+      ? Boolean(inputIsUrbanArea)
+      : Boolean(projectFormData.isUrbanArea || resolvedCode === 'do_thi');
 
-  const resolvedIsExisting = inputIsExistingFacility !== undefined
-    ? Boolean(inputIsExistingFacility)
-    : Boolean(projectFormData.isExistingFacility);
+  const resolvedIsExisting =
+    inputIsExistingFacility !== undefined
+      ? Boolean(inputIsExistingFacility)
+      : Boolean(projectFormData.isExistingFacility);
 
   const { catalog, ruleSource, fallbackReason } = await getRuntimeQcvnCatalog({ db });
   const fallback = getFallbackQcvnFixture();
@@ -232,7 +283,7 @@ async function selectQcvnForProjectWithDb(options = {}, { db = defaultDb } = {})
     ruleSource,
   });
 
-  const applicableCatalogItem = selection.qcvnId ? (catalog[selection.qcvnId] || null) : null;
+  const applicableCatalogItem = selection.qcvnId ? catalog[selection.qcvnId] || null : null;
 
   return {
     ...selection,

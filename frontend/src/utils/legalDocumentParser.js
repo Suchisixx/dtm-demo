@@ -39,7 +39,11 @@ export function parseClauseBodyBlocks(rawText) {
 const cleanLegalDash = (text) => {
   const str = String(text || '').trim();
   if (!str || str === '—') return str;
-  return str.replace(/\s*—\s*/g, ': ').replace(/:\s*:/g, ':').replace(/\s{2,}/g, ' ').trim();
+  return str
+    .replace(/\s*—\s*/g, ': ')
+    .replace(/:\s*:/g, ':')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 };
 
 export function parseLegalDocumentStructure(provisions = []) {
@@ -53,8 +57,13 @@ export function parseLegalDocumentStructure(provisions = []) {
     const rawTitle = isObj ? cleanLegalDash(item.tieu_de || '') : '';
     const rawBody = isObj ? String(item.noi_dung || '').trim() : String(item || '').trim();
     const cited = Boolean(isObj && item.cited);
-    const title = rawTitle || (rawBody.length > 110 ? `${cleanLegalDash(rawBody.slice(0, 110))}...` : cleanLegalDash(rawBody)) || `Mục #${idx + 1}`;
-    const body = rawTitle ? rawBody : (rawBody.length > 110 ? rawBody : '');
+    const title =
+      rawTitle ||
+      (rawBody.length > 110
+        ? `${cleanLegalDash(rawBody.slice(0, 110))}...`
+        : cleanLegalDash(rawBody)) ||
+      `Mục #${idx + 1}`;
+    const body = rawTitle ? rawBody : rawBody.length > 110 ? rawBody : '';
     return {
       id: `art-${idx}`,
       originalIndex: isObj && Number.isInteger(item.originalIndex) ? item.originalIndex : idx,

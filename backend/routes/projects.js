@@ -21,7 +21,10 @@ const {
   evaluateClassificationWithDb,
   evaluateStoredProject,
 } = require('../services/classification-service');
-const { calculateImpactRadius, analyzeSpatialContextWithDb } = require('../services/spatial-gis-service');
+const {
+  calculateImpactRadius,
+  analyzeSpatialContextWithDb,
+} = require('../services/spatial-gis-service');
 const {
   loadClassificationCatalog,
   loadGisLayers,
@@ -39,7 +42,7 @@ async function loadSensitiveVerificationMap() {
        FROM project_sensitive_verifications`
     );
     const map = new Map();
-    for (const r of (res?.rows || [])) {
+    for (const r of res?.rows || []) {
       map.set(Number(r.project_id), {
         ...r,
         verification_status: toCanonicalVerificationStatus(r.verification_status),
@@ -93,7 +96,7 @@ router.get('/geo', requireAuth, async (req, res) => {
     const activeRuleSource = catalogRes.ok ? 'DATABASE' : 'FALLBACK_UNVERIFIED';
     const activeGisLayers = gisLayersRes.ok ? gisLayersRes : null;
 
-    const projects = geoRes.rows.map(row => {
+    const projects = geoRes.rows.map((row) => {
       const evaluated = evaluateStoredProject(row, {
         catalog: activeCatalog,
         ruleSource: activeRuleSource,
@@ -103,7 +106,9 @@ router.get('/geo', requireAuth, async (req, res) => {
       });
       const fd = evaluated.formData || {};
       const nhomDuAn = evaluated.nhom || 'Cần rà soát';
-      const impactRadiusMeters = evaluated.impactRadiusMeters || calculateImpactRadius(evaluated.nhom || 'Nhóm III', fd.nt, fd.kt);
+      const impactRadiusMeters =
+        evaluated.impactRadiusMeters ||
+        calculateImpactRadius(evaluated.nhom || 'Nhóm III', fd.nt, fd.kt);
 
       return {
         id: row.id,
@@ -118,18 +123,21 @@ router.get('/geo', requireAuth, async (req, res) => {
         co_quan: evaluated.coQuan || '—',
         conclusion_status: evaluated.conclusionStatus,
         is_official_conclusion: evaluated.isOfficialConclusion,
-        verification_status: evaluated.classification?.verificationStatus || 'NEEDS_LEGAL_VERIFICATION',
+        verification_status:
+          evaluated.classification?.verificationStatus || 'NEEDS_LEGAL_VERIFICATION',
         rule_source: evaluated.classification?.ruleSource || activeRuleSource,
-        gis_source: evaluated.spatialAnalysis?.gisSource || (activeGisLayers ? 'DATABASE' : 'FALLBACK_UNVERIFIED'),
+        gis_source:
+          evaluated.spatialAnalysis?.gisSource ||
+          (activeGisLayers ? 'DATABASE' : 'FALLBACK_UNVERIFIED'),
         tinh: fd.tinh || '',
         nganh: fd.nganh || '',
         nt: parseFloat(fd.nt) || 0,
         kt: parseFloat(fd.kt) || 0,
         impact_radius_meters: impactRadiusMeters,
-        quy_mo: fd.capacity ? `${fd.capacity}` : (fd.cap ? `${fd.cap}` : ''),
+        quy_mo: fd.capacity ? `${fd.capacity}` : fd.cap ? `${fd.cap}` : '',
         user_name: row.user_name || 'Ẩn danh',
         quan_trac_gan_nhat_ngay: row.quan_trac_gan_nhat_ngay || null,
-        quan_trac_gan_nhat_trang_thai: row.quan_trac_gan_nhat_trang_thai || null
+        quan_trac_gan_nhat_trang_thai: row.quan_trac_gan_nhat_trang_thai || null,
       };
     });
 
@@ -163,7 +171,7 @@ router.get('/search', requireAuth, async (req, res) => {
     const params = isAdmin ? [`%${q}%`] : [`%${q}%`, userId];
     const result = await db.query(query, params);
 
-    const projects = result.rows.map(row => {
+    const projects = result.rows.map((row) => {
       const fd = row.form_data || {};
       const cr = row.classification_result || {};
       return {
@@ -175,7 +183,7 @@ router.get('/search', requireAuth, async (req, res) => {
         dia_chi_hien_thi: row.dia_chi_hien_thi || fd.tinh || '',
         nganh: fd.nganh || '',
         nt: fd.nt || 0,
-        form_data: fd
+        form_data: fd,
       };
     });
 
@@ -192,7 +200,12 @@ router.get('/:id/qcvn-samples', requireAuth, async (req, res) => {
   const userRole = req.user.role;
   const projectId = parsePositiveInt(req.params.id);
   if (!projectId) {
-    return sendValidationError(res, 'Mã dự án không hợp lệ.', { id: 'Mã dự án phải là số nguyên dương.' }, 400);
+    return sendValidationError(
+      res,
+      'Mã dự án không hợp lệ.',
+      { id: 'Mã dự án phải là số nguyên dương.' },
+      400
+    );
   }
   const { page, limit, offset } = paginate(req.query);
 
@@ -204,7 +217,7 @@ router.get('/:id/qcvn-samples', requireAuth, async (req, res) => {
       : 'SELECT id FROM projects WHERE id = $1 AND user_id = $2';
     const checkParams = isAdmin ? [projectId] : [projectId, userId];
     const checkRes = await db.query(checkQuery, checkParams);
-    
+
     if (checkRes.rowCount === 0) {
       return res.status(404).json({ error: 'Không tìm thấy dự án!' });
     }
@@ -224,7 +237,7 @@ router.get('/:id/qcvn-samples', requireAuth, async (req, res) => {
 
     return res.json({
       samples: samplesRes.rows,
-      pagination: buildPagination(totalCount, page, limit)
+      pagination: buildPagination(totalCount, page, limit),
     });
   } catch (error) {
     logger.error('Lỗi lấy lịch sử quan trắc dự án:', error);
@@ -237,7 +250,12 @@ router.patch('/:id/location', requireAuth, async (req, res) => {
   const userId = req.user.id;
   const projectId = parsePositiveInt(req.params.id);
   if (!projectId) {
-    return sendValidationError(res, 'Mã dự án không hợp lệ.', { id: 'Mã dự án phải là số nguyên dương.' }, 400);
+    return sendValidationError(
+      res,
+      'Mã dự án không hợp lệ.',
+      { id: 'Mã dự án phải là số nguyên dương.' },
+      400
+    );
   }
   const { latitude, longitude, dia_chi_hien_thi, quan_huyen, phuong_xa } = req.body || {};
   const latParsed = parseFiniteNumber(latitude, { min: -90, max: 90, allowNull: true });
@@ -263,12 +281,19 @@ router.patch('/:id/location', requireAuth, async (req, res) => {
        SET latitude = $1, longitude = $2, dia_chi_hien_thi = $3, quan_huyen = $4, phuong_xa = $5
        WHERE id = $6
        RETURNING *`,
-      [latParsed.value, lngParsed.value, dia_chi_hien_thi || null, quan_huyen || null, phuong_xa || null, projectId]
+      [
+        latParsed.value,
+        lngParsed.value,
+        dia_chi_hien_thi || null,
+        quan_huyen || null,
+        phuong_xa || null,
+        projectId,
+      ]
     );
 
     return res.json({
       message: 'Cập nhật vị trí thành công!',
-      project: updateRes.rows[0]
+      project: updateRes.rows[0],
     });
   } catch (error) {
     logger.error('Lỗi cập nhật vị trí:', error);
@@ -286,10 +311,9 @@ router.get('/', async (req, res) => {
 
   try {
     // 1. Đếm tổng số dự án của người dùng để phân trang
-    const countRes = await db.query(
-      'SELECT COUNT(*) as count FROM projects WHERE user_id = $1',
-      [userId]
-    );
+    const countRes = await db.query('SELECT COUNT(*) as count FROM projects WHERE user_id = $1', [
+      userId,
+    ]);
     const totalCount = parseInt(countRes.rows[0].count, 10);
 
     // 2. Lấy dữ liệu dự án của trang hiện tại
@@ -300,7 +324,7 @@ router.get('/', async (req, res) => {
 
     return res.json({
       projects: projectsRes.rows,
-      pagination: buildPagination(totalCount, page, limit)
+      pagination: buildPagination(totalCount, page, limit),
     });
   } catch (error) {
     logger.error('Lỗi lấy danh sách dự án:', error);
@@ -312,7 +336,12 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   const projectId = parsePositiveInt(req.params.id);
   if (!projectId) {
-    return sendValidationError(res, 'Mã dự án không hợp lệ.', { id: 'Mã dự án phải là số nguyên dương.' }, 400);
+    return sendValidationError(
+      res,
+      'Mã dự án không hợp lệ.',
+      { id: 'Mã dự án phải là số nguyên dương.' },
+      400
+    );
   }
   try {
     const projectRes = await db.query(
@@ -326,7 +355,10 @@ router.get('/:id', async (req, res) => {
     if (projectRes.rowCount === 0) {
       return res.status(404).json({ error: 'Không tìm thấy dự án!' });
     }
-    if (req.user.role !== ROLES.ADMIN && Number(projectRes.rows[0].user_id) !== Number(req.user.id)) {
+    if (
+      req.user.role !== ROLES.ADMIN &&
+      Number(projectRes.rows[0].user_id) !== Number(req.user.id)
+    ) {
       return res.status(403).json({ error: 'Bạn không có quyền xem chi tiết dự án này!' });
     }
 
@@ -356,7 +388,10 @@ router.put('/:id/sensitive-verification', requireAdmin, async (req, res) => {
 
   const targetStatus = String(verification_status || verificationStatus || '').toUpperCase();
   if (!['VERIFIED', 'REJECTED', 'PENDING_VERIFICATION'].includes(targetStatus)) {
-    return res.status(400).json({ error: 'Trạng thái xác minh không hợp lệ (chỉ chấp nhận: Đã xác minh, Từ chối, Chờ xác minh)!' });
+    return res.status(400).json({
+      error:
+        'Trạng thái xác minh không hợp lệ (chỉ chấp nhận: Đã xác minh, Từ chối, Chờ xác minh)!',
+    });
   }
 
   try {
@@ -370,11 +405,13 @@ router.put('/:id/sensitive-verification', requireAdmin, async (req, res) => {
 
     const projRes = await db.query('SELECT * FROM projects WHERE id = $1', [projectId]);
     const projRow = projRes.rows[0];
-    const fd = typeof projRow.form_data === 'string'
-      ? JSON.parse(projRow.form_data || '{}')
-      : (projRow.form_data || {});
+    const fd =
+      typeof projRow.form_data === 'string'
+        ? JSON.parse(projRow.form_data || '{}')
+        : projRow.form_data || {};
     if (projRow.latitude !== null && projRow.latitude !== undefined) fd.latitude = projRow.latitude;
-    if (projRow.longitude !== null && projRow.longitude !== undefined) fd.longitude = projRow.longitude;
+    if (projRow.longitude !== null && projRow.longitude !== undefined)
+      fd.longitude = projRow.longitude;
 
     const evaluatedResult = await evaluateClassificationWithDb(fd, { db, projectId });
     const updatedProjRes = await db.query(
@@ -389,7 +426,12 @@ router.put('/:id/sensitive-verification', requireAdmin, async (req, res) => {
       resultingGroup: evaluatedResult.nhom,
     });
 
-    const statusLabelVi = targetStatus === 'VERIFIED' ? 'Đã xác minh hợp lệ' : (targetStatus === 'REJECTED' ? 'Từ chối xác minh' : 'Chờ xác minh');
+    const statusLabelVi =
+      targetStatus === 'VERIFIED'
+        ? 'Đã xác minh hợp lệ'
+        : targetStatus === 'REJECTED'
+          ? 'Từ chối xác minh'
+          : 'Chờ xác minh';
     return res.json({
       message: `Đã cập nhật kết quả xác minh yếu tố nhạy cảm (${statusLabelVi})!`,
       sensitiveVerification: verificationRow,
@@ -408,7 +450,17 @@ router.put('/:id/sensitive-verification', requireAdmin, async (req, res) => {
 // POST /api/projects — tạo/cập nhật dự án, gồm dữ liệu GIS và xác minh yếu tố nhạy cảm
 router.post('/', async (req, res) => {
   const userId = req.user.id;
-  const { id, name, form_data, checklist_state, latitude, longitude, dia_chi_hien_thi, quan_huyen, phuong_xa } = req.body || {};
+  const {
+    id,
+    name,
+    form_data,
+    checklist_state,
+    latitude,
+    longitude,
+    dia_chi_hien_thi,
+    quan_huyen,
+    phuong_xa,
+  } = req.body || {};
 
   const fieldErrors = {};
   if (!isNonEmptyString(name)) {
@@ -427,15 +479,24 @@ router.post('/', async (req, res) => {
     }
   }
 
-  const rawLat = latitude !== undefined && latitude !== null && latitude !== '' ? latitude : form_data?.latitude;
-  const rawLng = longitude !== undefined && longitude !== null && longitude !== '' ? longitude : form_data?.longitude;
+  const rawLat =
+    latitude !== undefined && latitude !== null && latitude !== '' ? latitude : form_data?.latitude;
+  const rawLng =
+    longitude !== undefined && longitude !== null && longitude !== ''
+      ? longitude
+      : form_data?.longitude;
   const latParsed = parseFiniteNumber(rawLat, { min: -90, max: 90, allowNull: true });
   const lngParsed = parseFiniteNumber(rawLng, { min: -180, max: 180, allowNull: true });
   if (!latParsed.ok) fieldErrors.latitude = 'Vĩ độ phải là số hợp lệ trong khoảng [-90, 90].';
   if (!lngParsed.ok) fieldErrors.longitude = 'Kinh độ phải là số hợp lệ trong khoảng [-180, 180].';
 
   if (Object.keys(fieldErrors).length > 0) {
-    return sendValidationError(res, 'Dữ liệu dự án chưa hợp lệ. Vui lòng kiểm tra lại.', fieldErrors, 400);
+    return sendValidationError(
+      res,
+      'Dữ liệu dự án chưa hợp lệ. Vui lòng kiểm tra lại.',
+      fieldErrors,
+      400
+    );
   }
 
   const cleanName = name.trim();
@@ -457,14 +518,16 @@ router.post('/', async (req, res) => {
 
     if (parsedProjectId) {
       // Xác nhận tồn tại & quyền sở hữu dự án trước khi đồng bộ khai báo vùng nhạy cảm
-      const existingCheck = await db.query(
-        'SELECT id, user_id FROM projects WHERE id = $1',
-        [parsedProjectId]
-      );
+      const existingCheck = await db.query('SELECT id, user_id FROM projects WHERE id = $1', [
+        parsedProjectId,
+      ]);
       if (!existingCheck || existingCheck.rowCount === 0) {
         return res.status(404).json({ error: 'Không tìm thấy dự án để cập nhật!' });
       }
-      if (req.user.role !== ROLES.ADMIN && Number(existingCheck.rows[0].user_id) !== Number(userId)) {
+      if (
+        req.user.role !== ROLES.ADMIN &&
+        Number(existingCheck.rows[0].user_id) !== Number(userId)
+      ) {
         return res.status(403).json({ error: 'Bạn không có quyền cập nhật dự án này!' });
       }
 
@@ -473,10 +536,16 @@ router.post('/', async (req, res) => {
         declaredFlags: enrichedFormData,
         declaredDetails: enrichedFormData.sensitiveDetails || {},
         spatialSnapshot,
-        evidenceRef: enrichedFormData.sensitiveDetails?.evidenceRef || enrichedFormData.sensitiveEvidenceRef || null,
+        evidenceRef:
+          enrichedFormData.sensitiveDetails?.evidenceRef ||
+          enrichedFormData.sensitiveEvidenceRef ||
+          null,
       });
 
-      const evaluatedResult = await evaluateClassificationWithDb(enrichedFormData, { db, projectId: parsedProjectId });
+      const evaluatedResult = await evaluateClassificationWithDb(enrichedFormData, {
+        db,
+        projectId: parsedProjectId,
+      });
 
       const updateRes = await db.query(
         `UPDATE projects 
@@ -490,16 +559,24 @@ router.post('/', async (req, res) => {
          WHERE id = $4 AND user_id = $5 
          RETURNING *`,
         [
-          cleanName, JSON.stringify(enrichedFormData), JSON.stringify(checklist_state || {}),
-          parsedProjectId, existingCheck.rows[0].user_id,
-          resolvedLat, resolvedLng,
-          dia_chi_hien_thi || null, quan_huyen || null, phuong_xa || null,
-          JSON.stringify(evaluatedResult)
+          cleanName,
+          JSON.stringify(enrichedFormData),
+          JSON.stringify(checklist_state || {}),
+          parsedProjectId,
+          existingCheck.rows[0].user_id,
+          resolvedLat,
+          resolvedLng,
+          dia_chi_hien_thi || null,
+          quan_huyen || null,
+          phuong_xa || null,
+          JSON.stringify(evaluatedResult),
         ]
       );
 
       if (updateRes.rowCount === 0) {
-        return res.status(403).json({ error: 'Không tìm thấy dự án hoặc bạn không có quyền cập nhật!' });
+        return res
+          .status(403)
+          .json({ error: 'Không tìm thấy dự án hoặc bạn không có quyền cập nhật!' });
       }
 
       const project = updateRes.rows[0];
@@ -520,10 +597,16 @@ router.post('/', async (req, res) => {
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) 
          RETURNING *`,
         [
-          userId, cleanName, JSON.stringify(enrichedFormData), JSON.stringify(checklist_state || {}),
-          resolvedLat, resolvedLng,
-          dia_chi_hien_thi || null, quan_huyen || null, phuong_xa || null,
-          JSON.stringify(evaluatedResult)
+          userId,
+          cleanName,
+          JSON.stringify(enrichedFormData),
+          JSON.stringify(checklist_state || {}),
+          resolvedLat,
+          resolvedLng,
+          dia_chi_hien_thi || null,
+          quan_huyen || null,
+          phuong_xa || null,
+          JSON.stringify(evaluatedResult),
         ]
       );
 
@@ -533,7 +616,10 @@ router.post('/', async (req, res) => {
         declaredFlags: enrichedFormData,
         declaredDetails: enrichedFormData.sensitiveDetails || {},
         spatialSnapshot,
-        evidenceRef: enrichedFormData.sensitiveDetails?.evidenceRef || enrichedFormData.sensitiveEvidenceRef || null,
+        evidenceRef:
+          enrichedFormData.sensitiveDetails?.evidenceRef ||
+          enrichedFormData.sensitiveEvidenceRef ||
+          null,
       });
 
       await syncProjectDefaultObligations({
@@ -541,7 +627,9 @@ router.post('/', async (req, res) => {
         projectRow: project,
         evaluatedResult,
         userId,
-      }).catch((err) => logger.warn('Không thể tự động khởi tạo nghĩa vụ mặc định cho dự án:', err.message));
+      }).catch((err) =>
+        logger.warn('Không thể tự động khởi tạo nghĩa vụ mặc định cho dự án:', err.message)
+      );
 
       await logAudit(userId, ACTIONS.CREATE_PROJECT, req, { id: project.id, name: project.name });
       await logQuery(userId, 'classification', enrichedFormData, evaluatedResult);
@@ -563,7 +651,12 @@ router.delete('/:id', async (req, res) => {
   const userId = req.user.id;
   const projectId = parsePositiveInt(req.params.id);
   if (!projectId) {
-    return sendValidationError(res, 'Mã dự án không hợp lệ.', { id: 'Mã dự án phải là số nguyên dương.' }, 400);
+    return sendValidationError(
+      res,
+      'Mã dự án không hợp lệ.',
+      { id: 'Mã dự án phải là số nguyên dương.' },
+      400
+    );
   }
 
   try {
@@ -575,17 +668,17 @@ router.delete('/:id', async (req, res) => {
       return res.status(403).json({ error: 'Bạn không có quyền xóa dự án này!' });
     }
 
-    const deleteRes = await db.query(
-      'DELETE FROM projects WHERE id = $1 RETURNING *',
-      [projectId]
-    );
+    const deleteRes = await db.query('DELETE FROM projects WHERE id = $1 RETURNING *', [projectId]);
 
     const deletedProject = deleteRes.rows[0];
-    await logAudit(userId, ACTIONS.DELETE_PROJECT, req, { id: deletedProject.id, name: deletedProject.name });
+    await logAudit(userId, ACTIONS.DELETE_PROJECT, req, {
+      id: deletedProject.id,
+      name: deletedProject.name,
+    });
 
     return res.json({
       message: 'Xóa dự án thành công!',
-      deletedProject
+      deletedProject,
     });
   } catch (error) {
     logger.error('Lỗi xóa dự án:', error);

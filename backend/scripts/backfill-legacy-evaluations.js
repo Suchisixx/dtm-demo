@@ -6,14 +6,20 @@ const { evaluateClassificationWithDb } = require('../services/classification-ser
 function parseJson(value, fallback = {}) {
   if (value && typeof value === 'object') return value;
   if (typeof value === 'string') {
-    try { return JSON.parse(value); } catch { return fallback; }
+    try {
+      return JSON.parse(value);
+    } catch {
+      return fallback;
+    }
   }
   return fallback;
 }
 
 function hasProjectAuditMetadata(value) {
   const result = parseJson(value);
-  return Boolean(result.ruleSource && result.ruleVersion && result.verificationStatus && result.evaluationDate);
+  return Boolean(
+    result.ruleSource && result.ruleVersion && result.verificationStatus && result.evaluationDate
+  );
 }
 
 async function main() {
@@ -33,10 +39,10 @@ async function main() {
         db: client,
         projectId: project.id,
       });
-      await client.query(
-        'UPDATE projects SET classification_result = $1::jsonb WHERE id = $2',
-        [JSON.stringify(evaluation), project.id]
-      );
+      await client.query('UPDATE projects SET classification_result = $1::jsonb WHERE id = $2', [
+        JSON.stringify(evaluation),
+        project.id,
+      ]);
       projectsUpdated++;
     }
 
@@ -97,7 +103,7 @@ async function main() {
   }
 }
 
-main().catch(error => {
+main().catch((error) => {
   process.stderr.write(`Legacy evaluation backfill failed: ${error.message}\n`);
   process.exitCode = 1;
 });

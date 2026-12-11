@@ -26,7 +26,7 @@ export function loadDivisions({ forceRefresh = false } = {}) {
         if (!data?.success || !Array.isArray(provinces)) {
           throw new Error('Danh mục tỉnh/thành phố trả về không hợp lệ.');
         }
-        divisions.value = provinces.map(province => ({ ...province, wards: [] }));
+        divisions.value = provinces.map((province) => ({ ...province, wards: [] }));
         isLoaded.value = true;
         return divisions.value;
       })
@@ -46,7 +46,7 @@ export async function loadProvinceUnits(provinceCode, { forceRefresh = false } =
   if (!code) return [];
 
   await loadDivisions();
-  const province = divisions.value.find(item => String(item.code) === code);
+  const province = divisions.value.find((item) => String(item.code) === code);
   if (!province) throw new Error('Không tìm thấy tỉnh/thành phố đã chọn.');
   if (!forceRefresh && loadedProvinceCodes.has(code)) return province.wards;
   if (!provinceUnitPromises.has(code)) {
@@ -62,9 +62,9 @@ export async function loadProvinceUnits(provinceCode, { forceRefresh = false } =
         if (!data?.success || !Array.isArray(units)) {
           throw new Error('Danh mục xã/phường trả về không hợp lệ.');
         }
-        divisions.value = divisions.value.map(item => (
+        divisions.value = divisions.value.map((item) =>
           String(item.code) === code ? { ...item, wards: units } : item
-        ));
+        );
         loadedProvinceCodes.add(code);
         return units;
       })

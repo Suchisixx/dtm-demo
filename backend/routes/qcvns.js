@@ -50,46 +50,54 @@ async function runServerQcvnEvaluationWithSelection({
   isExistingFacility = undefined,
   evaluationDate = undefined,
 }) {
-  const serverEvaluation = await evaluateQcvnSampleWithDb({
-    qcvnId: subType,
-    measuredValues: values,
-    samplingPeriods,
-    permitLimits,
-    receivingWaterConfirmed,
-  }, { db });
+  const serverEvaluation = await evaluateQcvnSampleWithDb(
+    {
+      qcvnId: subType,
+      measuredValues: values,
+      samplingPeriods,
+      permitLimits,
+      receivingWaterConfirmed,
+    },
+    { db }
+  );
 
   const hasSelectionContext = Boolean(
-    projectId
-    || nganh
-    || sourceType
-    || (flowRate !== null && flowRate !== undefined && flowRate !== '')
-    || receivingWaterClass
-    || isExistingFacility !== undefined
-    || isUrbanArea !== undefined
+    projectId ||
+    nganh ||
+    sourceType ||
+    (flowRate !== null && flowRate !== undefined && flowRate !== '') ||
+    receivingWaterClass ||
+    isExistingFacility !== undefined ||
+    isUrbanArea !== undefined
   );
 
   let serverSelection = null;
   if (hasSelectionContext) {
-    serverSelection = await selectQcvnForProjectWithDb({
-      projectId,
-      nganh,
-      sourceType,
-      receivingWaterClass,
-      receivingWaterConfirmed,
-      flowRate,
-      isUrbanArea,
-      isExistingFacility,
-      evaluationDate: evaluationDate || new Date().toISOString().slice(0, 10),
-    }, { db });
+    serverSelection = await selectQcvnForProjectWithDb(
+      {
+        projectId,
+        nganh,
+        sourceType,
+        receivingWaterClass,
+        receivingWaterConfirmed,
+        flowRate,
+        isUrbanArea,
+        isExistingFacility,
+        evaluationDate: evaluationDate || new Date().toISOString().slice(0, 10),
+      },
+      { db }
+    );
 
     const unverifiedReasons = Array.isArray(serverEvaluation.unverifiedReasons)
       ? [...serverEvaluation.unverifiedReasons]
       : [];
 
     if (serverSelection.status !== 'OK') {
-      const selMsg = serverSelection.message || 'Chưa đủ điều kiện xác định QCVN áp dụng phía máy chủ.';
-      const isDuplicateReceivingMsg = serverEvaluation.reason === 'MISSING_RECEIVING_SOURCE'
-        && serverSelection.reason === 'MISSING_RECEIVING_SOURCE';
+      const selMsg =
+        serverSelection.message || 'Chưa đủ điều kiện xác định QCVN áp dụng phía máy chủ.';
+      const isDuplicateReceivingMsg =
+        serverEvaluation.reason === 'MISSING_RECEIVING_SOURCE' &&
+        serverSelection.reason === 'MISSING_RECEIVING_SOURCE';
       if (!isDuplicateReceivingMsg && !unverifiedReasons.includes(selMsg)) {
         unverifiedReasons.push(selMsg);
       }
@@ -133,7 +141,7 @@ router.get('/', async (req, res) => {
       return res.status(503).json({
         error: 'Danh mục QCVN từ cơ sở dữ liệu hiện không khả dụng hoặc chưa có bản ghi ban hành.',
         ruleSource: 'FALLBACK_UNVERIFIED',
-        reason: loaded.error === 'EMPTY_QCVNS_TABLE' ? 'EMPTY_QCVNS_TABLE' : 'DB_UNAVAILABLE'
+        reason: loaded.error === 'EMPTY_QCVNS_TABLE' ? 'EMPTY_QCVNS_TABLE' : 'DB_UNAVAILABLE',
       });
     }
 
@@ -141,7 +149,7 @@ router.get('/', async (req, res) => {
     for (const [id, item] of Object.entries(loaded.catalog)) {
       qcvnsObj[id] = {
         ...item,
-        ruleSource: 'DATABASE'
+        ruleSource: 'DATABASE',
       };
     }
 
@@ -162,12 +170,13 @@ router.post('/select', async (req, res) => {
 
     if (projectId) {
       if (!optionalUser) {
-        return res.status(401).json({ error: 'Vui lòng đăng nhập để chọn QCVN theo dự án đã lưu!' });
+        return res
+          .status(401)
+          .json({ error: 'Vui lòng đăng nhập để chọn QCVN theo dự án đã lưu!' });
       }
-      const ownerRes = await db.query(
-        'SELECT id, user_id FROM projects WHERE id = $1',
-        [Number(projectId)]
-      );
+      const ownerRes = await db.query('SELECT id, user_id FROM projects WHERE id = $1', [
+        Number(projectId),
+      ]);
       if (!ownerRes || ownerRes.rowCount === 0) {
         return res.status(404).json({ error: 'Không tìm thấy dự án liên kết!' });
       }
@@ -177,17 +186,20 @@ router.post('/select', async (req, res) => {
       }
     }
 
-    const selection = await selectQcvnForProjectWithDb({
-      projectId,
-      nganh: body.nganh || null,
-      sourceType: body.sourceType || body.type || null,
-      receivingWaterClass: body.receivingWaterClass || null,
-      receivingWaterConfirmed: body.receivingWaterConfirmed,
-      flowRate: body.flowRate ?? null,
-      isUrbanArea: body.isUrbanArea,
-      isExistingFacility: body.isExistingFacility,
-      evaluationDate: body.evaluationDate || new Date().toISOString().slice(0, 10),
-    }, { db });
+    const selection = await selectQcvnForProjectWithDb(
+      {
+        projectId,
+        nganh: body.nganh || null,
+        sourceType: body.sourceType || body.type || null,
+        receivingWaterClass: body.receivingWaterClass || null,
+        receivingWaterConfirmed: body.receivingWaterConfirmed,
+        flowRate: body.flowRate ?? null,
+        isUrbanArea: body.isUrbanArea,
+        isExistingFacility: body.isExistingFacility,
+        evaluationDate: body.evaluationDate || new Date().toISOString().slice(0, 10),
+      },
+      { db }
+    );
 
     res.set('X-Rule-Source', selection.ruleSource || 'FALLBACK_UNVERIFIED');
     return res.json({
@@ -223,13 +235,22 @@ router.post('/evaluate', async (req, res) => {
     if (rawProjectId !== null && rawProjectId !== undefined && rawProjectId !== '') {
       projectId = parsePositiveInt(rawProjectId);
       if (!projectId) {
-        return sendValidationError(res, 'Mã dự án liên kết không hợp lệ.', { project_id: 'Mã dự án phải là số nguyên dương.' }, 400);
+        return sendValidationError(
+          res,
+          'Mã dự án liên kết không hợp lệ.',
+          { project_id: 'Mã dự án phải là số nguyên dương.' },
+          400
+        );
       }
       const optionalUser = resolveOptionalUser(req);
       if (!optionalUser) {
-        return res.status(401).json({ error: 'Vui lòng đăng nhập để đối chiếu theo dự án đã lưu!' });
+        return res
+          .status(401)
+          .json({ error: 'Vui lòng đăng nhập để đối chiếu theo dự án đã lưu!' });
       }
-      const ownerRes = await db.query('SELECT id, user_id FROM projects WHERE id = $1', [projectId]);
+      const ownerRes = await db.query('SELECT id, user_id FROM projects WHERE id = $1', [
+        projectId,
+      ]);
       if (!ownerRes || ownerRes.rowCount === 0) {
         return res.status(404).json({ error: 'Không tìm thấy dự án liên kết!' });
       }
@@ -291,7 +312,7 @@ router.get('/samples', requireAuth, async (req, res) => {
 
     return res.json({
       samples: samplesRes.rows,
-      pagination: buildPagination(totalCount, page, limit)
+      pagination: buildPagination(totalCount, page, limit),
     });
   } catch (error) {
     logger.error('Lỗi lấy danh sách mẫu QCVN:', error);
@@ -304,7 +325,12 @@ router.get('/samples/:id', requireAuth, async (req, res) => {
   const userId = req.user.id;
   const sampleId = parsePositiveInt(req.params.id);
   if (!sampleId) {
-    return sendValidationError(res, 'Mã mẫu quan trắc không hợp lệ.', { id: 'Mã mẫu phải là số nguyên dương.' }, 400);
+    return sendValidationError(
+      res,
+      'Mã mẫu quan trắc không hợp lệ.',
+      { id: 'Mã mẫu phải là số nguyên dương.' },
+      400
+    );
   }
 
   try {
@@ -354,13 +380,15 @@ router.post('/samples', requireAuth, async (req, res) => {
   const sampleFieldErrors = {};
   if (!isNonEmptyString(name)) sampleFieldErrors.name = 'Vui lòng nhập tên / mã vị trí lấy mẫu.';
   if (!isNonEmptyString(type)) sampleFieldErrors.type = 'Vui lòng chọn loại hình quy chuẩn QCVN.';
-  if (!isNonEmptyString(sub_type)) sampleFieldErrors.sub_type = 'Vui lòng chọn bảng phân vùng / cột QCVN.';
+  if (!isNonEmptyString(sub_type))
+    sampleFieldErrors.sub_type = 'Vui lòng chọn bảng phân vùng / cột QCVN.';
   if (!isPlainObject(values)) sampleFieldErrors.values = 'Dữ liệu thông số đo không hợp lệ.';
 
   let parsedProjectId = null;
   if (project_id !== undefined && project_id !== null && project_id !== '') {
     parsedProjectId = parsePositiveInt(project_id);
-    if (!parsedProjectId) sampleFieldErrors.project_id = 'Mã dự án liên kết phải là số nguyên dương.';
+    if (!parsedProjectId)
+      sampleFieldErrors.project_id = 'Mã dự án liên kết phải là số nguyên dương.';
   }
 
   if (Object.keys(sampleFieldErrors).length > 0) {
@@ -374,13 +402,19 @@ router.post('/samples', requireAuth, async (req, res) => {
 
   try {
     if (parsedProjectId) {
-      const projOwnerRes = await db.query('SELECT id, user_id FROM projects WHERE id = $1', [parsedProjectId]);
+      const projOwnerRes = await db.query('SELECT id, user_id FROM projects WHERE id = $1', [
+        parsedProjectId,
+      ]);
       if (!projOwnerRes || projOwnerRes.rowCount === 0) {
-        return res.status(404).json({ error: 'Không tìm thấy dự án liên kết để gắn mẫu quan trắc!' });
+        return res
+          .status(404)
+          .json({ error: 'Không tìm thấy dự án liên kết để gắn mẫu quan trắc!' });
       }
       const projOwner = projOwnerRes.rows[0];
       if (req.user.role !== ROLES.ADMIN && Number(projOwner.user_id) !== Number(userId)) {
-        return res.status(403).json({ error: 'Bạn không có quyền gắn mẫu quan trắc vào dự án của người dùng khác!' });
+        return res
+          .status(403)
+          .json({ error: 'Bạn không có quyền gắn mẫu quan trắc vào dự án của người dùng khác!' });
       }
     }
 
@@ -465,14 +499,21 @@ router.post('/samples', requireAuth, async (req, res) => {
       );
 
       if (updateRes.rowCount === 0) {
-        return res.status(403).json({ error: 'Không tìm thấy mẫu hoặc bạn không có quyền cập nhật!' });
+        return res
+          .status(403)
+          .json({ error: 'Không tìm thấy mẫu hoặc bạn không có quyền cập nhật!' });
       }
 
       const sample = updateRes.rows[0];
 
       // Ghi log bảo mật và truy vấn
       await logAudit(userId, ACTIONS.UPDATE_QCVN_SAMPLE, req, { id: sample.id, name: sample.name });
-      await logQuery(userId, 'qcvn_comparison', { type, sub_type, values }, { name, overallStatus: serverEvaluation.overallStatus });
+      await logQuery(
+        userId,
+        'qcvn_comparison',
+        { type, sub_type, values },
+        { name, overallStatus: serverEvaluation.overallStatus }
+      );
 
       return res.json({
         message: 'Cập nhật mẫu kết quả quan trắc thành công!',
@@ -508,7 +549,12 @@ router.post('/samples', requireAuth, async (req, res) => {
 
       // Ghi log bảo mật và truy vấn
       await logAudit(userId, ACTIONS.CREATE_QCVN_SAMPLE, req, { id: sample.id, name: sample.name });
-      await logQuery(userId, 'qcvn_comparison', { type, sub_type, values }, { name, overallStatus: serverEvaluation.overallStatus });
+      await logQuery(
+        userId,
+        'qcvn_comparison',
+        { type, sub_type, values },
+        { name, overallStatus: serverEvaluation.overallStatus }
+      );
 
       return res.json({
         message: 'Lưu mẫu kết quả quan trắc thành công!',
@@ -527,11 +573,18 @@ router.delete('/samples/:id', requireAuth, async (req, res) => {
   const userId = req.user.id;
   const sampleId = parsePositiveInt(req.params.id);
   if (!sampleId) {
-    return sendValidationError(res, 'Mã mẫu quan trắc không hợp lệ.', { id: 'Mã mẫu phải là số nguyên dương.' }, 400);
+    return sendValidationError(
+      res,
+      'Mã mẫu quan trắc không hợp lệ.',
+      { id: 'Mã mẫu phải là số nguyên dương.' },
+      400
+    );
   }
 
   try {
-    const existsRes = await db.query('SELECT id, user_id FROM qcvn_samples WHERE id = $1', [sampleId]);
+    const existsRes = await db.query('SELECT id, user_id FROM qcvn_samples WHERE id = $1', [
+      sampleId,
+    ]);
     if (existsRes.rowCount === 0) {
       return res.status(404).json({ error: 'Không tìm thấy mẫu quan trắc để xóa!' });
     }
@@ -539,17 +592,19 @@ router.delete('/samples/:id', requireAuth, async (req, res) => {
       return res.status(403).json({ error: 'Bạn không có quyền xóa mẫu quan trắc này!' });
     }
 
-    const deleteRes = await db.query(
-      'DELETE FROM qcvn_samples WHERE id = $1 RETURNING *',
-      [sampleId]
-    );
+    const deleteRes = await db.query('DELETE FROM qcvn_samples WHERE id = $1 RETURNING *', [
+      sampleId,
+    ]);
 
     const deletedSample = deleteRes.rows[0];
-    await logAudit(userId, ACTIONS.DELETE_QCVN_SAMPLE, req, { id: deletedSample.id, name: deletedSample.name });
+    await logAudit(userId, ACTIONS.DELETE_QCVN_SAMPLE, req, {
+      id: deletedSample.id,
+      name: deletedSample.name,
+    });
 
     return res.json({
       message: 'Xóa mẫu kết quả quan trắc thành công!',
-      deletedSample
+      deletedSample,
     });
   } catch (error) {
     logger.error('Lỗi xóa mẫu QCVN:', error);

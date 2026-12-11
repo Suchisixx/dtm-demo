@@ -22,14 +22,23 @@ test('Chuẩn hóa slug và số hiệu văn bản từ Crawler chính xác cho 
   assert.equal(getLawIdFromSlug('nghi-quyet-61-2026-nq-hdnd'), 'nq_61_2026');
   assert.equal(getLawIdFromSlug('van-ban-hop-nhat-49-vbhn-bnnmt'), 'vbhn_49');
 
-  const qcvn = extractStandardizedSoAndYear('qcvn-40-2025-btnmt', 'Quy chuẩn kỹ thuật quốc gia QCVN 40:2025/BTNMT về nước thải công nghiệp');
+  const qcvn = extractStandardizedSoAndYear(
+    'qcvn-40-2025-btnmt',
+    'Quy chuẩn kỹ thuật quốc gia QCVN 40:2025/BTNMT về nước thải công nghiệp'
+  );
   assert.equal(qcvn.so, 'QCVN 40:2025/BTNMT');
   assert.equal(qcvn.year, 2025);
 
-  const qd = extractStandardizedSoAndYear('quyet-dinh-1788-qd-ttg', 'Quyết định 1788/QĐ-TTg xử lý cơ sở ô nhiễm nghiêm trọng');
+  const qd = extractStandardizedSoAndYear(
+    'quyet-dinh-1788-qd-ttg',
+    'Quyết định 1788/QĐ-TTg xử lý cơ sở ô nhiễm nghiêm trọng'
+  );
   assert.equal(qd.so, '1788/QĐ-TTg');
 
-  const vbhn = extractStandardizedSoAndYear('van-ban-hop-nhat-49-vbhn-bnnmt', 'Văn bản hợp nhất 49/VBHN-BNNMT');
+  const vbhn = extractStandardizedSoAndYear(
+    'van-ban-hop-nhat-49-vbhn-bnnmt',
+    'Văn bản hợp nhất 49/VBHN-BNNMT'
+  );
   assert.equal(vbhn.so, '49/VBHN-BNNMT');
 });
 
@@ -85,7 +94,10 @@ test('runCrawler bảo toàn văn bản đã xác minh (da_xac_minh), chống t�
       status: 'con_hieu_luc',
       mo_ta: 'Bản hợp nhất chuẩn đã được Quản trị viên xác minh',
       dieu_khoang: [
-        { tieu_de: 'Phụ lục III — Nhóm I', noi_dung: 'Nội dung Phụ lục III đã xác minh không được phép bị xóa trắng.' },
+        {
+          tieu_de: 'Phụ lục III — Nhóm I',
+          noi_dung: 'Nội dung Phụ lục III đã xác minh không được phép bị xóa trắng.',
+        },
       ],
       link: 'https://www.luatmoitruong.vn/vbhn-49-cu',
       last_crawled_mod: '2026-01-01',
@@ -99,11 +111,11 @@ test('runCrawler bảo toàn văn bản đã xác minh (da_xac_minh), chống t�
   const mockDb = {
     async query(sql, params = []) {
       if (sql.includes('FROM laws')) {
-        return { rows: memLaws.map(r => ({ ...r })) };
+        return { rows: memLaws.map((r) => ({ ...r })) };
       }
       if (sql.startsWith('UPDATE laws SET last_crawled_mod')) {
         const [mod, id] = params;
-        const target = memLaws.find(l => l.id === id);
+        const target = memLaws.find((l) => l.id === id);
         if (target) target.last_crawled_mod = mod;
         return { rowCount: target ? 1 : 0 };
       }
@@ -133,14 +145,16 @@ test('runCrawler bảo toàn văn bản đã xác minh (da_xac_minh), chống t�
       }
       if (sql.includes('FROM classification_thresholds')) {
         return {
-          rows: [{
-            id: 1,
-            industry_code: 'xi_mang',
-            process_stage: '',
-            project_group: 'Nhóm I',
-            legal_doc_required: 'DTM',
-            legal_ref: 'Phụ lục III VBHN 49/VBHN-BNNMT',
-          }],
+          rows: [
+            {
+              id: 1,
+              industry_code: 'xi_mang',
+              process_stage: '',
+              project_group: 'Nhóm I',
+              legal_doc_required: 'DTM',
+              legal_ref: 'Phụ lục III VBHN 49/VBHN-BNNMT',
+            },
+          ],
         };
       }
       if (sql.includes('FROM qcvns')) return { rows: [] };
@@ -181,13 +195,15 @@ test('runCrawler bảo toàn văn bản đã xác minh (da_xac_minh), chống t�
       return {
         ok: true,
         status: 200,
-        text: async () => `<html><head><title>Văn bản hợp nhất 49/VBHN-BNNMT</title></head><body><main>Nội dung trang ngoài rút gọn</main></body></html>`,
+        text: async () =>
+          `<html><head><title>Văn bản hợp nhất 49/VBHN-BNNMT</title></head><body><main>Nội dung trang ngoài rút gọn</main></body></html>`,
       };
     }
     return {
       ok: true,
       status: 200,
-      text: async () => `<html><head><title>Thông tư 88/2026/TT-BNNMT quy định đánh giá tác động môi trường mới</title></head><body><main>Điều 1. Phạm vi điều chỉnh\nHướng dẫn mới về đánh giá tác động môi trường và giấy phép môi trường.</main></body></html>`,
+      text: async () =>
+        `<html><head><title>Thông tư 88/2026/TT-BNNMT quy định đánh giá tác động môi trường mới</title></head><body><main>Điều 1. Phạm vi điều chỉnh\nHướng dẫn mới về đánh giá tác động môi trường và giấy phép môi trường.</main></body></html>`,
     };
   };
 
@@ -202,9 +218,15 @@ test('runCrawler bảo toàn văn bản đã xác minh (da_xac_minh), chống t�
   assert.equal(stats.createdCount, 1);
   assert.equal(stats.protectedVerifiedCount, 1);
   assert.equal(memLaws.length, 2);
-  const preservedVb49 = memLaws.find(l => l.id === 'vbhn_49_2026');
-  assert.equal(preservedVb49.dieu_khoang[0].noi_dung, 'Nội dung Phụ lục III đã xác minh không được phép bị xóa trắng.');
-  assert.ok(memImpacts.length >= 1, 'Phải tạo cảnh báo tác động khi văn bản đã duyệt có thay đổi trên nguồn');
+  const preservedVb49 = memLaws.find((l) => l.id === 'vbhn_49_2026');
+  assert.equal(
+    preservedVb49.dieu_khoang[0].noi_dung,
+    'Nội dung Phụ lục III đã xác minh không được phép bị xóa trắng.'
+  );
+  assert.ok(
+    memImpacts.length >= 1,
+    'Phải tạo cảnh báo tác động khi văn bản đã duyệt có thay đổi trên nguồn'
+  );
   assert.ok(memCandidates.length >= 1, 'Phải tạo đề xuất chờ kiểm duyệt cho văn bản mới/cập nhật');
 
   // 2. Kiểm tra cổng lọc trên GET /api/laws công khai vs Admin (?includeUnverified=1)
@@ -219,17 +241,27 @@ test('runCrawler bảo toàn văn bản đã xác minh (da_xac_minh), chống t�
   try {
     const pubRes = await fetch(`http://127.0.0.1:${port}/api/laws`);
     const pubLaws = await pubRes.json();
-    assert.equal(pubLaws.length, 1, 'API công khai chỉ được trả văn bản da_xac_minh, ẩn văn bản cho_duyet mới crawl');
+    assert.equal(
+      pubLaws.length,
+      1,
+      'API công khai chỉ được trả văn bản da_xac_minh, ẩn văn bản cho_duyet mới crawl'
+    );
     assert.equal(pubLaws[0].id, 'vbhn_49_2026');
 
-    const adminToken = jwt.sign({ id: 1, username: 'admin', role: 'admin' }, JWT_SECRET, { expiresIn: '1h' });
+    const adminToken = jwt.sign({ id: 1, username: 'admin', role: 'admin' }, JWT_SECRET, {
+      expiresIn: '1h',
+    });
     const admRes = await fetch(`http://127.0.0.1:${port}/api/laws?includeUnverified=1`, {
       headers: { Cookie: `${COOKIE_NAME}=${adminToken}` },
     });
     const admLaws = await admRes.json();
-    assert.equal(admLaws.length, 2, 'Admin truyền includeUnverified=1 phải xem được cả văn bản cho_duyet');
+    assert.equal(
+      admLaws.length,
+      2,
+      'Admin truyền includeUnverified=1 phải xem được cả văn bản cho_duyet'
+    );
   } finally {
     db.query = origQuery;
-    await new Promise(resolve => server.close(resolve));
+    await new Promise((resolve) => server.close(resolve));
   }
 });

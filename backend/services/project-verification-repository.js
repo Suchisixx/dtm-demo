@@ -14,11 +14,7 @@ const {
   toDbGisLayerType,
   toCanonicalGisLayerType,
 } = require('./repository-shared');
-const {
-  getCachedRuleValue,
-  setCachedRuleValue,
-  invalidateRuleCache,
-} = require('./rule-cache');
+const { getCachedRuleValue, setCachedRuleValue, invalidateRuleCache } = require('./rule-cache');
 const SENSITIVE_FLAG_KEYS = ['kt', 'nt', 'dt', 'rung', 'di_san', 'lua', 'dd', 'bao_ton', 'bg'];
 
 function normalizeSensitiveFlags(flags = {}) {
@@ -106,7 +102,13 @@ async function getProjectSensitiveVerification(projectId, { db = defaultDb } = {
 
 async function upsertProjectSensitiveDeclaration(
   client,
-  { projectId, declaredFlags = {}, declaredDetails = {}, spatialSnapshot = null, evidenceRef = null } = {}
+  {
+    projectId,
+    declaredFlags = {},
+    declaredDetails = {},
+    spatialSnapshot = null,
+    evidenceRef = null,
+  } = {}
 ) {
   const numericId = Number(projectId);
   if (!Number.isInteger(numericId) || numericId <= 0) return null;
@@ -115,13 +117,18 @@ async function upsertProjectSensitiveDeclaration(
   const details = normalizeSensitiveDetails(declaredDetails);
   const resolvedEvidenceRef = evidenceRef ? String(evidenceRef).trim() : details.evidenceRef;
 
-  const hasSpatialWarning = Boolean(spatialSnapshot && Array.isArray(spatialSnapshot.warnings) && spatialSnapshot.warnings.length > 0);
-  const hasTrigger = Object.values(flags).some(Boolean)
-    || details.insideCoreProtectedZone
-    || details.paddyConversionAreaHa > 0
-    || details.forestConversionAreaHa > 0
-    || details.hasSensitiveResettlement
-    || hasSpatialWarning;
+  const hasSpatialWarning = Boolean(
+    spatialSnapshot &&
+    Array.isArray(spatialSnapshot.warnings) &&
+    spatialSnapshot.warnings.length > 0
+  );
+  const hasTrigger =
+    Object.values(flags).some(Boolean) ||
+    details.insideCoreProtectedZone ||
+    details.paddyConversionAreaHa > 0 ||
+    details.forestConversionAreaHa > 0 ||
+    details.hasSensitiveResettlement ||
+    hasSpatialWarning;
 
   try {
     const existingRes = await client.query(
@@ -139,11 +146,12 @@ async function upsertProjectSensitiveDeclaration(
     if (existing) {
       const prevFlags = normalizeSensitiveFlags(parseJsonSafe(existing.declared_flags, {}));
       const prevDetails = normalizeSensitiveDetails(parseJsonSafe(existing.declared_details, {}));
-      const declarationChanged = JSON.stringify(prevFlags) !== JSON.stringify(flags)
-        || JSON.stringify(prevDetails) !== JSON.stringify(details);
+      const declarationChanged =
+        JSON.stringify(prevFlags) !== JSON.stringify(flags) ||
+        JSON.stringify(prevDetails) !== JSON.stringify(details);
 
       const existingCanonical = toCanonicalVerificationStatus(existing.verification_status);
-      let nextStatus = hasTrigger ? (existingCanonical || 'PENDING_VERIFICATION') : 'NOT_REQUIRED';
+      let nextStatus = hasTrigger ? existingCanonical || 'PENDING_VERIFICATION' : 'NOT_REQUIRED';
       let nextVerifiedBy = existing.verified_by || null;
       let nextVerifiedAt = existing.verified_at || null;
       let nextNote = existing.verification_note || null;
@@ -190,7 +198,12 @@ async function upsertProjectSensitiveDeclaration(
         ]
       );
       const updRow = updRes?.rows?.[0] || null;
-      return updRow ? { ...updRow, verification_status: toCanonicalVerificationStatus(updRow.verification_status) } : null;
+      return updRow
+        ? {
+            ...updRow,
+            verification_status: toCanonicalVerificationStatus(updRow.verification_status),
+          }
+        : null;
     }
 
     const params = [
@@ -222,12 +235,20 @@ async function upsertProjectSensitiveDeclaration(
           params
         );
         const insRow = insRes?.rows?.[0] || null;
-        return insRow ? { ...insRow, verification_status: toCanonicalVerificationStatus(insRow.verification_status) } : null;
+        return insRow
+          ? {
+              ...insRow,
+              verification_status: toCanonicalVerificationStatus(insRow.verification_status),
+            }
+          : null;
       } catch (viErr) {
         if (!/does not exist|relation/i.test(String(viErr?.message || ''))) {
           throw viErr;
         }
-        logger.warn('Không tìm thấy bảng xac_minh_yeu_to_nhay_cam_du_an, chuyển sang project_sensitive_verifications:', viErr.message);
+        logger.warn(
+          'Không tìm thấy bảng xac_minh_yeu_to_nhay_cam_du_an, chuyển sang project_sensitive_verifications:',
+          viErr.message
+        );
       }
     }
 
@@ -245,7 +266,12 @@ async function upsertProjectSensitiveDeclaration(
       params
     );
     const legacyRow = legacyRes?.rows?.[0] || null;
-    return legacyRow ? { ...legacyRow, verification_status: toCanonicalVerificationStatus(legacyRow.verification_status) } : null;
+    return legacyRow
+      ? {
+          ...legacyRow,
+          verification_status: toCanonicalVerificationStatus(legacyRow.verification_status),
+        }
+      : null;
   } catch (err) {
     logger.error('Lỗi lưu xác minh yếu tố nhạy cảm dự án:', err?.message || err);
     throw err;
@@ -269,7 +295,9 @@ async function reviewProjectSensitiveVerification(
   }
   const dbStatus = toDbVerificationStatus(normalizedStatus);
 
-  const projRes = await client.query('SELECT id, form_data FROM projects WHERE id = $1', [numericId]);
+  const projRes = await client.query('SELECT id, form_data FROM projects WHERE id = $1', [
+    numericId,
+  ]);
   if (!projRes || projRes.rowCount === 0) {
     throw new Error('PROJECT_NOT_FOUND');
   }
@@ -301,7 +329,12 @@ async function reviewProjectSensitiveVerification(
       ]
     );
     const insRow = ins.rows[0];
-    return insRow ? { ...insRow, verification_status: toCanonicalVerificationStatus(insRow.verification_status) } : insRow;
+    return insRow
+      ? {
+          ...insRow,
+          verification_status: toCanonicalVerificationStatus(insRow.verification_status),
+        }
+      : insRow;
   }
 
   const upd = await client.query(
@@ -323,7 +356,9 @@ async function reviewProjectSensitiveVerification(
     ]
   );
   const updRow = upd.rows[0];
-  return updRow ? { ...updRow, verification_status: toCanonicalVerificationStatus(updRow.verification_status) } : updRow;
+  return updRow
+    ? { ...updRow, verification_status: toCanonicalVerificationStatus(updRow.verification_status) }
+    : updRow;
 }
 
 /**
@@ -334,8 +369,12 @@ async function ensureGisSchema(client) {
   try {
     await client.query('CREATE EXTENSION IF NOT EXISTS postgis');
   } catch (error) {
-    const unavailable = error?.code === '0A000' || error?.code === '42501'
-      || /extension ["']?postgis["']? is not available|permission denied to create extension/i.test(String(error?.message || ''));
+    const unavailable =
+      error?.code === '0A000' ||
+      error?.code === '42501' ||
+      /extension ["']?postgis["']? is not available|permission denied to create extension/i.test(
+        String(error?.message || '')
+      );
     if (!unavailable) throw error;
     if (!vietnamese) {
       await client.query(`
@@ -354,7 +393,9 @@ async function ensureGisSchema(client) {
         )
       `);
     }
-    logger.warn('PostGIS chưa khả dụng; giữ schema GIS tương thích và mọi phân tích vị trí sẽ ở chế độ FALLBACK_UNVERIFIED.');
+    logger.warn(
+      'PostGIS chưa khả dụng; giữ schema GIS tương thích và mọi phân tích vị trí sẽ ở chế độ FALLBACK_UNVERIFIED.'
+    );
     return { ok: false, code: 'POSTGIS_UNAVAILABLE' };
   }
   await client.query(`
@@ -424,7 +465,8 @@ async function ensureGisSchema(client) {
        AND ${vietnamese ? 'vi_do' : 'latitude'} BETWEEN -90 AND 90
        AND ${vietnamese ? 'kinh_do' : 'longitude'} BETWEEN -180 AND 180;
   `);
-  const triggersSql = vietnamese ? `
+  const triggersSql = vietnamese
+    ? `
     CREATE OR REPLACE FUNCTION legalhub_sync_project_geometry_vi() RETURNS trigger AS $$
     BEGIN
       NEW.vi_tri_khong_gian := CASE WHEN NEW.vi_do BETWEEN -90 AND 90 AND NEW.kinh_do BETWEEN -180 AND 180
@@ -446,7 +488,8 @@ async function ensureGisSchema(client) {
     DROP TRIGGER IF EXISTS legalhub_layer_geometry_sync ON lop_ban_do;
     CREATE TRIGGER legalhub_layer_geometry_sync BEFORE INSERT OR UPDATE OF hinh_hoc, vi_do, kinh_do
     ON lop_ban_do FOR EACH ROW EXECUTE FUNCTION legalhub_sync_layer_geometry_vi();
-  ` : `
+  `
+    : `
     CREATE OR REPLACE FUNCTION legalhub_sync_project_geometry() RETURNS trigger AS $$
     BEGIN
       NEW.spatial_geometry := CASE WHEN NEW.latitude BETWEEN -90 AND 90 AND NEW.longitude BETWEEN -180 AND 180
@@ -509,14 +552,17 @@ async function evaluateSpatialLayers(lat, lng, { db = defaultDb } = {}) {
       ORDER BY ${type}, ${name}`,
     [Number(lat), Number(lng)]
   );
-  return (result.rows || []).filter(row => isActivePublicationStatus(row.publication_status));
+  return (result.rows || []).filter((row) => isActivePublicationStatus(row.publication_status));
 }
 
-async function seedGisLayers(client, { sensitiveZones = [], industrialParks = [], force = false } = {}) {
+async function seedGisLayers(
+  client,
+  { sensitiveZones = [], industrialParks = [], force = false } = {}
+) {
   const existingRes = await client.query(
     'SELECT id, verification_status, publication_status, verified_by, geometry_json FROM gis_layers'
   );
-  const existingMap = new Map((existingRes?.rows || []).map(r => [r.id, r]));
+  const existingMap = new Map((existingRes?.rows || []).map((r) => [r.id, r]));
 
   let inserted = 0;
   let updated = 0;
@@ -535,7 +581,9 @@ async function seedGisLayers(client, { sensitiveZones = [], industrialParks = []
       geometry_json: z.geometry || null,
       province: z.province || null,
       legal_ref: z.legalRef || z.legal_ref || null,
-      verification_status: toDbVerificationStatus(z.verificationStatus === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION'),
+      verification_status: toDbVerificationStatus(
+        z.verificationStatus === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION'
+      ),
       source_document: z.sourceDocument || null,
     })),
     ...industrialParks.map((p, idx) => ({
@@ -550,7 +598,9 @@ async function seedGisLayers(client, { sensitiveZones = [], industrialParks = []
       geometry_json: p.geometry || null,
       province: p.province || null,
       legal_ref: p.legalRef || p.legal_ref || null,
-      verification_status: toDbVerificationStatus(p.verificationStatus === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION'),
+      verification_status: toDbVerificationStatus(
+        p.verificationStatus === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION'
+      ),
       source_document: p.sourceDocument || null,
     })),
   ];
@@ -585,9 +635,10 @@ async function seedGisLayers(client, { sensitiveZones = [], industrialParks = []
       continue;
     }
 
-    const isLocked = isVerifiedStatusValue(prev.verification_status)
-      || Boolean(prev.verified_by)
-      || !isActivePublicationStatus(prev.publication_status);
+    const isLocked =
+      isVerifiedStatusValue(prev.verification_status) ||
+      Boolean(prev.verified_by) ||
+      !isActivePublicationStatus(prev.publication_status);
 
     if (isLocked) {
       skippedVerified++;
@@ -647,7 +698,13 @@ async function loadGisLayers({ db = defaultDb } = {}) {
     );
 
     if (!res || !Array.isArray(res.rows) || res.rows.length === 0) {
-      return { ok: false, gisSource: 'FALLBACK_UNVERIFIED', sensitiveZones: [], industrialParks: [], error: 'EMPTY_GIS_LAYERS' };
+      return {
+        ok: false,
+        gisSource: 'FALLBACK_UNVERIFIED',
+        sensitiveZones: [],
+        industrialParks: [],
+        error: 'EMPTY_GIS_LAYERS',
+      };
     }
 
     const sensitiveZones = [];
@@ -668,7 +725,10 @@ async function loadGisLayers({ db = defaultDb } = {}) {
         geometry: parseJsonSafe(row.geometry_json, null),
         province: row.province || '',
         legalRef: row.legal_ref || '',
-        verificationStatus: toCanonicalVerificationStatus(row.verification_status) === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION',
+        verificationStatus:
+          toCanonicalVerificationStatus(row.verification_status) === 'VERIFIED'
+            ? 'VERIFIED'
+            : 'NEEDS_LEGAL_VERIFICATION',
         sourceDocument: row.source_document || null,
       };
       if (canonicalLayerType === 'INDUSTRIAL_PARK') industrialParks.push(item);
@@ -676,7 +736,13 @@ async function loadGisLayers({ db = defaultDb } = {}) {
     }
 
     if (sensitiveZones.length === 0 && industrialParks.length === 0) {
-      return { ok: false, gisSource: 'FALLBACK_UNVERIFIED', sensitiveZones: [], industrialParks: [], error: 'NO_PUBLISHED_GIS_LAYERS' };
+      return {
+        ok: false,
+        gisSource: 'FALLBACK_UNVERIFIED',
+        sensitiveZones: [],
+        industrialParks: [],
+        error: 'NO_PUBLISHED_GIS_LAYERS',
+      };
     }
 
     const resultPayload = { ok: true, gisSource: 'DATABASE', sensitiveZones, industrialParks };

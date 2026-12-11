@@ -98,7 +98,9 @@ router.patch('/:id/trang-thai-doc', async (req, res) => {
   try {
     const { daDoc } = req.body || {};
     if (typeof daDoc !== 'boolean') {
-      return res.status(400).json({ error: 'Trường daDoc phải là kiểu boolean (true hoặc false).' });
+      return res
+        .status(400)
+        .json({ error: 'Trường daDoc phải là kiểu boolean (true hoặc false).' });
     }
 
     const ketQua = await capNhatTrangThaiDoc({

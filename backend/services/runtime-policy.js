@@ -1,7 +1,10 @@
 // Quản lý chính sách nguồn dữ liệu thực thi và cơ chế chặn an toàn (Fail-Closed) khi cơ sở dữ liệu gặp sự cố.
 
 class RuleDataUnavailableError extends Error {
-  constructor(message = 'Dữ liệu quy tắc từ cơ sở dữ liệu PostgreSQL không khả dụng', details = {}) {
+  constructor(
+    message = 'Dữ liệu quy tắc từ cơ sở dữ liệu PostgreSQL không khả dụng',
+    details = {}
+  ) {
     super(message);
     this.name = 'RuleDataUnavailableError';
     this.errorCode = 'RULE_DB_UNAVAILABLE';

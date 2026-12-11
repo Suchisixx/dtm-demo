@@ -41,94 +41,138 @@ function makeBidirectionalMapper(canonicalToDb, defaultCanonical = null, default
   };
 }
 
-const VERIFICATION_STATUS_MAPPER = makeBidirectionalMapper({
-  VERIFIED: 'da_xac_minh',
-  NEEDS_LEGAL_VERIFICATION: 'can_xac_minh_phap_ly',
-  PENDING_VERIFICATION: 'cho_xac_minh',
-  PENDING_REVIEW: 'cho_duyet',
-  NEED_MORE_INFO: 'can_bo_sung',
-  EXPIRED: 'het_hieu_luc',
-  DRAFT: 'ban_nhap',
-  REJECTED: 'tu_choi',
-}, 'NEEDS_LEGAL_VERIFICATION', 'can_xac_minh_phap_ly');
+const VERIFICATION_STATUS_MAPPER = makeBidirectionalMapper(
+  {
+    VERIFIED: 'da_xac_minh',
+    NEEDS_LEGAL_VERIFICATION: 'can_xac_minh_phap_ly',
+    PENDING_VERIFICATION: 'cho_xac_minh',
+    PENDING_REVIEW: 'cho_duyet',
+    NEED_MORE_INFO: 'can_bo_sung',
+    EXPIRED: 'het_hieu_luc',
+    DRAFT: 'ban_nhap',
+    REJECTED: 'tu_choi',
+  },
+  'NEEDS_LEGAL_VERIFICATION',
+  'can_xac_minh_phap_ly'
+);
 
-const PUBLICATION_STATUS_MAPPER = makeBidirectionalMapper({
-  PUBLISHED: 'da_cong_bo',
-  DRAFT: 'ban_nhap',
-  PENDING_REVIEW: 'cho_duyet',
-  EXTRACTED: 'da_trich_xuat',
-  RAW: 'tho',
-  REJECTED: 'tu_choi',
-  ARCHIVED: 'luu_tru',
-}, 'PUBLISHED', 'da_cong_bo');
+const PUBLICATION_STATUS_MAPPER = makeBidirectionalMapper(
+  {
+    PUBLISHED: 'da_cong_bo',
+    DRAFT: 'ban_nhap',
+    PENDING_REVIEW: 'cho_duyet',
+    EXTRACTED: 'da_trich_xuat',
+    RAW: 'tho',
+    REJECTED: 'tu_choi',
+    ARCHIVED: 'luu_tru',
+  },
+  'PUBLISHED',
+  'da_cong_bo'
+);
 
-const CAPACITY_SCALE_MAPPER = makeBidirectionalMapper({
-  LARGE: 'lon',
-  MEDIUM: 'trung_binh',
-  SMALL: 'nho',
-}, null, null);
+const CAPACITY_SCALE_MAPPER = makeBidirectionalMapper(
+  {
+    LARGE: 'lon',
+    MEDIUM: 'trung_binh',
+    SMALL: 'nho',
+  },
+  null,
+  null
+);
 
-const QCVN_STATUS_MAPPER = makeBidirectionalMapper({
-  current: 'hien_hanh',
-  superseded: 'het_hieu_luc',
-  historical: 'lich_su',
-  transitional: 'chuyen_tiep',
-}, 'current', 'hien_hanh');
+const QCVN_STATUS_MAPPER = makeBidirectionalMapper(
+  {
+    current: 'hien_hanh',
+    superseded: 'het_hieu_luc',
+    historical: 'lich_su',
+    transitional: 'chuyen_tiep',
+  },
+  'current',
+  'hien_hanh'
+);
 
-const SAMPLE_STATUS_MAPPER = makeBidirectionalMapper({
-  PASS: 'dat',
-  PASS_WITH_WARNING: 'dat_canh_bao',
-  FAIL: 'vuot',
-  INCOMPLETE: 'chua_du_thong_so',
-  PERIOD_MISMATCH: 'sai_chu_ky',
-  NEEDS_REVIEW: 'can_ra_soat',
-}, null, null);
+const SAMPLE_STATUS_MAPPER = makeBidirectionalMapper(
+  {
+    PASS: 'dat',
+    PASS_WITH_WARNING: 'dat_canh_bao',
+    FAIL: 'vuot',
+    INCOMPLETE: 'chua_du_thong_so',
+    PERIOD_MISMATCH: 'sai_chu_ky',
+    NEEDS_REVIEW: 'can_ra_soat',
+  },
+  null,
+  null
+);
 
-const GIS_LAYER_TYPE_MAPPER = makeBidirectionalMapper({
-  INDUSTRIAL_PARK: 'khu_cong_nghiep',
-  SENSITIVE_ZONE: 'vung_nhay_cam',
-}, null, null);
+const GIS_LAYER_TYPE_MAPPER = makeBidirectionalMapper(
+  {
+    INDUSTRIAL_PARK: 'khu_cong_nghiep',
+    SENSITIVE_ZONE: 'vung_nhay_cam',
+  },
+  null,
+  null
+);
 
-const IMPACT_STATUS_MAPPER = makeBidirectionalMapper({
-  OPEN: 'dang_mo',
-  RESOLVED: 'da_xu_ly',
-  IGNORED: 'bo_qua',
-}, 'OPEN', 'dang_mo');
+const IMPACT_STATUS_MAPPER = makeBidirectionalMapper(
+  {
+    OPEN: 'dang_mo',
+    RESOLVED: 'da_xu_ly',
+    IGNORED: 'bo_qua',
+  },
+  'OPEN',
+  'dang_mo'
+);
 
-const CANDIDATE_STATUS_MAPPER = makeBidirectionalMapper({
-  PENDING_REVIEW: 'cho_duyet',
-  EXTRACTED: 'da_trich_xuat',
-  APPROVED: 'da_duyet',
-  REJECTED: 'tu_choi',
-  NEED_MORE_INFO: 'can_bo_sung',
-}, 'PENDING_REVIEW', 'cho_duyet');
+const CANDIDATE_STATUS_MAPPER = makeBidirectionalMapper(
+  {
+    PENDING_REVIEW: 'cho_duyet',
+    EXTRACTED: 'da_trich_xuat',
+    APPROVED: 'da_duyet',
+    REJECTED: 'tu_choi',
+    NEED_MORE_INFO: 'can_bo_sung',
+  },
+  'PENDING_REVIEW',
+  'cho_duyet'
+);
 
-const SEVERITY_MAPPER = makeBidirectionalMapper({
-  HIGH: 'cao',
-  MEDIUM: 'trung_binh',
-  LOW: 'thap',
-}, 'MEDIUM', 'trung_binh');
+const SEVERITY_MAPPER = makeBidirectionalMapper(
+  {
+    HIGH: 'cao',
+    MEDIUM: 'trung_binh',
+    LOW: 'thap',
+  },
+  'MEDIUM',
+  'trung_binh'
+);
 
-const LAW_STATUS_MAPPER = makeBidirectionalMapper({
-  valid: 'con_hieu_luc',
-  amended: 'da_sua_doi',
-  expired: 'het_hieu_luc',
-}, 'valid', 'con_hieu_luc');
+const LAW_STATUS_MAPPER = makeBidirectionalMapper(
+  {
+    valid: 'con_hieu_luc',
+    amended: 'da_sua_doi',
+    expired: 'het_hieu_luc',
+  },
+  'valid',
+  'con_hieu_luc'
+);
 
-const PROCESS_STAGE_MAPPER = makeBidirectionalMapper({
-  ore_smelting: 'luyen_kim_tu_quang_phe_lieu',
-  rolling_only: 'chi_can_keo_thep',
-  coal_fired: 'nhiet_dien_than',
-  gas_fired: 'nhiet_dien_khi',
-  basic_inorganic_or_pesticide: 'hoa_chat_co_ban_bvtv',
-  blending_packaging_only: 'phoi_tron_dong_goi',
-  pulp_or_recycled: 'san_xuat_bot_giay_tai_che',
-  paper_from_commercial_pulp: 'giay_tu_bot_thuong_pham',
-  dyeing_washing: 'nhuom_giat_hoan_tat',
-  weaving_garment_no_dyeing: 'chi_det_may_khong_nhuom',
-  surface_chemical_or_component: 'linh_kien_xu_ly_be_mat',
-  assembly_only: 'chi_lap_rap_don_thuan',
-}, null, null);
+const PROCESS_STAGE_MAPPER = makeBidirectionalMapper(
+  {
+    ore_smelting: 'luyen_kim_tu_quang_phe_lieu',
+    rolling_only: 'chi_can_keo_thep',
+    coal_fired: 'nhiet_dien_than',
+    gas_fired: 'nhiet_dien_khi',
+    basic_inorganic_or_pesticide: 'hoa_chat_co_ban_bvtv',
+    blending_packaging_only: 'phoi_tron_dong_goi',
+    pulp_or_recycled: 'san_xuat_bot_giay_tai_che',
+    paper_from_commercial_pulp: 'giay_tu_bot_thuong_pham',
+    dyeing_washing: 'nhuom_giat_hoan_tat',
+    weaving_garment_no_dyeing: 'chi_det_may_khong_nhuom',
+    surface_chemical_or_component: 'linh_kien_xu_ly_be_mat',
+    assembly_only: 'chi_lap_rap_don_thuan',
+  },
+  null,
+  null
+);
 
 const isVerifiedStatusValue = (val) => VERIFICATION_STATUS_MAPPER.toCanonical(val) === 'VERIFIED';
 
@@ -204,10 +248,7 @@ function replaceEmDashInLegalText(text, preferColon = false) {
 
 function normalizeLawTitle(ten) {
   if (ten === undefined || ten === null) return ten;
-  return replaceEmDashInLegalText(
-    String(ten).replace(/[⭐⚠️🌟]/g, ''),
-    true
-  );
+  return replaceEmDashInLegalText(String(ten).replace(/[⭐⚠️🌟]/g, ''), true);
 }
 
 function normalizeLawNote(note) {
@@ -215,12 +256,21 @@ function normalizeLawNote(note) {
   let cleaned = String(note)
     .replace(/[⭐⚠️🌟]/g, '')
     .trim()
-    .replace(/\bDoanh nghiệp có EPR obligation\b/gi, 'Doanh nghiệp thuộc diện phải thực hiện trách nhiệm tái chế, xử lý sản phẩm, bao bì của nhà sản xuất, nhập khẩu')
-    .replace(/\bEPR obligation\b/gi, 'nghĩa vụ tái chế, xử lý sản phẩm, bao bì của nhà sản xuất, nhập khẩu')
+    .replace(
+      /\bDoanh nghiệp có EPR obligation\b/gi,
+      'Doanh nghiệp thuộc diện phải thực hiện trách nhiệm tái chế, xử lý sản phẩm, bao bì của nhà sản xuất, nhập khẩu'
+    )
+    .replace(
+      /\bEPR obligation\b/gi,
+      'nghĩa vụ tái chế, xử lý sản phẩm, bao bì của nhà sản xuất, nhập khẩu'
+    )
     .replace(/\bEPR\b/g, 'trách nhiệm tái chế, xử lý của nhà sản xuất, nhập khẩu')
     .replace(/^Thay\s+QCVN\s+/i, 'Thay thế QCVN ')
     .replace(/^Mới\s+2025,\s*thay\s+/i, 'Ban hành mới năm 2025, thay thế ')
-    .replace(/^Mới\s*—\s*hiệu lực\s*01\/08\/2025\.\s*Rà soát trước khi lập hồ sơ dự án từ\s*8\/2025\./i, 'Mới ban hành, có hiệu lực từ 01/08/2025. Cần rà soát trước khi lập hồ sơ dự án từ tháng 08/2025.')
+    .replace(
+      /^Mới\s*—\s*hiệu lực\s*01\/08\/2025\.\s*Rà soát trước khi lập hồ sơ dự án từ\s*8\/2025\./i,
+      'Mới ban hành, có hiệu lực từ 01/08/2025. Cần rà soát trước khi lập hồ sơ dự án từ tháng 08/2025.'
+    )
     .replace(/^QUAN TRỌNG NHẤT\s*—/i, 'Quan trọng nhất:')
     .replace(/^QUAN TRỌNG\s*—/i, 'Quan trọng:');
   cleaned = replaceEmDashInLegalText(cleaned, false);
@@ -233,7 +283,10 @@ function normalizeLawDescription(moTa) {
     .replace(/[⭐⚠️🌟]/g, '')
     .replace(/\bPre-2020,\s*vẫn còn hiệu lực\./gi, 'Ban hành trước năm 2020, vẫn còn hiệu lực.')
     .replace(/\bquan trắc tự động liên tục\s*\(CEMS\)/gi, 'quan trắc tự động, liên tục')
-    .replace(/\bEPR obligation\b/gi, 'trách nhiệm tái chế, xử lý sản phẩm, bao bì của nhà sản xuất, nhập khẩu');
+    .replace(
+      /\bEPR obligation\b/gi,
+      'trách nhiệm tái chế, xử lý sản phẩm, bao bì của nhà sản xuất, nhập khẩu'
+    );
   cleaned = replaceEmDashInLegalText(cleaned, false);
   return cleaned || null;
 }
@@ -245,7 +298,10 @@ function normalizeLawProvisions(dieuKhoang) {
       return replaceEmDashInLegalText(
         item
           .replace(/[⭐⚠️🌟]/g, '')
-          .replace(/\bliên quan EPR\b/gi, 'liên quan trách nhiệm tái chế, xử lý của nhà sản xuất, nhập khẩu')
+          .replace(
+            /\bliên quan EPR\b/gi,
+            'liên quan trách nhiệm tái chế, xử lý của nhà sản xuất, nhập khẩu'
+          )
           .replace(/\bEPR obligation\b/gi, 'nghĩa vụ tái chế, xử lý của nhà sản xuất, nhập khẩu'),
         true
       );

@@ -29,11 +29,7 @@ const {
   toDbProcessStage,
   toCanonicalProcessStage,
 } = require('./repository-shared');
-const {
-  getCachedRuleValue,
-  setCachedRuleValue,
-  invalidateRuleCache,
-} = require('./rule-cache');
+const { getCachedRuleValue, setCachedRuleValue, invalidateRuleCache } = require('./rule-cache');
 
 /**
  * Migration bổ sung cho hệ thống phân loại, không dùng TRUNCATE và không làm mất dữ liệu cũ
@@ -233,7 +229,8 @@ function inferQcvnMetadata(id, qcvn) {
     mandatoryForAllFrom: qcvn.mandatoryForAllFrom || null,
     replaces: qcvn.replaces || null,
     transitionRules: qcvn.transitionRules || null,
-    verificationStatus: qcvn.verificationStatus === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION',
+    verificationStatus:
+      qcvn.verificationStatus === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION',
     sourceDocument: qcvn.ap_dung || null,
   };
 }
@@ -243,7 +240,10 @@ function inferQcvnMetadata(id, qcvn) {
  * - Không bao giờ chạy TRUNCATE.
  * - Không ghi đè bản ghi đã xác minh (VERIFIED / da_xac_minh), đã có verified_by hoặc không còn ở trạng thái công bố; chỉ bổ sung siêu dữ liệu còn thiếu cho bản ghi chưa duyệt.
  */
-async function seedQcvnCatalog(client, { qcvnData = {}, ruleVersion = '2026.2-audit', force = false, defaultVerified = false } = {}) {
+async function seedQcvnCatalog(
+  client,
+  { qcvnData = {}, ruleVersion = '2026.2-audit', force = false, defaultVerified = false } = {}
+) {
   await ensureQcvnSchema(client);
 
   let inserted = 0;
@@ -301,9 +301,10 @@ async function seedQcvnCatalog(client, { qcvnData = {}, ruleVersion = '2026.2-au
     }
 
     const existing = checkRes.rows[0];
-    const isLocked = isVerifiedStatusValue(existing.verification_status)
-      || Boolean(existing.verified_by)
-      || !isActivePublicationStatus(existing.publication_status);
+    const isLocked =
+      isVerifiedStatusValue(existing.verification_status) ||
+      Boolean(existing.verified_by) ||
+      !isActivePublicationStatus(existing.publication_status);
 
     if (isLocked) {
       skippedVerified++;
@@ -367,11 +368,20 @@ async function seedQcvnCatalog(client, { qcvnData = {}, ruleVersion = '2026.2-au
  * Nạp dữ liệu nền danh mục ngành nghề và toàn bộ ngưỡng công suất (bao gồm industry.t và industry.processRules).
  * Không chạy TRUNCATE, không ghi đè bản ghi VERIFIED / có approved_by.
  */
-async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}, ruleVersion = '2026.2-audit', force = false, defaultVerified = false } = {}) {
+async function seedClassificationCatalog(
+  client,
+  {
+    indDb = {},
+    industryMeta = {},
+    ruleVersion = '2026.2-audit',
+    force = false,
+    defaultVerified = false,
+  } = {}
+) {
   await ensureClassificationSchema(client);
 
   const lawsRes = await client.query('SELECT id FROM laws');
-  const existingLawIds = new Set(lawsRes.rows.map(r => r.id));
+  const existingLawIds = new Set(lawsRes.rows.map((r) => r.id));
 
   let industriesInserted = 0;
   let industriesEnriched = 0;
@@ -385,20 +395,23 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
     const unitMatch = industry.lbl ? industry.lbl.match(/\((.*)\)/) : null;
     const unit = unitMatch ? unitMatch[1] : '';
     const processStagesMeta = Array.isArray(meta.processStages)
-      ? JSON.stringify(meta.processStages.map(st => ({ ...st, key: toDbProcessStage(st.key) || st.key })))
+      ? JSON.stringify(
+          meta.processStages.map((st) => ({ ...st, key: toDbProcessStage(st.key) || st.key }))
+        )
       : null;
-    const indVerification = (industry.verificationStatus === 'VERIFIED' || defaultVerified) ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION';
+    const indVerification =
+      industry.verificationStatus === 'VERIFIED' || defaultVerified
+        ? 'VERIFIED'
+        : 'NEEDS_LEGAL_VERIFICATION';
 
     const unaccented = String(displayName || '')
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/đ/g, 'd');
-    const aliasesList = Array.from(new Set([
-      code,
-      unaccented,
-      ...unaccented.split(/[^a-z0-9]+/).filter(w => w.length > 2)
-    ]));
+    const aliasesList = Array.from(
+      new Set([code, unaccented, ...unaccented.split(/[^a-z0-9]+/).filter((w) => w.length > 2)])
+    );
     const aliasesJson = JSON.stringify(aliasesList);
 
     const existingIndRes = await client.query(
@@ -431,8 +444,9 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
       industriesInserted++;
     } else {
       const existingInd = existingIndRes.rows[0];
-      const indLocked = isVerifiedStatusValue(existingInd.verification_status)
-        || !isActivePublicationStatus(existingInd.publication_status);
+      const indLocked =
+        isVerifiedStatusValue(existingInd.verification_status) ||
+        !isActivePublicationStatus(existingInd.publication_status);
 
       if (!indLocked && (force || !existingInd.display_name || !existingInd.aliases)) {
         await client.query(
@@ -448,7 +462,17 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
                rule_version = COALESCE($8, rule_version),
                updated_at = CURRENT_TIMESTAMP
            WHERE code = $9`,
-          [displayName, aliasesJson, industry.lbl || '', unit, industry.note || null, industry.auditNote || null, processStagesMeta, ruleVersion, code]
+          [
+            displayName,
+            aliasesJson,
+            industry.lbl || '',
+            unit,
+            industry.note || null,
+            industry.auditNote || null,
+            processStagesMeta,
+            ruleVersion,
+            code,
+          ]
         );
         industriesEnriched++;
       }
@@ -469,7 +493,7 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
 
     for (const bucket of buckets) {
       const stage = bucket.processStage;
-      const dbStage = stage ? (toDbProcessStage(stage) || stage) : '';
+      const dbStage = stage ? toDbProcessStage(stage) || stage : '';
       const existingTiersRes = await client.query(
         `SELECT id, tq, verification_status, publication_status, approved_by
          FROM classification_thresholds
@@ -478,9 +502,10 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
       );
 
       const hasLockedRow = existingTiersRes.rows.some(
-        r => isVerifiedStatusValue(r.verification_status)
-          || Boolean(r.approved_by)
-          || !isActivePublicationStatus(r.publication_status)
+        (r) =>
+          isVerifiedStatusValue(r.verification_status) ||
+          Boolean(r.approved_by) ||
+          !isActivePublicationStatus(r.publication_status)
       );
 
       if (hasLockedRow) {
@@ -488,8 +513,8 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
         continue;
       }
 
-      const needsLegacyUpgrade = existingTiersRes.rowCount > 0
-        && existingTiersRes.rows.every(r => !r.tq);
+      const needsLegacyUpgrade =
+        existingTiersRes.rowCount > 0 && existingTiersRes.rows.every((r) => !r.tq);
 
       if (existingTiersRes.rowCount > 0 && !force && !needsLegacyUpgrade) {
         continue;
@@ -521,7 +546,8 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
           else if (tier.ref.includes('2020')) candidateLawId = 'luat_bvmt_2020';
           else if (tier.ref.includes('49/2026')) candidateLawId = 'vbhn_49_2026';
         }
-        const safeLawId = candidateLawId && existingLawIds.has(candidateLawId) ? candidateLawId : null;
+        const safeLawId =
+          candidateLawId && existingLawIds.has(candidateLawId) ? candidateLawId : null;
 
         if (await isVietnamesePhysicalSchema(client)) {
           await client.query(
@@ -560,8 +586,15 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
         }
 
         const maxValue = i > 0 ? bucket.tiers[i - 1].min : null;
-        const projectGroup = tier.projectGroup
-          || (tier.hs === 'DTM' && tier.tq === 'cap_bo' ? 'Nhóm I' : tier.hs === 'DTM' ? 'Nhóm II' : tier.hs === 'GPMT' ? 'Nhóm III' : 'Nhóm IV');
+        const projectGroup =
+          tier.projectGroup ||
+          (tier.hs === 'DTM' && tier.tq === 'cap_bo'
+            ? 'Nhóm I'
+            : tier.hs === 'DTM'
+              ? 'Nhóm II'
+              : tier.hs === 'GPMT'
+                ? 'Nhóm III'
+                : 'Nhóm IV');
 
         await client.query(
           `INSERT INTO classification_thresholds (
@@ -592,7 +625,11 @@ async function seedClassificationCatalog(client, { indDb = {}, industryMeta = {}
             safeLawId,
             tier.effectiveFrom || null,
             tier.effectiveTo || null,
-            toDbVerificationStatus((tier.verificationStatus === 'VERIFIED' || defaultVerified) ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION'),
+            toDbVerificationStatus(
+              tier.verificationStatus === 'VERIFIED' || defaultVerified
+                ? 'VERIFIED'
+                : 'NEEDS_LEGAL_VERIFICATION'
+            ),
             toDbPublicationStatus('PUBLISHED'),
             i,
             ruleVersion,
@@ -637,7 +674,12 @@ async function loadClassificationCatalog({ db = defaultDb } = {}) {
     );
 
     if (!indRes || !Array.isArray(indRes.rows) || indRes.rows.length === 0) {
-      return { ok: false, ruleSource: 'FALLBACK_UNVERIFIED', catalog: null, error: 'EMPTY_INDUSTRIES_TABLE' };
+      return {
+        ok: false,
+        ruleSource: 'FALLBACK_UNVERIFIED',
+        catalog: null,
+        error: 'EMPTY_INDUSTRIES_TABLE',
+      };
     }
 
     const catalog = {};
@@ -645,19 +687,29 @@ async function loadClassificationCatalog({ db = defaultDb } = {}) {
       if (!isActivePublicationStatus(row.publication_status)) continue;
       const rawProcessStagesMeta = parseJsonSafe(row.process_stages_meta, null);
       const processStagesMeta = Array.isArray(rawProcessStagesMeta)
-        ? rawProcessStagesMeta.map(st => ({ ...st, key: toCanonicalProcessStage(st.key) || st.key }))
+        ? rawProcessStagesMeta.map((st) => ({
+            ...st,
+            key: toCanonicalProcessStage(st.key) || st.key,
+          }))
         : rawProcessStagesMeta;
       catalog[row.code] = {
         code: row.code,
         name: row.display_name || row.name || row.code,
         displayName: row.display_name || row.name || row.code,
         aliases: parseJsonSafe(row.aliases, []),
-        lbl: row.capacity_label || (row.unit ? `${row.display_name || row.name} (${row.unit})` : (row.display_name || row.name)),
+        lbl:
+          row.capacity_label ||
+          (row.unit
+            ? `${row.display_name || row.name} (${row.unit})`
+            : row.display_name || row.name),
         unit: row.unit || '',
         note: row.note || '',
         auditNote: row.audit_note || '',
         processStagesMeta,
-        verificationStatus: toCanonicalVerificationStatus(row.verification_status) === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION',
+        verificationStatus:
+          toCanonicalVerificationStatus(row.verification_status) === 'VERIFIED'
+            ? 'VERIFIED'
+            : 'NEEDS_LEGAL_VERIFICATION',
         ruleVersion: row.rule_version || '2026.2-audit',
         t: [],
         processRules: null,
@@ -665,7 +717,7 @@ async function loadClassificationCatalog({ db = defaultDb } = {}) {
     }
 
     const thresholdsByIndustry = new Map();
-    for (const tr of (thrRes?.rows || [])) {
+    for (const tr of thrRes?.rows || []) {
       if (!isActivePublicationStatus(tr.publication_status)) continue;
       if (tr.is_active_version === false) continue;
       if (!catalog[tr.industry_code]) continue;
@@ -679,7 +731,9 @@ async function loadClassificationCatalog({ db = defaultDb } = {}) {
       const ind = catalog[code];
       const byStage = new Map();
       for (const r of rows) {
-        const stage = r.process_stage ? (toCanonicalProcessStage(r.process_stage) || r.process_stage) : '';
+        const stage = r.process_stage
+          ? toCanonicalProcessStage(r.process_stage) || r.process_stage
+          : '';
         if (!byStage.has(stage)) byStage.set(stage, []);
         byStage.get(stage).push({
           id: r.id,
@@ -696,7 +750,10 @@ async function loadClassificationCatalog({ db = defaultDb } = {}) {
           lawId: r.law_id || null,
           effectiveFrom: formatDateOnly(r.effective_from),
           effectiveTo: formatDateOnly(r.effective_to),
-          verificationStatus: toCanonicalVerificationStatus(r.verification_status) === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION',
+          verificationStatus:
+            toCanonicalVerificationStatus(r.verification_status) === 'VERIFIED'
+              ? 'VERIFIED'
+              : 'NEEDS_LEGAL_VERIFICATION',
           ruleVersion: r.rule_version || ind.ruleVersion,
           approvedBy: r.approved_by || null,
           approvedAt: r.approved_at || null,
@@ -704,16 +761,18 @@ async function loadClassificationCatalog({ db = defaultDb } = {}) {
         });
       }
 
-      const sortTiers = arr => arr.sort((a, b) => {
-        if ((a.tierOrder ?? 0) !== (b.tierOrder ?? 0)) return (a.tierOrder ?? 0) - (b.tierOrder ?? 0);
-        return b.min - a.min;
-      });
+      const sortTiers = (arr) =>
+        arr.sort((a, b) => {
+          if ((a.tierOrder ?? 0) !== (b.tierOrder ?? 0))
+            return (a.tierOrder ?? 0) - (b.tierOrder ?? 0);
+          return b.min - a.min;
+        });
 
       if (byStage.has('')) {
         ind.t = sortTiers(byStage.get(''));
       }
 
-      const stageKeys = Array.from(byStage.keys()).filter(k => k !== '');
+      const stageKeys = Array.from(byStage.keys()).filter((k) => k !== '');
       if (stageKeys.length > 0) {
         ind.processRules = {};
         for (const sk of stageKeys) {
@@ -723,7 +782,12 @@ async function loadClassificationCatalog({ db = defaultDb } = {}) {
     }
 
     if (Object.keys(catalog).length === 0) {
-      return { ok: false, ruleSource: 'FALLBACK_UNVERIFIED', catalog: null, error: 'NO_PUBLISHED_INDUSTRIES' };
+      return {
+        ok: false,
+        ruleSource: 'FALLBACK_UNVERIFIED',
+        catalog: null,
+        error: 'NO_PUBLISHED_INDUSTRIES',
+      };
     }
 
     const resultPayload = { ok: true, ruleSource: 'DATABASE', catalog };
@@ -758,7 +822,12 @@ async function loadQcvnCatalog({ db = defaultDb } = {}) {
     );
 
     if (!result || !Array.isArray(result.rows) || result.rows.length === 0) {
-      return { ok: false, ruleSource: 'FALLBACK_UNVERIFIED', catalog: {}, error: 'EMPTY_QCVNS_TABLE' };
+      return {
+        ok: false,
+        ruleSource: 'FALLBACK_UNVERIFIED',
+        catalog: {},
+        error: 'EMPTY_QCVNS_TABLE',
+      };
     }
 
     const catalog = {};
@@ -780,9 +849,14 @@ async function loadQcvnCatalog({ db = defaultDb } = {}) {
         mandatoryForAllFrom: formatDateOnly(row.mandatory_for_all_from),
         replaces: parseJsonSafe(row.replaces, null),
         transitionRules: parseJsonSafe(row.transition_rules, null),
-        verificationStatus: toCanonicalVerificationStatus(row.verification_status) === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION',
+        verificationStatus:
+          toCanonicalVerificationStatus(row.verification_status) === 'VERIFIED'
+            ? 'VERIFIED'
+            : 'NEEDS_LEGAL_VERIFICATION',
         publicationStatus: toCanonicalPublicationStatus(row.publication_status) || 'PUBLISHED',
-        sourceDocument: row.source_document ? stripInternalVerificationTags(row.source_document) : null,
+        sourceDocument: row.source_document
+          ? stripInternalVerificationTags(row.source_document)
+          : null,
         ruleVersion: row.rule_version || '2026.2-audit',
         verifiedBy: row.verified_by || null,
         verifiedAt: row.verified_at || null,
@@ -791,7 +865,12 @@ async function loadQcvnCatalog({ db = defaultDb } = {}) {
     }
 
     if (Object.keys(catalog).length === 0) {
-      return { ok: false, ruleSource: 'FALLBACK_UNVERIFIED', catalog: {}, error: 'NO_PUBLISHED_QCVNS' };
+      return {
+        ok: false,
+        ruleSource: 'FALLBACK_UNVERIFIED',
+        catalog: {},
+        error: 'NO_PUBLISHED_QCVNS',
+      };
     }
 
     const resultPayload = { ok: true, ruleSource: 'DATABASE', catalog };
@@ -873,14 +952,17 @@ async function listLawRuleImpacts({ status = null, limit = 100, db = defaultDb }
       [safeLimit]
     );
   }
-  return res.rows.map(row => ({
+  return res.rows.map((row) => ({
     ...row,
     status: toCanonicalImpactStatus(row.status),
     severity: toCanonicalSeverity(row.severity),
   }));
 }
 
-async function resolveLawRuleImpact(client, { impactId, resolvedBy, resolutionNote = null, status = 'da_xu_ly' } = {}) {
+async function resolveLawRuleImpact(
+  client,
+  { impactId, resolvedBy, resolutionNote = null, status = 'da_xu_ly' } = {}
+) {
   const numericId = Number(impactId);
   if (!Number.isInteger(numericId) || numericId <= 0) throw new Error('INVALID_IMPACT_ID');
   const canonicalStatus = ['RESOLVED', 'IGNORED', 'OPEN'].includes(toCanonicalImpactStatus(status))
@@ -923,7 +1005,7 @@ async function listRuleCandidates({ status = null, limit = 100, db = defaultDb }
       [safeLimit]
     );
   }
-  return res.rows.map(row => ({
+  return res.rows.map((row) => ({
     ...row,
     status: toCanonicalCandidateStatus(row.status),
     extraction_confidence: toCanonicalSeverity(row.extraction_confidence),
@@ -941,7 +1023,15 @@ function validateQcvnParameters(thamSo) {
 
   for (const p of thamSo) {
     if (!p || typeof p !== 'object') throw new Error('QCVN_PARAMETER_INVALID');
-    if (p.nhom && !p.ten && !p.chi_tieu && !p.key && p.gioi_han === undefined && p.max === undefined && p.min === undefined) {
+    if (
+      p.nhom &&
+      !p.ten &&
+      !p.chi_tieu &&
+      !p.key &&
+      p.gioi_han === undefined &&
+      p.max === undefined &&
+      p.min === undefined
+    ) {
       normalized.push({ nhom: String(p.nhom).trim() });
       continue;
     }
@@ -952,7 +1042,8 @@ function validateQcvnParameters(thamSo) {
     const item = { ...p };
     const hasMin = item.min !== undefined && item.min !== null && item.min !== '';
     const hasMax = item.max !== undefined && item.max !== null && item.max !== '';
-    const hasGioiHan = item.gioi_han !== undefined && item.gioi_han !== null && item.gioi_han !== '';
+    const hasGioiHan =
+      item.gioi_han !== undefined && item.gioi_han !== null && item.gioi_han !== '';
 
     const numMin = hasMin ? Number(item.min) : undefined;
     const numMax = hasMax ? Number(item.max) : undefined;
@@ -960,9 +1051,12 @@ function validateQcvnParameters(thamSo) {
 
     if (numMin !== undefined && Number.isNaN(numMin)) throw new Error(`INVALID_PARAM_MIN:${name}`);
     if (numMax !== undefined && Number.isNaN(numMax)) throw new Error(`INVALID_PARAM_MAX:${name}`);
-    if (numGioiHan !== undefined && Number.isNaN(numGioiHan)) throw new Error(`INVALID_PARAM_LIMIT:${name}`);
+    if (numGioiHan !== undefined && Number.isNaN(numGioiHan))
+      throw new Error(`INVALID_PARAM_LIMIT:${name}`);
 
-    const isRange = item.loai === 'range' || (numMin !== undefined && numMax !== undefined && numGioiHan === undefined);
+    const isRange =
+      item.loai === 'range' ||
+      (numMin !== undefined && numMax !== undefined && numGioiHan === undefined);
     if (isRange) {
       if (numMin === undefined || numMax === undefined) {
         throw new Error(`QCVN_PARAMETER_LIMIT_REQUIRED:${name}`);
@@ -974,9 +1068,19 @@ function validateQcvnParameters(thamSo) {
       throw new Error(`QCVN_PARAMETER_LIMIT_REQUIRED:${name}`);
     }
 
-    const resolvedLoai = item.loai || (isRange ? 'range' : (numMin !== undefined && numMax === undefined && numGioiHan === undefined ? 'min' : 'max'));
+    const resolvedLoai =
+      item.loai ||
+      (isRange
+        ? 'range'
+        : numMin !== undefined && numMax === undefined && numGioiHan === undefined
+          ? 'min'
+          : 'max');
     const resolvedGioiHan = !isRange
-      ? (numGioiHan !== undefined ? numGioiHan : (numMax !== undefined ? numMax : numMin))
+      ? numGioiHan !== undefined
+        ? numGioiHan
+        : numMax !== undefined
+          ? numMax
+          : numMin
       : undefined;
 
     paramCount++;
@@ -987,7 +1091,9 @@ function validateQcvnParameters(thamSo) {
       loai: resolvedLoai,
       ...(isRange ? { min: numMin, max: numMax } : { gioi_han: resolvedGioiHan }),
       ...(item.required !== undefined ? { required: Boolean(item.required) } : {}),
-      ...(item.averagingPeriod || item.chu_ky ? { averagingPeriod: item.averagingPeriod || item.chu_ky } : {}),
+      ...(item.averagingPeriod || item.chu_ky
+        ? { averagingPeriod: item.averagingPeriod || item.chu_ky }
+        : {}),
       ...(item.note || item.ghi_chu ? { note: item.note || item.ghi_chu } : {}),
       ...(item.verificationStatus ? { verificationStatus: item.verificationStatus } : {}),
     });
@@ -1049,19 +1155,31 @@ async function verifyAndPublishQcvn(client, payload = {}) {
   const params = [
     cleanId,
     resolvedTen,
-    apDung !== undefined ? apDung : (existing?.ap_dung || null),
+    apDung !== undefined ? apDung : existing?.ap_dung || null,
     JSON.stringify(resolvedThamSo),
     standardCode || existing?.standard_code || inferred.standardCode,
     standardVersion || existing?.standard_version || inferred.standardVersion,
     status || existing?.status || inferred.status,
     sourceType || existing?.source_type || inferred.sourceType,
-    columnCode !== undefined ? columnCode : (existing?.column_code || inferred.columnCode),
-    flowRange !== undefined ? flowRange : (existing?.flow_range || inferred.flowRange),
-    formatDateOnly(effectiveFrom) || formatDateOnly(existing?.effective_from) || inferred.effectiveFrom,
+    columnCode !== undefined ? columnCode : existing?.column_code || inferred.columnCode,
+    flowRange !== undefined ? flowRange : existing?.flow_range || inferred.flowRange,
+    formatDateOnly(effectiveFrom) ||
+      formatDateOnly(existing?.effective_from) ||
+      inferred.effectiveFrom,
     formatDateOnly(effectiveTo) || formatDateOnly(existing?.effective_to) || inferred.effectiveTo,
-    formatDateOnly(mandatoryForAllFrom) || formatDateOnly(existing?.mandatory_for_all_from) || inferred.mandatoryForAllFrom,
-    replaces ? JSON.stringify(replaces) : (existing?.replaces ? JSON.stringify(parseJsonSafe(existing.replaces, null)) : null),
-    transitionRules ? JSON.stringify(transitionRules) : (existing?.transition_rules ? JSON.stringify(parseJsonSafe(existing.transition_rules, null)) : null),
+    formatDateOnly(mandatoryForAllFrom) ||
+      formatDateOnly(existing?.mandatory_for_all_from) ||
+      inferred.mandatoryForAllFrom,
+    replaces
+      ? JSON.stringify(replaces)
+      : existing?.replaces
+        ? JSON.stringify(parseJsonSafe(existing.replaces, null))
+        : null,
+    transitionRules
+      ? JSON.stringify(transitionRules)
+      : existing?.transition_rules
+        ? JSON.stringify(parseJsonSafe(existing.transition_rules, null))
+        : null,
     cleanSourceDoc,
     ruleVersion,
     String(verifiedBy),
@@ -1125,9 +1243,13 @@ async function upsertTransitionalQcvn(client, payload = {}) {
   if (!/^qcvn(40_2011|14_2008)_[a-z0-9_]+$/i.test(cleanId)) {
     throw new Error('INVALID_TRANSITIONAL_QCVN_ID');
   }
-  const sourceType = payload.sourceType || (cleanId.startsWith('qcvn40_2011') ? 'nuoc_thai_cn' : 'nuoc_thai_sh');
-  const standardCode = payload.standardCode || (cleanId.startsWith('qcvn40_2011') ? 'QCVN 40:2011/BTNMT' : 'QCVN 14:2008/BTNMT');
-  const standardVersion = payload.standardVersion || (cleanId.startsWith('qcvn40_2011') ? '2011' : '2008');
+  const sourceType =
+    payload.sourceType || (cleanId.startsWith('qcvn40_2011') ? 'nuoc_thai_cn' : 'nuoc_thai_sh');
+  const standardCode =
+    payload.standardCode ||
+    (cleanId.startsWith('qcvn40_2011') ? 'QCVN 40:2011/BTNMT' : 'QCVN 14:2008/BTNMT');
+  const standardVersion =
+    payload.standardVersion || (cleanId.startsWith('qcvn40_2011') ? '2011' : '2008');
 
   return verifyAndPublishQcvn(client, {
     ...payload,
@@ -1141,7 +1263,15 @@ async function upsertTransitionalQcvn(client, payload = {}) {
 
 async function verifyAndPublishIndustryRules(
   client,
-  { code, sourceDocument, verifiedBy, legalRef = null, note = null, thresholds = null, ruleVersion = '2026.2-verified' } = {}
+  {
+    code,
+    sourceDocument,
+    verifiedBy,
+    legalRef = null,
+    note = null,
+    thresholds = null,
+    ruleVersion = '2026.2-verified',
+  } = {}
 ) {
   const cleanCode = String(code || '').trim();
   if (!cleanCode) throw new Error('INDUSTRY_CODE_REQUIRED');
@@ -1227,7 +1357,14 @@ async function verifyAndPublishIndustryRules(
 
 async function approveRuleCandidate(
   client,
-  { candidateId, reviewedBy, reviewedByName = 'admin', reviewNote = null, sourceDocument = null, overrideProposedData = null } = {}
+  {
+    candidateId,
+    reviewedBy,
+    reviewedByName = 'admin',
+    reviewNote = null,
+    sourceDocument = null,
+    overrideProposedData = null,
+  } = {}
 ) {
   const numericId = Number(candidateId);
   if (!Number.isInteger(numericId) || numericId <= 0) throw new Error('INVALID_CANDIDATE_ID');
@@ -1236,13 +1373,19 @@ async function approveRuleCandidate(
   if (candRes.rowCount === 0) throw new Error('CANDIDATE_NOT_FOUND');
 
   const cand = candRes.rows[0];
-  if (!['PENDING_REVIEW', 'EXTRACTED', 'NEED_MORE_INFO'].includes(toCanonicalCandidateStatus(cand.status))) {
+  if (
+    !['PENDING_REVIEW', 'EXTRACTED', 'NEED_MORE_INFO'].includes(
+      toCanonicalCandidateStatus(cand.status)
+    )
+  ) {
     throw new Error(`CANDIDATE_ALREADY_PROCESSED:${cand.status}`);
   }
 
   const proposed = {
     ...parseJsonSafe(cand.proposed_data, {}),
-    ...(overrideProposedData && typeof overrideProposedData === 'object' ? overrideProposedData : {}),
+    ...(overrideProposedData && typeof overrideProposedData === 'object'
+      ? overrideProposedData
+      : {}),
   };
 
   const resolvedSourceDoc = String(sourceDocument || proposed.sourceDocument || '').trim();
@@ -1272,9 +1415,15 @@ async function approveRuleCandidate(
     });
   } else if (targetType === 'CLASSIFICATION_THRESHOLD' || targetType === 'INDUSTRY_TIER') {
     const diffSummary = parseJsonSafe(cand.diff_summary, {});
-    const hasMinVal = (proposed.min !== undefined && proposed.min !== null && proposed.min !== '')
-      || (proposed.min_value !== undefined && proposed.min_value !== null && proposed.min_value !== '');
-    const isReviewAlert = Boolean(diffSummary.requiresAdminThresholdVerification || Array.isArray(proposed.matchedClauses)) && !hasMinVal;
+    const hasMinVal =
+      (proposed.min !== undefined && proposed.min !== null && proposed.min !== '') ||
+      (proposed.min_value !== undefined &&
+        proposed.min_value !== null &&
+        proposed.min_value !== '');
+    const isReviewAlert =
+      Boolean(
+        diffSummary.requiresAdminThresholdVerification || Array.isArray(proposed.matchedClauses)
+      ) && !hasMinVal;
 
     if (isReviewAlert) {
       // Đề xuất rà soát văn bản từ trình thu thập tự động: ghi nhận đã đối chiếu mà không tạo ngưỡng giả
@@ -1284,21 +1433,29 @@ async function approveRuleCandidate(
         sourceDocument: resolvedSourceDoc,
       };
     } else {
-      const industryCode = String(proposed.industryCode || proposed.industry_code || cand.target_code || '').trim();
+      const industryCode = String(
+        proposed.industryCode || proposed.industry_code || cand.target_code || ''
+      ).trim();
       if (!industryCode) throw new Error('INDUSTRY_CODE_REQUIRED');
       const minVal = Number(proposed.min ?? proposed.min_value);
       if (Number.isNaN(minVal)) throw new Error('INVALID_THRESHOLD_MIN_VALUE');
-      const maxVal = proposed.max !== undefined && proposed.max !== null ? Number(proposed.max) : null;
+      const maxVal =
+        proposed.max !== undefined && proposed.max !== null ? Number(proposed.max) : null;
       const effFrom = formatDateOnly(proposed.effectiveFrom || proposed.effective_from);
       const effTo = formatDateOnly(proposed.effectiveTo || proposed.effective_to);
-      const targetThrId = Number(proposed.thresholdId || proposed.supersedeThresholdId || cand.target_code);
+      const targetThrId = Number(
+        proposed.thresholdId || proposed.supersedeThresholdId || cand.target_code
+      );
 
       if (Number.isInteger(targetThrId) && targetThrId > 0 && proposed.updateExisting !== false) {
-      const beforeThrRes = await client.query('SELECT * FROM classification_thresholds WHERE id = $1', [targetThrId]);
-      const beforeThr = beforeThrRes.rows?.[0] || null;
-      if (beforeThr) {
-        const updThr = await client.query(
-          `UPDATE classification_thresholds
+        const beforeThrRes = await client.query(
+          'SELECT * FROM classification_thresholds WHERE id = $1',
+          [targetThrId]
+        );
+        const beforeThr = beforeThrRes.rows?.[0] || null;
+        if (beforeThr) {
+          const updThr = await client.query(
+            `UPDATE classification_thresholds
            SET process_stage = $1,
                min_value = $2,
                max_value = $3,
@@ -1321,59 +1478,68 @@ async function approveRuleCandidate(
                updated_at = CURRENT_TIMESTAMP
            WHERE id = $17
            RETURNING *`,
-          [
-            String(proposed.processStage ?? proposed.process_stage ?? beforeThr.process_stage ?? ''),
-            minVal,
-            maxVal,
-            proposed.operator || beforeThr.operator || '>=',
-            proposed.unit !== undefined ? proposed.unit : beforeThr.unit,
-            proposed.projectGroup || proposed.project_group || beforeThr.project_group || 'Nhóm III',
-            proposed.hs || proposed.legal_doc_required || beforeThr.legal_doc_required || 'GPMT',
-            proposed.tq || beforeThr.tq || 'cap_so',
-            proposed.phu_luc !== undefined ? proposed.phu_luc : beforeThr.phu_luc,
-            proposed.legalRef || proposed.legal_ref || proposed.ref || resolvedSourceDoc,
-            cand.law_id || beforeThr.law_id || null,
-            effFrom || formatDateOnly(beforeThr.effective_from),
-            effTo,
-            proposed.ruleVersion || `2026.2-cand-${numericId}`,
-            resolvedSourceDoc,
-            String(reviewedByName),
-            targetThrId,
-          ]
-        );
-        appliedRecord = updThr.rows[0];
-        await moderationRepository.recordRuleVersionSnapshot(client, {
-          ruleId: targetThrId,
-          version: proposed.ruleVersion || `2026.2-cand-${numericId}`,
-          targetType: 'nguong_phan_loai',
-          targetCode: `${industryCode}#${targetThrId}`,
-          beforeData: beforeThr,
-          afterData: appliedRecord,
-          changedBy: reviewedBy,
-          changedByName: reviewedByName,
-          legalBasis: resolvedSourceDoc,
-          effectiveFrom: effFrom || formatDateOnly(beforeThr.effective_from),
-          effectiveTo: effTo,
-          changeReason: `[Phê duyệt đề xuất #${numericId}] ${reviewNote || resolvedSourceDoc}`,
-        });
+            [
+              String(
+                proposed.processStage ?? proposed.process_stage ?? beforeThr.process_stage ?? ''
+              ),
+              minVal,
+              maxVal,
+              proposed.operator || beforeThr.operator || '>=',
+              proposed.unit !== undefined ? proposed.unit : beforeThr.unit,
+              proposed.projectGroup ||
+                proposed.project_group ||
+                beforeThr.project_group ||
+                'Nhóm III',
+              proposed.hs || proposed.legal_doc_required || beforeThr.legal_doc_required || 'GPMT',
+              proposed.tq || beforeThr.tq || 'cap_so',
+              proposed.phu_luc !== undefined ? proposed.phu_luc : beforeThr.phu_luc,
+              proposed.legalRef || proposed.legal_ref || proposed.ref || resolvedSourceDoc,
+              cand.law_id || beforeThr.law_id || null,
+              effFrom || formatDateOnly(beforeThr.effective_from),
+              effTo,
+              proposed.ruleVersion || `2026.2-cand-${numericId}`,
+              resolvedSourceDoc,
+              String(reviewedByName),
+              targetThrId,
+            ]
+          );
+          appliedRecord = updThr.rows[0];
+          await moderationRepository.recordRuleVersionSnapshot(client, {
+            ruleId: targetThrId,
+            version: proposed.ruleVersion || `2026.2-cand-${numericId}`,
+            targetType: 'nguong_phan_loai',
+            targetCode: `${industryCode}#${targetThrId}`,
+            beforeData: beforeThr,
+            afterData: appliedRecord,
+            changedBy: reviewedBy,
+            changedByName: reviewedByName,
+            legalBasis: resolvedSourceDoc,
+            effectiveFrom: effFrom || formatDateOnly(beforeThr.effective_from),
+            effectiveTo: effTo,
+            changeReason: `[Phê duyệt đề xuất #${numericId}] ${reviewNote || resolvedSourceDoc}`,
+          });
+        }
       }
-    }
 
-    if (!appliedRecord) {
-      if (proposed.supersedeThresholdId) {
-        await client.query(
-          `UPDATE classification_thresholds
+      if (!appliedRecord) {
+        if (proposed.supersedeThresholdId) {
+          await client.query(
+            `UPDATE classification_thresholds
            SET effective_to = COALESCE($1, effective_to),
                is_active_version = CASE WHEN $2::boolean THEN FALSE ELSE is_active_version END,
                superseded_at = CURRENT_DATE,
                updated_at = CURRENT_TIMESTAMP
            WHERE id = $3`,
-          [effFrom || null, Boolean(proposed.deactivateSuperseded), Number(proposed.supersedeThresholdId)]
-        );
-      }
+            [
+              effFrom || null,
+              Boolean(proposed.deactivateSuperseded),
+              Number(proposed.supersedeThresholdId),
+            ]
+          );
+        }
 
-      const insThr = await client.query(
-        `INSERT INTO classification_thresholds (
+        const insThr = await client.query(
+          `INSERT INTO classification_thresholds (
            industry_code, process_stage, min_value, max_value, operator, unit,
            capacity_scale, project_group, legal_doc_required, tq, historical_tq,
            phu_luc, legal_ref, law_id, effective_from, effective_to,
@@ -1385,30 +1551,32 @@ async function approveRuleCandidate(
            'da_xac_minh', 'da_cong_bo', $17, $18, $19, $20, CURRENT_TIMESTAMP, TRUE
          )
          RETURNING *`,
-        [
-          industryCode,
-          String(proposed.processStage || proposed.process_stage || ''),
-          minVal,
-          maxVal,
-          proposed.operator || '>=',
-          proposed.unit || null,
-          (proposed.capacityScale || proposed.capacity_scale) ? toDbScale(proposed.capacityScale || proposed.capacity_scale) : null,
-          proposed.projectGroup || proposed.project_group || 'Nhóm III',
-          proposed.hs || proposed.legal_doc_required || 'GPMT',
-          proposed.tq || 'cap_so',
-          proposed.historicalTq || proposed.historical_tq || null,
-          proposed.phu_luc || null,
-          proposed.legalRef || proposed.legal_ref || proposed.ref || resolvedSourceDoc,
-          cand.law_id || null,
-          effFrom,
-          effTo,
-          Number.isFinite(Number(proposed.tierOrder)) ? Number(proposed.tierOrder) : 0,
-          proposed.ruleVersion || `2026.2-cand-${numericId}`,
-          resolvedSourceDoc,
-          String(reviewedByName),
-        ]
-      );
-      appliedRecord = insThr.rows[0];
+          [
+            industryCode,
+            String(proposed.processStage || proposed.process_stage || ''),
+            minVal,
+            maxVal,
+            proposed.operator || '>=',
+            proposed.unit || null,
+            proposed.capacityScale || proposed.capacity_scale
+              ? toDbScale(proposed.capacityScale || proposed.capacity_scale)
+              : null,
+            proposed.projectGroup || proposed.project_group || 'Nhóm III',
+            proposed.hs || proposed.legal_doc_required || 'GPMT',
+            proposed.tq || 'cap_so',
+            proposed.historicalTq || proposed.historical_tq || null,
+            proposed.phu_luc || null,
+            proposed.legalRef || proposed.legal_ref || proposed.ref || resolvedSourceDoc,
+            cand.law_id || null,
+            effFrom,
+            effTo,
+            Number.isFinite(Number(proposed.tierOrder)) ? Number(proposed.tierOrder) : 0,
+            proposed.ruleVersion || `2026.2-cand-${numericId}`,
+            resolvedSourceDoc,
+            String(reviewedByName),
+          ]
+        );
+        appliedRecord = insThr.rows[0];
       }
     }
   } else {
@@ -1438,10 +1606,14 @@ async function approveRuleCandidate(
   };
 }
 
-async function rejectRuleCandidate(client, { candidateId, reviewedBy, reviewNote = null, status = 'tu_choi' } = {}) {
+async function rejectRuleCandidate(
+  client,
+  { candidateId, reviewedBy, reviewNote = null, status = 'tu_choi' } = {}
+) {
   const numericId = Number(candidateId);
   if (!Number.isInteger(numericId) || numericId <= 0) throw new Error('INVALID_CANDIDATE_ID');
-  const nextStatus = status === 'can_bo_sung' || status === 'NEED_MORE_INFO' ? 'can_bo_sung' : 'tu_choi';
+  const nextStatus =
+    status === 'can_bo_sung' || status === 'NEED_MORE_INFO' ? 'can_bo_sung' : 'tu_choi';
   const res = await client.query(
     `UPDATE rule_candidates
      SET status = $1,
@@ -1487,20 +1659,22 @@ async function getRuleManagementCatalog({ db = defaultDb } = {}) {
     ),
   ]);
 
-  const industries = (indRes.rows || []).map(r => ({
+  const industries = (indRes.rows || []).map((r) => ({
     ...r,
     verification_status: toCanonicalVerificationStatus(r.verification_status),
     publication_status: toCanonicalPublicationStatus(r.publication_status),
-    thresholds: (thrRes.rows || []).filter(t => t.industry_code === r.code).map(t => ({
-      ...t,
-      verification_status: toCanonicalVerificationStatus(t.verification_status),
-      publication_status: toCanonicalPublicationStatus(t.publication_status),
-      effective_from: formatDateOnly(t.effective_from),
-      effective_to: formatDateOnly(t.effective_to),
-    })),
+    thresholds: (thrRes.rows || [])
+      .filter((t) => t.industry_code === r.code)
+      .map((t) => ({
+        ...t,
+        verification_status: toCanonicalVerificationStatus(t.verification_status),
+        publication_status: toCanonicalPublicationStatus(t.publication_status),
+        effective_from: formatDateOnly(t.effective_from),
+        effective_to: formatDateOnly(t.effective_to),
+      })),
   }));
 
-  const qcvns = (qcvnRes.rows || []).map(q => ({
+  const qcvns = (qcvnRes.rows || []).map((q) => ({
     ...q,
     status: q.status ? toCanonicalQcvnStatus(q.status) : null,
     verification_status: toCanonicalVerificationStatus(q.verification_status),
@@ -1516,9 +1690,9 @@ async function getRuleManagementCatalog({ db = defaultDb } = {}) {
     qcvns,
     summary: {
       industriesTotal: industries.length,
-      industriesVerified: industries.filter(i => i.verification_status === 'VERIFIED').length,
+      industriesVerified: industries.filter((i) => i.verification_status === 'VERIFIED').length,
       qcvnsTotal: qcvns.length,
-      qcvnsVerified: qcvns.filter(q => q.verification_status === 'VERIFIED').length,
+      qcvnsVerified: qcvns.filter((q) => q.verification_status === 'VERIFIED').length,
     },
   };
 }
@@ -1541,9 +1715,10 @@ async function listThresholdRules({ status = null, db = defaultDb } = {}) {
   `;
   const params = [];
   if (status && status !== 'ALL') {
-    const canonical = status === 'NEEDS_REVIEW'
-      ? 'NEEDS_LEGAL_VERIFICATION'
-      : toCanonicalVerificationStatus(status);
+    const canonical =
+      status === 'NEEDS_REVIEW'
+        ? 'NEEDS_LEGAL_VERIFICATION'
+        : toCanonicalVerificationStatus(status);
     const viStatus = toDbVerificationStatus(canonical);
     params.push(canonical, viStatus);
     query += ` WHERE ct.verification_status IN ($1, $2)`;
@@ -1551,7 +1726,7 @@ async function listThresholdRules({ status = null, db = defaultDb } = {}) {
   query += ` ORDER BY ct.industry_code, COALESCE(ct.process_stage, ''), ct.tier_order ASC, ct.min_value DESC`;
 
   const res = await db.query(query, params);
-  return (res.rows || []).map(r => ({
+  return (res.rows || []).map((r) => ({
     ...r,
     verification_status: toCanonicalVerificationStatus(r.verification_status),
     publication_status: toCanonicalPublicationStatus(r.publication_status),
@@ -1568,26 +1743,40 @@ async function listThresholdRules({ status = null, db = defaultDb } = {}) {
  * - Nếu asDraft=true: chuyển về DRAFT.
  * - Nếu sửa quy tắc VERIFIED: tự hạ về NEEDS_LEGAL_VERIFICATION, xóa approved_by/approved_at để bắt buộc thẩm định lại.
  */
-async function updateThresholdRule(id, patch = {}, { asDraft = false, user = null, db = defaultDb } = {}) {
+async function updateThresholdRule(
+  id,
+  patch = {},
+  { asDraft = false, user = null, db = defaultDb } = {}
+) {
   const existingRes = await db.query('SELECT * FROM classification_thresholds WHERE id = $1', [id]);
   if (!existingRes || existingRes.rowCount === 0) {
     throw new Error('RULE_NOT_FOUND');
   }
   const existing = existingRes.rows[0];
 
-  const minValue = patch.min_value !== undefined ? parseFloat(patch.min_value) : parseFloat(existing.min_value);
-  const maxValue = patch.max_value !== undefined
-    ? (patch.max_value === null || patch.max_value === '' ? null : parseFloat(patch.max_value))
-    : (existing.max_value !== null && existing.max_value !== undefined ? parseFloat(existing.max_value) : null);
-  const operator = patch.operator !== undefined ? patch.operator : (existing.operator || '>=');
+  const minValue =
+    patch.min_value !== undefined ? parseFloat(patch.min_value) : parseFloat(existing.min_value);
+  const maxValue =
+    patch.max_value !== undefined
+      ? patch.max_value === null || patch.max_value === ''
+        ? null
+        : parseFloat(patch.max_value)
+      : existing.max_value !== null && existing.max_value !== undefined
+        ? parseFloat(existing.max_value)
+        : null;
+  const operator = patch.operator !== undefined ? patch.operator : existing.operator || '>=';
   const unit = patch.unit !== undefined ? patch.unit : existing.unit;
-  const projectGroup = patch.project_group !== undefined ? patch.project_group : existing.project_group;
-  const legalDocRequired = patch.legal_doc_required !== undefined ? patch.legal_doc_required : existing.legal_doc_required;
+  const projectGroup =
+    patch.project_group !== undefined ? patch.project_group : existing.project_group;
+  const legalDocRequired =
+    patch.legal_doc_required !== undefined ? patch.legal_doc_required : existing.legal_doc_required;
   const tq = patch.tq !== undefined ? patch.tq : existing.tq;
-  const processStage = patch.process_stage !== undefined ? patch.process_stage : existing.process_stage;
+  const processStage =
+    patch.process_stage !== undefined ? patch.process_stage : existing.process_stage;
   const phuLuc = patch.phu_luc !== undefined ? patch.phu_luc : existing.phu_luc;
   const legalRef = patch.legal_ref !== undefined ? patch.legal_ref : existing.legal_ref;
-  const effectiveFrom = patch.effective_from !== undefined ? patch.effective_from : existing.effective_from;
+  const effectiveFrom =
+    patch.effective_from !== undefined ? patch.effective_from : existing.effective_from;
   const effectiveTo = patch.effective_to !== undefined ? patch.effective_to : existing.effective_to;
 
   const currentCanonical = toCanonicalVerificationStatus(existing.verification_status);
@@ -1620,40 +1809,58 @@ async function updateThresholdRule(id, patch = {}, { asDraft = false, user = nul
      WHERE id = $16
      RETURNING *`,
     [
-      minValue, maxValue, operator, unit,
-      projectGroup, legalDocRequired, tq, processStage,
-      phuLuc, legalRef, effectiveFrom || null, effectiveTo || null,
-      toDbVerificationStatus(newCanonicalStatus), approvedBy, approvedAt,
-      id
+      minValue,
+      maxValue,
+      operator,
+      unit,
+      projectGroup,
+      legalDocRequired,
+      tq,
+      processStage,
+      phuLuc,
+      legalRef,
+      effectiveFrom || null,
+      effectiveTo || null,
+      toDbVerificationStatus(newCanonicalStatus),
+      approvedBy,
+      approvedAt,
+      id,
     ]
   );
 
   const row = updateRes.rows[0];
   invalidateRuleCache();
-  return row ? {
-    ...row,
-    verification_status: toCanonicalVerificationStatus(row.verification_status),
-    publication_status: toCanonicalPublicationStatus(row.publication_status),
-  } : row;
+  return row
+    ? {
+        ...row,
+        verification_status: toCanonicalVerificationStatus(row.verification_status),
+        publication_status: toCanonicalPublicationStatus(row.publication_status),
+      }
+    : row;
 }
 
 /**
  * Xác minh và phê duyệt ngưỡng phân loại (chuyển sang VERIFIED).
  * Bắt buộc phải có căn cứ pháp lý (legal_ref) và ngày bắt đầu hiệu lực (effective_from).
  */
-async function verifyThresholdRule(id, { verifiedBy, legalRef = null, effectiveFrom = null, db = defaultDb } = {}) {
+async function verifyThresholdRule(
+  id,
+  { verifiedBy, legalRef = null, effectiveFrom = null, db = defaultDb } = {}
+) {
   const existingRes = await db.query('SELECT * FROM classification_thresholds WHERE id = $1', [id]);
   if (!existingRes || existingRes.rowCount === 0) {
     throw new Error('RULE_NOT_FOUND');
   }
   const existing = existingRes.rows[0];
 
-  const finalLegalRef = (legalRef !== null && legalRef !== undefined)
-    ? String(legalRef).trim()
-    : (existing.legal_ref || '').trim();
-  const finalEffectiveFrom = (effectiveFrom !== null && effectiveFrom !== undefined)
-    ? String(effectiveFrom).trim()
-    : (formatDateOnly(existing.effective_from) || '').trim();
+  const finalLegalRef =
+    legalRef !== null && legalRef !== undefined
+      ? String(legalRef).trim()
+      : (existing.legal_ref || '').trim();
+  const finalEffectiveFrom =
+    effectiveFrom !== null && effectiveFrom !== undefined
+      ? String(effectiveFrom).trim()
+      : (formatDateOnly(existing.effective_from) || '').trim();
 
   if (!finalLegalRef || !finalEffectiveFrom) {
     throw new Error('LEGAL_REF_AND_EFFECTIVE_DATE_REQUIRED');
@@ -1675,11 +1882,13 @@ async function verifyThresholdRule(id, { verifiedBy, legalRef = null, effectiveF
 
   const row = updateRes.rows[0];
   invalidateRuleCache();
-  return row ? {
-    ...row,
-    verification_status: toCanonicalVerificationStatus(row.verification_status),
-    publication_status: toCanonicalPublicationStatus(row.publication_status),
-  } : row;
+  return row
+    ? {
+        ...row,
+        verification_status: toCanonicalVerificationStatus(row.verification_status),
+        publication_status: toCanonicalPublicationStatus(row.publication_status),
+      }
+    : row;
 }
 
 module.exports = {

@@ -80,7 +80,8 @@ export default [
           patterns: [
             {
               group: ['**/backend/**', '../**/backend/**'],
-              message: 'Frontend không được import trực tiếp từ backend/. Hãy dùng API hoặc shared/.',
+              message:
+                'Frontend không được import trực tiếp từ backend/. Hãy dùng API hoặc shared/.',
             },
           ],
         },

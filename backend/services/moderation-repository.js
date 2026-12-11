@@ -49,13 +49,32 @@ const VIETNAMESE_STATUS_LABELS = {
 function toVietnameseModerationStatus(raw, fallback = 'can_xac_minh_phap_ly') {
   if (raw === undefined || raw === null || raw === '') return fallback;
   const val = String(raw).trim().toLowerCase();
-  if (val === 'cho_duyet' || val === 'pending_review' || val === 'extracted' || val === 'da_trich_xuat' || val === 'pending_verification' || val === 'cho_xac_minh') {
+  if (
+    val === 'cho_duyet' ||
+    val === 'pending_review' ||
+    val === 'extracted' ||
+    val === 'da_trich_xuat' ||
+    val === 'pending_verification' ||
+    val === 'cho_xac_minh'
+  ) {
     return 'cho_duyet';
   }
-  if (val === 'can_xac_minh_phap_ly' || val === 'needs_legal_verification' || val === 'needs_review' || val === 'can_ra_soat') {
+  if (
+    val === 'can_xac_minh_phap_ly' ||
+    val === 'needs_legal_verification' ||
+    val === 'needs_review' ||
+    val === 'can_ra_soat'
+  ) {
     return 'can_xac_minh_phap_ly';
   }
-  if (val === 'da_xac_minh' || val === 'verified' || val === 'da_duyet' || val === 'approved' || val === 'da_ap_dung' || val === 'applied') {
+  if (
+    val === 'da_xac_minh' ||
+    val === 'verified' ||
+    val === 'da_duyet' ||
+    val === 'approved' ||
+    val === 'da_ap_dung' ||
+    val === 'applied'
+  ) {
     return 'da_xac_minh';
   }
   if (val === 'tu_choi' || val === 'rejected') {
@@ -64,7 +83,13 @@ function toVietnameseModerationStatus(raw, fallback = 'can_xac_minh_phap_ly') {
   if (val === 'can_bo_sung' || val === 'need_more_info') {
     return 'can_bo_sung';
   }
-  if (val === 'het_hieu_luc' || val === 'expired' || val === 'lich_su' || val === 'historical' || val === 'superseded') {
+  if (
+    val === 'het_hieu_luc' ||
+    val === 'expired' ||
+    val === 'lich_su' ||
+    val === 'historical' ||
+    val === 'superseded'
+  ) {
     return 'het_hieu_luc';
   }
   if (val === 'ban_nhap' || val === 'draft') {
@@ -83,9 +108,12 @@ function inferIssuingAgency(so = '', type = '', ten = '') {
   const t = String(type || '').toLowerCase();
   const title = String(ten || '').toLowerCase();
   if (s.includes('QH') || t === 'luat') return 'Quốc hội';
-  if (s.includes('NĐ-CP') || s.includes('ND-CP') || s.includes('NQ-CP') || t === 'nd') return 'Chính phủ';
-  if (s.includes('BNNMT') || title.includes('nông nghiệp và môi trường')) return 'Bộ Nông nghiệp và Môi trường';
-  if (s.includes('BTNMT') || t === 'tt' || t === 'qcvn' || t === 'vbhn') return 'Bộ Tài nguyên và Môi trường';
+  if (s.includes('NĐ-CP') || s.includes('ND-CP') || s.includes('NQ-CP') || t === 'nd')
+    return 'Chính phủ';
+  if (s.includes('BNNMT') || title.includes('nông nghiệp và môi trường'))
+    return 'Bộ Nông nghiệp và Môi trường';
+  if (s.includes('BTNMT') || t === 'tt' || t === 'qcvn' || t === 'vbhn')
+    return 'Bộ Tài nguyên và Môi trường';
   if (s.includes('QĐ-TTG') || s.includes('QD-TTG')) return 'Thủ tướng Chính phủ';
   return 'Cơ quan nhà nước có thẩm quyền';
 }
@@ -116,20 +144,32 @@ async function ensureModerationSchema(db = defaultDb) {
           ADD COLUMN IF NOT EXISTS danh_sach_kiem_tra JSONB DEFAULT '{}'::jsonb;
       `);
 
-      await db.query(`
+      await db
+        .query(
+          `
         ALTER TABLE public.nguong_phan_loai
           ADD COLUMN IF NOT EXISTS danh_sach_kiem_tra JSONB DEFAULT '{}'::jsonb;
-      `).catch(() => {});
+      `
+        )
+        .catch(() => {});
 
-      await db.query(`
+      await db
+        .query(
+          `
         ALTER TABLE public.quy_chuan_qcvn
           ADD COLUMN IF NOT EXISTS danh_sach_kiem_tra JSONB DEFAULT '{}'::jsonb;
-      `).catch(() => {});
+      `
+        )
+        .catch(() => {});
 
-      await db.query(`
+      await db
+        .query(
+          `
         ALTER TABLE public.de_xuat_quy_tac
           ADD COLUMN IF NOT EXISTS danh_sach_kiem_tra JSONB DEFAULT '{}'::jsonb;
-      `).catch(() => {});
+      `
+        )
+        .catch(() => {});
 
       await db.query(`
         CREATE OR REPLACE VIEW public.laws AS
@@ -161,7 +201,9 @@ async function ensureModerationSchema(db = defaultDb) {
         FROM public.luat t;
       `);
 
-      await db.query(`
+      await db
+        .query(
+          `
         CREATE OR REPLACE VIEW public.classification_thresholds AS
         SELECT
           t.ma_npl AS id, t.ma_nganh AS industry_code, t.gia_tri_toi_thieu AS min_value,
@@ -177,9 +219,13 @@ async function ensureModerationSchema(db = defaultDb) {
           t.la_phien_ban_hieu_luc AS is_active_version, t.het_hieu_luc_luc AS superseded_at,
           t.cap_nhat_luc AS updated_at, t.danh_sach_kiem_tra AS review_checklist
         FROM public.nguong_phan_loai t;
-      `).catch(() => {});
+      `
+        )
+        .catch(() => {});
 
-      await db.query(`
+      await db
+        .query(
+          `
         CREATE OR REPLACE VIEW public.qcvns AS
         SELECT
           t.ma_qcvn AS id, t.ten_quy_chuan AS ten, t.pham_vi_ap_dung AS ap_dung,
@@ -195,9 +241,13 @@ async function ensureModerationSchema(db = defaultDb) {
           t.cong_bo_luc AS published_at, t.cap_nhat_luc AS updated_at,
           t.danh_sach_kiem_tra AS review_checklist
         FROM public.quy_chuan_qcvn t;
-      `).catch(() => {});
+      `
+        )
+        .catch(() => {});
 
-      await db.query(`
+      await db
+        .query(
+          `
         CREATE OR REPLACE VIEW public.rule_candidates AS
         SELECT
           t.ma_dxqt AS id, t.ma_luat AS law_id, t.ten_van_ban AS law_title,
@@ -209,7 +259,9 @@ async function ensureModerationSchema(db = defaultDb) {
           t.ghi_chu_duyet AS review_note, t.tao_luc AS created_at,
           t.cap_nhat_luc AS updated_at, t.danh_sach_kiem_tra AS review_checklist
         FROM public.de_xuat_quy_tac t;
-      `).catch(() => {});
+      `
+        )
+        .catch(() => {});
 
       // Chuẩn hóa dữ liệu cũ chưa có trạng thái kiểm duyệt hoặc nguồn phát hiện
       await db.query(`
@@ -226,7 +278,9 @@ async function ensureModerationSchema(db = defaultDb) {
         WHERE trang_thai_kiem_duyet IS NULL OR co_quan_ban_hanh IS NULL OR nguon_phat_hien IS NULL;
       `);
     } else {
-      await db.query(`
+      await db
+        .query(
+          `
         ALTER TABLE laws
           ADD COLUMN IF NOT EXISTS issuing_agency TEXT,
           ADD COLUMN IF NOT EXISTS issued_date DATE,
@@ -237,12 +291,16 @@ async function ensureModerationSchema(db = defaultDb) {
           ADD COLUMN IF NOT EXISTS reviewed_by TEXT,
           ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ,
           ADD COLUMN IF NOT EXISTS review_note TEXT;
-      `).catch(() => {});
+      `
+        )
+        .catch(() => {});
     }
 
     // Đảm bảo bảng phien_ban_quy_tac / rule_versions tồn tại để lưu lịch sử phiên bản quy tắc
     if (!isVi) {
-      await db.query(`
+      await db
+        .query(
+          `
         CREATE TABLE IF NOT EXISTS rule_versions (
           id SERIAL PRIMARY KEY,
           rule_id INTEGER,
@@ -252,7 +310,9 @@ async function ensureModerationSchema(db = defaultDb) {
           changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           change_reason TEXT
         );
-      `).catch(() => {});
+      `
+        )
+        .catch(() => {});
     }
     moderationSchemaReady = true;
   } catch {
@@ -266,11 +326,25 @@ async function ensureModerationSchema(db = defaultDb) {
  */
 async function recordRuleVersionSnapshot(
   db,
-  { ruleId = null, version = '2026.2', targetType = 'quy_tac', targetCode = '', beforeData = null, afterData = null, changedBy = null, changedByName = 'admin', legalBasis = null, effectiveFrom = null, effectiveTo = null, changeReason = '' } = {}
+  {
+    ruleId = null,
+    version = '2026.2',
+    targetType = 'quy_tac',
+    targetCode = '',
+    beforeData = null,
+    afterData = null,
+    changedBy = null,
+    changedByName = 'admin',
+    legalBasis = null,
+    effectiveFrom = null,
+    effectiveTo = null,
+    changeReason = '',
+  } = {}
 ) {
   try {
     await ensureModerationSchema(db);
-    const numericRuleId = Number.isInteger(Number(ruleId)) && Number(ruleId) > 0 ? Number(ruleId) : null;
+    const numericRuleId =
+      Number.isInteger(Number(ruleId)) && Number(ruleId) > 0 ? Number(ruleId) : null;
     const expressionPayload = {
       loai_doi_tuong: targetType,
       ma_doi_tuong: String(targetCode || numericRuleId || ''),
@@ -294,7 +368,8 @@ async function recordRuleVersionSnapshot(
         String(version || '2026.2').slice(0, 50),
         JSON.stringify(expressionPayload),
         Number.isInteger(Number(changedBy)) ? Number(changedBy) : null,
-        changeReason || `Cập nhật phiên bản ${targetType} ${targetCode || numericRuleId || ''}`.trim(),
+        changeReason ||
+          `Cập nhật phiên bản ${targetType} ${targetCode || numericRuleId || ''}`.trim(),
       ]
     );
     return res.rows?.[0] || null;
@@ -305,13 +380,22 @@ async function recordRuleVersionSnapshot(
 
 function normalizeLawModerationRow(row) {
   if (!row) return null;
-  const rawVerification = row.verification_status || row.trang_thai_kiem_duyet || (row.status === 'het_hieu_luc' ? 'het_hieu_luc' : 'da_xac_minh');
+  const rawVerification =
+    row.verification_status ||
+    row.trang_thai_kiem_duyet ||
+    (row.status === 'het_hieu_luc' ? 'het_hieu_luc' : 'da_xac_minh');
   const statusVi = toVietnameseModerationStatus(rawVerification, 'da_xac_minh');
-  const detectionSource = row.detection_source || row.nguon_phat_hien || (row.last_crawled_mod ? 'crawler' : 'he_thong');
-  const issuingAgency = row.issuing_agency || row.co_quan_ban_hanh || inferIssuingAgency(row.so, row.type, row.ten);
-  const issuedDate = formatDateOnly(row.issued_date || row.ngay_ban_hanh || row.sort_date) || (row.year ? `${row.year}-01-01` : null);
-  const effectiveDate = formatDateOnly(row.effective_date || row.ngay_hieu_luc) || row.hieuluc || null;
-  const detectedAt = row.detected_at || row.phat_hien_luc || row.last_crawled_mod || row.updated_at || null;
+  const detectionSource =
+    row.detection_source || row.nguon_phat_hien || (row.last_crawled_mod ? 'crawler' : 'he_thong');
+  const issuingAgency =
+    row.issuing_agency || row.co_quan_ban_hanh || inferIssuingAgency(row.so, row.type, row.ten);
+  const issuedDate =
+    formatDateOnly(row.issued_date || row.ngay_ban_hanh || row.sort_date) ||
+    (row.year ? `${row.year}-01-01` : null);
+  const effectiveDate =
+    formatDateOnly(row.effective_date || row.ngay_hieu_luc) || row.hieuluc || null;
+  const detectedAt =
+    row.detected_at || row.phat_hien_luc || row.last_crawled_mod || row.updated_at || null;
   const dieuKhoang = parseJsonSafe(row.dieu_khoang, []);
 
   return {
@@ -326,7 +410,12 @@ function normalizeLawModerationRow(row) {
     hieuluc: row.hieuluc || effectiveDate || 'Đang có hiệu lực',
     status: row.status || 'con_hieu_luc',
     detection_source: detectionSource,
-    detection_source_label: detectionSource === 'crawler' ? 'Trình thu thập tự động' : (detectionSource === 'thu_cong' ? 'Thêm thủ công' : 'Cơ sở dữ liệu hệ thống'),
+    detection_source_label:
+      detectionSource === 'crawler'
+        ? 'Trình thu thập tự động'
+        : detectionSource === 'thu_cong'
+          ? 'Thêm thủ công'
+          : 'Cơ sở dữ liệu hệ thống',
     detected_at: detectedAt,
     verification_status: statusVi,
     verification_status_label: getVietnameseStatusLabel(statusVi),
@@ -357,35 +446,52 @@ async function listLawsForModeration({
   db = defaultDb,
 } = {}) {
   await ensureModerationSchema(db);
-  const res = await db.query('SELECT * FROM laws ORDER BY COALESCE(sort_date, \'\') DESC, year DESC, id ASC');
+  const res = await db.query(
+    "SELECT * FROM laws ORDER BY COALESCE(sort_date, '') DESC, year DESC, id ASC"
+  );
   let items = (res.rows || []).map(normalizeLawModerationRow);
 
   if (verificationStatus && verificationStatus !== 'tat_ca' && verificationStatus !== 'ALL') {
     const targetStatus = toVietnameseModerationStatus(verificationStatus);
-    items = items.filter(item => item.verification_status === targetStatus);
+    items = items.filter((item) => item.verification_status === targetStatus);
   }
   if (detectionSource && detectionSource !== 'tat_ca' && detectionSource !== 'ALL') {
-    items = items.filter(item => item.detection_source === detectionSource);
+    items = items.filter((item) => item.detection_source === detectionSource);
   }
   if (type && type !== 'tat_ca' && type !== 'ALL') {
-    items = items.filter(item => item.type === type);
+    items = items.filter((item) => item.type === type);
   }
   if (dateFrom) {
     const fromStr = String(dateFrom).slice(0, 10);
-    items = items.filter(item => !item.issued_date || String(item.issued_date).slice(0, 10) >= fromStr);
+    items = items.filter(
+      (item) => !item.issued_date || String(item.issued_date).slice(0, 10) >= fromStr
+    );
   }
   if (dateTo) {
     const toStr = String(dateTo).slice(0, 10);
-    items = items.filter(item => !item.issued_date || String(item.issued_date).slice(0, 10) <= toStr);
+    items = items.filter(
+      (item) => !item.issued_date || String(item.issued_date).slice(0, 10) <= toStr
+    );
   }
   if (search && String(search).trim()) {
     const q = String(search).trim().toLowerCase();
-    items = items.filter(item =>
-      String(item.ten || '').toLowerCase().includes(q)
-      || String(item.so || '').toLowerCase().includes(q)
-      || String(item.id || '').toLowerCase().includes(q)
-      || String(item.issuing_agency || '').toLowerCase().includes(q)
-      || String(item.mo_ta || '').toLowerCase().includes(q)
+    items = items.filter(
+      (item) =>
+        String(item.ten || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(item.so || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(item.id || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(item.issuing_agency || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(item.mo_ta || '')
+          .toLowerCase()
+          .includes(q)
     );
   }
 
@@ -405,49 +511,58 @@ async function getLawModerationDetail(lawId, { db = defaultDb } = {}) {
   const law = normalizeLawModerationRow(lawRes.rows[0]);
 
   const [historyRes, impactsRes, candidatesRes, thresholdsRes] = await Promise.all([
-    db.query(
-      `SELECT h.*, u.username AS actor_username, u.full_name AS actor_name
+    db
+      .query(
+        `SELECT h.*, u.username AS actor_username, u.full_name AS actor_name
        FROM law_update_history h
        LEFT JOIN users u ON h.updated_by = u.id
        WHERE h.law_id = $1
        ORDER BY h.updated_at DESC, h.id DESC`,
-      [cleanId]
-    ).catch(() => ({ rows: [] })),
-    db.query(
-      `SELECT * FROM law_rule_impacts WHERE law_id = $1 ORDER BY created_at DESC, id DESC`,
-      [cleanId]
-    ).catch(() => ({ rows: [] })),
-    db.query(
-      `SELECT * FROM rule_candidates WHERE law_id = $1 ORDER BY created_at DESC, id DESC`,
-      [cleanId]
-    ).catch(() => ({ rows: [] })),
-    db.query(
-      `SELECT ct.id, ct.industry_code, COALESCE(ind.display_name, ind.name, ct.industry_code) AS industry_name,
+        [cleanId]
+      )
+      .catch(() => ({ rows: [] })),
+    db
+      .query(`SELECT * FROM law_rule_impacts WHERE law_id = $1 ORDER BY created_at DESC, id DESC`, [
+        cleanId,
+      ])
+      .catch(() => ({ rows: [] })),
+    db
+      .query(`SELECT * FROM rule_candidates WHERE law_id = $1 ORDER BY created_at DESC, id DESC`, [
+        cleanId,
+      ])
+      .catch(() => ({ rows: [] })),
+    db
+      .query(
+        `SELECT ct.id, ct.industry_code, COALESCE(ind.display_name, ind.name, ct.industry_code) AS industry_name,
               ct.project_group, ct.legal_doc_required, ct.tq, ct.legal_ref, ct.verification_status
        FROM classification_thresholds ct
        LEFT JOIN industries ind ON ct.industry_code = ind.code
        WHERE ct.law_id = $1 OR ct.legal_ref ILIKE $2
        ORDER BY ct.industry_code, ct.tier_order ASC
        LIMIT 50`,
-      [cleanId, `%${law.so || cleanId}%`]
-    ).catch(() => ({ rows: [] })),
+        [cleanId, `%${law.so || cleanId}%`]
+      )
+      .catch(() => ({ rows: [] })),
   ]);
 
   return {
     law,
     history: historyRes.rows || [],
-    impacts: (impactsRes.rows || []).map(r => ({
+    impacts: (impactsRes.rows || []).map((r) => ({
       ...r,
       status: toVietnameseModerationStatus(r.status, r.status),
     })),
-    candidates: (candidatesRes.rows || []).map(r => ({
+    candidates: (candidatesRes.rows || []).map((r) => ({
       ...r,
       status: toVietnameseModerationStatus(r.status, 'cho_duyet'),
       proposed_data: parseJsonSafe(r.proposed_data, {}),
     })),
-    relatedThresholds: (thresholdsRes.rows || []).map(r => ({
+    relatedThresholds: (thresholdsRes.rows || []).map((r) => ({
       ...r,
-      verification_status: toVietnameseModerationStatus(r.verification_status, 'can_xac_minh_phap_ly'),
+      verification_status: toVietnameseModerationStatus(
+        r.verification_status,
+        'can_xac_minh_phap_ly'
+      ),
     })),
   };
 }
@@ -476,7 +591,9 @@ async function reviewLawRecord(
   const beforeLaw = normalizeLawModerationRow(existingRes.rows[0]);
 
   const normDecision = toVietnameseModerationStatus(decision, '');
-  if (!['da_xac_minh', 'tu_choi', 'can_bo_sung', 'het_hieu_luc', 'cho_duyet'].includes(normDecision)) {
+  if (
+    !['da_xac_minh', 'tu_choi', 'can_bo_sung', 'het_hieu_luc', 'cho_duyet'].includes(normDecision)
+  ) {
     throw new Error('INVALID_REVIEW_DECISION');
   }
 
@@ -485,28 +602,41 @@ async function reviewLawRecord(
     throw new Error('REVIEW_REASON_REQUIRED');
   }
 
-  const nextStatus = normDecision === 'het_hieu_luc'
-    ? 'het_hieu_luc'
-    : (metadataPatch?.status || existingRes.rows[0].status || 'con_hieu_luc');
-  const nextHieuluc = normDecision === 'het_hieu_luc'
-    ? 'Hết hiệu lực'
-    : (metadataPatch?.hieuluc || existingRes.rows[0].hieuluc || 'Đang có hiệu lực');
+  const nextStatus =
+    normDecision === 'het_hieu_luc'
+      ? 'het_hieu_luc'
+      : metadataPatch?.status || existingRes.rows[0].status || 'con_hieu_luc';
+  const nextHieuluc =
+    normDecision === 'het_hieu_luc'
+      ? 'Hết hiệu lực'
+      : metadataPatch?.hieuluc || existingRes.rows[0].hieuluc || 'Đang có hiệu lực';
 
-  const patchTen = metadataPatch?.ten !== undefined ? String(metadataPatch.ten).trim() : existingRes.rows[0].ten;
-  const patchSo = metadataPatch?.so !== undefined ? String(metadataPatch.so).trim() : existingRes.rows[0].so;
-  const patchType = metadataPatch?.type !== undefined ? String(metadataPatch.type).trim() : existingRes.rows[0].type;
-  const patchAgency = metadataPatch?.issuing_agency !== undefined
-    ? String(metadataPatch.issuing_agency).trim()
-    : (existingRes.rows[0].issuing_agency || inferIssuingAgency(patchSo, patchType, patchTen));
-  const patchIssuedDate = metadataPatch?.issued_date !== undefined
-    ? formatDateOnly(metadataPatch.issued_date)
-    : formatDateOnly(existingRes.rows[0].issued_date || existingRes.rows[0].sort_date);
-  const patchEffectiveDate = metadataPatch?.effective_date !== undefined
-    ? formatDateOnly(metadataPatch.effective_date)
-    : formatDateOnly(existingRes.rows[0].effective_date);
-  const patchLink = metadataPatch?.link !== undefined ? metadataPatch.link : existingRes.rows[0].link;
-  const patchMoTa = metadataPatch?.mo_ta !== undefined ? metadataPatch.mo_ta : existingRes.rows[0].mo_ta;
-  const patchNote = metadataPatch?.note !== undefined ? metadataPatch.note : existingRes.rows[0].note;
+  const patchTen =
+    metadataPatch?.ten !== undefined ? String(metadataPatch.ten).trim() : existingRes.rows[0].ten;
+  const patchSo =
+    metadataPatch?.so !== undefined ? String(metadataPatch.so).trim() : existingRes.rows[0].so;
+  const patchType =
+    metadataPatch?.type !== undefined
+      ? String(metadataPatch.type).trim()
+      : existingRes.rows[0].type;
+  const patchAgency =
+    metadataPatch?.issuing_agency !== undefined
+      ? String(metadataPatch.issuing_agency).trim()
+      : existingRes.rows[0].issuing_agency || inferIssuingAgency(patchSo, patchType, patchTen);
+  const patchIssuedDate =
+    metadataPatch?.issued_date !== undefined
+      ? formatDateOnly(metadataPatch.issued_date)
+      : formatDateOnly(existingRes.rows[0].issued_date || existingRes.rows[0].sort_date);
+  const patchEffectiveDate =
+    metadataPatch?.effective_date !== undefined
+      ? formatDateOnly(metadataPatch.effective_date)
+      : formatDateOnly(existingRes.rows[0].effective_date);
+  const patchLink =
+    metadataPatch?.link !== undefined ? metadataPatch.link : existingRes.rows[0].link;
+  const patchMoTa =
+    metadataPatch?.mo_ta !== undefined ? metadataPatch.mo_ta : existingRes.rows[0].mo_ta;
+  const patchNote =
+    metadataPatch?.note !== undefined ? metadataPatch.note : existingRes.rows[0].note;
 
   const updRes = await db.query(
     `UPDATE laws
@@ -549,11 +679,13 @@ async function reviewLawRecord(
   const afterLaw = normalizeLawModerationRow(updRes.rows[0]);
 
   const actionDesc = `[Kiểm duyệt văn bản: ${getVietnameseStatusLabel(normDecision)}] ${afterLaw.so || afterLaw.id}${cleanNote ? `, Lý do/Ghi chú: ${cleanNote}` : ''}`;
-  await db.query(
-    `INSERT INTO law_update_history (law_id, action, updated_by, description)
+  await db
+    .query(
+      `INSERT INTO law_update_history (law_id, action, updated_by, description)
      VALUES ($1, $2, $3, $4)`,
-    [cleanId, `kiem_duyet_${normDecision}`, reviewedByUserId, actionDesc]
-  ).catch(() => {});
+      [cleanId, `kiem_duyet_${normDecision}`, reviewedByUserId, actionDesc]
+    )
+    .catch(() => {});
 
   return {
     before: beforeLaw,
@@ -583,22 +715,28 @@ async function getThresholdModerationDetail(id, { db = defaultDb } = {}) {
   const statusVi = toVietnameseModerationStatus(row.verification_status, 'can_xac_minh_phap_ly');
 
   const [versionsRes, proposalsRes, lawRes] = await Promise.all([
-    db.query(
-      `SELECT rv.*, u.username AS actor_username, u.full_name AS actor_name
+    db
+      .query(
+        `SELECT rv.*, u.username AS actor_username, u.full_name AS actor_name
        FROM rule_versions rv
        LEFT JOIN users u ON rv.changed_by = u.id
        WHERE rv.rule_id = $1
        ORDER BY rv.changed_at DESC, rv.id DESC`,
-      [numericId]
-    ).catch(() => ({ rows: [] })),
-    db.query(
-      `SELECT * FROM rule_candidates
+        [numericId]
+      )
+      .catch(() => ({ rows: [] })),
+    db
+      .query(
+        `SELECT * FROM rule_candidates
        WHERE target_code = $1 OR target_code = $2
        ORDER BY created_at DESC, id DESC`,
-      [String(numericId), String(row.industry_code)]
-    ).catch(() => ({ rows: [] })),
+        [String(numericId), String(row.industry_code)]
+      )
+      .catch(() => ({ rows: [] })),
     row.law_id
-      ? db.query('SELECT id, so, ten, status, hieuluc, link FROM laws WHERE id = $1', [row.law_id]).catch(() => ({ rows: [] }))
+      ? db
+          .query('SELECT id, so, ten, status, hieuluc, link FROM laws WHERE id = $1', [row.law_id])
+          .catch(() => ({ rows: [] }))
       : Promise.resolve({ rows: [] }),
   ]);
 
@@ -607,7 +745,8 @@ async function getThresholdModerationDetail(id, { db = defaultDb } = {}) {
       ...row,
       industry_name: row.industry_name || row.industry_code,
       min_value: parseFloat(row.min_value),
-      max_value: row.max_value !== null && row.max_value !== undefined ? parseFloat(row.max_value) : null,
+      max_value:
+        row.max_value !== null && row.max_value !== undefined ? parseFloat(row.max_value) : null,
       effective_from: formatDateOnly(row.effective_from),
       effective_to: formatDateOnly(row.effective_to),
       verification_status: statusVi,
@@ -616,11 +755,11 @@ async function getThresholdModerationDetail(id, { db = defaultDb } = {}) {
       review_checklist: parseJsonSafe(row.review_checklist || row.danh_sach_kiem_tra, {}),
     },
     relatedLaw: lawRes.rows?.[0] || null,
-    versions: (versionsRes.rows || []).map(v => ({
+    versions: (versionsRes.rows || []).map((v) => ({
       ...v,
       expression: parseJsonSafe(v.expression, {}),
     })),
-    proposals: (proposalsRes.rows || []).map(p => ({
+    proposals: (proposalsRes.rows || []).map((p) => ({
       ...p,
       status: toVietnameseModerationStatus(p.status, 'cho_duyet'),
       status_label: getVietnameseStatusLabel(p.status),
@@ -671,7 +810,9 @@ async function createModerationProposal(
     if (!thrRes.rows || thrRes.rowCount === 0) throw new Error('RULE_NOT_FOUND');
     beforeSnapshot = thrRes.rows[0];
     resolvedTargetCode = beforeSnapshot.industry_code;
-    resolvedLawId = String(lawId || proposedData.law_id || beforeSnapshot.law_id || 'vbhn_49_2026').trim();
+    resolvedLawId = String(
+      lawId || proposedData.law_id || beforeSnapshot.law_id || 'vbhn_49_2026'
+    ).trim();
     if (!resolvedTitle) {
       resolvedTitle = `Đề xuất điều chỉnh quy tắc #${beforeSnapshot.id}: Ngành ${beforeSnapshot.industry_name}`;
     }
@@ -707,7 +848,9 @@ async function createModerationProposal(
 
   const enrichedProposedData = {
     ...proposedData,
-    ...(targetId && !isQcvn ? { thresholdId: Number(targetId), supersedeThresholdId: Number(targetId) } : {}),
+    ...(targetId && !isQcvn
+      ? { thresholdId: Number(targetId), supersedeThresholdId: Number(targetId) }
+      : {}),
     nguoi_de_xuat: createdByName,
     ly_do_de_xuat: reason,
   };
@@ -733,7 +876,10 @@ async function createModerationProposal(
      RETURNING *`,
     [
       resolvedLawId,
-      lawTitle || proposedData.legal_ref || proposedData.sourceDocument || 'Đề xuất kiểm duyệt quản trị viên',
+      lawTitle ||
+        proposedData.legal_ref ||
+        proposedData.sourceDocument ||
+        'Đề xuất kiểm duyệt quản trị viên',
       dbTargetType,
       resolvedTargetCode,
       resolvedTitle,
@@ -781,12 +927,18 @@ async function reviewThresholdRuleRecord(
   const numericId = Number(id);
   if (!Number.isInteger(numericId) || numericId <= 0) throw new Error('INVALID_RULE_ID');
 
-  const existingRes = await db.query('SELECT * FROM classification_thresholds WHERE id = $1', [numericId]);
+  const existingRes = await db.query('SELECT * FROM classification_thresholds WHERE id = $1', [
+    numericId,
+  ]);
   if (!existingRes.rows || existingRes.rowCount === 0) throw new Error('RULE_NOT_FOUND');
   const before = existingRes.rows[0];
 
   const normDecision = toVietnameseModerationStatus(decision, '');
-  if (!['da_xac_minh', 'tu_choi', 'can_bo_sung', 'can_xac_minh_phap_ly', 'cho_duyet'].includes(normDecision)) {
+  if (
+    !['da_xac_minh', 'tu_choi', 'can_bo_sung', 'can_xac_minh_phap_ly', 'cho_duyet'].includes(
+      normDecision
+    )
+  ) {
     throw new Error('INVALID_REVIEW_DECISION');
   }
 
@@ -796,30 +948,46 @@ async function reviewThresholdRuleRecord(
   }
 
   const finalLegalRef = String(legalRef ?? patch?.legal_ref ?? before.legal_ref ?? '').trim();
-  const finalSourceRef = String(sourceRef ?? patch?.source_ref ?? before.source_ref ?? finalLegalRef).trim();
-  const finalEffectiveFrom = formatDateOnly(effectiveFrom ?? patch?.effective_from ?? before.effective_from);
-  const finalEffectiveTo = formatDateOnly(effectiveTo ?? patch?.effective_to ?? before.effective_to);
+  const finalSourceRef = String(
+    sourceRef ?? patch?.source_ref ?? before.source_ref ?? finalLegalRef
+  ).trim();
+  const finalEffectiveFrom = formatDateOnly(
+    effectiveFrom ?? patch?.effective_from ?? before.effective_from
+  );
+  const finalEffectiveTo = formatDateOnly(
+    effectiveTo ?? patch?.effective_to ?? before.effective_to
+  );
 
   if (normDecision === 'da_xac_minh' && (!finalLegalRef || !finalEffectiveFrom)) {
     throw new Error('LEGAL_REF_AND_EFFECTIVE_DATE_REQUIRED');
   }
 
-  const nextMin = patch?.min_value !== undefined ? parseFloat(patch.min_value) : parseFloat(before.min_value);
-  const nextMax = patch?.max_value !== undefined
-    ? (patch.max_value === null || patch.max_value === '' ? null : parseFloat(patch.max_value))
-    : (before.max_value !== null && before.max_value !== undefined ? parseFloat(before.max_value) : null);
-  const nextOperator = patch?.operator !== undefined ? patch.operator : (before.operator || '>=');
+  const nextMin =
+    patch?.min_value !== undefined ? parseFloat(patch.min_value) : parseFloat(before.min_value);
+  const nextMax =
+    patch?.max_value !== undefined
+      ? patch.max_value === null || patch.max_value === ''
+        ? null
+        : parseFloat(patch.max_value)
+      : before.max_value !== null && before.max_value !== undefined
+        ? parseFloat(before.max_value)
+        : null;
+  const nextOperator = patch?.operator !== undefined ? patch.operator : before.operator || '>=';
   const nextUnit = patch?.unit !== undefined ? patch.unit : before.unit;
   const nextGroup = patch?.project_group !== undefined ? patch.project_group : before.project_group;
-  const nextDoc = patch?.legal_doc_required !== undefined ? patch.legal_doc_required : before.legal_doc_required;
+  const nextDoc =
+    patch?.legal_doc_required !== undefined ? patch.legal_doc_required : before.legal_doc_required;
   const nextTq = patch?.tq !== undefined ? patch.tq : before.tq;
   const nextStage = patch?.process_stage !== undefined ? patch.process_stage : before.process_stage;
   const nextPhuLuc = patch?.phu_luc !== undefined ? patch.phu_luc : before.phu_luc;
   const nextLawId = patch?.law_id !== undefined ? patch.law_id : before.law_id;
 
-  const nextPublicationStatus = normDecision === 'da_xac_minh'
-    ? 'da_cong_bo'
-    : (normDecision === 'tu_choi' ? 'tu_choi' : toDbPublicationStatus(before.publication_status || 'da_cong_bo'));
+  const nextPublicationStatus =
+    normDecision === 'da_xac_minh'
+      ? 'da_cong_bo'
+      : normDecision === 'tu_choi'
+        ? 'tu_choi'
+        : toDbPublicationStatus(before.publication_status || 'da_cong_bo');
 
   const nextVersion = `v${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${normDecision}`;
 
@@ -885,7 +1053,8 @@ async function reviewThresholdRuleRecord(
     legalBasis: finalLegalRef,
     effectiveFrom: finalEffectiveFrom,
     effectiveTo: finalEffectiveTo,
-    changeReason: `[${getVietnameseStatusLabel(normDecision)}] ${cleanNote || finalLegalRef || ''}`.trim(),
+    changeReason:
+      `[${getVietnameseStatusLabel(normDecision)}] ${cleanNote || finalLegalRef || ''}`.trim(),
   });
 
   return {
@@ -893,7 +1062,10 @@ async function reviewThresholdRuleRecord(
     after: {
       ...after,
       min_value: parseFloat(after.min_value),
-      max_value: after.max_value !== null && after.max_value !== undefined ? parseFloat(after.max_value) : null,
+      max_value:
+        after.max_value !== null && after.max_value !== undefined
+          ? parseFloat(after.max_value)
+          : null,
       effective_from: formatDateOnly(after.effective_from),
       effective_to: formatDateOnly(after.effective_to),
       verification_status: normDecision,
@@ -917,26 +1089,32 @@ async function getQcvnModerationDetail(qcvnId, { db = defaultDb } = {}) {
   const thamSo = parseJsonSafe(row.tham_so, []);
 
   const [proposalsRes, versionsRes] = await Promise.all([
-    db.query(
-      `SELECT * FROM rule_candidates WHERE target_code = $1 ORDER BY created_at DESC, id DESC`,
-      [cleanId]
-    ).catch(() => ({ rows: [] })),
-    db.query(
-      `SELECT rv.*, u.username AS actor_username, u.full_name AS actor_name
+    db
+      .query(
+        `SELECT * FROM rule_candidates WHERE target_code = $1 ORDER BY created_at DESC, id DESC`,
+        [cleanId]
+      )
+      .catch(() => ({ rows: [] })),
+    db
+      .query(
+        `SELECT rv.*, u.username AS actor_username, u.full_name AS actor_name
        FROM rule_versions rv
        LEFT JOIN users u ON rv.changed_by = u.id
        WHERE rv.change_reason ILIKE $1
        ORDER BY rv.changed_at DESC, rv.id DESC
        LIMIT 30`,
-      [`%${cleanId}%`]
-    ).catch(() => ({ rows: [] })),
+        [`%${cleanId}%`]
+      )
+      .catch(() => ({ rows: [] })),
   ]);
 
   return {
     qcvn: {
       ...row,
       tham_so: Array.isArray(thamSo) ? thamSo : [],
-      parameter_count: Array.isArray(thamSo) ? thamSo.filter(p => p && (p.ten || p.key || p.chi_tieu)).length : 0,
+      parameter_count: Array.isArray(thamSo)
+        ? thamSo.filter((p) => p && (p.ten || p.key || p.chi_tieu)).length
+        : 0,
       effective_from: formatDateOnly(row.effective_from),
       effective_to: formatDateOnly(row.effective_to),
       mandatory_for_all_from: formatDateOnly(row.mandatory_for_all_from),
@@ -946,14 +1124,14 @@ async function getQcvnModerationDetail(qcvnId, { db = defaultDb } = {}) {
       replaces: parseJsonSafe(row.replaces, null),
       transition_rules: parseJsonSafe(row.transition_rules, null),
     },
-    proposals: (proposalsRes.rows || []).map(p => ({
+    proposals: (proposalsRes.rows || []).map((p) => ({
       ...p,
       status: toVietnameseModerationStatus(p.status, 'cho_duyet'),
       status_label: getVietnameseStatusLabel(p.status),
       proposed_data: parseJsonSafe(p.proposed_data, {}),
       diff_summary: parseJsonSafe(p.diff_summary, {}),
     })),
-    versions: (versionsRes.rows || []).map(v => ({
+    versions: (versionsRes.rows || []).map((v) => ({
       ...v,
       expression: parseJsonSafe(v.expression, {}),
     })),
@@ -987,7 +1165,16 @@ async function reviewQcvnCatalogRecord(
   const before = existingRes.rows[0];
 
   const normDecision = toVietnameseModerationStatus(decision, '');
-  if (!['da_xac_minh', 'tu_choi', 'can_bo_sung', 'can_xac_minh_phap_ly', 'cho_duyet', 'het_hieu_luc'].includes(normDecision)) {
+  if (
+    ![
+      'da_xac_minh',
+      'tu_choi',
+      'can_bo_sung',
+      'can_xac_minh_phap_ly',
+      'cho_duyet',
+      'het_hieu_luc',
+    ].includes(normDecision)
+  ) {
     throw new Error('INVALID_REVIEW_DECISION');
   }
 
@@ -996,31 +1183,41 @@ async function reviewQcvnCatalogRecord(
     throw new Error('REVIEW_REASON_REQUIRED');
   }
 
-  const finalSourceDoc = String(sourceDocument ?? patch?.source_document ?? before.source_document ?? '').trim();
+  const finalSourceDoc = String(
+    sourceDocument ?? patch?.source_document ?? before.source_document ?? ''
+  ).trim();
   if (normDecision === 'da_xac_minh' && !finalSourceDoc) {
     throw new Error('SOURCE_DOCUMENT_REQUIRED');
   }
 
   let nextThamSo = parseJsonSafe(before.tham_so, []);
   if (patch?.tham_so !== undefined) {
-    nextThamSo = typeof validateQcvnParametersFn === 'function'
-      ? validateQcvnParametersFn(patch.tham_so)
-      : patch.tham_so;
+    nextThamSo =
+      typeof validateQcvnParametersFn === 'function'
+        ? validateQcvnParametersFn(patch.tham_so)
+        : patch.tham_so;
   }
 
   const nextTen = patch?.ten !== undefined ? String(patch.ten).trim() : before.ten;
   const nextApDung = patch?.ap_dung !== undefined ? patch.ap_dung : before.ap_dung;
-  const nextStandardCode = patch?.standard_code !== undefined ? patch.standard_code : before.standard_code;
-  const nextStandardVersion = patch?.standard_version !== undefined ? patch.standard_version : before.standard_version;
+  const nextStandardCode =
+    patch?.standard_code !== undefined ? patch.standard_code : before.standard_code;
+  const nextStandardVersion =
+    patch?.standard_version !== undefined ? patch.standard_version : before.standard_version;
   const nextSourceType = patch?.source_type !== undefined ? patch.source_type : before.source_type;
   const nextColumnCode = patch?.column_code !== undefined ? patch.column_code : before.column_code;
   const nextFlowRange = patch?.flow_range !== undefined ? patch.flow_range : before.flow_range;
-  const nextEffFrom = formatDateOnly(effectiveFrom ?? patch?.effective_from ?? before.effective_from);
+  const nextEffFrom = formatDateOnly(
+    effectiveFrom ?? patch?.effective_from ?? before.effective_from
+  );
   const nextEffTo = formatDateOnly(effectiveTo ?? patch?.effective_to ?? before.effective_to);
 
-  const nextPublicationStatus = normDecision === 'da_xac_minh'
-    ? 'da_cong_bo'
-    : (normDecision === 'tu_choi' ? 'tu_choi' : toDbPublicationStatus(before.publication_status || 'da_cong_bo'));
+  const nextPublicationStatus =
+    normDecision === 'da_xac_minh'
+      ? 'da_cong_bo'
+      : normDecision === 'tu_choi'
+        ? 'tu_choi'
+        : toDbPublicationStatus(before.publication_status || 'da_cong_bo');
   const nextVersion = `v${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${normDecision}`;
 
   const updRes = await db.query(
@@ -1079,7 +1276,8 @@ async function reviewQcvnCatalogRecord(
     legalBasis: finalSourceDoc,
     effectiveFrom: nextEffFrom,
     effectiveTo: nextEffTo,
-    changeReason: `[QCVN ${cleanId} - ${getVietnameseStatusLabel(normDecision)}] ${cleanNote || finalSourceDoc || ''}`.trim(),
+    changeReason:
+      `[QCVN ${cleanId} - ${getVietnameseStatusLabel(normDecision)}] ${cleanNote || finalSourceDoc || ''}`.trim(),
   });
 
   return {
@@ -1108,61 +1306,82 @@ async function getModerationOverview({ db = defaultDb } = {}) {
        FROM classification_thresholds ct
        LEFT JOIN industries ind ON ct.industry_code = ind.code`
     ),
-    db.query('SELECT id, ten, source_type, standard_code, effective_from, verification_status, source_document, updated_at FROM qcvns'),
-    db.query('SELECT * FROM rule_candidates ORDER BY created_at DESC, id DESC LIMIT 100').catch(() => ({ rows: [] })),
-    db.query('SELECT * FROM law_rule_impacts ORDER BY created_at DESC, id DESC LIMIT 100').catch(() => ({ rows: [] })),
+    db.query(
+      'SELECT id, ten, source_type, standard_code, effective_from, verification_status, source_document, updated_at FROM qcvns'
+    ),
+    db
+      .query('SELECT * FROM rule_candidates ORDER BY created_at DESC, id DESC LIMIT 100')
+      .catch(() => ({ rows: [] })),
+    db
+      .query('SELECT * FROM law_rule_impacts ORDER BY created_at DESC, id DESC LIMIT 100')
+      .catch(() => ({ rows: [] })),
   ]);
 
-  const thresholds = (thrRes.rows || []).map(r => ({
+  const thresholds = (thrRes.rows || []).map((r) => ({
     ...r,
-    verification_status: toVietnameseModerationStatus(r.verification_status, 'can_xac_minh_phap_ly'),
+    verification_status: toVietnameseModerationStatus(
+      r.verification_status,
+      'can_xac_minh_phap_ly'
+    ),
   }));
-  const qcvns = (qcvnRes.rows || []).map(q => ({
+  const qcvns = (qcvnRes.rows || []).map((q) => ({
     ...q,
-    verification_status: toVietnameseModerationStatus(q.verification_status, 'can_xac_minh_phap_ly'),
+    verification_status: toVietnameseModerationStatus(
+      q.verification_status,
+      'can_xac_minh_phap_ly'
+    ),
   }));
-  const candidates = (candRes.rows || []).map(c => ({
+  const candidates = (candRes.rows || []).map((c) => ({
     ...c,
     status: toVietnameseModerationStatus(c.status, 'cho_duyet'),
   }));
-  const impacts = (impRes.rows || []).map(i => ({
+  const impacts = (impRes.rows || []).map((i) => ({
     ...i,
-    status: String(i.status || '').toLowerCase() === 'open' || i.status === 'dang_mo' ? 'dang_mo' : 'da_xu_ly',
+    status:
+      String(i.status || '').toLowerCase() === 'open' || i.status === 'dang_mo'
+        ? 'dang_mo'
+        : 'da_xu_ly',
   }));
 
   const pendingStatuses = ['cho_duyet', 'can_bo_sung', 'can_xac_minh_phap_ly'];
-  const pendingLaws = laws.filter(l => pendingStatuses.includes(l.verification_status));
-  const pendingThresholds = thresholds.filter(t => pendingStatuses.includes(t.verification_status));
-  const pendingRuleCands = candidates.filter(c => c.target_type !== 'QCVN' && ['cho_duyet', 'can_bo_sung'].includes(c.status));
-  const pendingQcvns = qcvns.filter(q => pendingStatuses.includes(q.verification_status));
-  const pendingQcvnCands = candidates.filter(c => c.target_type === 'QCVN' && ['cho_duyet', 'can_bo_sung'].includes(c.status));
+  const pendingLaws = laws.filter((l) => pendingStatuses.includes(l.verification_status));
+  const pendingThresholds = thresholds.filter((t) =>
+    pendingStatuses.includes(t.verification_status)
+  );
+  const pendingRuleCands = candidates.filter(
+    (c) => c.target_type !== 'QCVN' && ['cho_duyet', 'can_bo_sung'].includes(c.status)
+  );
+  const pendingQcvns = qcvns.filter((q) => pendingStatuses.includes(q.verification_status));
+  const pendingQcvnCands = candidates.filter(
+    (c) => c.target_type === 'QCVN' && ['cho_duyet', 'can_bo_sung'].includes(c.status)
+  );
 
   const pendingLawsCount = pendingLaws.length;
   const unverifiedRulesCount = pendingThresholds.length + pendingRuleCands.length;
   const unverifiedQcvnsCount = pendingQcvns.length + pendingQcvnCands.length;
   const totalPendingCount = pendingLawsCount + unverifiedRulesCount + unverifiedQcvnsCount;
 
-  const approvedLawsCount = laws.filter(l => l.verification_status === 'da_xac_minh').length;
+  const approvedLawsCount = laws.filter((l) => l.verification_status === 'da_xac_minh').length;
   const approvedRulesCount =
-    thresholds.filter(t => t.verification_status === 'da_xac_minh').length
-    + candidates.filter(c => c.target_type !== 'QCVN' && c.status === 'da_xac_minh').length;
+    thresholds.filter((t) => t.verification_status === 'da_xac_minh').length +
+    candidates.filter((c) => c.target_type !== 'QCVN' && c.status === 'da_xac_minh').length;
   const approvedQcvnsCount =
-    qcvns.filter(q => q.verification_status === 'da_xac_minh').length
-    + candidates.filter(c => c.target_type === 'QCVN' && c.status === 'da_xac_minh').length;
+    qcvns.filter((q) => q.verification_status === 'da_xac_minh').length +
+    candidates.filter((c) => c.target_type === 'QCVN' && c.status === 'da_xac_minh').length;
   const approvedTotalCount = approvedLawsCount + approvedRulesCount + approvedQcvnsCount;
 
-  const rejectedLawsCount = laws.filter(l => l.verification_status === 'tu_choi').length;
+  const rejectedLawsCount = laws.filter((l) => l.verification_status === 'tu_choi').length;
   const rejectedRulesCount =
-    thresholds.filter(t => t.verification_status === 'tu_choi').length
-    + candidates.filter(c => c.target_type !== 'QCVN' && c.status === 'tu_choi').length;
+    thresholds.filter((t) => t.verification_status === 'tu_choi').length +
+    candidates.filter((c) => c.target_type !== 'QCVN' && c.status === 'tu_choi').length;
   const rejectedQcvnsCount =
-    qcvns.filter(q => q.verification_status === 'tu_choi').length
-    + candidates.filter(c => c.target_type === 'QCVN' && c.status === 'tu_choi').length;
+    qcvns.filter((q) => q.verification_status === 'tu_choi').length +
+    candidates.filter((c) => c.target_type === 'QCVN' && c.status === 'tu_choi').length;
   const rejectedTotalCount = rejectedLawsCount + rejectedRulesCount + rejectedQcvnsCount;
 
   // Hàng đợi công việc cần xử lý (KHÔNG trộn bản ghi đã phê duyệt hoặc đã từ chối)
   const queueItems = [
-    ...pendingLaws.map(l => ({
+    ...pendingLaws.map((l) => ({
       uid: `van_ban:${l.id}`,
       loai_du_lieu: 'van_ban',
       loai_du_lieu_label: 'Văn bản pháp luật',
@@ -1172,14 +1391,17 @@ async function getModerationOverview({ db = defaultDb } = {}) {
       tieu_de: l.ten || l.so,
       nguon: l.detection_source || 'he_thong',
       nguon_label: l.detection_source_label,
-      nguoi_de_xuat: l.detection_source === 'crawler' ? 'Trình thu thập dữ liệu tự động' : (l.reviewed_by || 'Quản trị viên'),
+      nguoi_de_xuat:
+        l.detection_source === 'crawler'
+          ? 'Trình thu thập dữ liệu tự động'
+          : l.reviewed_by || 'Quản trị viên',
       thoi_gian: l.detected_at || l.updated_at || l.issued_date,
       ngay_ban_hanh: l.issued_date || null,
       ngay_hieu_luc: l.effective_date || null,
       trang_thai: l.verification_status,
       trang_thai_label: l.verification_status_label,
     })),
-    ...pendingRuleCands.map(c => {
+    ...pendingRuleCands.map((c) => {
       const pData = parseJsonSafe(c.proposed_data, {});
       return {
         uid: `de_xuat:${c.id}`,
@@ -1190,7 +1412,8 @@ async function getModerationOverview({ db = defaultDb } = {}) {
         so_hieu: c.target_code,
         tieu_de: c.title || `Đề xuất quy tắc #${c.id} (${c.target_code})`,
         nguon: c.law_id && c.law_id !== 'cap_nhat_thu_cong' ? 'crawler' : 'thu_cong',
-        nguon_label: c.law_id && c.law_id !== 'cap_nhat_thu_cong' ? 'Đồng bộ văn bản' : 'Đề xuất thủ công',
+        nguon_label:
+          c.law_id && c.law_id !== 'cap_nhat_thu_cong' ? 'Đồng bộ văn bản' : 'Đề xuất thủ công',
         nguoi_de_xuat: pData.nguoi_de_xuat || 'Hệ thống / Quản trị viên',
         thoi_gian: c.created_at || c.updated_at,
         ngay_ban_hanh: null,
@@ -1199,7 +1422,7 @@ async function getModerationOverview({ db = defaultDb } = {}) {
         trang_thai_label: getVietnameseStatusLabel(c.status),
       };
     }),
-    ...pendingThresholds.map(t => ({
+    ...pendingThresholds.map((t) => ({
       uid: `quy_tac:${t.id}`,
       loai_du_lieu: 'quy_tac',
       loai_du_lieu_label: 'Quy tắc phân loại',
@@ -1216,7 +1439,7 @@ async function getModerationOverview({ db = defaultDb } = {}) {
       trang_thai: t.verification_status,
       trang_thai_label: getVietnameseStatusLabel(t.verification_status),
     })),
-    ...pendingQcvnCands.map(c => {
+    ...pendingQcvnCands.map((c) => {
       const pData = parseJsonSafe(c.proposed_data, {});
       return {
         uid: `de_xuat:${c.id}`,
@@ -1227,7 +1450,8 @@ async function getModerationOverview({ db = defaultDb } = {}) {
         so_hieu: c.target_code,
         tieu_de: c.title || `Đề xuất QCVN #${c.id} (${c.target_code})`,
         nguon: c.law_id && c.law_id !== 'cap_nhat_thu_cong' ? 'crawler' : 'thu_cong',
-        nguon_label: c.law_id && c.law_id !== 'cap_nhat_thu_cong' ? 'Đồng bộ văn bản' : 'Đề xuất thủ công',
+        nguon_label:
+          c.law_id && c.law_id !== 'cap_nhat_thu_cong' ? 'Đồng bộ văn bản' : 'Đề xuất thủ công',
         nguoi_de_xuat: pData.nguoi_de_xuat || 'Hệ thống / Quản trị viên',
         thoi_gian: c.created_at || c.updated_at,
         ngay_ban_hanh: null,
@@ -1236,7 +1460,7 @@ async function getModerationOverview({ db = defaultDb } = {}) {
         trang_thai_label: getVietnameseStatusLabel(c.status),
       };
     }),
-    ...pendingQcvns.map(q => ({
+    ...pendingQcvns.map((q) => ({
       uid: `qcvn:${q.id}`,
       loai_du_lieu: 'qcvn',
       loai_du_lieu_label: 'Quy chuẩn QCVN',
@@ -1266,7 +1490,7 @@ async function getModerationOverview({ db = defaultDb } = {}) {
       unverifiedQcvnsCount,
       approvedTotalCount,
       rejectedTotalCount,
-      openImpactsCount: impacts.filter(i => i.status === 'dang_mo').length,
+      openImpactsCount: impacts.filter((i) => i.status === 'dang_mo').length,
       pending: {
         total: totalPendingCount,
         van_ban: pendingLawsCount,
@@ -1300,7 +1524,9 @@ async function saveModerationChecklist(
   { targetType, targetId, checklist = {}, updatedBy = null, updatedByName = 'admin' } = {}
 ) {
   await ensureModerationSchema(db);
-  const typeNorm = String(targetType || '').toLowerCase().trim();
+  const typeNorm = String(targetType || '')
+    .toLowerCase()
+    .trim();
   const cleanId = String(targetId || '').trim();
   if (!cleanId) throw new Error('TARGET_ID_REQUIRED');
 
@@ -1386,20 +1612,24 @@ async function listModerationHistory({
               verification_status, verified_by, verified_at, updated_at, rule_version
        FROM qcvns`
     ),
-    db.query(
-      `SELECT rc.*, u.username AS reviewer_username, u.full_name AS reviewer_name
+    db
+      .query(
+        `SELECT rc.*, u.username AS reviewer_username, u.full_name AS reviewer_name
        FROM rule_candidates rc
        LEFT JOIN users u ON rc.reviewed_by = u.id
        ORDER BY COALESCE(rc.reviewed_at, rc.updated_at, rc.created_at) DESC
        LIMIT 200`
-    ).catch(() => ({ rows: [] })),
-    db.query(
-      `SELECT rv.*, u.username AS actor_username, u.full_name AS actor_name
+      )
+      .catch(() => ({ rows: [] })),
+    db
+      .query(
+        `SELECT rv.*, u.username AS actor_username, u.full_name AS actor_name
        FROM rule_versions rv
        LEFT JOIN users u ON rv.changed_by = u.id
        ORDER BY rv.changed_at DESC, rv.id DESC
        LIMIT 100`
-    ).catch(() => ({ rows: [] })),
+      )
+      .catch(() => ({ rows: [] })),
   ]);
 
   const historyStatuses = new Set(['da_xac_minh', 'tu_choi', 'can_bo_sung', 'het_hieu_luc']);
@@ -1426,7 +1656,7 @@ async function listModerationHistory({
     });
   }
 
-  for (const t of (thrRes.rows || [])) {
+  for (const t of thrRes.rows || []) {
     const st = toVietnameseModerationStatus(t.verification_status, 'can_xac_minh_phap_ly');
     if (!historyStatuses.has(st)) continue;
     items.push({
@@ -1447,7 +1677,7 @@ async function listModerationHistory({
     });
   }
 
-  for (const q of (qcvnRes.rows || [])) {
+  for (const q of qcvnRes.rows || []) {
     const st = toVietnameseModerationStatus(q.verification_status, 'can_xac_minh_phap_ly');
     if (!historyStatuses.has(st)) continue;
     items.push({
@@ -1468,7 +1698,7 @@ async function listModerationHistory({
     });
   }
 
-  for (const c of (candRes.rows || [])) {
+  for (const c of candRes.rows || []) {
     const st = toVietnameseModerationStatus(c.status, 'cho_duyet');
     if (!historyStatuses.has(st)) continue;
     items.push({
@@ -1489,7 +1719,7 @@ async function listModerationHistory({
     });
   }
 
-  const versions = (versionRes.rows || []).map(v => {
+  const versions = (versionRes.rows || []).map((v) => {
     const expr = parseJsonSafe(v.expression, {});
     return {
       id: v.id,
@@ -1506,36 +1736,53 @@ async function listModerationHistory({
 
   let filtered = items;
   if (targetType && targetType !== 'tat_ca' && targetType !== 'ALL') {
-    filtered = filtered.filter(i => i.loai_du_lieu === targetType);
+    filtered = filtered.filter((i) => i.loai_du_lieu === targetType);
   }
   if (status && status !== 'tat_ca' && status !== 'ALL') {
     const targetSt = toVietnameseModerationStatus(status);
-    filtered = filtered.filter(i => i.trang_thai === targetSt);
+    filtered = filtered.filter((i) => i.trang_thai === targetSt);
   }
   if (actor && String(actor).trim()) {
     const a = String(actor).trim().toLowerCase();
-    filtered = filtered.filter(i => String(i.nguoi_thuc_hien || '').toLowerCase().includes(a));
+    filtered = filtered.filter((i) =>
+      String(i.nguoi_thuc_hien || '')
+        .toLowerCase()
+        .includes(a)
+    );
   }
   if (dateFrom) {
     const df = String(dateFrom).slice(0, 10);
-    filtered = filtered.filter(i => !i.thoi_gian || String(i.thoi_gian).slice(0, 10) >= df);
+    filtered = filtered.filter((i) => !i.thoi_gian || String(i.thoi_gian).slice(0, 10) >= df);
   }
   if (dateTo) {
     const dt = String(dateTo).slice(0, 10);
-    filtered = filtered.filter(i => !i.thoi_gian || String(i.thoi_gian).slice(0, 10) <= dt);
+    filtered = filtered.filter((i) => !i.thoi_gian || String(i.thoi_gian).slice(0, 10) <= dt);
   }
   if (search && String(search).trim()) {
     const q = String(search).trim().toLowerCase();
-    filtered = filtered.filter(i =>
-      String(i.tieu_de || '').toLowerCase().includes(q)
-      || String(i.so_hieu || '').toLowerCase().includes(q)
-      || String(i.can_cu || '').toLowerCase().includes(q)
-      || String(i.ghi_chu || '').toLowerCase().includes(q)
-      || String(i.nguoi_thuc_hien || '').toLowerCase().includes(q)
+    filtered = filtered.filter(
+      (i) =>
+        String(i.tieu_de || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(i.so_hieu || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(i.can_cu || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(i.ghi_chu || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(i.nguoi_thuc_hien || '')
+          .toLowerCase()
+          .includes(q)
     );
   }
 
-  filtered.sort((a, b) => new Date(b.thoi_gian || 0).getTime() - new Date(a.thoi_gian || 0).getTime());
+  filtered.sort(
+    (a, b) => new Date(b.thoi_gian || 0).getTime() - new Date(a.thoi_gian || 0).getTime()
+  );
 
   return {
     items: filtered,

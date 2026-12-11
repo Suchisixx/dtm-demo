@@ -113,7 +113,11 @@ function taoCsdlGiaLapThongBao() {
         return { rowCount: 1, rows: [{ tong_so: soLuong }] };
       }
 
-      if (chuanHoa.startsWith('SELECT tb.*, COALESCE(tt.da_doc, FALSE) AS da_doc, tt.doc_luc FROM thong_bao_phap_ly tb LEFT JOIN trang_thai_thong_bao_nguoi_dung tt')) {
+      if (
+        chuanHoa.startsWith(
+          'SELECT tb.*, COALESCE(tt.da_doc, FALSE) AS da_doc, tt.doc_luc FROM thong_bao_phap_ly tb LEFT JOIN trang_thai_thong_bao_nguoi_dung tt'
+        )
+      ) {
         const maNguoiDung = Number(thamSo[0]);
         const doiTuongHopLe = thamSo[1] || ['tat_ca'];
         const gioiHan = Number(thamSo[2]) || 20;
@@ -138,7 +142,11 @@ function taoCsdlGiaLapThongBao() {
         return { rowCount: ketQua.length, rows: ketQua };
       }
 
-      if (chuanHoa.startsWith('SELECT tb.*, COALESCE(tt.da_doc, FALSE) AS da_doc, tt.doc_luc, l.so AS luat_so_hieu')) {
+      if (
+        chuanHoa.startsWith(
+          'SELECT tb.*, COALESCE(tt.da_doc, FALSE) AS da_doc, tt.doc_luc, l.so AS luat_so_hieu'
+        )
+      ) {
         const maTbpl = Number(thamSo[0]);
         const maNguoiDung = Number(thamSo[1]);
         const tb = danhSachThongBao.find((x) => x.ma_tbpl === maTbpl);
@@ -148,27 +156,40 @@ function taoCsdlGiaLapThongBao() {
         const qcvn = danhSachQcvn.find((q) => q.id === tb.ma_qcvn) || null;
         return {
           rowCount: 1,
-          rows: [{
-            ...tb,
-            da_doc: Boolean(tt?.da_doc),
-            doc_luc: tt?.doc_luc || null,
-            luat_so_hieu: luat?.so || null,
-            luat_ten: luat?.ten || null,
-            luat_lien_ket: luat?.link || null,
-            luat_trang_thai: luat?.status || null,
-            luat_ngay_hieu_luc: luat?.effective_date || null,
-            qcvn_ten: qcvn?.ten || null,
-            qcvn_ma_tieu_chuan: qcvn?.standard_code || null,
-          }],
+          rows: [
+            {
+              ...tb,
+              da_doc: Boolean(tt?.da_doc),
+              doc_luc: tt?.doc_luc || null,
+              luat_so_hieu: luat?.so || null,
+              luat_ten: luat?.ten || null,
+              luat_lien_ket: luat?.link || null,
+              luat_trang_thai: luat?.status || null,
+              luat_ngay_hieu_luc: luat?.effective_date || null,
+              qcvn_ten: qcvn?.ten || null,
+              qcvn_ma_tieu_chuan: qcvn?.standard_code || null,
+            },
+          ],
         };
       }
 
-      if (chuanHoa.startsWith('SELECT ma_tbpl, doi_tuong_nhan FROM thong_bao_phap_ly WHERE ma_tbpl = $1')) {
+      if (
+        chuanHoa.startsWith(
+          'SELECT ma_tbpl, doi_tuong_nhan FROM thong_bao_phap_ly WHERE ma_tbpl = $1'
+        )
+      ) {
         const tb = danhSachThongBao.find((x) => x.ma_tbpl === Number(thamSo[0]));
-        return { rowCount: tb ? 1 : 0, rows: tb ? [{ ma_tbpl: tb.ma_tbpl, doi_tuong_nhan: tb.doi_tuong_nhan }] : [] };
+        return {
+          rowCount: tb ? 1 : 0,
+          rows: tb ? [{ ma_tbpl: tb.ma_tbpl, doi_tuong_nhan: tb.doi_tuong_nhan }] : [],
+        };
       }
 
-      if (chuanHoa.startsWith('INSERT INTO trang_thai_thong_bao_nguoi_dung (ma_nguoi_dung, ma_tbpl, da_doc, doc_luc, cap_nhat_luc) VALUES')) {
+      if (
+        chuanHoa.startsWith(
+          'INSERT INTO trang_thai_thong_bao_nguoi_dung (ma_nguoi_dung, ma_tbpl, da_doc, doc_luc, cap_nhat_luc) VALUES'
+        )
+      ) {
         const maNguoiDung = Number(thamSo[0]);
         const maTbpl = Number(thamSo[1]);
         const daDoc = Boolean(thamSo[2]);
@@ -180,12 +201,16 @@ function taoCsdlGiaLapThongBao() {
           ma_nguoi_dung: maNguoiDung,
           ma_tbpl: maTbpl,
           da_doc: daDoc,
-          doc_luc: daDoc ? (cu?.doc_luc || docLuc) : null,
+          doc_luc: daDoc ? cu?.doc_luc || docLuc : null,
         });
         return { rowCount: 1, rows: [] };
       }
 
-      if (chuanHoa.startsWith('INSERT INTO trang_thai_thong_bao_nguoi_dung (ma_nguoi_dung, ma_tbpl, da_doc, doc_luc, cap_nhat_luc) SELECT')) {
+      if (
+        chuanHoa.startsWith(
+          'INSERT INTO trang_thai_thong_bao_nguoi_dung (ma_nguoi_dung, ma_tbpl, da_doc, doc_luc, cap_nhat_luc) SELECT'
+        )
+      ) {
         const maNguoiDung = Number(thamSo[0]);
         const doiTuongHopLe = thamSo[1] || ['tat_ca'];
         let soCapNhat = 0;
@@ -301,53 +326,101 @@ test('Kịch bản 1-5 & 8-10: Đếm chưa đọc, đánh dấu đã đọc, gi
   });
 
   try {
-    const cookieNguoiDungA = taoCookiePhien({ id: 101, username: 'chuyenvien_a', fullName: 'Chuyên viên A', role: 'user' });
-    const cookieNguoiDungB = taoCookiePhien({ id: 202, username: 'chuyenvien_b', fullName: 'Chuyên viên B', role: 'user' });
-    const cookieQuanTri = taoCookiePhien({ id: 1, username: 'admin', fullName: 'Quản trị viên', role: 'admin' });
+    const cookieNguoiDungA = taoCookiePhien({
+      id: 101,
+      username: 'chuyenvien_a',
+      fullName: 'Chuyên viên A',
+      role: 'user',
+    });
+    const cookieNguoiDungB = taoCookiePhien({
+      id: 202,
+      username: 'chuyenvien_b',
+      fullName: 'Chuyên viên B',
+      role: 'user',
+    });
+    const cookieQuanTri = taoCookiePhien({
+      id: 1,
+      username: 'admin',
+      fullName: 'Quản trị viên',
+      role: 'admin',
+    });
 
     // Kịch bản 1: Người dùng A có 2 thông báo chưa đọc -> badge trả về 2
-    const demBanDauA = await goiApi(mayChu, 'GET', '/api/thong-bao/chua-doc', { cookie: cookieNguoiDungA });
+    const demBanDauA = await goiApi(mayChu, 'GET', '/api/thong-bao/chua-doc', {
+      cookie: cookieNguoiDungA,
+    });
     assert.equal(demBanDauA.trangThai, 200);
     assert.equal(demBanDauA.duLieu.soLuongChuaDoc, 2);
 
     // Quản trị viên thấy cả thông báo chờ xác minh (tổng 3)
-    const demBanDauAdmin = await goiApi(mayChu, 'GET', '/api/thong-bao/chua-doc', { cookie: cookieQuanTri });
+    const demBanDauAdmin = await goiApi(mayChu, 'GET', '/api/thong-bao/chua-doc', {
+      cookie: cookieQuanTri,
+    });
     assert.equal(demBanDauAdmin.duLieu.soLuongChuaDoc, 3);
 
     // Kịch bản 2: Đọc 1 thông báo -> giảm còn 1
-    const docMot = await goiApi(mayChu, 'PATCH', `/api/thong-bao/${tb1.thongBao.maThongBao}/trang-thai-doc`, {
-      cookie: cookieNguoiDungA,
-      than: { daDoc: true, user_id: 202, ma_nguoi_dung: 202 }, // cố tình truyền ID giả -> phải bị bỏ qua
-    });
+    const docMot = await goiApi(
+      mayChu,
+      'PATCH',
+      `/api/thong-bao/${tb1.thongBao.maThongBao}/trang-thai-doc`,
+      {
+        cookie: cookieNguoiDungA,
+        than: { daDoc: true, user_id: 202, ma_nguoi_dung: 202 }, // cố tình truyền ID giả -> phải bị bỏ qua
+      }
+    );
     assert.equal(docMot.trangThai, 200);
     assert.equal(docMot.duLieu.soLuongChuaDoc, 1);
 
     // Kịch bản 5: Người dùng B vẫn độc lập (còn nguyên 2 chưa đọc)
-    const demB = await goiApi(mayChu, 'GET', '/api/thong-bao/chua-doc', { cookie: cookieNguoiDungB });
+    const demB = await goiApi(mayChu, 'GET', '/api/thong-bao/chua-doc', {
+      cookie: cookieNguoiDungB,
+    });
     assert.equal(demB.duLieu.soLuongChuaDoc, 2);
 
     // Kịch bản 3: Đọc thông báo cuối cùng -> badge về 0
-    const docHai = await goiApi(mayChu, 'PATCH', `/api/thong-bao/${tb2.thongBao.maThongBao}/trang-thai-doc`, {
-      cookie: cookieNguoiDungA,
-      than: { daDoc: true },
-    });
+    const docHai = await goiApi(
+      mayChu,
+      'PATCH',
+      `/api/thong-bao/${tb2.thongBao.maThongBao}/trang-thai-doc`,
+      {
+        cookie: cookieNguoiDungA,
+        than: { daDoc: true },
+      }
+    );
     assert.equal(docHai.trangThai, 200);
     assert.equal(docHai.duLieu.soLuongChuaDoc, 0);
 
     // Kịch bản 4: Đăng nhập lại (cookie mới của cùng user 101) -> giữ nguyên trạng thái đã đọc
-    const cookieDangNhapLaiA = taoCookiePhien({ id: 101, username: 'chuyenvien_a', fullName: 'Chuyên viên A', role: 'user' });
-    const danhSachSauDangNhapLai = await goiApi(mayChu, 'GET', '/api/thong-bao?bo_loc=tat_ca', { cookie: cookieDangNhapLaiA });
+    const cookieDangNhapLaiA = taoCookiePhien({
+      id: 101,
+      username: 'chuyenvien_a',
+      fullName: 'Chuyên viên A',
+      role: 'user',
+    });
+    const danhSachSauDangNhapLai = await goiApi(mayChu, 'GET', '/api/thong-bao?bo_loc=tat_ca', {
+      cookie: cookieDangNhapLaiA,
+    });
     assert.equal(danhSachSauDangNhapLai.duLieu.soLuongChuaDoc, 0);
-    assert.equal(danhSachSauDangNhapLai.duLieu.danhSach.every((x) => x.daDoc === true), true);
+    assert.equal(
+      danhSachSauDangNhapLai.duLieu.danhSach.every((x) => x.daDoc === true),
+      true
+    );
 
     // Kịch bản 8: Người dùng thường không xem được thông báo chỉ dành cho quản trị viên (403) và chưa đăng nhập bị chặn (401)
-    const chanNguoiDungThuong = await goiApi(mayChu, 'GET', `/api/thong-bao/${tbQuanTri.thongBao.maThongBao}`, { cookie: cookieNguoiDungA });
+    const chanNguoiDungThuong = await goiApi(
+      mayChu,
+      'GET',
+      `/api/thong-bao/${tbQuanTri.thongBao.maThongBao}`,
+      { cookie: cookieNguoiDungA }
+    );
     assert.equal(chanNguoiDungThuong.trangThai, 403);
     const chanChuaDangNhap = await goiApi(mayChu, 'GET', '/api/thong-bao');
     assert.equal(chanChuaDangNhap.trangThai, 401);
 
     // Kịch bản 10: Chi tiết thông báo liên kết đúng văn bản pháp lý tương ứng
-    const chiTiet = await goiApi(mayChu, 'GET', `/api/thong-bao/${tb1.thongBao.maThongBao}`, { cookie: cookieNguoiDungA });
+    const chiTiet = await goiApi(mayChu, 'GET', `/api/thong-bao/${tb1.thongBao.maThongBao}`, {
+      cookie: cookieNguoiDungA,
+    });
     assert.equal(chiTiet.trangThai, 200);
     assert.equal(chiTiet.duLieu.thongBao.maLuat, 'nd_48_2026');
     assert.equal(chiTiet.duLieu.thongBao.vanBanLienKet.soHieu, '48/2026/NĐ-CP');
@@ -380,10 +453,7 @@ test('Kịch bản 6 & 7: Chống trùng lặp thông báo và không tạo thô
     ...vanBanGoc,
     last_crawled_mod: '2026-12-05T10:00:00Z',
   };
-  assert.equal(
-    taoMaBamNoiDungVanBan(vanBanGoc),
-    taoMaBamNoiDungVanBan(vanBanChiDoiLastmod)
-  );
+  assert.equal(taoMaBamNoiDungVanBan(vanBanGoc), taoMaBamNoiDungVanBan(vanBanChiDoiLastmod));
 
   // Kịch bản 6: Tạo cùng khoa_chong_trung nhiều lần khi crawler chạy lại -> chỉ tạo đúng 1 thông báo
   const maBam = taoMaBamNoiDungVanBan(vanBanGoc);
@@ -445,7 +515,8 @@ test('Kịch bản 11: Tự động Việt hóa mã kỹ thuật (CLASSIFICATION
     trangThaiXacMinh: 'da_xac_minh',
     doiTuongNhan: 'tat_ca',
     tieuDe: 'Cập nhật ngưỡng (CLASSIFICATION_THRESHOLD)',
-    moTaNgan: 'Quản trị viên đã phê duyệt cập nhật dữ liệu (CLASSIFICATION_THRESHOLD) theo căn cứ 02/2022/TT-BTNMT.',
+    moTaNgan:
+      'Quản trị viên đã phê duyệt cập nhật dữ liệu (CLASSIFICATION_THRESHOLD) theo căn cứ 02/2022/TT-BTNMT.',
     noiDungChiTiet: { summary: 'Điều chỉnh ngưỡng ngành dệt nhuộm.' },
   });
 

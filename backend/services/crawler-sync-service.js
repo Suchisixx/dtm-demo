@@ -12,8 +12,9 @@ function normalizeSearchTokens(docData = {}) {
   const tokens = [];
   if (docData.so && String(docData.so).trim()) tokens.push(String(docData.so).trim());
   if (docData.ten && String(docData.ten).trim()) {
-    const qcvnMatches = String(docData.ten).match(/QCVN\s+[0-9A-Za-z\-]+(?::[0-9]{4}(?:\/[A-ZĐ]+)?)?/gi) || [];
-    qcvnMatches.forEach(m => tokens.push(m.trim()));
+    const qcvnMatches =
+      String(docData.ten).match(/QCVN\s+[0-9A-Za-z\-]+(?::[0-9]{4}(?:\/[A-ZĐ]+)?)?/gi) || [];
+    qcvnMatches.forEach((m) => tokens.push(m.trim()));
   }
   return [...new Set(tokens)];
 }
@@ -22,12 +23,7 @@ function normalizeSearchTokens(docData = {}) {
  * Phát hiện quy tắc phân loại/QCVN đang tham chiếu văn bản vừa sửa đổi hoặc hết hiệu lực.
  */
 async function detectImpactedRules(lawEvent = {}, { db = defaultDb } = {}) {
-  const {
-    lawId,
-    lawTitle = '',
-    so = '',
-    eventAction = 'AUTO_CRAWL_UPDATE',
-  } = lawEvent;
+  const { lawId, lawTitle = '', so = '', eventAction = 'AUTO_CRAWL_UPDATE' } = lawEvent;
 
   if (!lawId || !['AUTO_CRAWL_UPDATE', 'AUTO_CRAWL_EXPIRE'].includes(eventAction)) {
     return [];
@@ -51,7 +47,16 @@ async function detectImpactedRules(lawEvent = {}, { db = defaultDb } = {}) {
          law_id, law_title, event_action, target_type, target_id, target_label, severity, impact_reason, status
        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'dang_mo')
        RETURNING *`,
-      [lawId, lawTitle, eventAction, targetType, String(targetId), targetLabel || String(targetId), severity, impactReason]
+      [
+        lawId,
+        lawTitle,
+        eventAction,
+        targetType,
+        String(targetId),
+        targetLabel || String(targetId),
+        severity,
+        impactReason,
+      ]
     );
     const row = ins?.rows?.[0];
     if (row) createdImpacts.push(row);
@@ -62,7 +67,7 @@ async function detectImpactedRules(lawEvent = {}, { db = defaultDb } = {}) {
     // 1. Kiểm tra classification_thresholds theo law_id hoặc tên/số hiệu văn bản
     const thresholdQueryParams = [lawId];
     const extraClauses = ['law_id = $1'];
-    searchTokens.forEach(tok => {
+    searchTokens.forEach((tok) => {
       thresholdQueryParams.push(`%${escapeRegexLike(tok)}%`);
       const pIdx = thresholdQueryParams.length;
       extraClauses.push(`legal_ref ILIKE $${pIdx} OR source_ref ILIKE $${pIdx}`);
@@ -77,7 +82,7 @@ async function detectImpactedRules(lawEvent = {}, { db = defaultDb } = {}) {
     );
 
     const groupedIndustries = new Set();
-    for (const r of (thrRes?.rows || [])) {
+    for (const r of thrRes?.rows || []) {
       const bucketKey = `${r.industry_code}:${r.process_stage || 'default'}`;
       if (groupedIndustries.has(bucketKey)) continue;
       groupedIndustries.add(bucketKey);
@@ -96,10 +101,12 @@ async function detectImpactedRules(lawEvent = {}, { db = defaultDb } = {}) {
     if (searchTokens.length > 0) {
       const qcvnParams = [];
       const qcvnConds = [];
-      searchTokens.forEach(tok => {
+      searchTokens.forEach((tok) => {
         qcvnParams.push(`%${escapeRegexLike(tok)}%`);
         const idx = qcvnParams.length;
-        qcvnConds.push(`source_document ILIKE $${idx} OR standard_code ILIKE $${idx} OR ten ILIKE $${idx}`);
+        qcvnConds.push(
+          `source_document ILIKE $${idx} OR standard_code ILIKE $${idx} OR ten ILIKE $${idx}`
+        );
       });
 
       const qcvnRes = await db.query(
@@ -110,7 +117,7 @@ async function detectImpactedRules(lawEvent = {}, { db = defaultDb } = {}) {
         qcvnParams
       );
 
-      for (const q of (qcvnRes?.rows || [])) {
+      for (const q of qcvnRes?.rows || []) {
         await recordImpact({
           targetType: 'QCVN',
           targetId: q.id,
@@ -141,16 +148,25 @@ async function extractRuleCandidatesFromLaw(docData = {}, { db = defaultDb } = {
   const fullText = [
     lawTitle,
     docData.mo_ta || '',
-    ...clauses.map(c => `${c.tieu_de || ''} ${c.noi_dung || ''}`),
+    ...clauses.map((c) => `${c.tieu_de || ''} ${c.noi_dung || ''}`),
   ].join('\n');
 
   const candidatesToCreate = [];
 
   // Phát hiện nhắc tới QCVN trong tiêu đề/nội dung
-  const qcvnRefs = [...new Set((fullText.match(/QCVN\s+[0-9A-Za-z\-]+:[0-9]{4}(?:\/[A-ZĐ]+)?/gi) || []).map(s => s.trim()))];
+  const qcvnRefs = [
+    ...new Set(
+      (fullText.match(/QCVN\s+[0-9A-Za-z\-]+:[0-9]{4}(?:\/[A-ZĐ]+)?/gi) || []).map((s) => s.trim())
+    ),
+  ];
   for (const refCode of qcvnRefs.slice(0, 3)) {
-    const slug = refCode.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-    const matchingClause = clauses.find(c => `${c.tieu_de || ''} ${c.noi_dung || ''}`.includes(refCode));
+    const slug = refCode
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    const matchingClause = clauses.find((c) =>
+      `${c.tieu_de || ''} ${c.noi_dung || ''}`.includes(refCode)
+    );
     candidatesToCreate.push({
       targetType: 'QCVN',
       targetCode: slug,
@@ -169,18 +185,29 @@ async function extractRuleCandidatesFromLaw(docData = {}, { db = defaultDb } = {
         requiresManualTableEntry: true,
       },
       extractionConfidence: 'thap',
-      sourceExcerpt: matchingClause ? `${matchingClause.tieu_de || ''}: ${String(matchingClause.noi_dung || '').slice(0, 400)}` : lawTitle.slice(0, 300),
+      sourceExcerpt: matchingClause
+        ? `${matchingClause.tieu_de || ''}: ${String(matchingClause.noi_dung || '').slice(0, 400)}`
+        : lawTitle.slice(0, 300),
     });
   }
 
   // Phát hiện điều khoản liên quan Phụ lục phân loại / ĐTM / GPMT / ĐKMT (hỗ trợ cả có dấu và không dấu)
-  const stripAccents = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd');
-  const classKeywords = /(Phụ lục\s+(?:II|III|IV)|Phu luc\s+(?:II|III|IV)|Nhóm\s+(?:I|II|III|IV)|Nhom\s+(?:I|II|III|IV)|đánh giá tác động môi trường|danh gia tac dong moi truong|giấy phép môi trường|giay phep moi truong|đăng ký môi trường|dang ky moi truong)/i;
-  const classClauses = clauses.filter(c => {
+  const stripAccents = (s) =>
+    String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/gi, 'd');
+  const classKeywords =
+    /(Phụ lục\s+(?:II|III|IV)|Phu luc\s+(?:II|III|IV)|Nhóm\s+(?:I|II|III|IV)|Nhom\s+(?:I|II|III|IV)|đánh giá tác động môi trường|danh gia tac dong moi truong|giấy phép môi trường|giay phep moi truong|đăng ký môi trường|dang ky moi truong)/i;
+  const classClauses = clauses.filter((c) => {
     const raw = `${c.tieu_de || ''} ${c.noi_dung || ''}`;
     return classKeywords.test(raw) || classKeywords.test(stripAccents(raw));
   });
-  if (classClauses.length > 0 || classKeywords.test(`${lawTitle} ${docData.mo_ta || ''}`) || classKeywords.test(stripAccents(`${lawTitle} ${docData.mo_ta || ''}`))) {
+  if (
+    classClauses.length > 0 ||
+    classKeywords.test(`${lawTitle} ${docData.mo_ta || ''}`) ||
+    classKeywords.test(stripAccents(`${lawTitle} ${docData.mo_ta || ''}`))
+  ) {
     const firstClause = classClauses[0];
     candidatesToCreate.push({
       targetType: 'CLASSIFICATION_THRESHOLD',
@@ -190,7 +217,7 @@ async function extractRuleCandidatesFromLaw(docData = {}, { db = defaultDb } = {
         lawId,
         sourceDocument: docData.so || lawTitle || lawId,
         note: `Phát hiện ${classClauses.length} điều khoản liên quan phân loại/thủ tục môi trường cần Admin đối chiếu ngưỡng.`,
-        matchedClauses: classClauses.slice(0, 5).map(c => c.tieu_de || 'Điều khoản'),
+        matchedClauses: classClauses.slice(0, 5).map((c) => c.tieu_de || 'Điều khoản'),
       },
       diffSummary: {
         matchedClauseCount: classClauses.length,
@@ -249,7 +276,7 @@ async function syncCrawlerEvents(events = [], { db = defaultDb } = {}) {
   let impactsCreated = 0;
   let candidatesCreated = 0;
 
-  for (const evt of (events || [])) {
+  for (const evt of events || []) {
     if (!evt || !evt.lawId) continue;
 
     if (evt.eventAction === 'AUTO_CRAWL_UPDATE' || evt.eventAction === 'AUTO_CRAWL_EXPIRE') {

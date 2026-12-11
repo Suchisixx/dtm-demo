@@ -3,12 +3,14 @@
 Các bất biến kỹ thuật bắt buộc cho mọi thay đổi liên quan đến **Phân loại hồ sơ môi trường**, **Xác định thẩm quyền**, **Đối chiếu QCVN**, **Database/Crawler**, và **Dashboard/Map**:
 
 ## 1. Single Database Source of Truth
+
 - Runtime engine phân loại (`classification-service`) và đối chiếu QCVN (`qcvn-service` / API `/api/qcvns`) **chỉ sử dụng dữ liệu quy tắc hợp lệ từ PostgreSQL** (`industries`, `classification_thresholds`, `legal_appendices`, `qcvns`, `rules`).
 - Chỉ các bản ghi đã ở trạng thái công bố/hợp lệ mới được dùng để trả kết luận; mọi bản ghi `DRAFT`, `PENDING_REVIEW`, `EXTRACTED`, `RAW`, `REJECTED` phải bị loại khỏi tập runtime.
 - File JS tĩnh trong `frontend/src/data/` hoặc bảng hằng trong service chỉ đóng vai trò **seed nền ban đầu** hoặc **fixture test**. Không được chạy `TRUNCATE` hay ghi đè các bản ghi đã `VERIFIED` / `PUBLISHED` trong DB khi khởi tạo/seed.
 - Nếu DB không sẵn sàng và buộc dùng fallback tĩnh trong môi trường test/khởi động, phải gắn rõ `ruleSource: 'FALLBACK_UNVERIFIED'` và **hạ trạng thái kết luận xuống `NEEDS_REVIEW`**.
 
 ## 2. Fail-Closed Legal & Completeness Gates
+
 - **Không suy đoán pháp lý:** Ngưỡng, đơn vị, thẩm quyền, bảng giới hạn QCVN gắn `NEEDS_LEGAL_VERIFICATION` hoặc chưa xác minh tuyệt đối không được nâng thành kết luận chính thức (`isOfficialConclusion: false`, `canExportOfficialReport: false`, `conclusionStatus: 'NEEDS_LEGAL_VERIFICATION'`).
 - **Không fallback im lặng về giá trị mặc định an toàn giả:**
   - Ngành không tồn tại hoặc không hợp lệ -> `UNKNOWN_INDUSTRY` / `NEEDS_REVIEW` (`hs: null`, `nhom: null`, `tq: null`), cấm fallback về `Nhóm IV / DKMT / cap_xa`.
@@ -21,11 +23,13 @@ Các bất biến kỹ thuật bắt buộc cho mọi thay đổi liên quan đ�
 - **Dashboard & Báo cáo:** Không bao giờ đếm mẫu `chua_du_thong_so` (`INCOMPLETE`), `can_ra_soat` (`NEEDS_REVIEW`), hay `period_mismatch` vào `dat` / `passSamples`. UI phải hiển thị cảnh báo và chặn xuất báo cáo/kết luận chính thức khi `!isOfficialConclusion`.
 
 ## 3. Server-Authoritative Evaluation
+
 - `POST /api/projects` và `POST /api/qcvns/samples` **phải tính toán lại hoàn toàn** kết quả phân loại, thẩm quyền, `conclusionStatus` và đánh giá QCVN (`trang_thai_tong_quat`, `overall_status`, `evaluation_details`) trên server dựa trên dữ liệu DB tại thời điểm lưu.
 - Tuyệt đối không tin `classification_result` hay `trang_thai_tong_quat` tính sẵn từ client; không tin `sensitiveCriteriaVerified` thô từ client như bằng chứng pháp lý đã thẩm định khi chưa có bản ghi xác minh phía server.
 - Mọi kết luận lưu DB phải kèm metadata truy xuất: `ruleSource`, `ruleVersion`, `verificationStatus`, `evaluationDate`.
 
 ## 4. UI–Engine–DB Parity & Mandatory Tests
+
 - Dropdown ngành, `processStage`, từ khóa map nhanh (`MAP_KEYWORDS`), bộ lọc trạng thái/thẩm quyền (`Dashboard`, `Map`) phải đồng bộ 1-1 với dữ liệu catalog từ API/DB.
 - Khi sửa logic phân loại, QCVN, route liên quan hoặc seed/migration DB, bắt buộc:
   1. Cập nhật/bổ sung test trong `backend/tests/`.

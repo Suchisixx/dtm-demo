@@ -11,15 +11,9 @@ const CAC_LOAI_THAY_DOI_HOP_LE = new Set([
   'cap_nhat_du_lieu',
 ]);
 
-const CAC_TRANG_THAI_XAC_MINH_HOP_LE = new Set([
-  'da_xac_minh',
-  'cho_xac_minh',
-]);
+const CAC_TRANG_THAI_XAC_MINH_HOP_LE = new Set(['da_xac_minh', 'cho_xac_minh']);
 
-const CAC_DOI_TUONG_NHAN_HOP_LE = new Set([
-  'tat_ca',
-  'quan_tri',
-]);
+const CAC_DOI_TUONG_NHAN_HOP_LE = new Set(['tat_ca', 'quan_tri']);
 
 function chuanHoaChuoi(giaTri) {
   if (giaTri === null || giaTri === undefined) return '';
@@ -65,10 +59,7 @@ function taoMaBamNoiDungVanBan(duLieuVanBan = {}) {
     dieu_khoang: dieuKhoanChuanHoa,
   };
 
-  return crypto
-    .createHash('sha256')
-    .update(JSON.stringify(duLieuChuanHoa))
-    .digest('hex');
+  return crypto.createHash('sha256').update(JSON.stringify(duLieuChuanHoa)).digest('hex');
 }
 
 function xacDinhDoiTuongDuocXem(vaiTro) {
@@ -110,13 +101,27 @@ function dinhDangNoiDungChiTiet(giaTri, moTaDuPhong = '') {
   }
   if (Array.isArray(giaTri)) {
     const danhSach = giaTri.map((muc) => dinhDangNoiDungChiTiet(muc, '')).filter(Boolean);
-    return danhSach.length ? danhSach.join('\n') : (moTaDuPhong || '');
+    return danhSach.length ? danhSach.join('\n') : moTaDuPhong || '';
   }
   if (typeof giaTri === 'object') {
-    const uuTien = ['summary', 'tomTat', 'moTa', 'description', 'message', 'note', 'ghiChu', 'detail', 'chiTiet'];
+    const uuTien = [
+      'summary',
+      'tomTat',
+      'moTa',
+      'description',
+      'message',
+      'note',
+      'ghiChu',
+      'detail',
+      'chiTiet',
+    ];
     const cacDong = [];
     for (const khoa of uuTien) {
-      if (giaTri[khoa] !== undefined && giaTri[khoa] !== null && String(giaTri[khoa]).trim() !== '') {
+      if (
+        giaTri[khoa] !== undefined &&
+        giaTri[khoa] !== null &&
+        String(giaTri[khoa]).trim() !== ''
+      ) {
         cacDong.push(dinhDangNoiDungChiTiet(giaTri[khoa], ''));
       }
     }
@@ -182,7 +187,8 @@ async function taoThongBaoPhapLy({
   const khoa = chuanHoaChuoi(khoaChongTrung);
   if (!khoa) throw new Error('THIEU_KHOA_CHONG_TRUNG');
   if (!CAC_LOAI_THAY_DOI_HOP_LE.has(loaiThayDoi)) throw new Error('LOAI_THAY_DOI_KHONG_HOP_LE');
-  if (!CAC_TRANG_THAI_XAC_MINH_HOP_LE.has(trangThaiXacMinh)) throw new Error('TRANG_THAI_XAC_MINH_KHONG_HOP_LE');
+  if (!CAC_TRANG_THAI_XAC_MINH_HOP_LE.has(trangThaiXacMinh))
+    throw new Error('TRANG_THAI_XAC_MINH_KHONG_HOP_LE');
   if (!CAC_DOI_TUONG_NHAN_HOP_LE.has(doiTuongNhan)) throw new Error('DOI_TUONG_NHAN_KHONG_HOP_LE');
 
   const tieuDeSach = vietHoaMaKyThuat(chuanHoaChuoi(tieuDe)).slice(0, 300);
@@ -309,7 +315,12 @@ async function layDanhSachThongBao({
 /**
  * Lấy chi tiết 1 thông báo kèm kiểm tra quyền truy cập và thông tin văn bản liên quan.
  */
-async function layChiTietThongBao({ db = coSoDuLieuMacDinh, maThongBao, maNguoiDung, vaiTro } = {}) {
+async function layChiTietThongBao({
+  db = coSoDuLieuMacDinh,
+  maThongBao,
+  maNguoiDung,
+  vaiTro,
+} = {}) {
   const maSo = parseInt(maThongBao, 10);
   if (!Number.isInteger(maSo) || maSo <= 0) {
     const loi = new Error('Mã thông báo không hợp lệ.');
@@ -362,15 +373,15 @@ async function layChiTietThongBao({ db = coSoDuLieuMacDinh, maThongBao, maNguoiD
         trangThai: dong.luat_trang_thai || null,
         ngayHieuLuc: dong.luat_ngay_hieu_luc || null,
       }
-    : (dong.ma_qcvn
-        ? {
-            loai: 'qcvn',
-            ma: dong.ma_qcvn,
-            soHieu: dong.qcvn_ma_tieu_chuan || dong.so_hieu_van_ban || dong.ma_qcvn,
-            ten: dong.qcvn_ten || dong.ten_van_ban_lien_quan,
-            lienKet: dong.lien_ket_van_ban_goc || null,
-          }
-        : null);
+    : dong.ma_qcvn
+      ? {
+          loai: 'qcvn',
+          ma: dong.ma_qcvn,
+          soHieu: dong.qcvn_ma_tieu_chuan || dong.so_hieu_van_ban || dong.ma_qcvn,
+          ten: dong.qcvn_ten || dong.ten_van_ban_lien_quan,
+          lienKet: dong.lien_ket_van_ban_goc || null,
+        }
+      : null;
 
   return thongBao;
 }

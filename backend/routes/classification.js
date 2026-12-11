@@ -4,8 +4,15 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const logger = require('../utils/logger');
-const { evaluateClassificationWithDb, getClassificationMetadata } = require('../services/classification-service');
-const { analyzeSpatialContextWithDb, getAllGisLayersWithDb, haversineDistanceKm } = require('../services/spatial-gis-service');
+const {
+  evaluateClassificationWithDb,
+  getClassificationMetadata,
+} = require('../services/classification-service');
+const {
+  analyzeSpatialContextWithDb,
+  getAllGisLayersWithDb,
+  haversineDistanceKm,
+} = require('../services/spatial-gis-service');
 const {
   getBoundaryByCode,
   getAllProvinceBoundaries,
@@ -29,7 +36,9 @@ router.get('/administrative-units/catalog/:provinceCode', (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=86400');
     return res.json({ success: true, data: units });
   } catch (error) {
-    return res.status(error.status || 500).json({ error: error.message || 'Không thể tải danh mục đơn vị hành chính.' });
+    return res
+      .status(error.status || 500)
+      .json({ error: error.message || 'Không thể tải danh mục đơn vị hành chính.' });
   }
 });
 
@@ -42,7 +51,9 @@ router.get('/administrative-units/provinces/boundaries', async (req, res) => {
   } catch (error) {
     const status = error.status || 502;
     if (status >= 500) logger.warn('Không thể tải ranh giới 34 tỉnh/TP:', error.message);
-    return res.status(status).json({ error: 'Không thể tải dữ liệu ranh giới 34 tỉnh/thành phố lúc này.' });
+    return res
+      .status(status)
+      .json({ error: 'Không thể tải dữ liệu ranh giới 34 tỉnh/thành phố lúc này.' });
   }
 });
 
@@ -56,7 +67,9 @@ router.get('/admin-wms', async (req, res) => {
   } catch (error) {
     const status = error.status || 502;
     if (status >= 500) logger.warn('Lỗi proxy tile WMS ranh giới:', error.message);
-    return res.status(status).json({ error: error.message || 'Không thể tải tile ranh giới hành chính.' });
+    return res
+      .status(status)
+      .json({ error: error.message || 'Không thể tải tile ranh giới hành chính.' });
   }
 });
 
@@ -70,9 +83,10 @@ router.get('/administrative-units/locate', async (req, res) => {
   } catch (error) {
     const status = error.status || 502;
     if (status >= 500) logger.warn('Không thể xác định đơn vị hành chính:', error.message);
-    const safeMsg = status >= 500
-      ? 'Không thể tra cứu ranh giới hành chính từ tọa độ lúc này.'
-      : (error.message || 'Tọa độ tra cứu không hợp lệ.');
+    const safeMsg =
+      status >= 500
+        ? 'Không thể tra cứu ranh giới hành chính từ tọa độ lúc này.'
+        : error.message || 'Tọa độ tra cứu không hợp lệ.';
     return res.status(status).json({ error: safeMsg });
   }
 });
@@ -85,10 +99,12 @@ router.get('/administrative-units/:code/boundary', async (req, res) => {
     return res.json({ success: true, featureCollection });
   } catch (error) {
     const status = error.status || 502;
-    if (status >= 500) logger.warn('Không thể tải ranh giới hành chính:', error.message, error.cause?.message || '');
-    const safeMsg = status >= 500
-      ? 'Không thể kết nối dịch vụ bản đồ địa giới hành chính. Vui lòng thử lại sau.'
-      : (error.message || 'Mã đơn vị hành chính không hợp lệ.');
+    if (status >= 500)
+      logger.warn('Không thể tải ranh giới hành chính:', error.message, error.cause?.message || '');
+    const safeMsg =
+      status >= 500
+        ? 'Không thể kết nối dịch vụ bản đồ địa giới hành chính. Vui lòng thử lại sau.'
+        : error.message || 'Mã đơn vị hành chính không hợp lệ.';
     return res.status(status).json({ error: safeMsg });
   }
 });
@@ -104,7 +120,7 @@ router.post('/evaluate', async (req, res) => {
 
     return res.json({
       success: true,
-      result
+      result,
     });
   } catch (error) {
     if (error.errorCode === 'RULE_DB_UNAVAILABLE' || error.name === 'RuleDataUnavailableError') {
@@ -126,7 +142,8 @@ router.post('/spatial-check', async (req, res) => {
     const lngParsed = parseFiniteNumber(longitude, { min: -180, max: 180 });
     const fieldErrors = {};
     if (!latParsed.ok) fieldErrors.latitude = 'Vĩ độ phải là số hợp lệ trong khoảng [-90, 90].';
-    if (!lngParsed.ok) fieldErrors.longitude = 'Kinh độ phải là số hợp lệ trong khoảng [-180, 180].';
+    if (!lngParsed.ok)
+      fieldErrors.longitude = 'Kinh độ phải là số hợp lệ trong khoảng [-180, 180].';
 
     if (Object.keys(fieldErrors).length > 0) {
       return sendValidationError(res, 'Tọa độ không hợp lệ!', fieldErrors, 400);
@@ -161,7 +178,7 @@ router.post('/spatial-check', async (req, res) => {
             distanceKm: Number(distKm.toFixed(2)),
             nhom: cr.nhom || 'Cần rà soát',
             hs: cr.hs || '—',
-            dia_chi: row.dia_chi_hien_thi || fd.tinh || ''
+            dia_chi: row.dia_chi_hien_thi || fd.tinh || '',
           });
         }
       }
@@ -174,8 +191,8 @@ router.post('/spatial-check', async (req, res) => {
       success: true,
       spatial: {
         ...spatial,
-        nearbyProjects: nearbyProjects.slice(0, 8)
-      }
+        nearbyProjects: nearbyProjects.slice(0, 8),
+      },
     });
   } catch (error) {
     logger.error('Lỗi phân tích không gian GIS:', error);
@@ -218,7 +235,7 @@ router.get('/metadata', async (req, res) => {
 router.get('/industries', async (req, res) => {
   try {
     const meta = await getClassificationMetadata({ db });
-    const list = Object.values(meta.industries || {}).map(ind => ({
+    const list = Object.values(meta.industries || {}).map((ind) => ({
       code: ind.code,
       name: ind.name,
       displayName: ind.displayName || ind.name,

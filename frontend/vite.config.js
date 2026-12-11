@@ -1,16 +1,16 @@
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
 
 // Đảm bảo webfont Tabler Icons sử dụng font-display: swap để không chặn hiển thị chữ khi tải lần đầu
 const tablerFontDisplaySwapPlugin = () => ({
   name: 'tabler-font-display-swap',
   transform(code, id) {
     if (id.includes('tabler-icons') && id.endsWith('.css')) {
-      return code.replace(/@font-face\{(?![^}]*font-display)/g, '@font-face{font-display:swap;')
+      return code.replace(/@font-face\{(?![^}]*font-display)/g, '@font-face{font-display:swap;');
     }
-    return null
+    return null;
   },
-})
+});
 
 export default defineConfig({
   plugins: [vue(), tablerFontDisplaySwapPlugin()],
@@ -43,4 +43,4 @@ export default defineConfig({
       },
     },
   },
-})
+});

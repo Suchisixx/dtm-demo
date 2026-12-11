@@ -1,12 +1,18 @@
 // Dịch vụ Phân loại Hồ sơ Môi trường & Xác định Thẩm quyền (Kiến trúc 3 bước độc lập sau Kiểm toán Pháp lý).
 const defaultDb = require('../config/db');
 const { loadClassificationCatalog, getProjectSensitiveVerification } = require('./rule-repository');
-const { calculateImpactRadius, analyzeSpatialContext, analyzeSpatialContextWithDb } = require('./spatial-gis-service');
+const {
+  calculateImpactRadius,
+  analyzeSpatialContext,
+  analyzeSpatialContextWithDb,
+} = require('./spatial-gis-service');
 const { RuleDataUnavailableError, isStaticFallbackAllowed } = require('./runtime-policy');
 const { toCanonicalProcessStage } = require('./repository-shared');
 
 function formatCapacityScaleLabel(scale) {
-  const normalized = String(scale || '').trim().toUpperCase();
+  const normalized = String(scale || '')
+    .trim()
+    .toUpperCase();
   if (normalized === 'LARGE' || normalized === 'LON') return 'Lớn';
   if (normalized === 'MEDIUM' || normalized === 'TRUNG_BINH') return 'Trung bình';
   if (normalized === 'SMALL' || normalized === 'NHO') return 'Nhỏ';
@@ -48,8 +54,13 @@ function validateClassificationInput(formData = {}, catalog = IND_DB) {
   const { resolvedCode, aliasedFrom } = resolveIndustryCode(formData.nganh);
   const industry = resolvedCode ? catalog?.[resolvedCode] : null;
 
-  const hasCustomEvalDate = formData.evaluationDate !== undefined && formData.evaluationDate !== null && formData.evaluationDate !== '';
-  const evalDate = hasCustomEvalDate ? String(formData.evaluationDate).trim() : new Date().toISOString().slice(0, 10);
+  const hasCustomEvalDate =
+    formData.evaluationDate !== undefined &&
+    formData.evaluationDate !== null &&
+    formData.evaluationDate !== '';
+  const evalDate = hasCustomEvalDate
+    ? String(formData.evaluationDate).trim()
+    : new Date().toISOString().slice(0, 10);
   if (!isValidDateString(evalDate)) {
     return {
       valid: false,
@@ -72,11 +83,13 @@ function validateClassificationInput(formData = {}, catalog = IND_DB) {
     };
   }
 
-  const hasProcessRules = Boolean(industry.processRules && Object.keys(industry.processRules).length > 0);
+  const hasProcessRules = Boolean(
+    industry.processRules && Object.keys(industry.processRules).length > 0
+  );
   if (hasProcessRules) {
     const availableProcessStages = getAvailableProcessStages(resolvedCode, industry);
     const canonicalProcessStage = formData.processStage
-      ? (toCanonicalProcessStage(formData.processStage) || formData.processStage)
+      ? toCanonicalProcessStage(formData.processStage) || formData.processStage
       : null;
     if (!canonicalProcessStage) {
       return {
@@ -89,7 +102,10 @@ function validateClassificationInput(formData = {}, catalog = IND_DB) {
         message: `Ngành "${INDUSTRY_META[resolvedCode]?.name || resolvedCode}" bắt buộc phải chọn công đoạn / loại nhiên liệu trước khi phân loại.`,
       };
     }
-    if (!Array.isArray(industry.processRules[canonicalProcessStage]) || industry.processRules[canonicalProcessStage].length === 0) {
+    if (
+      !Array.isArray(industry.processRules[canonicalProcessStage]) ||
+      industry.processRules[canonicalProcessStage].length === 0
+    ) {
       return {
         valid: false,
         errorCode: 'INVALID_PROCESS_STAGE',
@@ -114,10 +130,12 @@ function validateClassificationInput(formData = {}, catalog = IND_DB) {
     }
   }
 
-  const rawCap = (formData.capacity !== undefined && formData.capacity !== null && formData.capacity !== '')
-    ? formData.capacity
-    : formData.cap;
-  const numericCap = (rawCap === undefined || rawCap === null || rawCap === '') ? NaN : Number(rawCap);
+  const rawCap =
+    formData.capacity !== undefined && formData.capacity !== null && formData.capacity !== ''
+      ? formData.capacity
+      : formData.cap;
+  const numericCap =
+    rawCap === undefined || rawCap === null || rawCap === '' ? NaN : Number(rawCap);
   if (Number.isNaN(numericCap) || !Number.isFinite(numericCap) || numericCap < 0) {
     return {
       valid: false,
@@ -125,14 +143,21 @@ function validateClassificationInput(formData = {}, catalog = IND_DB) {
       resolvedCode,
       aliasedFrom,
       evaluationDate: evalDate,
-      message: 'Quy mô / công suất thiết kế không hợp lệ (bắt buộc là số >= 0). Hệ thống không tự động chọn bậc công suất thay thế.',
+      message:
+        'Quy mô / công suất thiết kế không hợp lệ (bắt buộc là số >= 0). Hệ thống không tự động chọn bậc công suất thay thế.',
     };
   }
 
   const canonicalProcessStage = formData.processStage
-    ? (toCanonicalProcessStage(formData.processStage) || formData.processStage)
+    ? toCanonicalProcessStage(formData.processStage) || formData.processStage
     : null;
-  const tierResult = findIndustryTierDetailed(resolvedCode, numericCap, canonicalProcessStage, catalog, evalDate);
+  const tierResult = findIndustryTierDetailed(
+    resolvedCode,
+    numericCap,
+    canonicalProcessStage,
+    catalog,
+    evalDate
+  );
   if (!tierResult.tier) {
     const isDateMiss = tierResult.reason === 'NO_ACTIVE_RULE_FOR_DATE';
     return {
@@ -171,19 +196,31 @@ function determineProjectGroup(formData = {}, options = {}) {
     cap,
     processStage = null,
     evaluationDate = null,
-    rung = false, lua = false, bg = false,
-    bao_ton = false, di_san = false,
-    ven_bien = false, nguon_nc = false, dat_ngap = false,
+    rung = false,
+    lua = false,
+    bg = false,
+    bao_ton = false,
+    di_san = false,
+    ven_bien = false,
+    nguon_nc = false,
+    dat_ngap = false,
     sensitiveCriteriaVerified = false,
     sensitiveDetails = null,
   } = formData;
 
   const { resolvedCode } = resolveIndustryCode(nganh);
-  const rawCap = (capacity !== undefined && capacity !== null && capacity !== '') ? capacity : (cap ?? 0);
+  const rawCap =
+    capacity !== undefined && capacity !== null && capacity !== '' ? capacity : (cap ?? 0);
   const actualCap = parseFloat(rawCap);
   const flags = { rung, lua, bg, bao_ton, di_san, ven_bien, nguon_nc, dat_ngap };
 
-  const tier = findIndustryTier(resolvedCode, actualCap, processStage, catalog, evaluationDate || null);
+  const tier = findIndustryTier(
+    resolvedCode,
+    actualCap,
+    processStage,
+    catalog,
+    evaluationDate || null
+  );
   if (!tier) {
     return {
       invalid: true,
@@ -199,53 +236,75 @@ function determineProjectGroup(formData = {}, options = {}) {
     };
   }
 
-  let projectGroup = tier.projectGroup || (tier.hs === 'DTM' && tier.tq === 'cap_bo' ? 'Nhóm I' : tier.hs === 'DTM' ? 'Nhóm II' : tier.hs === 'GPMT' ? 'Nhóm III' : 'Nhóm IV');
+  let projectGroup =
+    tier.projectGroup ||
+    (tier.hs === 'DTM' && tier.tq === 'cap_bo'
+      ? 'Nhóm I'
+      : tier.hs === 'DTM'
+        ? 'Nhóm II'
+        : tier.hs === 'GPMT'
+          ? 'Nhóm III'
+          : 'Nhóm IV');
   let phuluc = tier.phu_luc || '—';
   let ref = tier.ref || 'Luật BVMT 2020';
-  let verificationStatus = tier.verificationStatus === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION';
+  let verificationStatus =
+    tier.verificationStatus === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION';
   const nangNhom = [];
   const cauNhom = [];
 
   // A08 & Hạng mục 6: KHÔNG tin sensitiveCriteriaVerified / sensitiveDetails thô từ client.
   // Chỉ nâng nhóm hợp thức khi có bản ghi xác minh phía server đã duyệt VERIFIED kèm verified_by != null.
-  const activeSensitiveAreas = SENSITIVE_AREAS.filter(a => !!flags[a.key]);
-  const nonBorderAreas = activeSensitiveAreas.filter(a => a.key !== 'bg');
+  const activeSensitiveAreas = SENSITIVE_AREAS.filter((a) => !!flags[a.key]);
+  const nonBorderAreas = activeSensitiveAreas.filter((a) => a.key !== 'bg');
 
   const hasClientSensitiveClaim = Boolean(
-    sensitiveCriteriaVerified
-    || (sensitiveDetails && (
-      sensitiveDetails.insideCoreProtectedZone === true
-      || Number(sensitiveDetails.paddyConversionAreaHa) > 0
-      || Number(sensitiveDetails.forestConversionAreaHa) > 0
-      || sensitiveDetails.verifiedByAuthority === true
-    ))
+    sensitiveCriteriaVerified ||
+    (sensitiveDetails &&
+      (sensitiveDetails.insideCoreProtectedZone === true ||
+        Number(sensitiveDetails.paddyConversionAreaHa) > 0 ||
+        Number(sensitiveDetails.forestConversionAreaHa) > 0 ||
+        sensitiveDetails.verifiedByAuthority === true))
   );
 
   const serverVerifStatus = serverSensitiveVerification
     ? String(serverSensitiveVerification.verification_status || '').toUpperCase()
     : null;
-  const serverDetails = (serverSensitiveVerification && typeof serverSensitiveVerification.declared_details === 'object')
-    ? serverSensitiveVerification.declared_details
-    : {};
+  const serverDetails =
+    serverSensitiveVerification && typeof serverSensitiveVerification.declared_details === 'object'
+      ? serverSensitiveVerification.declared_details
+      : {};
   const hasServerVerifiedLegalCondition = Boolean(
-    serverSensitiveVerification
-    && serverVerifStatus === 'VERIFIED'
-    && serverSensitiveVerification.verified_by != null
-    && (
-      Boolean(serverSensitiveVerification.evidence_ref)
-      || serverDetails.insideCoreProtectedZone === true
-      || Number(serverDetails.paddyConversionAreaHa) >= 10
-      || Number(serverDetails.forestConversionAreaHa) >= 50
-    )
+    serverSensitiveVerification &&
+    serverVerifStatus === 'VERIFIED' &&
+    serverSensitiveVerification.verified_by != null &&
+    (Boolean(serverSensitiveVerification.evidence_ref) ||
+      serverDetails.insideCoreProtectedZone === true ||
+      Number(serverDetails.paddyConversionAreaHa) >= 10 ||
+      Number(serverDetails.forestConversionAreaHa) >= 50)
   );
 
   let sensitiveVerificationStatus = 'NOT_REQUIRED';
 
-  if (activeSensitiveAreas.length > 0 || hasClientSensitiveClaim || (serverSensitiveVerification && serverVerifStatus !== 'NOT_REQUIRED')) {
-    if (hasServerVerifiedLegalCondition && (nonBorderAreas.length > 0 || serverDetails.insideCoreProtectedZone === true || Number(serverDetails.paddyConversionAreaHa) >= 10 || Number(serverDetails.forestConversionAreaHa) >= 50)) {
+  if (
+    activeSensitiveAreas.length > 0 ||
+    hasClientSensitiveClaim ||
+    (serverSensitiveVerification && serverVerifStatus !== 'NOT_REQUIRED')
+  ) {
+    if (
+      hasServerVerifiedLegalCondition &&
+      (nonBorderAreas.length > 0 ||
+        serverDetails.insideCoreProtectedZone === true ||
+        Number(serverDetails.paddyConversionAreaHa) >= 10 ||
+        Number(serverDetails.forestConversionAreaHa) >= 50)
+    ) {
       sensitiveVerificationStatus = 'VERIFIED';
       const previousGroup = projectGroup;
-      if (tier.capacityScale === 'LARGE' || tier.capacityScale === 'MEDIUM' || projectGroup === 'Nhóm I' || projectGroup === 'Nhóm II') {
+      if (
+        tier.capacityScale === 'LARGE' ||
+        tier.capacityScale === 'MEDIUM' ||
+        projectGroup === 'Nhóm I' ||
+        projectGroup === 'Nhóm II'
+      ) {
         projectGroup = 'Nhóm I';
         phuluc = 'Khoản 3, Điều 28 Luật BVMT 2020 & Phụ lục III VBHN 49/2026';
       } else {
@@ -253,10 +312,16 @@ function determineProjectGroup(formData = {}, options = {}) {
         phuluc = 'Khoản 4, Điều 28 Luật BVMT 2020 & Phụ lục IV VBHN 49/2026';
       }
       ref = 'Điều 25 & Điều 28, Luật BVMT 2020';
-      const areasForNote = nonBorderAreas.length > 0
-        ? nonBorderAreas
-        : [{ label: 'Yếu tố nhạy cảm môi trường (điều kiện định lượng)', ref: serverSensitiveVerification.evidence_ref || 'Hồ sơ thẩm định server' }];
-      areasForNote.forEach(area => {
+      const areasForNote =
+        nonBorderAreas.length > 0
+          ? nonBorderAreas
+          : [
+              {
+                label: 'Yếu tố nhạy cảm môi trường (điều kiện định lượng)',
+                ref: serverSensitiveVerification.evidence_ref || 'Hồ sơ thẩm định server',
+              },
+            ];
+      areasForNote.forEach((area) => {
         nangNhom.push({
           icon: '⚠️',
           text: `${area.label} (đã xác minh phía server bởi cán bộ thẩm định #${serverSensitiveVerification.verified_by}) → nâng từ ${previousGroup} lên ${projectGroup}`,
@@ -273,12 +338,15 @@ function determineProjectGroup(formData = {}, options = {}) {
         ref: 'Điều 25 & Điều 28, Luật BVMT 2020',
       });
     } else {
-      sensitiveVerificationStatus = (serverVerifStatus === 'PENDING_VERIFICATION' || hasClientSensitiveClaim || nonBorderAreas.length > 0)
-        ? 'PENDING_SERVER_VERIFICATION'
-        : 'UNVERIFIED';
+      sensitiveVerificationStatus =
+        serverVerifStatus === 'PENDING_VERIFICATION' ||
+        hasClientSensitiveClaim ||
+        nonBorderAreas.length > 0
+          ? 'PENDING_SERVER_VERIFICATION'
+          : 'UNVERIFIED';
       verificationStatus = 'NEEDS_LEGAL_VERIFICATION';
       if (activeSensitiveAreas.length > 0) {
-        activeSensitiveAreas.forEach(area => {
+        activeSensitiveAreas.forEach((area) => {
           cauNhom.push({
             icon: area.key === 'bg' ? 'ℹ️' : '⚠️',
             type: area.key === 'bg' ? 'info' : 'warn',
@@ -343,7 +411,9 @@ function determineEnvironmentalObligations(formData = {}, groupResult) {
 
   const actualNt = parseFloat(nt || 0);
   const actualKt = parseFloat(kt || 0);
-  const hasWaste = !noWasteGenerated && (actualNt > 0 || actualKt > 0 || Boolean(ctnh) || groupResult.tier.hs !== 'DKMT');
+  const hasWaste =
+    !noWasteGenerated &&
+    (actualNt > 0 || actualKt > 0 || Boolean(ctnh) || groupResult.tier.hs !== 'DKMT');
 
   const projectGroup = groupResult.projectGroup;
   const obligations = [];
@@ -464,7 +534,7 @@ function determineEnvironmentalObligations(formData = {}, groupResult) {
 
   return {
     primaryProcedure,
-    environmentalObligations: obligations.map(o => o.type),
+    environmentalObligations: obligations.map((o) => o.type),
     obligationDetails: obligations,
     obligationNotes,
   };
@@ -485,7 +555,9 @@ function determineCompetentAuthority(formData = {}, groupResult, obligationsResu
     evaluationDate = new Date().toISOString().slice(0, 10),
   } = formData;
 
-  const isHistoricalBeforeTwoTier = Boolean(evaluationDate && evaluationDate < TWO_TIER_GOV_EFFECTIVE_DATE);
+  const isHistoricalBeforeTwoTier = Boolean(
+    evaluationDate && evaluationDate < TWO_TIER_GOV_EFFECTIVE_DATE
+  );
   const hs = obligationsResult.primaryProcedure;
   const projectGroup = groupResult.projectGroup;
   let tierTq = groupResult.tier.tq || 'cap_so';
@@ -509,7 +581,11 @@ function determineCompetentAuthority(formData = {}, groupResult, obligationsResu
   if (hs === 'DTM' || hs === 'GPMT') {
     if (projectGroup === 'Nhóm I' && !publicInvestmentDecentralized) {
       tierTq = 'cap_bo';
-    } else if (projectGroup === 'Nhóm II' && groupResult.tier.tq === 'cap_bo' && !publicInvestmentDecentralized) {
+    } else if (
+      projectGroup === 'Nhóm II' &&
+      groupResult.tier.tq === 'cap_bo' &&
+      !publicInvestmentDecentralized
+    ) {
       tierTq = 'cap_bo';
     } else if (tierTq !== 'cap_bo' && !isHistoricalBeforeTwoTier) {
       tierTq = 'cap_so';
@@ -542,9 +618,7 @@ function determineCompetentAuthority(formData = {}, groupResult, obligationsResu
     competentPerson = tinh
       ? `Trưởng Ban Quản lý các KCN/KKT ${tinh} (theo phân cấp/ủy quyền của UBND cấp tỉnh)`
       : 'Trưởng Ban Quản lý các KCN/KKT cấp tỉnh (theo phân cấp/ủy quyền của UBND cấp tỉnh)';
-    competentAgency = tinh
-      ? `Ban Quản lý các KCN/KKT ${tinh}`
-      : 'Ban Quản lý các KCN/KKT cấp tỉnh';
+    competentAgency = tinh ? `Ban Quản lý các KCN/KKT ${tinh}` : 'Ban Quản lý các KCN/KKT cấp tỉnh';
     receivingAgency = `Bộ phận Một cửa, ${competentAgency}`;
     processingUnit = `Phòng Quản lý Tài nguyên và Môi trường, ${competentAgency}`;
     legalBasis = ['Điều 35, Điều 41 Luật BVMT 2020 & Văn bản phân cấp/ủy quyền của UBND cấp tỉnh'];
@@ -554,25 +628,34 @@ function determineCompetentAuthority(formData = {}, groupResult, obligationsResu
     competentAgency = ministryName;
     receivingAgency = `Bộ phận Một cửa, ${ministryName}`;
     processingUnit = `Cơ quan chuyên môn về BVMT thuộc ${ministryName}`;
-    legalBasis = hs === 'DTM'
-      ? ['Khoản 1, Điều 35, Luật BVMT 2020']
-      : ['Khoản 1, Điều 41, Luật BVMT 2020'];
+    legalBasis =
+      hs === 'DTM' ? ['Khoản 1, Điều 35, Luật BVMT 2020'] : ['Khoản 1, Điều 41, Luật BVMT 2020'];
     coQuanLabel = ministryName;
   } else if (tierTq === 'cap_so') {
-    competentPerson = tinh ? `Chủ tịch UBND ${tinh} / UBND ${tinh}` : 'Chủ tịch UBND cấp tỉnh / UBND cấp tỉnh';
+    competentPerson = tinh
+      ? `Chủ tịch UBND ${tinh} / UBND ${tinh}`
+      : 'Chủ tịch UBND cấp tỉnh / UBND cấp tỉnh';
     competentAgency = tinh ? `UBND ${tinh}` : 'UBND cấp tỉnh';
     receivingAgency = tinh
       ? `Trung tâm Phục vụ hành chính công ${tinh} (${deptName} ${tinh})`
       : `Trung tâm Phục vụ hành chính công cấp tỉnh (${deptName})`;
     processingUnit = tinh ? `${deptName} ${tinh}` : `${deptName} cấp tỉnh`;
-    legalBasis = hs === 'DTM'
-      ? ['Khoản 3, Điều 35, Luật BVMT 2020', 'VBHN 49/VBHN-BNNMT']
-      : ['Điều 41, Luật BVMT 2020 (áp dụng mô hình chính quyền địa phương 02 cấp)', 'VBHN 49/VBHN-BNNMT'];
+    legalBasis =
+      hs === 'DTM'
+        ? ['Khoản 3, Điều 35, Luật BVMT 2020', 'VBHN 49/VBHN-BNNMT']
+        : [
+            'Điều 41, Luật BVMT 2020 (áp dụng mô hình chính quyền địa phương 02 cấp)',
+            'VBHN 49/VBHN-BNNMT',
+          ];
     coQuanLabel = tinh
       ? `UBND ${tinh} (Thẩm định: ${deptName})`
       : `UBND cấp tỉnh (Thẩm định: ${deptName})`;
   } else if (tierTq === 'cap_xa') {
-    const communeText = xa ? `${xa}${tinh ? ', ' + tinh : ''}` : (tinh ? `cấp xã tại ${tinh}` : 'cấp xã');
+    const communeText = xa
+      ? `${xa}${tinh ? ', ' + tinh : ''}`
+      : tinh
+        ? `cấp xã tại ${tinh}`
+        : 'cấp xã';
     competentPerson = `Chủ tịch UBND ${communeText}`;
     competentAgency = `UBND ${communeText}`;
     receivingAgency = `Bộ phận Tiếp nhận và Trả kết quả UBND ${communeText}`;
@@ -604,16 +687,21 @@ function determineCompetentAuthority(formData = {}, groupResult, obligationsResu
       legalBasis,
       effectiveFrom: isHistoricalBeforeTwoTier ? '2022-01-01' : TWO_TIER_GOV_EFFECTIVE_DATE,
       effectiveTo: isHistoricalBeforeTwoTier ? '2025-06-30' : null,
-      verificationStatus: (isUpstreamVerified && !missingHistoricalAuthority && !dtcong && !delegatedToKcnBoard && hs !== 'GPMT')
-        ? 'VERIFIED'
-        : 'NEEDS_LEGAL_VERIFICATION',
+      verificationStatus:
+        isUpstreamVerified &&
+        !missingHistoricalAuthority &&
+        !dtcong &&
+        !delegatedToKcnBoard &&
+        hs !== 'GPMT'
+          ? 'VERIFIED'
+          : 'NEEDS_LEGAL_VERIFICATION',
     },
   };
 }
 
 function getLawChangeWarnings(projectType) {
-  return LAW_CHANGE_WARNINGS.filter(w =>
-    w.applies_to === 'global' || w.applies_to === projectType
+  return LAW_CHANGE_WARNINGS.filter(
+    (w) => w.applies_to === 'global' || w.applies_to === projectType
   );
 }
 
@@ -677,7 +765,9 @@ function evaluateClassification(formData = {}, options = {}) {
       appliedRuleVersion: RULE_SCHEMA_VERSION,
       appliedEffectiveFrom: null,
       appliedEffectiveTo: null,
-      isHistoricalEvaluation: Boolean(validation.evaluationDate && validation.evaluationDate < TWO_TIER_GOV_EFFECTIVE_DATE),
+      isHistoricalEvaluation: Boolean(
+        validation.evaluationDate && validation.evaluationDate < TWO_TIER_GOV_EFFECTIVE_DATE
+      ),
       sensitiveVerificationStatus: 'NOT_REQUIRED',
       evaluationDate: validation.evaluationDate || evaluationDate,
       hi: null,
@@ -697,7 +787,7 @@ function evaluateClassification(formData = {}, options = {}) {
     ...formData,
     nganh: resolvedNganh,
     processStage: formData.processStage
-      ? (toCanonicalProcessStage(formData.processStage) || formData.processStage)
+      ? toCanonicalProcessStage(formData.processStage) || formData.processStage
       : null,
     capacity: validation.numericCap,
     evaluationDate: evalDate,
@@ -716,7 +806,11 @@ function evaluateClassification(formData = {}, options = {}) {
   const obligationsResult = determineEnvironmentalObligations(normalizedFormData, groupResult);
 
   // 3. Bước 3: Xác định Thẩm quyền và Cơ quan chuyên môn (competentAuthority)
-  const authorityResult = determineCompetentAuthority(normalizedFormData, groupResult, obligationsResult);
+  const authorityResult = determineCompetentAuthority(
+    normalizedFormData,
+    groupResult,
+    obligationsResult
+  );
 
   const hs = obligationsResult.primaryProcedure;
   const tq = authorityResult.tq;
@@ -739,7 +833,7 @@ function evaluateClassification(formData = {}, options = {}) {
     });
   }
 
-  obligationsResult.obligationNotes.forEach(note => {
+  obligationsResult.obligationNotes.forEach((note) => {
     if (note.type === 'warn') {
       cauNhom.push(note);
     } else {
@@ -804,7 +898,7 @@ function evaluateClassification(formData = {}, options = {}) {
   }
 
   const lawWarnings = getLawChangeWarnings(resolvedNganh);
-  lawWarnings.forEach(w => {
+  lawWarnings.forEach((w) => {
     luyTien.push({ icon: w.icon, text: w.text, ref: w.ref, law_id: w.law_id });
   });
 
@@ -823,30 +917,54 @@ function evaluateClassification(formData = {}, options = {}) {
   }
 
   const impactRadiusMeters = calculateImpactRadius(nhom, actualNt, actualKt);
-  let spatialAnalysis = options.spatialAnalysisOverride !== undefined ? options.spatialAnalysisOverride : null;
-  if (spatialAnalysis === null && formData.latitude !== undefined && formData.longitude !== undefined && formData.latitude !== '' && formData.longitude !== '') {
-    spatialAnalysis = analyzeSpatialContext(formData.latitude, formData.longitude, options.gisLayers ? {
-      sensitiveZones: options.gisLayers.sensitiveZones,
-      industrialParks: options.gisLayers.industrialParks,
-      gisSource: options.gisLayers.gisSource || 'DATABASE',
-    } : {});
+  let spatialAnalysis =
+    options.spatialAnalysisOverride !== undefined ? options.spatialAnalysisOverride : null;
+  if (
+    spatialAnalysis === null &&
+    formData.latitude !== undefined &&
+    formData.longitude !== undefined &&
+    formData.latitude !== '' &&
+    formData.longitude !== ''
+  ) {
+    spatialAnalysis = analyzeSpatialContext(
+      formData.latitude,
+      formData.longitude,
+      options.gisLayers
+        ? {
+            sensitiveZones: options.gisLayers.sensitiveZones,
+            industrialParks: options.gisLayers.industrialParks,
+            gisSource: options.gisLayers.gisSource || 'DATABASE',
+          }
+        : {}
+    );
   }
 
   // Tổng hợp gate pháp lý & nguồn dữ liệu
   const isFromDb = ruleSource === 'DATABASE';
   const unverifiedReasons = [];
   if (!isFromDb) {
-    unverifiedReasons.push('Chưa tải được danh mục quy định từ cơ sở dữ liệu; hệ thống đang dùng dữ liệu dự phòng và chỉ hiển thị kết quả ở mức tham khảo.');
+    unverifiedReasons.push(
+      'Chưa tải được danh mục quy định từ cơ sở dữ liệu; hệ thống đang dùng dữ liệu dự phòng và chỉ hiển thị kết quả ở mức tham khảo.'
+    );
   }
   if (industryObj.verificationStatus !== 'VERIFIED') {
     const cleanIndNote = formatAuditTextForUser(industryObj.auditNote);
-    unverifiedReasons.push(cleanIndNote || `Ngành nghề này đang chờ chuyên viên pháp lý đối chiếu và xác minh chi tiết.`);
+    unverifiedReasons.push(
+      cleanIndNote || `Ngành nghề này đang chờ chuyên viên pháp lý đối chiếu và xác minh chi tiết.`
+    );
   }
   if (groupResult.verificationStatus !== 'VERIFIED') {
-    unverifiedReasons.push('Ngưỡng phân loại theo công suất / công đoạn / yếu tố nhạy cảm hiện chưa hoàn tất bước xác minh pháp lý.');
+    unverifiedReasons.push(
+      'Ngưỡng phân loại theo công suất / công đoạn / yếu tố nhạy cảm hiện chưa hoàn tất bước xác minh pháp lý.'
+    );
   }
-  if (groupResult.sensitiveVerificationStatus && ['PENDING_SERVER_VERIFICATION', 'UNVERIFIED'].includes(groupResult.sensitiveVerificationStatus)) {
-    unverifiedReasons.push('Khai báo vùng nhạy cảm / tiêu chí nâng nhóm chưa có quyết định xác minh hợp lệ từ quản trị viên.');
+  if (
+    groupResult.sensitiveVerificationStatus &&
+    ['PENDING_SERVER_VERIFICATION', 'UNVERIFIED'].includes(groupResult.sensitiveVerificationStatus)
+  ) {
+    unverifiedReasons.push(
+      'Khai báo vùng nhạy cảm / tiêu chí nâng nhóm chưa có quyết định xác minh hợp lệ từ quản trị viên.'
+    );
   }
   if (authorityResult.competentAuthority.verificationStatus !== 'VERIFIED') {
     unverifiedReasons.push(
@@ -856,22 +974,26 @@ function evaluateClassification(formData = {}, options = {}) {
     );
   }
 
-  const overallVerificationStatus = (
-    isFromDb
-    && industryObj.verificationStatus === 'VERIFIED'
-    && groupResult.verificationStatus === 'VERIFIED'
-    && authorityResult.competentAuthority.verificationStatus === 'VERIFIED'
-  ) ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION';
+  const overallVerificationStatus =
+    isFromDb &&
+    industryObj.verificationStatus === 'VERIFIED' &&
+    groupResult.verificationStatus === 'VERIFIED' &&
+    authorityResult.competentAuthority.verificationStatus === 'VERIFIED'
+      ? 'VERIFIED'
+      : 'NEEDS_LEGAL_VERIFICATION';
 
   const conclusionStatus = !isFromDb
     ? 'NEEDS_REVIEW'
-    : (overallVerificationStatus === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION');
+    : overallVerificationStatus === 'VERIFIED'
+      ? 'VERIFIED'
+      : 'NEEDS_LEGAL_VERIFICATION';
 
   const isOfficialConclusion = conclusionStatus === 'VERIFIED';
   const canExportOfficialReport = isOfficialConclusion;
   const isPreliminary = !isOfficialConclusion;
 
-  const appliedRuleVersion = groupResult.tier?.ruleVersion || industryObj.ruleVersion || RULE_SCHEMA_VERSION;
+  const appliedRuleVersion =
+    groupResult.tier?.ruleVersion || industryObj.ruleVersion || RULE_SCHEMA_VERSION;
   const appliedEffectiveFrom = groupResult.tier?.effectiveFrom || null;
   const appliedEffectiveTo = groupResult.tier?.effectiveTo || null;
   const isHistoricalEvaluation = Boolean(evalDate && evalDate < TWO_TIER_GOV_EFFECTIVE_DATE);
@@ -879,10 +1001,10 @@ function evaluateClassification(formData = {}, options = {}) {
   const appliedTier = groupResult.tier || {};
   const unitText = appliedTier.unit || industryObj.unit || '';
   const processStageVal = formData.processStage
-    ? (toCanonicalProcessStage(formData.processStage) || formData.processStage)
+    ? toCanonicalProcessStage(formData.processStage) || formData.processStage
     : null;
   const stageOption = processStageVal
-    ? getAvailableProcessStages(resolvedNganh, industryObj).find(s => s.key === processStageVal)
+    ? getAvailableProcessStages(resolvedNganh, industryObj).find((s) => s.key === processStageVal)
     : null;
   const processStageLabel = stageOption?.label || processStageVal || null;
   const capacityScaleCode = groupResult.capacityScale || appliedTier.capacityScale || null;
@@ -891,7 +1013,8 @@ function evaluateClassification(formData = {}, options = {}) {
   const maxVal = appliedTier.maxValue ?? null;
   let thresholdText = 'Không giới hạn ngưỡng định lượng';
   if (minVal !== null && maxVal !== null) {
-    thresholdText = `Từ ${Number(minVal).toLocaleString('vi-VN')} đến dưới ${Number(maxVal).toLocaleString('vi-VN')} ${unitText}`.trim();
+    thresholdText =
+      `Từ ${Number(minVal).toLocaleString('vi-VN')} đến dưới ${Number(maxVal).toLocaleString('vi-VN')} ${unitText}`.trim();
   } else if (minVal !== null && Number(minVal) > 0) {
     thresholdText = `Từ ${Number(minVal).toLocaleString('vi-VN')} ${unitText} trở lên`.trim();
   } else if (maxVal !== null) {
@@ -903,11 +1026,11 @@ function evaluateClassification(formData = {}, options = {}) {
   const rawLegalRefs = [
     phuluc && phuluc !== '—' ? phuluc : null,
     ref || null,
-    ...(obligationsResult.obligationDetails || []).flatMap(d => d.legalBasis || []),
+    ...(obligationsResult.obligationDetails || []).flatMap((d) => d.legalBasis || []),
     ...(authorityResult.competentAuthority?.legalBasis || []),
-    ...nangNhom.map(n => n.ref).filter(Boolean),
+    ...nangNhom.map((n) => n.ref).filter(Boolean),
   ].filter(Boolean);
-  const legalRefs = Array.from(new Set(rawLegalRefs.map(s => String(s).trim()).filter(Boolean)));
+  const legalRefs = Array.from(new Set(rawLegalRefs.map((s) => String(s).trim()).filter(Boolean)));
   const procLabel = HS_INFO[hs]?.label || hs || 'Chưa xác định';
   const capFormatted = `${Number(validation.numericCap).toLocaleString('vi-VN')}${unitText ? ` ${unitText}` : ''}`;
 
@@ -927,7 +1050,7 @@ function evaluateClassification(formData = {}, options = {}) {
     procedureCode: isFromDb ? hs : null,
     procedureLabel: isFromDb ? procLabel : null,
     authorityLabel: isFromDb ? coQuan : null,
-    adjustments: nangNhom.map(n => `${n.text}${n.ref ? ` (${n.ref})` : ''}`),
+    adjustments: nangNhom.map((n) => `${n.text}${n.ref ? ` (${n.ref})` : ''}`),
     legalRefs,
     summaryText: `Ngành "${industryObj.name || resolvedNganh}" · Quy mô ${capFormatted} (${thresholdText}) → ${nhom || 'Chưa xác định'} · ${procLabel}`,
   };
@@ -946,9 +1069,7 @@ function evaluateClassification(formData = {}, options = {}) {
     competentAuthority: authorityResult.competentAuthority,
   };
 
-  const officialConclusion = isOfficialConclusion
-    ? { ...preliminary }
-    : null;
+  const officialConclusion = isOfficialConclusion ? { ...preliminary } : null;
 
   return {
     // Trạng thái & Cổng kiểm soát kết luận pháp lý
@@ -989,7 +1110,9 @@ function evaluateClassification(formData = {}, options = {}) {
     thoiHan,
     impactRadiusMeters,
     spatialAnalysis,
-    hi: isFromDb ? (HS_INFO[hs] || { icon: '📋', label: 'Hồ sơ môi trường', class: 'chip-gpmt', bg: '#EEF8F3' }) : null,
+    hi: isFromDb
+      ? HS_INFO[hs] || { icon: '📋', label: 'Hồ sơ môi trường', class: 'chip-gpmt', bg: '#EEF8F3' }
+      : null,
     cl: CHECKLIST[hs] || { bat_buoc: [], bo_sung: [] },
     lr: LAW_REFS[hs] || [],
     nangNhom,
@@ -1004,7 +1127,10 @@ function evaluateClassification(formData = {}, options = {}) {
 /**
  * Thực thi phân loại bằng danh mục thực thi từ PostgreSQL (tuyến API chính thức).
  */
-async function evaluateClassificationWithDb(formData = {}, { db = defaultDb, projectId = null } = {}) {
+async function evaluateClassificationWithDb(
+  formData = {},
+  { db = defaultDb, projectId = null } = {}
+) {
   const loaded = await loadClassificationCatalog({ db });
   const targetProjectId = projectId || formData.projectId || null;
 
@@ -1015,8 +1141,17 @@ async function evaluateClassificationWithDb(formData = {}, { db = defaultDb, pro
     if (targetProjectId) {
       serverSensitiveVerification = await getProjectSensitiveVerification(targetProjectId, { db });
     }
-    if (formData.latitude !== undefined && formData.longitude !== undefined && formData.latitude !== '' && formData.longitude !== '') {
-      spatialAnalysisOverride = await analyzeSpatialContextWithDb(formData.latitude, formData.longitude, { db });
+    if (
+      formData.latitude !== undefined &&
+      formData.longitude !== undefined &&
+      formData.latitude !== '' &&
+      formData.longitude !== ''
+    ) {
+      spatialAnalysisOverride = await analyzeSpatialContextWithDb(
+        formData.latitude,
+        formData.longitude,
+        { db }
+      );
     }
 
     return evaluateClassification(formData, {
@@ -1029,7 +1164,9 @@ async function evaluateClassificationWithDb(formData = {}, { db = defaultDb, pro
   }
 
   if (!isStaticFallbackAllowed()) {
-    throw new RuleDataUnavailableError(`Không thể tải dữ liệu quy tắc từ PostgreSQL: ${loaded.error || 'DB_LOAD_FAILED'}`);
+    throw new RuleDataUnavailableError(
+      `Không thể tải dữ liệu quy tắc từ PostgreSQL: ${loaded.error || 'DB_LOAD_FAILED'}`
+    );
   }
 
   return evaluateClassification(formData, {
@@ -1050,9 +1187,10 @@ function evaluateStoredProject(projectRow = {}, options = {}) {
   const gisLayers = options.gisLayers || null;
   const serverSensitiveVerification = options.serverSensitiveVerification || null;
 
-  const baseForm = (projectRow.form_data && typeof projectRow.form_data === 'object')
-    ? { ...projectRow.form_data }
-    : {};
+  const baseForm =
+    projectRow.form_data && typeof projectRow.form_data === 'object'
+      ? { ...projectRow.form_data }
+      : {};
 
   if (projectRow.latitude !== undefined && projectRow.latitude !== null) {
     baseForm.latitude = Number(projectRow.latitude);
@@ -1063,12 +1201,12 @@ function evaluateStoredProject(projectRow = {}, options = {}) {
 
   let spatialAnalysisOverride;
   if (
-    baseForm.latitude !== undefined
-    && baseForm.longitude !== undefined
-    && baseForm.latitude !== ''
-    && baseForm.longitude !== ''
-    && !Number.isNaN(Number(baseForm.latitude))
-    && !Number.isNaN(Number(baseForm.longitude))
+    baseForm.latitude !== undefined &&
+    baseForm.longitude !== undefined &&
+    baseForm.latitude !== '' &&
+    baseForm.longitude !== '' &&
+    !Number.isNaN(Number(baseForm.latitude)) &&
+    !Number.isNaN(Number(baseForm.longitude))
   ) {
     spatialAnalysisOverride = analyzeSpatialContext(
       baseForm.latitude,
@@ -1113,7 +1251,9 @@ async function getClassificationMetadata({ db = defaultDb } = {}) {
   const loaded = await loadClassificationCatalog({ db });
   const isFromDb = loaded.ok && loaded.catalog;
   if (!isFromDb && !isStaticFallbackAllowed()) {
-    throw new RuleDataUnavailableError(`Không thể tải danh mục ngành nghề từ PostgreSQL: ${loaded.error || 'DB_LOAD_FAILED'}`);
+    throw new RuleDataUnavailableError(
+      `Không thể tải danh mục ngành nghề từ PostgreSQL: ${loaded.error || 'DB_LOAD_FAILED'}`
+    );
   }
   const catalog = isFromDb ? loaded.catalog : IND_DB;
   const ruleSource = isFromDb ? 'DATABASE' : 'FALLBACK_UNVERIFIED';
@@ -1140,7 +1280,7 @@ async function getClassificationMetadata({ db = defaultDb } = {}) {
     industryAliases: INDUSTRY_ALIASES,
     sensitiveAreas: SENSITIVE_AREAS,
     ruleSource,
-    fallbackReason: isFromDb ? null : (loaded.error || 'DB_UNAVAILABLE'),
+    fallbackReason: isFromDb ? null : loaded.error || 'DB_UNAVAILABLE',
     schemaVersion: RULE_SCHEMA_VERSION,
   };
 }

@@ -5,12 +5,13 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 async function loadFrontendModules() {
-  const apiClientUrl = pathToFileURL(path.join(__dirname, '../../frontend/src/services/apiClient.js')).href;
-  const mapMarkersUrl = pathToFileURL(path.join(__dirname, '../../frontend/src/utils/map-markers.js')).href;
-  const [apiClient, mapMarkers] = await Promise.all([
-    import(apiClientUrl),
-    import(mapMarkersUrl),
-  ]);
+  const apiClientUrl = pathToFileURL(
+    path.join(__dirname, '../../frontend/src/services/apiClient.js')
+  ).href;
+  const mapMarkersUrl = pathToFileURL(
+    path.join(__dirname, '../../frontend/src/utils/map-markers.js')
+  ).href;
+  const [apiClient, mapMarkers] = await Promise.all([import(apiClientUrl), import(mapMarkersUrl)]);
   return { apiClient, mapMarkers };
 }
 
@@ -91,13 +92,17 @@ test('Task 2 Mục 3: apiFetch mutation (POST/DELETE) tự vô hiệu hóa cache
           });
         }, 30);
 
-        options.signal.addEventListener('abort', () => {
-          abortedSignals += 1;
-          clearTimeout(timer);
-          const abortErr = new Error('Aborted');
-          abortErr.name = 'AbortError';
-          reject(abortErr);
-        }, { once: true });
+        options.signal.addEventListener(
+          'abort',
+          () => {
+            abortedSignals += 1;
+            clearTimeout(timer);
+            const abortErr = new Error('Aborted');
+            abortErr.name = 'AbortError';
+            reject(abortErr);
+          },
+          { once: true }
+        );
       });
     }
 
@@ -120,7 +125,10 @@ test('Task 2 Mục 3: apiFetch mutation (POST/DELETE) tự vô hiệu hóa cache
     assert.equal(getCount, 2);
 
     // Thao tác POST /api/projects -> chỉ xóa cache nhóm projects/dashboard/reminders, giữ nguyên /api/laws
-    await apiClient.apiFetch('/api/projects', { method: 'POST', body: JSON.stringify({ tenDuAn: 'A' }) });
+    await apiClient.apiFetch('/api/projects', {
+      method: 'POST',
+      body: JSON.stringify({ tenDuAn: 'A' }),
+    });
 
     await apiClient.cachedGetJson('/api/laws');
     assert.equal(getCount, 2, '/api/laws ít thay đổi không bị xóa bởi CRUD project');
@@ -169,7 +177,13 @@ test('Task 2 Mục 2: diffProjectMarkers tái sử dụng marker không đổi v
 
   // Lọc giữ p1 không đổi, cập nhật trạng thái p2, thêm p3, và xóa p2 ở bước sau
   const p2Updated = { ...p2, nhom_du_an: 'Nhóm III' };
-  const p3 = { id: 3, latitude: 21.02, longitude: 105.85, nhom_du_an: 'Nhóm IV', ten_du_an: 'Dự án C' };
+  const p3 = {
+    id: 3,
+    latitude: 21.02,
+    longitude: 105.85,
+    nhom_du_an: 'Nhóm IV',
+    ten_du_an: 'Dự án C',
+  };
 
   const diff1 = mapMarkers.diffProjectMarkers(existing, [p1, p2Updated, p3], true);
   assert.equal(diff1.unchanged.length, 1);

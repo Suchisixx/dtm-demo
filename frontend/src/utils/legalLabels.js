@@ -94,7 +94,8 @@ export const QCVN_REASON_LABELS = {
   QCVN_SELECTION_MISMATCH: 'Quy chuẩn bạn chọn chưa khớp với đề xuất từ máy chủ.',
   MISSING_FLOW_RATE: 'Vui lòng nhập lưu lượng xả thải F (m³/ngày) để chọn đúng bảng giới hạn.',
   MISSING_RECEIVING_SOURCE: 'Vui lòng chọn cột / phân vùng nguồn tiếp nhận nước thải.',
-  TRANSITION_TABLE_NOT_AVAILABLE: 'Chưa có bảng QCVN chuyển tiếp (2008/2011) được duyệt cho cơ sở hiện hữu.',
+  TRANSITION_TABLE_NOT_AVAILABLE:
+    'Chưa có bảng QCVN chuyển tiếp (2008/2011) được duyệt cho cơ sở hiện hữu.',
   INCOMPLETE: 'Còn thiếu chỉ tiêu bắt buộc nên chưa thể kết luận Đạt.',
   PERIOD_MISMATCH: 'Có chỉ tiêu lệch chu kỳ trung bình lấy mẫu nên cần rà soát lại.',
   NEEDS_REVIEW: 'Cần bổ sung thông tin hoặc rà soát lại trước khi kết luận.',
@@ -128,7 +129,12 @@ export function getQcvnOverallStatusMeta(code) {
   return QCVN_OVERALL_STATUS_LABELS[code] || { label: 'Cần rà soát thêm', tone: 'warn' };
 }
 
-export function getQcvnCatalogChipText({ ruleSource, lifecycleStatus, verificationStatus, ruleVersion } = {}) {
+export function getQcvnCatalogChipText({
+  ruleSource,
+  lifecycleStatus,
+  verificationStatus,
+  ruleVersion,
+} = {}) {
   const parts = [];
   parts.push(ruleSource === 'DATABASE' ? 'Quy chuẩn hệ thống' : 'Quy chuẩn dự phòng');
   if (lifecycleStatus && QCVN_LIFECYCLE_LABELS[lifecycleStatus]) {
@@ -238,13 +244,30 @@ export function getUnmappedLocalizationCodes() {
 }
 
 export function toModerationStatusCode(raw) {
-  const s = String(raw || '').trim().toLowerCase();
-  if (['cho_duyet', 'pending_review', 'extracted', 'da_trich_xuat', 'pending_verification', 'cho_xac_minh'].includes(s)) return 'cho_duyet';
-  if (['can_xac_minh_phap_ly', 'needs_legal_verification', 'needs_review', 'can_ra_soat'].includes(s)) return 'can_xac_minh_phap_ly';
-  if (['da_xac_minh', 'verified', 'da_duyet', 'approved', 'da_ap_dung', 'applied'].includes(s)) return 'da_xac_minh';
+  const s = String(raw || '')
+    .trim()
+    .toLowerCase();
+  if (
+    [
+      'cho_duyet',
+      'pending_review',
+      'extracted',
+      'da_trich_xuat',
+      'pending_verification',
+      'cho_xac_minh',
+    ].includes(s)
+  )
+    return 'cho_duyet';
+  if (
+    ['can_xac_minh_phap_ly', 'needs_legal_verification', 'needs_review', 'can_ra_soat'].includes(s)
+  )
+    return 'can_xac_minh_phap_ly';
+  if (['da_xac_minh', 'verified', 'da_duyet', 'approved', 'da_ap_dung', 'applied'].includes(s))
+    return 'da_xac_minh';
   if (['tu_choi', 'rejected'].includes(s)) return 'tu_choi';
   if (['can_bo_sung', 'need_more_info'].includes(s)) return 'can_bo_sung';
-  if (['het_hieu_luc', 'expired', 'lich_su', 'historical', 'superseded'].includes(s)) return 'het_hieu_luc';
+  if (['het_hieu_luc', 'expired', 'lich_su', 'historical', 'superseded'].includes(s))
+    return 'het_hieu_luc';
   if (['ban_nhap', 'draft'].includes(s)) return 'ban_nhap';
   return s || 'can_xac_minh_phap_ly';
 }
@@ -343,7 +366,9 @@ export const ADMIN_TARGET_TYPE_LABELS = {
 };
 
 export function getAdminSeverityMeta(severity) {
-  return ADMIN_SEVERITY_LABELS[severity] || { label: 'Thông thường', color: '#475569', bg: '#F1F5F9' };
+  return (
+    ADMIN_SEVERITY_LABELS[severity] || { label: 'Thông thường', color: '#475569', bg: '#F1F5F9' }
+  );
 }
 
 export function getAdminEventActionLabel(action) {
@@ -429,12 +454,14 @@ function formatAuditValueVi(key, val) {
   if (typeof val === 'boolean') return val ? 'Có' : 'Không';
   if (typeof val === 'object') {
     const summaryParts = [];
-    if (val.verification_status) summaryParts.push(`Trạng thái: ${getAdminStatusLabel(val.verification_status)}`);
+    if (val.verification_status)
+      summaryParts.push(`Trạng thái: ${getAdminStatusLabel(val.verification_status)}`);
     if (val.status) summaryParts.push(`Hiệu lực: ${getAdminStatusLabel(val.status)}`);
     if (val.so) summaryParts.push(`Số hiệu: ${val.so}`);
     if (val.min_value !== undefined) summaryParts.push(`Ngưỡng tối thiểu: ${val.min_value}`);
     if (val.project_group) summaryParts.push(`Nhóm: ${val.project_group}`);
-    if (val.legal_doc_required) summaryParts.push(`Hồ sơ: ${getProcedureShortLabel(val.legal_doc_required)}`);
+    if (val.legal_doc_required)
+      summaryParts.push(`Hồ sơ: ${getProcedureShortLabel(val.legal_doc_required)}`);
     if (val.source_document) summaryParts.push(`Căn cứ: ${val.source_document}`);
     if (summaryParts.length > 0) return summaryParts.join(' · ');
     return 'Đã ghi nhận bản chụp dữ liệu';
@@ -465,7 +492,11 @@ export function formatReasonForEndUser(rawReason) {
   if (!rawReason) return '';
   let text = String(rawReason).trim();
 
-  if (/FALLBACK_UNVERIFIED|DB_UNAVAILABLE|EMPTY_INDUSTRIES_TABLE|column\s+".*"\s+does not exist|error|exception/i.test(text)) {
+  if (
+    /FALLBACK_UNVERIFIED|DB_UNAVAILABLE|EMPTY_INDUSTRIES_TABLE|column\s+".*"\s+does not exist|error|exception/i.test(
+      text
+    )
+  ) {
     return 'Hiện chưa tải được danh mục quy chuẩn từ cơ sở dữ liệu; hệ thống tạm thời giữ trạng thái cần rà soát để đảm bảo an toàn pháp lý.';
   }
 
@@ -478,10 +509,19 @@ export function formatReasonForEndUser(rawReason) {
     .replace(/\s*\(historicalTq\)/gi, '')
     .replace(/xác minh VERIFIED phía server/gi, 'được quản trị viên xác minh hợp lệ')
     .replace(/xác minh VERIFIED/gi, 'được quản trị viên xác minh hợp lệ')
-    .replace(/đang gắn trạng thái NEEDS_LEGAL_VERIFICATION/gi, 'đang chờ chuyên viên pháp lý xác minh chi tiết')
-    .replace(/đang ở trạng thái NEEDS_LEGAL_VERIFICATION/gi, 'đang chờ đối chiếu xác minh từ văn bản gốc')
+    .replace(
+      /đang gắn trạng thái NEEDS_LEGAL_VERIFICATION/gi,
+      'đang chờ chuyên viên pháp lý xác minh chi tiết'
+    )
+    .replace(
+      /đang ở trạng thái NEEDS_LEGAL_VERIFICATION/gi,
+      'đang chờ đối chiếu xác minh từ văn bản gốc'
+    )
     .replace(/gắn cờ NEEDS_LEGAL_VERIFICATION/gi, 'đang chờ xác minh ngưỡng từ văn bản gốc')
-    .replace(/quyết định xác minh VERIFIED phía server/gi, 'quyết định xác minh hợp lệ của quản trị viên')
+    .replace(
+      /quyết định xác minh VERIFIED phía server/gi,
+      'quyết định xác minh hợp lệ của quản trị viên'
+    )
     .replace(/\bNEEDS_LEGAL_VERIFICATION\b/g, 'chờ xác minh quy định pháp lý')
     .replace(/\bNEEDS_REVIEW\b/g, 'cần rà soát lại')
     .replace(/\bMISSING_PROCESS_STAGE\b/g, 'thiếu thông tin công đoạn/loại hình')
@@ -490,7 +530,10 @@ export function formatReasonForEndUser(rawReason) {
     .replace(/\bUNKNOWN_INDUSTRY\b/g, 'chưa xác định được ngành nghề')
     .replace(/\bMISSING_FLOW_RATE\b/g, 'chưa có lưu lượng xả thải')
     .replace(/\bMISSING_RECEIVING_SOURCE\b/g, 'chưa xác nhận nguồn tiếp nhận')
-    .replace(/\bTRANSITION_TABLE_NOT_AVAILABLE\b/g, 'chưa có bảng quy chuẩn chuyển tiếp được phê duyệt')
+    .replace(
+      /\bTRANSITION_TABLE_NOT_AVAILABLE\b/g,
+      'chưa có bảng quy chuẩn chuyển tiếp được phê duyệt'
+    )
     .replace(/\bPERIOD_MISMATCH\b/g, 'lệch chu kỳ trung bình lấy mẫu')
     .replace(/\bPENDING_REVIEW\b/g, 'chờ kiểm duyệt')
     .replace(/\bVERIFIED\b/g, 'đã xác minh')
@@ -514,7 +557,19 @@ export function formatLegalTextLines(rawText) {
   if (!input) return [];
 
   const protectedAbbrs = [
-    'TP.HCM', 'TP.HN', 'Q.1', 'P.', 'Q.', 'TX.', 'TT.', 'ThS.', 'TS.', 'GS.', 'PGS.', 'KS.', 'CN.',
+    'TP.HCM',
+    'TP.HN',
+    'Q.1',
+    'P.',
+    'Q.',
+    'TX.',
+    'TT.',
+    'ThS.',
+    'TS.',
+    'GS.',
+    'PGS.',
+    'KS.',
+    'CN.',
   ];
   let work = input.replace(/\r\n/g, '\n');
 
@@ -531,7 +586,10 @@ export function formatLegalTextLines(rawText) {
 
   // Xuống dòng trước Chương / Mục / Điều / Khoản / Phụ lục khi đứng giữa dòng hoặc bị dính sát chữ trước
   work = work.replace(/([.:;])\s*(?=(?:Chương|Mục|Điều|Khoản|Phụ\s+lục)\s+[0-9IVXLCDM]+)/g, '$1\n');
-  work = work.replace(/(?<=[^\s\n])(?=(?:Chương|Mục|Điều|Phụ\s+lục)\s+[0-9IVXLCDM]+\s*[.:–-])/gu, '\n');
+  work = work.replace(
+    /(?<=[^\s\n])(?=(?:Chương|Mục|Điều|Phụ\s+lục)\s+[0-9IVXLCDM]+\s*[.:–-])/gu,
+    '\n'
+  );
 
   // Xuống dòng trước các mục đánh số kiểu "1.", "2." hoặc "a)", "b)", "đ)" sau dấu câu hoặc khoảng trắng
   work = work.replace(/([.:;])\s*(?=(\d{1,2}\.|[a-zđ]\))\s+\p{L})/gu, '$1\n');
@@ -546,7 +604,13 @@ export function formatLegalTextLines(rawText) {
 
   return work
     .split(/\n+/)
-    .map(line => line.replace(/\s*—\s*/g, ', ').replace(/,\s*,/g, ',').replace(/\s{2,}/g, ' ').trim())
+    .map((line) =>
+      line
+        .replace(/\s*—\s*/g, ', ')
+        .replace(/,\s*,/g, ',')
+        .replace(/\s{2,}/g, ' ')
+        .trim()
+    )
     .filter(Boolean);
 }
 
@@ -573,7 +637,9 @@ export const NHAN_LOAI_THAY_DOI_THONG_BAO = {
 };
 
 export function layNhanLoaiThayDoiThongBao(loaiThayDoi) {
-  return NHAN_LOAI_THAY_DOI_THONG_BAO[loaiThayDoi] || { nhan: 'Cập nhật pháp lý', mauChip: 'chip-gray' };
+  return (
+    NHAN_LOAI_THAY_DOI_THONG_BAO[loaiThayDoi] || { nhan: 'Cập nhật pháp lý', mauChip: 'chip-gray' }
+  );
 }
 
 export function layNhanTrangThaiXacMinhThongBao(trangThaiXacMinh) {

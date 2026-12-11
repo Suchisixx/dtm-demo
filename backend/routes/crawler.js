@@ -30,7 +30,9 @@ router.post('/settings', requireAdmin, async (req, res) => {
   const { enabled } = req.body;
 
   if (typeof enabled !== 'boolean') {
-    return res.status(400).json({ error: 'Dữ liệu enabled không hợp lệ. Phải là true hoặc false.' });
+    return res
+      .status(400)
+      .json({ error: 'Dữ liệu enabled không hợp lệ. Phải là true hoặc false.' });
   }
 
   try {
@@ -70,7 +72,8 @@ router.post('/settings', requireAdmin, async (req, res) => {
 router.post('/run', requireAdmin, async (req, res) => {
   if (getCrawlerRunningState()) {
     return res.status(409).json({
-      error: 'Hệ thống đang thực hiện một tiến trình đồng bộ dữ liệu pháp lý khác. Vui lòng đợi hoàn tất!',
+      error:
+        'Hệ thống đang thực hiện một tiến trình đồng bộ dữ liệu pháp lý khác. Vui lòng đợi hoàn tất!',
     });
   }
 
@@ -100,7 +103,9 @@ router.post('/run', requireAdmin, async (req, res) => {
       });
     }
     logger.error('Lỗi trong quá trình quét thủ công:', err);
-    return res.status(500).json({ error: 'Không thể hoàn tất quá trình đồng bộ dữ liệu pháp lý. Vui lòng thử lại sau.' });
+    return res.status(500).json({
+      error: 'Không thể hoàn tất quá trình đồng bộ dữ liệu pháp lý. Vui lòng thử lại sau.',
+    });
   }
 });
 

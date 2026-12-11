@@ -28,7 +28,7 @@ const dbConfig = {
 
 async function initDatabase() {
   console.log('--- Đang khởi tạo cơ sở dữ liệu PostgreSQL ---');
-  
+
   // 1. Kết nối tới cơ sở dữ liệu mặc định 'postgres' để kiểm tra và tạo cơ sở dữ liệu ứng dụng
   const defaultClient = new Client({
     ...dbConfig,
@@ -38,11 +38,11 @@ async function initDatabase() {
   try {
     await defaultClient.connect();
     console.log('✔ Đã kết nối với PostgreSQL instance.');
-    
+
     const dbName = process.env.DB_NAME || 'etc_legalhub';
     const checkDbQuery = `SELECT 1 FROM pg_database WHERE datname = '${dbName}'`;
     const checkRes = await defaultClient.query(checkDbQuery);
-    
+
     if (checkRes.rowCount === 0) {
       console.log(`Database '${dbName}' chưa tồn tại. Đang tạo mới...`);
       await defaultClient.query(`CREATE DATABASE ${dbName}`);
@@ -84,7 +84,9 @@ async function initDatabase() {
       return;
     }
     if (schemaState.rows?.[0]?.legacy_schema === true) {
-      throw new Error('Yêu cầu chuyển đổi sang lược đồ tiếng Việt: vui lòng sao lưu cơ sở dữ liệu rồi chạy backend/scripts/migrate-vietnamese-schema.js');
+      throw new Error(
+        'Yêu cầu chuyển đổi sang lược đồ tiếng Việt: vui lòng sao lưu cơ sở dữ liệu rồi chạy backend/scripts/migrate-vietnamese-schema.js'
+      );
     }
 
     // Tạo bảng users
@@ -216,7 +218,9 @@ async function initDatabase() {
     await targetClient.query(`
       CREATE INDEX IF NOT EXISTS idx_qcvn_samples_project_id ON qcvn_samples(project_id);
     `);
-    console.log('✔ Cột "project_id" và "trang_thai_tong_quat" đã sẵn sàng trong bảng qcvn_samples.');
+    console.log(
+      '✔ Cột "project_id" và "trang_thai_tong_quat" đã sẵn sàng trong bảng qcvn_samples.'
+    );
 
     // Tạo bảng industries (Ngành nghề)
     const createIndustriesTable = `
@@ -301,7 +305,9 @@ async function initDatabase() {
     `;
     await targetClient.query(createLawUpdateHistoryTable);
     // Đảm bảo không bị ràng buộc ngoại khóa chặt chẽ khi xóa văn bản
-    await targetClient.query('ALTER TABLE law_update_history DROP CONSTRAINT IF EXISTS law_update_history_law_id_fkey;');
+    await targetClient.query(
+      'ALTER TABLE law_update_history DROP CONSTRAINT IF EXISTS law_update_history_law_id_fkey;'
+    );
     console.log('✔ Bảng "law_update_history" đã sẵn sàng.');
 
     // Tạo bảng system_settings để lưu trữ các thiết lập cấu hình hệ thống
@@ -359,32 +365,44 @@ async function initDatabase() {
       const MIN_ADMIN_PASSWORD_LENGTH = 12;
 
       if (!initialAdminUsername || !initialAdminPassword) {
-        console.warn('⚠ [Production] Bỏ qua tạo tài khoản mẫu mặc định. Cần khai báo ADMIN_INITIAL_USERNAME và ADMIN_INITIAL_PASSWORD (>= 12 ký tự) nếu muốn tạo quản trị viên ban đầu.');
+        console.warn(
+          '⚠ [Production] Bỏ qua tạo tài khoản mẫu mặc định. Cần khai báo ADMIN_INITIAL_USERNAME và ADMIN_INITIAL_PASSWORD (>= 12 ký tự) nếu muốn tạo quản trị viên ban đầu.'
+        );
       } else if (initialAdminPassword.length < MIN_ADMIN_PASSWORD_LENGTH) {
-        console.warn(`⚠ [Production] Bỏ qua tạo quản trị viên ban đầu: ADMIN_INITIAL_PASSWORD phải có tối thiểu ${MIN_ADMIN_PASSWORD_LENGTH} ký tự.`);
+        console.warn(
+          `⚠ [Production] Bỏ qua tạo quản trị viên ban đầu: ADMIN_INITIAL_PASSWORD phải có tối thiểu ${MIN_ADMIN_PASSWORD_LENGTH} ký tự.`
+        );
       } else {
-        const checkAdmin = await targetClient.query('SELECT 1 FROM users WHERE username = $1', [initialAdminUsername]);
+        const checkAdmin = await targetClient.query('SELECT 1 FROM users WHERE username = $1', [
+          initialAdminUsername,
+        ]);
         if (checkAdmin.rowCount === 0) {
           const hashedPw = await bcrypt.hash(initialAdminPassword, 10);
           await targetClient.query(
             'INSERT INTO users (username, password_hash, full_name, role) VALUES ($1, $2, $3, $4)',
             [initialAdminUsername, hashedPw, 'Quản trị viên hệ thống', 'admin']
           );
-          console.log(`✔ [Production] Đã tạo tài khoản quản trị viên ban đầu: ${initialAdminUsername}`);
+          console.log(
+            `✔ [Production] Đã tạo tài khoản quản trị viên ban đầu: ${initialAdminUsername}`
+          );
         } else {
-          console.log(`✔ [Production] Tài khoản quản trị viên "${initialAdminUsername}" đã tồn tại, giữ nguyên mật khẩu hiện hành.`);
+          console.log(
+            `✔ [Production] Tài khoản quản trị viên "${initialAdminUsername}" đã tồn tại, giữ nguyên mật khẩu hiện hành.`
+          );
         }
       }
     } else {
       const seedUsers = [
         { username: 'admin', password: 'admin123', fullName: 'Người quản trị', role: 'admin' },
         { username: 'staff1', password: 'staff123', fullName: 'Nhân viên 1', role: 'staff' },
-        { username: 'staff2', password: 'staff223', fullName: 'Nhân viên 2', role: 'staff' }
+        { username: 'staff2', password: 'staff223', fullName: 'Nhân viên 2', role: 'staff' },
       ];
 
       console.log('Đang đồng bộ tài khoản mẫu (môi trường phát triển/kiểm thử)...');
       for (const u of seedUsers) {
-        const checkUser = await targetClient.query('SELECT 1 FROM users WHERE username = $1', [u.username]);
+        const checkUser = await targetClient.query('SELECT 1 FROM users WHERE username = $1', [
+          u.username,
+        ]);
         if (checkUser.rowCount === 0) {
           const hashedPw = await bcrypt.hash(u.password, 10);
           await targetClient.query(
@@ -409,11 +427,12 @@ async function initDatabase() {
       if (law.link && law.link.startsWith('https://www.luatmoitruong.vn/')) {
         return law.link;
       }
-      
+
       const norm = (str) => {
         if (!str) return '';
-        return str.normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
+        return str
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
           .replace(/[đĐ]/g, 'd')
           .toLowerCase();
       };
@@ -425,20 +444,23 @@ async function initDatabase() {
 
       if (law.type === 'luat') {
         if (law.id.includes('bvmt')) return 'https://www.luatmoitruong.vn/luat-bao-ve-moi-truong';
-        if (law.id.includes('dat_dai')) return 'https://thuvienphapluat.vn/van-ban/Bat-dong-san/Luat-Dat-dai-2024-31-2024-QH15-587104.aspx';
-        if (law.id.includes('tainguyen_nuoc')) return 'https://www.luatmoitruong.vn/luat-tai-nguyen-nuoc';
-        if (law.id.includes('dautu')) return 'https://thuvienphapluat.vn/van-ban/Doanh-nghiep/Luat-Dau-tu-so-61-2020-QH14-321051.aspx';
+        if (law.id.includes('dat_dai'))
+          return 'https://thuvienphapluat.vn/van-ban/Bat-dong-san/Luat-Dat-dai-2024-31-2024-QH15-587104.aspx';
+        if (law.id.includes('tainguyen_nuoc'))
+          return 'https://www.luatmoitruong.vn/luat-tai-nguyen-nuoc';
+        if (law.id.includes('dautu'))
+          return 'https://thuvienphapluat.vn/van-ban/Doanh-nghiep/Luat-Dau-tu-so-61-2020-QH14-321051.aspx';
         return `https://www.luatmoitruong.vn/luat-${cleanNum}`;
       }
-      
+
       if (law.type === 'nd') {
         return `https://www.luatmoitruong.vn/nghi-dinh-${cleanNum}`;
       }
-      
+
       if (law.type === 'tt') {
         return `https://www.luatmoitruong.vn/thong-tu-${cleanNum}`;
       }
-      
+
       if (law.type === 'qcvn') {
         let qSlug = cleanNum;
         if (!qSlug.startsWith('qcvn')) {
@@ -446,7 +468,7 @@ async function initDatabase() {
         }
         return `https://www.luatmoitruong.vn/${qSlug}`;
       }
-      
+
       if (law.type === 'vbhn') {
         return `https://www.luatmoitruong.vn/van-ban-hop-nhat-${cleanNum}`;
       }
@@ -459,8 +481,9 @@ async function initDatabase() {
       const lawsPath = path.join(__dirname, '../frontend/src/data/laws.js');
       if (fs.existsSync(lawsPath)) {
         console.log('Đang đồng bộ văn bản pháp lý từ frontend/src/data/laws.js...');
-        const lawsCode = fs.readFileSync(lawsPath, 'utf8')
-          .replace(/export\s+const\s+/g, 'const ') + '\n;globalThis.__LAWS__ = LAWS;';
+        const lawsCode =
+          fs.readFileSync(lawsPath, 'utf8').replace(/export\s+const\s+/g, 'const ') +
+          '\n;globalThis.__LAWS__ = LAWS;';
         const sandbox = { globalThis: {} };
         vm.createContext(sandbox);
         vm.runInContext(lawsCode, sandbox);
@@ -469,7 +492,7 @@ async function initDatabase() {
         for (const law of lawsList) {
           const checkLaw = await targetClient.query('SELECT 1 FROM laws WHERE id = $1', [law.id]);
           const targetLink = getDirectLawLink(law);
-          
+
           if (checkLaw.rowCount === 0) {
             await targetClient.query(
               `INSERT INTO laws (id, type, year, sort_date, so, ten, hieuluc, status, mo_ta, dieu_khoang, note, link) 
@@ -486,7 +509,7 @@ async function initDatabase() {
                 law.mo_ta || null,
                 JSON.stringify(law.dieu_khoang || []),
                 law.note || null,
-                targetLink
+                targetLink,
               ]
             );
           } else {
@@ -506,7 +529,7 @@ async function initDatabase() {
                 JSON.stringify(law.dieu_khoang || []),
                 law.note || null,
                 targetLink,
-                law.id
+                law.id,
               ]
             );
           }
@@ -514,7 +537,9 @@ async function initDatabase() {
         console.log(`✔ Đã đồng bộ ${lawsList.length} văn bản pháp lý vào cơ sở dữ liệu.`);
       } else {
         const lawCountRes = await targetClient.query('SELECT COUNT(*) AS count FROM laws');
-        console.log(`✔ Bảng "laws" hiện có ${lawCountRes.rows[0].count} văn bản pháp lý trong cơ sở dữ liệu.`);
+        console.log(
+          `✔ Bảng "laws" hiện có ${lawCountRes.rows[0].count} văn bản pháp lý trong cơ sở dữ liệu.`
+        );
       }
     } catch (e) {
       console.error('⚠️ Không thể đồng bộ laws:', e.message);
@@ -531,7 +556,9 @@ async function initDatabase() {
     await migrateVietnameseSchema(targetClient);
     await ensureGisSchema(targetClient);
     console.log('✔ Đã đổi tên schema PostgreSQL sang tiếng Việt và tạo lớp tương thích SQL.');
-    console.log('✔ Đã kiểm tra và bổ sung các cột metadata pháp lý, xác minh nhạy cảm, GIS & crawler sync (migration an toàn, không xóa dữ liệu).');
+    console.log(
+      '✔ Đã kiểm tra và bổ sung các cột metadata pháp lý, xác minh nhạy cảm, GIS & crawler sync (migration an toàn, không xóa dữ liệu).'
+    );
 
     if (schemaOnly) {
       console.log('--- HOÀN TẤT MIGRATION SCHEMA (--schema-only) ---');
@@ -547,22 +574,32 @@ async function initDatabase() {
         ruleVersion: QCVN_SCHEMA_VERSION || '2026.2-audit',
         force: forceSeed,
       });
-      console.log(`✔ Seed QCVN hoàn tất: thêm mới ${qcvnStats.inserted}, bổ sung metadata ${qcvnStats.enriched}, giữ nguyên ${qcvnStats.skippedVerified} bản ghi đã duyệt.`);
+      console.log(
+        `✔ Seed QCVN hoàn tất: thêm mới ${qcvnStats.inserted}, bổ sung metadata ${qcvnStats.enriched}, giữ nguyên ${qcvnStats.skippedVerified} bản ghi đã duyệt.`
+      );
     } catch (e) {
       console.error('⚠️ Không thể seed danh mục QCVN:', e.message);
     }
 
     // 6. Bổ sung ngành nghề và ngưỡng phân loại, gồm các quy tắc theo công đoạn; không TRUNCATE
     try {
-      console.log('Đang seed Ngành nghề & Ngưỡng phân loại từ danh mục chuẩn (classification-catalog)...');
-      const { IND_DB: indDb, INDUSTRY_META, RULE_SCHEMA_VERSION } = require('./services/classification-service');
+      console.log(
+        'Đang seed Ngành nghề & Ngưỡng phân loại từ danh mục chuẩn (classification-catalog)...'
+      );
+      const {
+        IND_DB: indDb,
+        INDUSTRY_META,
+        RULE_SCHEMA_VERSION,
+      } = require('./services/classification-service');
       const classStats = await seedClassificationCatalog(targetClient, {
         indDb: indDb || {},
         industryMeta: INDUSTRY_META || {},
         ruleVersion: RULE_SCHEMA_VERSION || '2026.2-audit',
         force: forceSeed,
       });
-      console.log(`✔ Seed phân loại hoàn tất: thêm ${classStats.industriesInserted} ngành, cập nhật ${classStats.industriesEnriched}, chèn ${classStats.thresholdsInserted} ngưỡng (gồm processRules), giữ nguyên ${classStats.skippedVerified} nhóm ngưỡng đã duyệt.`);
+      console.log(
+        `✔ Seed phân loại hoàn tất: thêm ${classStats.industriesInserted} ngành, cập nhật ${classStats.industriesEnriched}, chèn ${classStats.thresholdsInserted} ngưỡng (gồm processRules), giữ nguyên ${classStats.skippedVerified} nhóm ngưỡng đã duyệt.`
+      );
     } catch (e) {
       console.error('⚠️ Không thể đồng bộ danh mục ngành nghề & ngưỡng phân loại:', e.message);
     }
@@ -570,13 +607,18 @@ async function initDatabase() {
     // 6b. Bổ sung lớp GIS vùng nhạy cảm và KCN, bảo toàn bản ghi VERIFIED
     try {
       console.log('Đang seed lớp GIS nhạy cảm & KCN từ spatial-gis-service.js...');
-      const { VIETNAM_SENSITIVE_ZONES, VIETNAM_INDUSTRIAL_PARKS } = require('./services/spatial-gis-service');
+      const {
+        VIETNAM_SENSITIVE_ZONES,
+        VIETNAM_INDUSTRIAL_PARKS,
+      } = require('./services/spatial-gis-service');
       const gisStats = await seedGisLayers(targetClient, {
         sensitiveZones: VIETNAM_SENSITIVE_ZONES || [],
         industrialParks: VIETNAM_INDUSTRIAL_PARKS || [],
         force: forceSeed,
       });
-      console.log(`✔ Seed GIS hoàn tất: thêm mới ${gisStats.inserted}, cập nhật ${gisStats.updated}, giữ nguyên ${gisStats.skippedVerified} lớp đã duyệt.`);
+      console.log(
+        `✔ Seed GIS hoàn tất: thêm mới ${gisStats.inserted}, cập nhật ${gisStats.updated}, giữ nguyên ${gisStats.skippedVerified} lớp đã duyệt.`
+      );
     } catch (e) {
       console.error('⚠️ Không thể seed lớp GIS:', e.message);
     }
@@ -592,13 +634,17 @@ async function initDatabase() {
           expression: JSON.stringify({
             name: 'Project Classification 3-Step Pipeline',
             version: '2026.2-audit',
-            description: 'Tách độc lập 3 bước: (1) Nhóm dự án -> (2) Nghĩa vụ thủ tục môi trường -> (3) Chủ thể và cơ quan có thẩm quyền',
+            description:
+              'Tách độc lập 3 bước: (1) Nhóm dự án -> (2) Nghĩa vụ thủ tục môi trường -> (3) Chủ thể và cơ quan có thẩm quyền',
             logic: {
-              step1: 'determineProjectGroup: Xác định Nhóm I, II, III, IV theo công suất ngành, công đoạn và điều kiện pháp lý của yếu tố nhạy cảm (không tự nâng từ boolean đơn thuần)',
-              step2: 'determineEnvironmentalObligations: Xác định ĐTM, GPMT, ĐKMT, Miễn ĐKMT mà không làm sai lệch Nhóm dự án; không tự chuyển ĐTM sang GPMT chỉ vì nằm trong KCN',
-              step3: 'determineCompetentAuthority: Tách Người có thẩm quyền, Cơ quan có thẩm quyền, Cơ quan tiếp nhận, Đơn vị chuyên môn theo mốc hiệu lực 01/07/2025'
-            }
-          })
+              step1:
+                'determineProjectGroup: Xác định Nhóm I, II, III, IV theo công suất ngành, công đoạn và điều kiện pháp lý của yếu tố nhạy cảm (không tự nâng từ boolean đơn thuần)',
+              step2:
+                'determineEnvironmentalObligations: Xác định ĐTM, GPMT, ĐKMT, Miễn ĐKMT mà không làm sai lệch Nhóm dự án; không tự chuyển ĐTM sang GPMT chỉ vì nằm trong KCN',
+              step3:
+                'determineCompetentAuthority: Tách Người có thẩm quyền, Cơ quan có thẩm quyền, Cơ quan tiếp nhận, Đơn vị chuyên môn theo mốc hiệu lực 01/07/2025',
+            },
+          }),
         },
         {
           id: 'rule_qcvn_monitoring_check',
@@ -607,15 +653,17 @@ async function initDatabase() {
           expression: JSON.stringify({
             name: 'QCVN Monitoring & Permit Limit Engine',
             version: '2026.2-audit',
-            description: 'Đối chiếu thông số đo đạc với giới hạn QCVN và giới hạn trong GPMT, kiểm tra chu kỳ trung bình và tính đầy đủ của thông số bắt buộc',
+            description:
+              'Đối chiếu thông số đo đạc với giới hạn QCVN và giới hạn trong GPMT, kiểm tra chu kỳ trung bình và tính đầy đủ của thông số bắt buộc',
             logic: {
               max: 'Đạt khi giá trị đo <= giới hạn (bao gồm trường hợp bằng giới hạn)',
               min: 'Đạt khi giá trị đo >= giới hạn',
               range: 'Đạt khi giới hạn dưới <= giá trị đo <= giới hạn trên',
-              completeness: 'Trả INCOMPLETE (chua_du_thong_so) nếu thiếu chỉ tiêu bắt buộc; trả NEEDS_REVIEW (can_ra_soat) nếu thiếu nguồn tiếp nhận hoặc sai chu kỳ trung bình'
-            }
-          })
-        }
+              completeness:
+                'Trả INCOMPLETE (chua_du_thong_so) nếu thiếu chỉ tiêu bắt buộc; trả NEEDS_REVIEW (can_ra_soat) nếu thiếu nguồn tiếp nhận hoặc sai chu kỳ trung bình',
+            },
+          }),
+        },
       ];
 
       for (const r of sampleRules) {

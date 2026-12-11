@@ -106,15 +106,15 @@ function mapAuditStatusVi(val) {
 
 function summarizeAuditEntry(action, payload = {}) {
   const target =
-    payload.so
-    || payload.law_id
-    || payload.industry_code
-    || payload.project_name
-    || (payload.project_id ? `Dự án #${payload.project_id}` : null)
-    || payload.target_username
-    || payload.username
-    || (payload.id ? `#${payload.id}` : null)
-    || 'Hệ thống';
+    payload.so ||
+    payload.law_id ||
+    payload.industry_code ||
+    payload.project_name ||
+    (payload.project_id ? `Dự án #${payload.project_id}` : null) ||
+    payload.target_username ||
+    payload.username ||
+    (payload.id ? `#${payload.id}` : null) ||
+    'Hệ thống';
 
   const parts = [];
   if (payload.so) parts.push(`Số hiệu: ${payload.so}`);
@@ -129,17 +129,26 @@ function summarizeAuditEntry(action, payload = {}) {
   }
   if (payload.industry_code) parts.push(`Ngành: ${payload.industry_code}`);
   if (payload.min_value !== undefined) parts.push(`Ngưỡng tối thiểu: ${payload.min_value}`);
-  if (payload.max_value !== undefined && payload.max_value !== null) parts.push(`Ngưỡng tối đa: ${payload.max_value}`);
+  if (payload.max_value !== undefined && payload.max_value !== null)
+    parts.push(`Ngưỡng tối đa: ${payload.max_value}`);
   if (payload.legal_doc_required) parts.push(`Hồ sơ: ${payload.legal_doc_required}`);
   if (payload.tq) parts.push(`Thẩm quyền: ${payload.tq}`);
-  if (payload.legalRef || payload.legal_ref) parts.push(`Căn cứ: ${payload.legalRef || payload.legal_ref}`);
-  if (payload.verification_status) parts.push(`Trạng thái: ${mapAuditStatusVi(payload.verification_status)}`);
-  if (payload.project_name || payload.name) parts.push(`Tên: ${payload.project_name || payload.name}`);
+  if (payload.legalRef || payload.legal_ref)
+    parts.push(`Căn cứ: ${payload.legalRef || payload.legal_ref}`);
+  if (payload.verification_status)
+    parts.push(`Trạng thái: ${mapAuditStatusVi(payload.verification_status)}`);
+  if (payload.project_name || payload.name)
+    parts.push(`Tên: ${payload.project_name || payload.name}`);
   if (payload.target_username) parts.push(`Tài khoản: ${payload.target_username}`);
-  if (payload.impactId) parts.push(`Tác động #${payload.impactId}${payload.status ? ` (${mapAuditStatusVi(payload.status)})` : ''}`);
+  if (payload.impactId)
+    parts.push(
+      `Tác động #${payload.impactId}${payload.status ? ` (${mapAuditStatusVi(payload.status)})` : ''}`
+    );
   if (payload.candidateId) parts.push(`Đề xuất #${payload.candidateId}`);
-  if (payload.decision_label || payload.decision) parts.push(`Quyết định: ${payload.decision_label || mapAuditStatusVi(payload.decision)}`);
-  if (payload.reason || payload.reviewNote) parts.push(`Lý do/Ghi chú: ${payload.reason || payload.reviewNote}`);
+  if (payload.decision_label || payload.decision)
+    parts.push(`Quyết định: ${payload.decision_label || mapAuditStatusVi(payload.decision)}`);
+  if (payload.reason || payload.reviewNote)
+    parts.push(`Lý do/Ghi chú: ${payload.reason || payload.reviewNote}`);
 
   return {
     targetLabel: String(target),
@@ -170,14 +179,21 @@ router.post('/users', async (req, res) => {
   const { username, password, fullName, role } = req.body || {};
   const fieldErrors = {};
   if (!isNonEmptyString(username)) fieldErrors.username = 'Vui lòng nhập tên đăng nhập.';
-  else if (username.trim().length < 3) fieldErrors.username = 'Tên đăng nhập phải có ít nhất 3 ký tự.';
+  else if (username.trim().length < 3)
+    fieldErrors.username = 'Tên đăng nhập phải có ít nhất 3 ký tự.';
   if (!isNonEmptyString(password)) fieldErrors.password = 'Vui lòng nhập mật khẩu.';
   else if (password.trim().length < 4) fieldErrors.password = 'Mật khẩu phải có ít nhất 4 ký tự.';
   if (!isNonEmptyString(fullName)) fieldErrors.fullName = 'Vui lòng nhập họ và tên.';
-  if (![ROLES.ADMIN, ROLES.STAFF].includes(role)) fieldErrors.role = 'Vai trò tài khoản không hợp lệ.';
+  if (![ROLES.ADMIN, ROLES.STAFF].includes(role))
+    fieldErrors.role = 'Vai trò tài khoản không hợp lệ.';
 
   if (Object.keys(fieldErrors).length > 0) {
-    return sendValidationError(res, 'Vui lòng điền đầy đủ và đúng định dạng các thông tin tài khoản!', fieldErrors, 400);
+    return sendValidationError(
+      res,
+      'Vui lòng điền đầy đủ và đúng định dạng các thông tin tài khoản!',
+      fieldErrors,
+      400
+    );
   }
 
   const cleanUsername = username.toLowerCase().trim();
@@ -187,7 +203,12 @@ router.post('/users', async (req, res) => {
     // Kiểm tra trùng lặp tên đăng nhập
     const checkDup = await db.query('SELECT 1 FROM users WHERE username = $1', [cleanUsername]);
     if (checkDup.rowCount > 0) {
-      return sendValidationError(res, 'Tên đăng nhập đã tồn tại trên hệ thống!', { username: 'Tên đăng nhập này đã được sử dụng.' }, 409);
+      return sendValidationError(
+        res,
+        'Tên đăng nhập đã tồn tại trên hệ thống!',
+        { username: 'Tên đăng nhập này đã được sử dụng.' },
+        409
+      );
     }
 
     const hashedPw = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
@@ -199,11 +220,14 @@ router.post('/users', async (req, res) => {
     );
 
     const newUser = result.rows[0];
-    await logAudit(req.user.id, ACTIONS.CREATE_USER, req, { target_id: newUser.id, target_username: newUser.username });
+    await logAudit(req.user.id, ACTIONS.CREATE_USER, req, {
+      target_id: newUser.id,
+      target_username: newUser.username,
+    });
 
     return res.json({
       message: 'Tạo tài khoản nhân viên thành công!',
-      user: newUser
+      user: newUser,
     });
   } catch (error) {
     logger.error('Lỗi tạo tài khoản nhân viên:', error);
@@ -215,14 +239,21 @@ router.post('/users', async (req, res) => {
 router.put('/users/:id', async (req, res) => {
   const targetId = parsePositiveInt(req.params.id);
   if (!targetId) {
-    return sendValidationError(res, 'Mã tài khoản không hợp lệ.', { id: 'Mã tài khoản phải là số nguyên dương.' }, 400);
+    return sendValidationError(
+      res,
+      'Mã tài khoản không hợp lệ.',
+      { id: 'Mã tài khoản phải là số nguyên dương.' },
+      400
+    );
   }
   const { username, password, fullName, role } = req.body || {};
   const fieldErrors = {};
   if (!isNonEmptyString(username)) fieldErrors.username = 'Vui lòng nhập tên đăng nhập.';
-  else if (username.trim().length < 3) fieldErrors.username = 'Tên đăng nhập phải có ít nhất 3 ký tự.';
+  else if (username.trim().length < 3)
+    fieldErrors.username = 'Tên đăng nhập phải có ít nhất 3 ký tự.';
   if (!isNonEmptyString(fullName)) fieldErrors.fullName = 'Vui lòng nhập họ và tên.';
-  if (![ROLES.ADMIN, ROLES.STAFF].includes(role)) fieldErrors.role = 'Vai trò tài khoản không hợp lệ.';
+  if (![ROLES.ADMIN, ROLES.STAFF].includes(role))
+    fieldErrors.role = 'Vai trò tài khoản không hợp lệ.';
   if (password && password.trim() !== '' && password.trim().length < 4) {
     fieldErrors.password = 'Mật khẩu mới phải có ít nhất 4 ký tự.';
   }
@@ -236,9 +267,17 @@ router.put('/users/:id', async (req, res) => {
 
   try {
     // Kiểm tra trùng tên đăng nhập với tài khoản khác
-    const checkDup = await db.query('SELECT 1 FROM users WHERE username = $1 AND id <> $2', [cleanUsername, targetId]);
+    const checkDup = await db.query('SELECT 1 FROM users WHERE username = $1 AND id <> $2', [
+      cleanUsername,
+      targetId,
+    ]);
     if (checkDup.rowCount > 0) {
-      return sendValidationError(res, 'Tên đăng nhập đã tồn tại cho tài khoản khác!', { username: 'Tên đăng nhập này đã được sử dụng.' }, 409);
+      return sendValidationError(
+        res,
+        'Tên đăng nhập đã tồn tại cho tài khoản khác!',
+        { username: 'Tên đăng nhập này đã được sử dụng.' },
+        409
+      );
     }
 
     const fields = ['username = $1', 'full_name = $2', 'role = $3'];
@@ -267,12 +306,14 @@ router.put('/users/:id', async (req, res) => {
     await logAudit(req.user.id, ACTIONS.UPDATE_USER, req, {
       target_id: updatedUser.id,
       target_username: updatedUser.username,
-      password_changed
+      password_changed,
     });
 
     return res.json({
-      message: password_changed ? 'Cập nhật tài khoản và mật khẩu thành công!' : 'Cập nhật thông tin tài khoản thành công!',
-      user: updatedUser
+      message: password_changed
+        ? 'Cập nhật tài khoản và mật khẩu thành công!'
+        : 'Cập nhật thông tin tài khoản thành công!',
+      user: updatedUser,
     });
   } catch (error) {
     logger.error('Lỗi cập nhật tài khoản:', error);
@@ -284,7 +325,12 @@ router.put('/users/:id', async (req, res) => {
 router.delete('/users/:id', async (req, res) => {
   const targetId = parsePositiveInt(req.params.id);
   if (!targetId) {
-    return sendValidationError(res, 'Mã tài khoản không hợp lệ.', { id: 'Mã tài khoản phải là số nguyên dương.' }, 400);
+    return sendValidationError(
+      res,
+      'Mã tài khoản không hợp lệ.',
+      { id: 'Mã tài khoản phải là số nguyên dương.' },
+      400
+    );
   }
   const currentAdminId = req.user.id;
 
@@ -298,15 +344,18 @@ router.delete('/users/:id', async (req, res) => {
       return res.status(404).json({ error: 'Tài khoản không tồn tại!' });
     }
     const deletedUser = result.rows[0];
-    await logAudit(req.user.id, ACTIONS.DELETE_USER, req, { target_id: deletedUser.id, target_username: deletedUser.username });
+    await logAudit(req.user.id, ACTIONS.DELETE_USER, req, {
+      target_id: deletedUser.id,
+      target_username: deletedUser.username,
+    });
 
     return res.json({
       message: 'Xóa tài khoản nhân viên thành công!',
       deletedUser: {
         id: deletedUser.id,
         username: deletedUser.username,
-        fullName: deletedUser.full_name
-      }
+        fullName: deletedUser.full_name,
+      },
     });
   } catch (error) {
     logger.error('Lỗi xóa tài khoản:', error);
@@ -356,7 +405,12 @@ router.get('/projects', async (req, res) => {
 router.delete('/projects/:id', async (req, res) => {
   const projectId = parsePositiveInt(req.params.id);
   if (!projectId) {
-    return sendValidationError(res, 'Mã dự án không hợp lệ.', { id: 'Mã dự án phải là số nguyên dương.' }, 400);
+    return sendValidationError(
+      res,
+      'Mã dự án không hợp lệ.',
+      { id: 'Mã dự án phải là số nguyên dương.' },
+      400
+    );
   }
   try {
     const result = await db.query('DELETE FROM projects WHERE id = $1 RETURNING *', [projectId]);
@@ -364,11 +418,14 @@ router.delete('/projects/:id', async (req, res) => {
       return res.status(404).json({ error: 'Dự án không tồn tại!' });
     }
     const deletedProject = result.rows[0];
-    await logAudit(req.user.id, ACTIONS.DELETE_PROJECT_ADMIN, req, { project_id: deletedProject.id, project_name: deletedProject.name });
+    await logAudit(req.user.id, ACTIONS.DELETE_PROJECT_ADMIN, req, {
+      project_id: deletedProject.id,
+      project_name: deletedProject.name,
+    });
 
     return res.json({
       message: 'Xóa dự án thành công!',
-      deletedProject
+      deletedProject,
     });
   } catch (error) {
     logger.error('Lỗi xóa dự án bởi quản trị viên:', error);
@@ -381,8 +438,12 @@ router.delete('/projects/:id', async (req, res) => {
 // GET /api/admin/audit-logs — hợp nhất nhật ký kiểm toán hệ thống và lịch sử cập nhật văn bản pháp lý
 router.get('/audit-logs', async (req, res) => {
   try {
-    const scope = String(req.query.scope || 'all').trim().toLowerCase();
-    const search = String(req.query.search || '').trim().toLowerCase();
+    const scope = String(req.query.scope || 'all')
+      .trim()
+      .toLowerCase();
+    const search = String(req.query.search || '')
+      .trim()
+      .toLowerCase();
     const rawLimit = Number(req.query.limit || 100);
     const limit = Math.min(Math.max(Number.isFinite(rawLimit) ? rawLimit : 100, 1), 300);
 
@@ -411,9 +472,12 @@ router.get('/audit-logs', async (req, res) => {
 
     const items = [];
 
-    for (const row of (auditRes?.rows || [])) {
+    for (const row of auditRes?.rows || []) {
       const payload = parsePayloadObject(row.payload);
-      const meta = AUDIT_ACTION_META[row.action] || { label: 'Thao tác nghiệp vụ hệ thống', category: 'system' };
+      const meta = AUDIT_ACTION_META[row.action] || {
+        label: 'Thao tác nghiệp vụ hệ thống',
+        category: 'system',
+      };
       const { targetLabel, summary } = summarizeAuditEntry(row.action, payload);
       items.push({
         uid: `audit-${row.id}`,
@@ -421,7 +485,10 @@ router.get('/audit-logs', async (req, res) => {
         source: 'audit_logs',
         created_at: row.created_at,
         actor_id: row.user_id || null,
-        actor_name: row.actor_name || row.actor_username || (payload.username ? payload.username : 'Hệ thống'),
+        actor_name:
+          row.actor_name ||
+          row.actor_username ||
+          (payload.username ? payload.username : 'Hệ thống'),
         actor_username: row.actor_username || payload.username || null,
         action: row.action,
         action_label: meta.label,
@@ -433,16 +500,24 @@ router.get('/audit-logs', async (req, res) => {
       });
     }
 
-    for (const h of (lawHistRes?.rows || [])) {
-      const meta = AUDIT_ACTION_META[h.action] || { label: 'Cập nhật dữ liệu văn bản pháp lý', category: 'legal' };
-      const isCrawler = String(h.action || '').toLowerCase().startsWith('auto_crawl');
+    for (const h of lawHistRes?.rows || []) {
+      const meta = AUDIT_ACTION_META[h.action] || {
+        label: 'Cập nhật dữ liệu văn bản pháp lý',
+        category: 'legal',
+      };
+      const isCrawler = String(h.action || '')
+        .toLowerCase()
+        .startsWith('auto_crawl');
       items.push({
         uid: `lawhist-${h.id}`,
         id: h.id,
         source: 'law_update_history',
         created_at: h.updated_at,
         actor_id: h.updated_by || null,
-        actor_name: h.actor_name || h.actor_username || (isCrawler ? 'Trình thu thập dữ liệu tự động' : 'Quản trị viên'),
+        actor_name:
+          h.actor_name ||
+          h.actor_username ||
+          (isCrawler ? 'Trình thu thập dữ liệu tự động' : 'Quản trị viên'),
         actor_username: h.actor_username || (isCrawler ? 'crawler' : null),
         action: h.action,
         action_label: meta.label,
@@ -460,8 +535,8 @@ router.get('/audit-logs', async (req, res) => {
     }
 
     const filtered = items
-      .filter(item => (scope === 'all' ? true : item.category === scope))
-      .filter(item => {
+      .filter((item) => (scope === 'all' ? true : item.category === scope))
+      .filter((item) => {
         if (!search) return true;
         const haystack = [
           item.actor_name,
@@ -471,7 +546,9 @@ router.get('/audit-logs', async (req, res) => {
           item.target_label,
           item.summary,
           JSON.stringify(item.details || {}),
-        ].join(' ').toLowerCase();
+        ]
+          .join(' ')
+          .toLowerCase();
         return haystack.includes(search);
       })
       .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())

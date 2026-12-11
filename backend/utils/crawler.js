@@ -29,7 +29,9 @@ async function fetchWithTimeout(url, timeoutMs = 15000, fetchImpl = fetch) {
 
 // Chuẩn hóa chuỗi định danh đường dẫn thành mã văn bản dùng trong cơ sở dữ liệu
 function getLawIdFromSlug(slug) {
-  let id = String(slug || '').trim().toLowerCase()
+  let id = String(slug || '')
+    .trim()
+    .toLowerCase()
     .replace(/^nghi-dinh-/, 'nd_')
     .replace(/^thong-tu-/, 'tt_')
     .replace(/^luat-/, 'luat_')
@@ -40,7 +42,10 @@ function getLawIdFromSlug(slug) {
     .replace(/-/g, '_');
 
   // Loại bỏ đầy đủ các hậu tố cơ quan / loại văn bản lặp lại ở cuối slug để tránh sinh bản ghi trùng
-  id = id.replace(/_(nd_cp|tt_btnmt|tt_bnnmt|tt_bnnptnt|tt_byt|tt_bct|qh15|qh14|qh13|qd_ttg|nq_cp|nq_hdnd|vbhn_bnnmt|vbhn_btnmt|btnmt|bnnmt)$/, '');
+  id = id.replace(
+    /_(nd_cp|tt_btnmt|tt_bnnmt|tt_bnnptnt|tt_byt|tt_bct|qh15|qh14|qh13|qd_ttg|nq_cp|nq_hdnd|vbhn_bnnmt|vbhn_btnmt|btnmt|bnnmt)$/,
+    ''
+  );
   return id;
 }
 
@@ -70,7 +75,9 @@ function getLawTypeFromSlug(slug) {
 
 // Chuẩn hóa số hiệu và năm ban hành từ tiêu đề & slug (hỗ trợ đúng chuẩn QCVN, VBHN, QĐ-TTg, NQ-CP/NQ-HĐND, NĐ-CP, TT)
 function extractStandardizedSoAndYear(slug, docTitle = '') {
-  const cleanSlug = String(slug || '').trim().toLowerCase();
+  const cleanSlug = String(slug || '')
+    .trim()
+    .toLowerCase();
   const title = String(docTitle || '').trim();
   const id = getLawIdFromSlug(cleanSlug);
 
@@ -83,19 +90,27 @@ function extractStandardizedSoAndYear(slug, docTitle = '') {
   if (id === 'luat_tai_nguyen_nuoc' || title.includes('Tài nguyên nước')) {
     return { so: '28/2023/QH15', year: 2023 };
   }
-  if (id === 'luat_bvmt_2020' || id === 'luat_bao_ve_moi_truong' || title.includes('Bảo vệ môi trường 2020')) {
+  if (
+    id === 'luat_bvmt_2020' ||
+    id === 'luat_bao_ve_moi_truong' ||
+    title.includes('Bảo vệ môi trường 2020')
+  ) {
     return { so: '72/2020/QH14', year: 2020 };
   }
 
   // 1. Nhận diện QCVN (VD: QCVN 40:2025/BTNMT hoặc slug qcvn-40-2025-btnmt)
-  const qcvnTitleMatch = title.match(/\bQCVN\s*([0-9A-Za-z\-]+)\s*:\s*(20[0-9]{2}|19[0-9]{2})(?:\/([A-Za-zĐđ]+))?/i);
+  const qcvnTitleMatch = title.match(
+    /\bQCVN\s*([0-9A-Za-z\-]+)\s*:\s*(20[0-9]{2}|19[0-9]{2})(?:\/([A-Za-zĐđ]+))?/i
+  );
   if (qcvnTitleMatch) {
     const code = qcvnTitleMatch[1].toUpperCase();
     const yr = parseInt(qcvnTitleMatch[2], 10);
     const agency = (qcvnTitleMatch[3] || 'BTNMT').toUpperCase();
     return { so: `QCVN ${code}:${yr}/${agency}`, year: yr };
   }
-  const qcvnSlugMatch = cleanSlug.match(/^qcvn-([0-9a-z]+)-(20[0-9]{2}|19[0-9]{2})(?:-([a-z0-9]+))?$/i);
+  const qcvnSlugMatch = cleanSlug.match(
+    /^qcvn-([0-9a-z]+)-(20[0-9]{2}|19[0-9]{2})(?:-([a-z0-9]+))?$/i
+  );
   if (qcvnSlugMatch) {
     const code = qcvnSlugMatch[1].toUpperCase();
     const yr = parseInt(qcvnSlugMatch[2], 10);
@@ -117,7 +132,9 @@ function extractStandardizedSoAndYear(slug, docTitle = '') {
   }
 
   // 3. Nhận diện số hiệu hành chính trong tiêu đề
-  const soMatch = title.match(/([0-9]+(?:\.[0-9]+)?(?:\/[0-9]{4})?\/[A-Za-z0-9Đđ\u00C0-\u1EF9\/-]+)/i);
+  const soMatch = title.match(
+    /([0-9]+(?:\.[0-9]+)?(?:\/[0-9]{4})?\/[A-Za-z0-9Đđ\u00C0-\u1EF9\/-]+)/i
+  );
   if (soMatch) {
     const normalizedSo = soMatch[1]
       .trim()
@@ -129,7 +146,10 @@ function extractStandardizedSoAndYear(slug, docTitle = '') {
   }
 
   // 4. Phân tích từ slug nếu tiêu đề không chứa số hiệu tường minh
-  const slugBody = cleanSlug.replace(/^(luat|nghi-dinh|thong-tu|quyet-dinh|qcvn|van-ban-hop-nhat|nghi-quyet)-/, '');
+  const slugBody = cleanSlug.replace(
+    /^(luat|nghi-dinh|thong-tu|quyet-dinh|qcvn|van-ban-hop-nhat|nghi-quyet)-/,
+    ''
+  );
   if (slugBody) {
     let formatted = slugBody
       .replace(/-nd-cp$/i, '/NĐ-CP')
@@ -150,11 +170,19 @@ function inferIssuingAgency(type, so = '', docTitle = '') {
   const upperSo = String(so || '').toUpperCase();
   const t = String(type || '').toLowerCase();
   if (upperSo.includes('/QH') || t === 'luat') return 'Quốc hội';
-  if (upperSo.includes('NĐ-CP') || upperSo.includes('ND-CP') || upperSo.includes('NQ-CP') || t === 'nd') return 'Chính phủ';
+  if (
+    upperSo.includes('NĐ-CP') ||
+    upperSo.includes('ND-CP') ||
+    upperSo.includes('NQ-CP') ||
+    t === 'nd'
+  )
+    return 'Chính phủ';
   if (upperSo.includes('QĐ-TTG') || upperSo.includes('QD-TTG')) return 'Thủ tướng Chính phủ';
   if (upperSo.includes('NQ-HĐND')) return 'Hội đồng nhân dân cấp tỉnh';
-  if (upperSo.includes('BNNMT') || /nông nghiệp và môi trường/i.test(docTitle)) return 'Bộ Nông nghiệp và Môi trường';
-  if (upperSo.includes('BTNMT') || t === 'tt' || t === 'qcvn' || t === 'vbhn') return 'Bộ Tài nguyên và Môi trường';
+  if (upperSo.includes('BNNMT') || /nông nghiệp và môi trường/i.test(docTitle))
+    return 'Bộ Nông nghiệp và Môi trường';
+  if (upperSo.includes('BTNMT') || t === 'tt' || t === 'qcvn' || t === 'vbhn')
+    return 'Bộ Tài nguyên và Môi trường';
   return 'Cơ quan nhà nước có thẩm quyền';
 }
 
@@ -174,7 +202,10 @@ function cleanProvisionText(raw, docTitle = '', provisionTitle = '') {
   text = text.replace(/Last updated\s+[0-9]+\s+[a-z\s]+ago\s*$/i, '');
 
   // 3. Loại bỏ đường dẫn điều hướng dính liền tiêu đề ở đầu trang
-  const docBase = docTitle.replace(/\s*—.*$/, '').replace(/\s*[0-9]{4}.*$/, '').trim();
+  const docBase = docTitle
+    .replace(/\s*—.*$/, '')
+    .replace(/\s*[0-9]{4}.*$/, '')
+    .trim();
   if (docBase && text.startsWith(docBase)) {
     text = text.slice(docBase.length).trim();
   }
@@ -205,15 +236,20 @@ function cleanProvisionText(raw, docTitle = '', provisionTitle = '') {
  */
 function extractSinglePageClauses($, docTitle = '', so = '', metaDesc = '') {
   const $clone = cheerio.load($.html());
-  $clone('.llms-txt, .vp-doc-footer, .pager, .pager-container, nav, .table-of-contents, .outline, footer, .breadcrumb, script, style').remove();
+  $clone(
+    '.llms-txt, .vp-doc-footer, .pager, .pager-container, nav, .table-of-contents, .outline, footer, .breadcrumb, script, style'
+  ).remove();
 
   // 1. Thử tách theo các thẻ tiêu đề h2 / h3 nếu trang có chia mục rõ ràng
   const clauses = [];
-  const headings = $clone('main h2, main h3, article h2, article h3, .markdown-section h2, .markdown-section h3');
+  const headings = $clone(
+    'main h2, main h3, article h2, article h3, .markdown-section h2, .markdown-section h3'
+  );
   if (headings.length >= 2) {
     headings.each((_, el) => {
       const headingTitle = $clone(el).text().replace(/\s+/g, ' ').trim();
-      if (!headingTitle || /^(mục lục|nội dung chính|tài liệu liên quan)$/i.test(headingTitle)) return;
+      if (!headingTitle || /^(mục lục|nội dung chính|tài liệu liên quan)$/i.test(headingTitle))
+        return;
       const parts = [];
       let next = $clone(el).next();
       while (next.length && !next.is('h1, h2, h3')) {
@@ -231,15 +267,16 @@ function extractSinglePageClauses($, docTitle = '', so = '', metaDesc = '') {
 
   // 2. Thử tách theo mốc "Chương", "Mục", "Điều 1.", "Điều 2." trong văn bản thuần của trang chính
   const rawMain = (
-    $clone('main').text()
-    || $clone('.markdown-section').text()
-    || $clone('article').text()
-    || $clone('body').text()
-    || ''
+    $clone('main').text() ||
+    $clone('.markdown-section').text() ||
+    $clone('article').text() ||
+    $clone('body').text() ||
+    ''
   ).replace(/\r\n?/g, '\n');
 
   const cleanedFull = cleanProvisionText(rawMain, docTitle, '');
-  const articleRegex = /(?:^|\n)\s*((?:Chương\s+[IVXLCDM0-9]+[^\n]{0,140}|Mục\s+[0-9IVXLCDM]+[^\n]{0,140}|Điều\s+[0-9]+[a-z]?\s*[.:–-][^\n]{0,140}))/gi;
+  const articleRegex =
+    /(?:^|\n)\s*((?:Chương\s+[IVXLCDM0-9]+[^\n]{0,140}|Mục\s+[0-9IVXLCDM]+[^\n]{0,140}|Điều\s+[0-9]+[a-z]?\s*[.:–-][^\n]{0,140}))/gi;
   const matches = [...cleanedFull.matchAll(articleRegex)];
 
   if (matches.length >= 1) {
@@ -257,9 +294,11 @@ function extractSinglePageClauses($, docTitle = '', so = '', metaDesc = '') {
   }
 
   // 3. Nếu trang gốc chỉ đăng tóm tắt / toàn văn ngắn không chia Điều: giữ nguyên nội dung thay vì cắt ngắn tùy tiện
-  const fallbackBody = cleanedFull.length >= 25
-    ? cleanedFull
-    : (metaDesc || `Quy định chi tiết thuộc ${docTitle || so}. Vui lòng mở liên kết văn bản gốc để đối chiếu toàn văn.`);
+  const fallbackBody =
+    cleanedFull.length >= 25
+      ? cleanedFull
+      : metaDesc ||
+        `Quy định chi tiết thuộc ${docTitle || so}. Vui lòng mở liên kết văn bản gốc để đối chiếu toàn văn.`;
 
   return [
     {
@@ -271,7 +310,9 @@ function extractSinglePageClauses($, docTitle = '', so = '', metaDesc = '') {
 
 function isLawVerifiedRecord(record) {
   if (!record) return false;
-  const st = String(record.verification_status || 'da_xac_minh').trim().toLowerCase();
+  const st = String(record.verification_status || 'da_xac_minh')
+    .trim()
+    .toLowerCase();
   return ['da_xac_minh', 'verified', 'approved', 'da_duyet'].includes(st);
 }
 
@@ -279,7 +320,11 @@ function isLawVerifiedRecord(record) {
 async function fetchAndParseSitemap(options = {}) {
   const fetchImpl = options.fetchImpl || fetch;
   logger.info('Đang tải sitemap từ luatmoitruong.vn...');
-  const response = await fetchWithTimeout('https://www.luatmoitruong.vn/sitemap-pages.xml', 15000, fetchImpl);
+  const response = await fetchWithTimeout(
+    'https://www.luatmoitruong.vn/sitemap-pages.xml',
+    15000,
+    fetchImpl
+  );
   if (!response.ok) {
     throw new Error(`Không thể tải sitemap-pages.xml. HTTP Status: ${response.status}`);
   }
@@ -322,7 +367,11 @@ async function crawlDocument(mainUrl, subpageUrls = [], options = {}) {
   const docTitle = titleText.split('|')[0].split(' - ')[0].trim() || $('h1').first().text().trim();
   const metaDesc = $('meta[name="description"]').attr('content') || '';
 
-  const mainIntroText = ($('main').text() || $.text() || '').replace(/\s+/g, ' ').trim().slice(0, 500).toLowerCase();
+  const mainIntroText = ($('main').text() || $.text() || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 500)
+    .toLowerCase();
   const metaText = metaDesc.toLowerCase();
   const titleLower = titleText.toLowerCase();
 
@@ -342,7 +391,9 @@ async function crawlDocument(mainUrl, subpageUrls = [], options = {}) {
   const issuingAgency = inferIssuingAgency(type, so, docTitle);
 
   if (isExpired) {
-    logger.info(`[Crawler Notification] Phát hiện văn bản hết hiệu lực: "${docTitle}" (${mainUrl})`);
+    logger.info(
+      `[Crawler Notification] Phát hiện văn bản hết hiệu lực: "${docTitle}" (${mainUrl})`
+    );
     return { isExpired: true, id, so, year, type, docTitle, mainUrl };
   }
 
@@ -359,9 +410,12 @@ async function crawlDocument(mainUrl, subpageUrls = [], options = {}) {
       const subHtml = await subRes.text();
       const $sub = cheerio.load(subHtml);
 
-      $sub('.llms-txt, .vp-doc-footer, .pager, .pager-container, nav, .table-of-contents, .outline, footer, .breadcrumb').remove();
+      $sub(
+        '.llms-txt, .vp-doc-footer, .pager, .pager-container, nav, .table-of-contents, .outline, footer, .breadcrumb'
+      ).remove();
 
-      const subTitle = $sub('h1').first().text().trim() || $sub('title').text().split('|')[0].trim();
+      const subTitle =
+        $sub('h1').first().text().trim() || $sub('title').text().split('|')[0].trim();
 
       let subContent = $sub('main').text().trim();
       if (!subContent) {
@@ -369,7 +423,11 @@ async function crawlDocument(mainUrl, subpageUrls = [], options = {}) {
       }
 
       const cleanContent = cleanProvisionText(
-        subContent.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n+/g, '\n').trim(),
+        subContent
+          .replace(/\r\n?/g, '\n')
+          .replace(/[ \t]+/g, ' ')
+          .replace(/\n+/g, '\n')
+          .trim(),
         docTitle,
         subTitle
       );
@@ -382,7 +440,7 @@ async function crawlDocument(mainUrl, subpageUrls = [], options = {}) {
       }
 
       if (delayMs > 0) {
-        await new Promise(resolve => setTimeout(resolve, delayMs));
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
       }
     } catch (err) {
       logger.error(`Lỗi khi quét điều khoản con ${subUrl}:`, err.message);
@@ -390,9 +448,8 @@ async function crawlDocument(mainUrl, subpageUrls = [], options = {}) {
   }
 
   // Chốt chặn quan trọng: Nếu văn bản 1 trang không có subpages (hoặc các subpages chỉ là tệp đính kèm), bóc tách trực tiếp từ trang gốc
-  const finalClauses = clauses.length > 0
-    ? clauses
-    : extractSinglePageClauses($, docTitle, so, metaDesc);
+  const finalClauses =
+    clauses.length > 0 ? clauses : extractSinglePageClauses($, docTitle, so, metaDesc);
 
   return {
     isExpired: false,
@@ -425,7 +482,9 @@ async function runCrawler(updatedByUserId = null, options = {}) {
   const startTime = Date.now();
 
   try {
-    logger.info('--- Bắt đầu quy trình kiểm tra cập nhật văn bản (Bảo toàn dữ liệu đã xác minh & Chống trùng lặp) ---');
+    logger.info(
+      '--- Bắt đầu quy trình kiểm tra cập nhật văn bản (Bảo toàn dữ liệu đã xác minh & Chống trùng lặp) ---'
+    );
 
     const existingLawsRes = await db.query(
       'SELECT id, so, ten, status, hieuluc, sort_date, link, dieu_khoang, last_crawled_mod, verification_status FROM laws'
@@ -461,7 +520,10 @@ async function runCrawler(updatedByUserId = null, options = {}) {
         if (segments.length === 0) continue;
 
         const firstSegment = segments[0];
-        const isLegalPrefix = /^(luat|nghi-dinh|thong-tu|quyet-dinh|qcvn|van-ban-hop-nhat|nghi-quyet)-/.test(firstSegment);
+        const isLegalPrefix =
+          /^(luat|nghi-dinh|thong-tu|quyet-dinh|qcvn|van-ban-hop-nhat|nghi-quyet)-/.test(
+            firstSegment
+          );
         if (!isLegalPrefix) continue;
 
         if (segments.length === 1) {
@@ -479,7 +541,9 @@ async function runCrawler(updatedByUserId = null, options = {}) {
       }
     }
 
-    logger.info(`Đã lọc: Có ${mainDocs.length} tài liệu gốc và ${totalSubPagesCount} trang điều khoản con.`);
+    logger.info(
+      `Đã lọc: Có ${mainDocs.length} tài liệu gốc và ${totalSubPagesCount} trang điều khoản con.`
+    );
 
     let createdCount = 0;
     let updatedCount = 0;
@@ -496,17 +560,21 @@ async function runCrawler(updatedByUserId = null, options = {}) {
         const slugId = getLawIdFromSlug(slug);
         const prelimSo = extractStandardizedSoAndYear(slug, '').so;
 
-        let existingRecord = lawById.get(slugId)
-          || lawByLink.get(doc.loc.trim().toLowerCase())
-          || lawBySoKey.get(normalizeLawCodeKey(prelimSo))
-          || null;
+        let existingRecord =
+          lawById.get(slugId) ||
+          lawByLink.get(doc.loc.trim().toLowerCase()) ||
+          lawBySoKey.get(normalizeLawCodeKey(prelimSo)) ||
+          null;
 
         if (existingRecord) {
           const targetId = existingRecord.id;
           const lastCrawledMod = existingRecord.last_crawled_mod;
 
           if (!lastCrawledMod && doc.lastmod) {
-            await db.query('UPDATE laws SET last_crawled_mod = $1 WHERE id = $2', [doc.lastmod, targetId]);
+            await db.query('UPDATE laws SET last_crawled_mod = $1 WHERE id = $2', [
+              doc.lastmod,
+              targetId,
+            ]);
             existingRecord.last_crawled_mod = doc.lastmod;
           }
 
@@ -529,14 +597,24 @@ async function runCrawler(updatedByUserId = null, options = {}) {
 
         // Xử lý khi văn bản được phát hiện HẾT HIỆU LỰC trên trang nguồn
         if (docData.isExpired) {
-          if (existsInDb && !['expired', 'het_hieu_luc'].includes(String(existingRecord.status || '').toLowerCase())) {
+          if (
+            existsInDb &&
+            !['expired', 'het_hieu_luc'].includes(String(existingRecord.status || '').toLowerCase())
+          ) {
             if (isLawVerifiedRecord(existingRecord)) {
               // BẢO TOÀN bản ghi đã xác minh: không tự động tắt hiệu lực runtime khi chưa có phê duyệt của Admin
-              await db.query('UPDATE laws SET last_crawled_mod = $1 WHERE id = $2', [doc.lastmod, targetLawId]);
+              await db.query('UPDATE laws SET last_crawled_mod = $1 WHERE id = $2', [
+                doc.lastmod,
+                targetLawId,
+              ]);
               await db.query(
                 `INSERT INTO law_update_history (law_id, action, updated_by, description)
                  VALUES ($1, 'AUTO_CRAWL_EXPIRE', $2, $3)`,
-                [targetLawId, updatedByUserId, `Phát hiện dấu hiệu hết hiệu lực trên trang nguồn đối với "${docData.docTitle || existingRecord.ten}", giữ nguyên bản đã xác minh và chuyển cảnh báo để Quản trị viên thẩm định.`]
+                [
+                  targetLawId,
+                  updatedByUserId,
+                  `Phát hiện dấu hiệu hết hiệu lực trên trang nguồn đối với "${docData.docTitle || existingRecord.ten}", giữ nguyên bản đã xác minh và chuyển cảnh báo để Quản trị viên thẩm định.`,
+                ]
               );
               existingRecord.last_crawled_mod = doc.lastmod;
               protectedVerifiedCount++;
@@ -557,7 +635,11 @@ async function runCrawler(updatedByUserId = null, options = {}) {
               await db.query(
                 `INSERT INTO law_update_history (law_id, action, updated_by, description)
                  VALUES ($1, 'AUTO_CRAWL_EXPIRE', $2, $3)`,
-                [targetLawId, updatedByUserId, `Cập nhật trạng thái Hết hiệu lực cho bản chờ duyệt: ${docData.docTitle}`]
+                [
+                  targetLawId,
+                  updatedByUserId,
+                  `Cập nhật trạng thái Hết hiệu lực cho bản chờ duyệt: ${docData.docTitle}`,
+                ]
               );
               existingRecord.status = 'het_hieu_luc';
               existingRecord.last_crawled_mod = doc.lastmod;
@@ -575,16 +657,17 @@ async function runCrawler(updatedByUserId = null, options = {}) {
           continue;
         }
 
-        const defaultSortDate = doc.lastmod
-          ? doc.lastmod.slice(0, 10)
-          : `${docData.year}-01-01`;
+        const defaultSortDate = doc.lastmod ? doc.lastmod.slice(0, 10) : `${docData.year}-01-01`;
 
         const maBamMoi = taoMaBamNoiDungVanBan(docData);
         if (existsInDb) {
           const maBamCu = taoMaBamNoiDungVanBan(existingRecord);
           if (maBamCu === maBamMoi) {
             if (doc.lastmod && existingRecord.last_crawled_mod !== doc.lastmod) {
-              await db.query('UPDATE laws SET last_crawled_mod = $1 WHERE id = $2', [doc.lastmod, targetLawId]);
+              await db.query('UPDATE laws SET last_crawled_mod = $1 WHERE id = $2', [
+                doc.lastmod,
+                targetLawId,
+              ]);
               existingRecord.last_crawled_mod = doc.lastmod;
             }
             skippedExistingCount++;
@@ -641,7 +724,11 @@ async function runCrawler(updatedByUserId = null, options = {}) {
           await db.query(
             `INSERT INTO law_update_history (law_id, action, updated_by, description)
              VALUES ($1, 'AUTO_CRAWL_CREATE', $2, $3)`,
-            [docData.id, updatedByUserId, `Tải tự động văn bản mới vào hàng đợi kiểm duyệt: ${docData.ten} (${docData.dieu_khoang.length} điều khoản)`]
+            [
+              docData.id,
+              updatedByUserId,
+              `Tải tự động văn bản mới vào hàng đợi kiểm duyệt: ${docData.ten} (${docData.dieu_khoang.length} điều khoản)`,
+            ]
           );
 
           createdCount++;
@@ -668,10 +755,10 @@ async function runCrawler(updatedByUserId = null, options = {}) {
         } else if (isLawVerifiedRecord(existingRecord)) {
           // CHỐT CHẶN BẢO TOÀN DỮ LIỆU ĐÃ XÁC MINH (AGENTS.md Rule 1):
           // Tuyệt đối không ghi đè nội dung/điều khoản của văn bản đã được Quản trị viên xác minh!
-          await db.query(
-            'UPDATE laws SET last_crawled_mod = $1 WHERE id = $2',
-            [doc.lastmod, targetLawId]
-          );
+          await db.query('UPDATE laws SET last_crawled_mod = $1 WHERE id = $2', [
+            doc.lastmod,
+            targetLawId,
+          ]);
           await db.query(
             `INSERT INTO law_update_history (law_id, action, updated_by, description)
              VALUES ($1, 'AUTO_CRAWL_UPDATE', $2, $3)`,
@@ -693,13 +780,18 @@ async function runCrawler(updatedByUserId = null, options = {}) {
             maBamNoiDung: maBamMoi,
             docData: { ...docData, id: targetLawId, so: existingRecord.so || docData.so },
           });
-          logger.info(`✔ Bảo toàn văn bản đã xác minh "${existingRecord.so || targetLawId}" và ghi nhận sự kiện rà soát.`);
+          logger.info(
+            `✔ Bảo toàn văn bản đã xác minh "${existingRecord.so || targetLawId}" và ghi nhận sự kiện rà soát.`
+          );
         } else {
           // Bản ghi đang ở trạng thái chờ duyệt (cho_duyet) -> cập nhật làm mới bản nháp, không xóa mất điều khoản sẵn có
           const existingClauses = parseJsonSafe(existingRecord.dieu_khoang, []);
-          const nextClauses = Array.isArray(docData.dieu_khoang) && docData.dieu_khoang.length > 0
-            ? docData.dieu_khoang
-            : (Array.isArray(existingClauses) ? existingClauses : []);
+          const nextClauses =
+            Array.isArray(docData.dieu_khoang) && docData.dieu_khoang.length > 0
+              ? docData.dieu_khoang
+              : Array.isArray(existingClauses)
+                ? existingClauses
+                : [];
 
           const preservedHieuluc =
             existingRecord.hieuluc && existingRecord.hieuluc !== 'Đang có hiệu lực'
@@ -731,7 +823,11 @@ async function runCrawler(updatedByUserId = null, options = {}) {
           await db.query(
             `INSERT INTO law_update_history (law_id, action, updated_by, description)
              VALUES ($1, 'AUTO_CRAWL_UPDATE', $2, $3)`,
-            [targetLawId, updatedByUserId, `Làm mới bản nháp chờ duyệt: ${docData.ten} (${nextClauses.length} điều khoản)`]
+            [
+              targetLawId,
+              updatedByUserId,
+              `Làm mới bản nháp chờ duyệt: ${docData.ten} (${nextClauses.length} điều khoản)`,
+            ]
           );
 
           updatedCount++;
@@ -748,7 +844,7 @@ async function runCrawler(updatedByUserId = null, options = {}) {
         }
 
         if (docDelayMs > 0) {
-          await new Promise(resolve => setTimeout(resolve, docDelayMs));
+          await new Promise((resolve) => setTimeout(resolve, docDelayMs));
         }
       } catch (err) {
         logger.error(`Lỗi khi xử lý tài liệu ${doc.loc}:`, err.message);
@@ -774,14 +870,18 @@ async function runCrawler(updatedByUserId = null, options = {}) {
           await taoThongBaoPhapLy({
             db,
             khoaChongTrung: `crawl:${suKien.eventAction}:${suKien.lawId}:${maBam}`,
-            loaiThayDoi: laHetHieuLuc ? 'thay_the_van_ban' : (laVanBanMoi ? 'van_ban_moi' : 'sua_doi_bo_sung'),
+            loaiThayDoi: laHetHieuLuc
+              ? 'thay_the_van_ban'
+              : laVanBanMoi
+                ? 'van_ban_moi'
+                : 'sua_doi_bo_sung',
             trangThaiXacMinh: 'cho_xac_minh',
             doiTuongNhan: 'quan_tri',
             tieuDe: laHetHieuLuc
               ? `[Chờ xác minh] Phát hiện dấu hiệu hết hiệu lực: ${suKien.so || suKien.lawTitle}`
-              : (laVanBanMoi
-                  ? `[Chờ xác minh] Phát hiện văn bản mới: ${suKien.so || suKien.lawTitle}`
-                  : `[Chờ xác minh] Phát hiện cập nhật nội dung: ${suKien.so || suKien.lawTitle}`),
+              : laVanBanMoi
+                ? `[Chờ xác minh] Phát hiện văn bản mới: ${suKien.so || suKien.lawTitle}`
+                : `[Chờ xác minh] Phát hiện cập nhật nội dung: ${suKien.so || suKien.lawTitle}`,
             moTaNgan: laHetHieuLuc
               ? `Trình thu thập phát hiện văn bản "${suKien.lawTitle}" có dấu hiệu hết hiệu lực trên trang nguồn, đang chờ Quản trị viên thẩm định.`
               : `Trình thu thập phát hiện thay đổi nội dung thực tế cho "${suKien.lawTitle}", đang chờ Quản trị viên xác minh trước khi công bố.`,

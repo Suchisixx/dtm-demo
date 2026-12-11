@@ -58,18 +58,20 @@ app.get('/readyz', async (req, res) => {
 // 3. Phục vụ các tệp giao diện tĩnh đã đóng gói trong thư mục 'public' với chính sách cache phân tầng
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const PUBLIC_ASSETS_DIR = path.join(PUBLIC_DIR, 'assets');
-app.use(express.static(PUBLIC_DIR, {
-  setHeaders: (res, filePath) => {
-    const normalizedPath = path.resolve(filePath);
-    if (normalizedPath.startsWith(PUBLIC_ASSETS_DIR + path.sep)) {
-      // Tệp trong /assets/ có mã băm (hash) do Vite sinh ra -> cache dài hạn bất biến
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-    } else {
-      // index.html và các tệp không băm luôn kiểm tra bản mới nhất
-      res.setHeader('Cache-Control', 'no-cache');
-    }
-  },
-}));
+app.use(
+  express.static(PUBLIC_DIR, {
+    setHeaders: (res, filePath) => {
+      const normalizedPath = path.resolve(filePath);
+      if (normalizedPath.startsWith(PUBLIC_ASSETS_DIR + path.sep)) {
+        // Tệp trong /assets/ có mã băm (hash) do Vite sinh ra -> cache dài hạn bất biến
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else {
+        // index.html và các tệp không băm luôn kiểm tra bản mới nhất
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  })
+);
 
 // 4. Đăng ký các tuyến API nghiệp vụ
 app.post('/api/auth/login', loginRateLimiter);
@@ -154,7 +156,9 @@ async function startServer() {
   } catch (err) {
     logger.error('Lỗi khởi tạo cấu trúc cơ sở dữ liệu khi khởi động:', err?.message || err);
     if (process.env.NODE_ENV === 'production') {
-      logger.error('Từ chối mở cổng phục vụ ở môi trường production do khởi tạo cơ sở dữ liệu thất bại.');
+      logger.error(
+        'Từ chối mở cổng phục vụ ở môi trường production do khởi tạo cơ sở dữ liệu thất bại.'
+      );
       process.exit(1);
     }
   }

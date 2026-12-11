@@ -90,7 +90,10 @@ function computeNextDueDate(currentDueDate, recurrence) {
  */
 function computeDeadlineStatus(row = {}, referenceDate = new Date()) {
   const status = row.status || OBLIGATION_STATUS.PENDING;
-  const warningDays = Math.max(0, Number.isFinite(Number(row.warning_days)) ? Number(row.warning_days) : 30);
+  const warningDays = Math.max(
+    0,
+    Number.isFinite(Number(row.warning_days)) ? Number(row.warning_days) : 30
+  );
   const dueUtc = toUtcDateOnly(row.due_date);
   const refUtc = toUtcDateOnly(referenceDate) || toUtcDateOnly(new Date());
 
@@ -100,7 +103,8 @@ function computeDeadlineStatus(row = {}, referenceDate = new Date()) {
       muc_canh_bao: ALERT_LEVEL.COMPLETED,
       nhan_muc_canh_bao: 'Đã hoàn thành',
       nhan_trang_thai: 'Đã hoàn thành',
-      so_ngay_con_lai: dueUtc && refUtc ? Math.round((dueUtc.getTime() - refUtc.getTime()) / 86400000) : null,
+      so_ngay_con_lai:
+        dueUtc && refUtc ? Math.round((dueUtc.getTime() - refUtc.getTime()) / 86400000) : null,
       thu_tu_uu_tien: ALERT_SEVERITY_RANK[ALERT_LEVEL.COMPLETED],
     };
   }
@@ -149,7 +153,9 @@ function computeDeadlineStatus(row = {}, referenceDate = new Date()) {
 
 function enrichObligationRow(row, referenceDate = new Date()) {
   const computed = computeDeadlineStatus(row, referenceDate);
-  const recurrence = Object.values(RECURRENCE).includes(row.recurrence) ? row.recurrence : RECURRENCE.ONCE;
+  const recurrence = Object.values(RECURRENCE).includes(row.recurrence)
+    ? row.recurrence
+    : RECURRENCE.ONCE;
   return {
     id: row.id,
     project_id: row.project_id,
@@ -235,7 +241,11 @@ function nextQuarterEndReportDate(referenceDate = new Date()) {
 /**
  * Đề xuất bộ nghĩa vụ mặc định theo kết quả phân loại dự án (ĐTM / GPMT / ĐKMT) và xả thải.
  */
-function buildDefaultObligationsForProject(projectRow = {}, evaluatedResult = {}, referenceDate = new Date()) {
+function buildDefaultObligationsForProject(
+  projectRow = {},
+  evaluatedResult = {},
+  referenceDate = new Date()
+) {
   const fd = projectRow.form_data || evaluatedResult.formData || {};
   const nhom = evaluatedResult.nhom || projectRow.nhom || null;
   const hs = evaluatedResult.hs || projectRow.hs || null;
@@ -391,15 +401,19 @@ async function listComplianceObligations({
     (result.rows || []).map((row) => enrichObligationRow(row, referenceDate))
   );
   const summary = summarizeObligations(allItems);
-  const filtered = alertLevel && alertLevel !== 'tat_ca'
-    ? allItems.filter((item) => item.muc_canh_bao === alertLevel)
-    : allItems;
+  const filtered =
+    alertLevel && alertLevel !== 'tat_ca'
+      ? allItems.filter((item) => item.muc_canh_bao === alertLevel)
+      : allItems;
 
   return { items: filtered, allItems, summary };
 }
 
 async function assertProjectAccess({ db = defaultDb, projectId, userId, isAdmin = false }) {
-  const res = await db.query('SELECT id, user_id, name, form_data, classification_result FROM projects WHERE id = $1', [projectId]);
+  const res = await db.query(
+    'SELECT id, user_id, name, form_data, classification_result FROM projects WHERE id = $1',
+    [projectId]
+  );
   if (res.rowCount === 0) {
     const err = new Error('Không tìm thấy dự án.');
     err.statusCode = 404;
@@ -445,7 +459,9 @@ async function createComplianceObligation({
   }
 
   const recurrenceInput = String(payload.chu_ky || payload.recurrence || RECURRENCE.ONCE).trim();
-  const recurrence = Object.values(RECURRENCE).includes(recurrenceInput) ? recurrenceInput : RECURRENCE.ONCE;
+  const recurrence = Object.values(RECURRENCE).includes(recurrenceInput)
+    ? recurrenceInput
+    : RECURRENCE.ONCE;
   const warningDaysRaw = payload.so_ngay_nhac_truoc ?? payload.warning_days ?? 30;
   const warningDays = Math.max(0, Math.min(365, parseInt(warningDaysRaw, 10) || 30));
 
@@ -590,7 +606,9 @@ async function runComplianceDeadlineScan({ db = defaultDb, referenceDate = new D
     else if (computed.muc_canh_bao === ALERT_LEVEL.DUE_SOON) summary.sap_den_han++;
     else summary.trong_han++;
 
-    const isEscalated = computed.muc_canh_bao !== ALERT_LEVEL.ON_TRACK && row.last_alert_level !== computed.muc_canh_bao;
+    const isEscalated =
+      computed.muc_canh_bao !== ALERT_LEVEL.ON_TRACK &&
+      row.last_alert_level !== computed.muc_canh_bao;
     if (isEscalated) summary.canh_bao_moi++;
 
     if (row.last_alert_level !== computed.muc_canh_bao) {

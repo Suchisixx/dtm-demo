@@ -18,8 +18,20 @@ const {
 
 function createReminderMockDb() {
   const projects = [
-    { id: 1, user_id: 10, name: 'Nhà máy Dệt nhuộm A', form_data: { nganh: 'det_nhuom', nt: 600 }, classification_result: { nhom: 'Nhóm I', hs: 'DTM' } },
-    { id: 2, user_id: 20, name: 'Cơ sở Kho vận B', form_data: { nganh: 'khac', nt: 10 }, classification_result: { nhom: 'Nhóm III', hs: 'GPMT' } },
+    {
+      id: 1,
+      user_id: 10,
+      name: 'Nhà máy Dệt nhuộm A',
+      form_data: { nganh: 'det_nhuom', nt: 600 },
+      classification_result: { nhom: 'Nhóm I', hs: 'DTM' },
+    },
+    {
+      id: 2,
+      user_id: 20,
+      name: 'Cơ sở Kho vận B',
+      form_data: { nganh: 'khac', nt: 10 },
+      classification_result: { nhom: 'Nhóm III', hs: 'GPMT' },
+    },
   ];
   const users = [
     { id: 10, full_name: 'Chuyên viên A' },
@@ -33,14 +45,27 @@ function createReminderMockDb() {
     async query(sql, params = []) {
       const norm = sql.replace(/\s+/g, ' ').trim();
 
-      if (norm.startsWith('SELECT id, user_id, name, form_data, classification_result FROM projects WHERE id = $1')) {
+      if (
+        norm.startsWith(
+          'SELECT id, user_id, name, form_data, classification_result FROM projects WHERE id = $1'
+        )
+      ) {
         const p = projects.find((x) => x.id === Number(params[0]));
         return { rowCount: p ? 1 : 0, rows: p ? [p] : [] };
       }
 
-      if (norm.startsWith('SELECT obligation_code FROM compliance_obligations WHERE project_id = $1 AND status = $2')) {
-        const rows = obligations.filter((o) => o.project_id === Number(params[0]) && o.status === params[1]);
-        return { rowCount: rows.length, rows: rows.map((r) => ({ obligation_code: r.obligation_code })) };
+      if (
+        norm.startsWith(
+          'SELECT obligation_code FROM compliance_obligations WHERE project_id = $1 AND status = $2'
+        )
+      ) {
+        const rows = obligations.filter(
+          (o) => o.project_id === Number(params[0]) && o.status === params[1]
+        );
+        return {
+          rowCount: rows.length,
+          rows: rows.map((r) => ({ obligation_code: r.obligation_code })),
+        };
       }
 
       if (norm.startsWith('INSERT INTO compliance_obligations')) {
@@ -67,14 +92,20 @@ function createReminderMockDb() {
         return { rowCount: 1, rows: [row] };
       }
 
-      if (norm.includes('FROM compliance_obligations co JOIN projects p ON p.id = co.project_id') && norm.includes('WHERE co.id = $1')) {
+      if (
+        norm.includes('FROM compliance_obligations co JOIN projects p ON p.id = co.project_id') &&
+        norm.includes('WHERE co.id = $1')
+      ) {
         const ob = obligations.find((o) => o.id === Number(params[0]));
         if (!ob) return { rowCount: 0, rows: [] };
         const p = projects.find((x) => x.id === ob.project_id);
         return { rowCount: 1, rows: [{ ...ob, project_owner_id: p?.user_id }] };
       }
 
-      if (norm.includes('FROM compliance_obligations co JOIN projects p ON p.id = co.project_id') && norm.includes('WHERE co.status = $1')) {
+      if (
+        norm.includes('FROM compliance_obligations co JOIN projects p ON p.id = co.project_id') &&
+        norm.includes('WHERE co.status = $1')
+      ) {
         const rows = obligations
           .filter((o) => o.status === params[0])
           .map((o) => {
@@ -139,21 +170,33 @@ function createReminderMockDb() {
 test('computeDeadlineStatus: phân loại chính xác 4 trạng thái tiếng Việt (qua_han, sap_den_han, trong_han, da_hoan_thanh)', () => {
   const ref = '2026-11-13';
 
-  const overdue = computeDeadlineStatus({ due_date: '2026-11-08', warning_days: 30, status: OBLIGATION_STATUS.PENDING }, ref);
+  const overdue = computeDeadlineStatus(
+    { due_date: '2026-11-08', warning_days: 30, status: OBLIGATION_STATUS.PENDING },
+    ref
+  );
   assert.equal(overdue.muc_canh_bao, ALERT_LEVEL.OVERDUE);
   assert.equal(overdue.so_ngay_con_lai, -5);
   assert.equal(overdue.nhan_trang_thai, 'Quá hạn 5 ngày');
 
-  const dueSoon = computeDeadlineStatus({ due_date: '2026-11-28', warning_days: 30, status: OBLIGATION_STATUS.PENDING }, ref);
+  const dueSoon = computeDeadlineStatus(
+    { due_date: '2026-11-28', warning_days: 30, status: OBLIGATION_STATUS.PENDING },
+    ref
+  );
   assert.equal(dueSoon.muc_canh_bao, ALERT_LEVEL.DUE_SOON);
   assert.equal(dueSoon.so_ngay_con_lai, 15);
   assert.equal(dueSoon.nhan_trang_thai, 'Còn 15 ngày');
 
-  const onTrack = computeDeadlineStatus({ due_date: '2027-01-15', warning_days: 30, status: OBLIGATION_STATUS.PENDING }, ref);
+  const onTrack = computeDeadlineStatus(
+    { due_date: '2027-01-15', warning_days: 30, status: OBLIGATION_STATUS.PENDING },
+    ref
+  );
   assert.equal(onTrack.muc_canh_bao, ALERT_LEVEL.ON_TRACK);
   assert.equal(onTrack.so_ngay_con_lai, 63);
 
-  const completed = computeDeadlineStatus({ due_date: '2026-11-01', warning_days: 30, status: OBLIGATION_STATUS.COMPLETED }, ref);
+  const completed = computeDeadlineStatus(
+    { due_date: '2026-11-01', warning_days: 30, status: OBLIGATION_STATUS.COMPLETED },
+    ref
+  );
   assert.equal(completed.muc_canh_bao, ALERT_LEVEL.COMPLETED);
   assert.equal(completed.nhan_trang_thai, 'Đã hoàn thành');
 });
@@ -177,10 +220,22 @@ test('buildDefaultObligationsForProject & syncProjectDefaultObligations: sinh đ
   assert.ok(codes.includes('gia_han_gpmt'));
   assert.ok(codes.includes('van_hanh_thu_nghiem'));
 
-  const firstSync = await syncProjectDefaultObligations({ db, projectRow: project, evaluatedResult: evaluated, userId: 10, referenceDate: '2026-11-13' });
+  const firstSync = await syncProjectDefaultObligations({
+    db,
+    projectRow: project,
+    evaluatedResult: evaluated,
+    userId: 10,
+    referenceDate: '2026-11-13',
+  });
   assert.equal(firstSync.inserted, 4);
 
-  const secondSync = await syncProjectDefaultObligations({ db, projectRow: project, evaluatedResult: evaluated, userId: 10, referenceDate: '2026-11-13' });
+  const secondSync = await syncProjectDefaultObligations({
+    db,
+    projectRow: project,
+    evaluatedResult: evaluated,
+    userId: 10,
+    referenceDate: '2026-11-13',
+  });
   assert.equal(secondSync.inserted, 0);
 });
 
@@ -206,12 +261,13 @@ test('CRUD, RBAC, hoàn thành tự sinh kỳ tiếp theo và quét nhắc hạn
 
   // Staff 20 không thể thao tác dự án của Staff 10
   await assert.rejects(
-    () => createComplianceObligation({
-      db,
-      userId: 20,
-      isAdmin: false,
-      payload: { project_id: 1, tieu_de: 'Trái phép', han_nop: '2026-12-01' },
-    }),
+    () =>
+      createComplianceObligation({
+        db,
+        userId: 20,
+        isAdmin: false,
+        payload: { project_id: 1, tieu_de: 'Trái phép', han_nop: '2026-12-01' },
+      }),
     (err) => err.statusCode === 403
   );
   await assert.rejects(
@@ -240,7 +296,13 @@ test('CRUD, RBAC, hoàn thành tự sinh kỳ tiếp theo và quét nhắc hạn
   assert.equal(completedRes.nextItem.han_nop, '2027-02-10');
   assert.equal(completedRes.nextItem.muc_canh_bao, ALERT_LEVEL.ON_TRACK);
 
-  const list = await listComplianceObligations({ db, userId: 10, isAdmin: false, projectId: 1, referenceDate: refDate });
+  const list = await listComplianceObligations({
+    db,
+    userId: 10,
+    isAdmin: false,
+    projectId: 1,
+    referenceDate: refDate,
+  });
   assert.equal(list.summary.tong_so, 2);
   assert.equal(list.summary.da_hoan_thanh, 1);
   assert.equal(list.summary.trong_han, 1);

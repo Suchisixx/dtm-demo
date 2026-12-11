@@ -8,10 +8,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   workers: 1,
-  reporter: [
-    ['list'],
-    ['json', { outputFile: 'docs/testing-evidence/playwright-report.json' }],
-  ],
+  reporter: [['list'], ['json', { outputFile: 'docs/testing-evidence/playwright-report.json' }]],
   use: {
     trace: 'off',
   },
