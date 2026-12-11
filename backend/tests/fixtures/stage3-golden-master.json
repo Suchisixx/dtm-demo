@@ -1,0 +1,898 @@
+{
+  "inputs": [
+    {
+      "nganh": "det_nhuom",
+      "processStage": "co_nhuom_giat",
+      "capacity": 60,
+      "evaluationDate": "2026-03-01"
+    },
+    {
+      "nganh": "det_nhuom",
+      "capacity": 60,
+      "evaluationDate": "2026-03-01"
+    },
+    {
+      "nganh": "che_bien_go",
+      "capacity": 60000,
+      "evaluationDate": "2025-05-01"
+    },
+    {
+      "nganh": "che_bien_go",
+      "capacity": 60000,
+      "evaluationDate": "2026-03-01",
+      "sensitive": {
+        "bao_ton": true
+      },
+      "sensitiveCriteriaVerified": true
+    },
+    {
+      "nganh": "che_bien_go",
+      "capacity": 60000,
+      "evaluationDate": "2026-03-01",
+      "sensitive": {
+        "bao_ton": true
+      },
+      "sensitiveCriteriaVerified": false
+    },
+    {
+      "nganh": "unknown_code",
+      "capacity": 10,
+      "evaluationDate": "2026-03-01"
+    },
+    {
+      "nganh": "che_bien_go",
+      "capacity": -5,
+      "evaluationDate": "2026-03-01"
+    }
+  ],
+  "exports": {
+    "ruleRepository": [
+      ["EXCLUDED_PUBLICATION_STATUSES", "object"],
+      ["VIETNAMESE_STATUS_LABELS", "object"],
+      ["approveRuleCandidate", "function"],
+      ["createModerationProposal", "function"],
+      ["ensureClassificationSchema", "function"],
+      ["ensureCrawlerSyncSchema", "function"],
+      ["ensureGisSchema", "function"],
+      ["ensureModerationSchema", "function"],
+      ["ensureQcvnSchema", "function"],
+      ["ensureSensitiveVerificationSchema", "function"],
+      ["evaluateSpatialLayers", "function"],
+      ["formatDateOnly", "function"],
+      ["getLawModerationDetail", "function"],
+      ["getModerationOverview", "function"],
+      ["getProjectSensitiveVerification", "function"],
+      ["getQcvnModerationDetail", "function"],
+      ["getRuleManagementCatalog", "function"],
+      ["getThresholdModerationDetail", "function"],
+      ["getVietnameseStatusLabel", "function"],
+      ["inferIssuingAgency", "function"],
+      ["invalidateRuleCache", "function"],
+      ["isActivePublicationStatus", "function"],
+      ["listLawRuleImpacts", "function"],
+      ["listLawsForModeration", "function"],
+      ["listModerationHistory", "function"],
+      ["listRuleCandidates", "function"],
+      ["listThresholdRules", "function"],
+      ["loadClassificationCatalog", "function"],
+      ["loadGisLayers", "function"],
+      ["loadQcvnCatalog", "function"],
+      ["recordRuleVersionSnapshot", "function"],
+      ["rejectRuleCandidate", "function"],
+      ["resolveLawRuleImpact", "function"],
+      ["reviewLawRecord", "function"],
+      ["reviewProjectSensitiveVerification", "function"],
+      ["reviewQcvnCatalogRecord", "function"],
+      ["reviewThresholdRuleRecord", "function"],
+      ["saveModerationChecklist", "function"],
+      ["seedClassificationCatalog", "function"],
+      ["seedGisLayers", "function"],
+      ["seedQcvnCatalog", "function"],
+      ["toVietnameseModerationStatus", "function"],
+      ["updateThresholdRule", "function"],
+      ["upsertProjectSensitiveDeclaration", "function"],
+      ["upsertTransitionalQcvn", "function"],
+      ["validateQcvnParameters", "function"],
+      ["verifyAndPublishIndustryRules", "function"],
+      ["verifyAndPublishQcvn", "function"],
+      ["verifyThresholdRule", "function"]
+    ],
+    "moderationRepository": [
+      ["VIETNAMESE_STATUS_LABELS", "object"],
+      ["createModerationProposal", "function"],
+      ["ensureModerationSchema", "function"],
+      ["getLawModerationDetail", "function"],
+      ["getModerationOverview", "function"],
+      ["getQcvnModerationDetail", "function"],
+      ["getThresholdModerationDetail", "function"],
+      ["getVietnameseStatusLabel", "function"],
+      ["inferIssuingAgency", "function"],
+      ["listLawsForModeration", "function"],
+      ["listModerationHistory", "function"],
+      ["recordRuleVersionSnapshot", "function"],
+      ["reviewLawRecord", "function"],
+      ["reviewQcvnCatalogRecord", "function"],
+      ["reviewThresholdRuleRecord", "function"],
+      ["saveModerationChecklist", "function"],
+      ["toVietnameseModerationStatus", "function"]
+    ],
+    "classificationService": [
+      ["CHECKLIST", "object"],
+      ["INDUSTRY_ALIASES", "object"],
+      ["INDUSTRY_META", "object"],
+      ["IND_DB", "object"],
+      ["LAW_CHANGE_WARNINGS", "object"],
+      ["LAW_REFS", "object"],
+      ["RULE_SCHEMA_VERSION", "string"],
+      ["SENSITIVE_AREAS", "object"],
+      ["TWO_TIER_GOV_EFFECTIVE_DATE", "string"],
+      ["determineCompetentAuthority", "function"],
+      ["determineEnvironmentalObligations", "function"],
+      ["determineProjectGroup", "function"],
+      ["evaluateClassification", "function"],
+      ["evaluateClassificationWithDb", "function"],
+      ["evaluateStoredProject", "function"],
+      ["findIndustryTier", "function"],
+      ["findIndustryTierDetailed", "function"],
+      ["getAvailableProcessStages", "function"],
+      ["getClassificationMetadata", "function"],
+      ["isEffectiveOnDate", "function"],
+      ["isValidDateString", "function"],
+      ["resolveIndustryCode", "function"]
+    ]
+  },
+  "classificationSamples": [
+    {
+      "projectGroup": null,
+      "nhom": null,
+      "hs": null,
+      "tq": null,
+      "coQuan": null,
+      "phuluc": null,
+      "ref": null,
+      "ref_law_id": null,
+      "thoiHan": null,
+      "conclusionStatus": "NEEDS_REVIEW",
+      "verificationStatus": "NEEDS_LEGAL_VERIFICATION",
+      "isOfficialConclusion": false,
+      "canExportOfficialReport": false,
+      "isPreliminary": false,
+      "officialConclusion": null,
+      "preliminary": null,
+      "errorCode": "INVALID_PROCESS_STAGE",
+      "errorMessage": "Công đoạn \"co_nhuom_giat\" không hợp lệ hoặc chưa có quy tắc hoạt động cho ngành \"det_nhuom\".",
+      "availableProcessStages": [
+        {
+          "key": "dyeing_washing",
+          "label": "Có công đoạn nhuộm, giặt mài, hoàn tất hóa chất"
+        },
+        {
+          "key": "weaving_garment_no_dyeing",
+          "label": "Chỉ dệt, may mặc (không nhuộm/giặt mài)"
+        }
+      ],
+      "unverifiedReasons": [
+        "Công đoạn \"co_nhuom_giat\" không hợp lệ hoặc chưa có quy tắc hoạt động cho ngành \"det_nhuom\"."
+      ],
+      "environmentalObligations": [],
+      "obligationDetails": [],
+      "competentAuthority": {
+        "competentPerson": null,
+        "competentAgency": null,
+        "receivingAgency": null,
+        "processingUnit": null,
+        "legalBasis": [],
+        "effectiveFrom": null,
+        "effectiveTo": null,
+        "verificationStatus": "NEEDS_LEGAL_VERIFICATION"
+      },
+      "ruleSource": "FALLBACK_UNVERIFIED",
+      "fallbackReason": null,
+      "ruleVersion": "2026.2-audit",
+      "appliedRuleVersion": "2026.2-audit",
+      "appliedEffectiveFrom": null,
+      "appliedEffectiveTo": null,
+      "isHistoricalEvaluation": false,
+      "sensitiveVerificationStatus": "NOT_REQUIRED",
+      "evaluationDate": "2026-03-01",
+      "hi": null,
+      "cl": {
+        "bat_buoc": [],
+        "bo_sung": []
+      },
+      "lr": [],
+      "nangNhom": [],
+      "cauNhom": [
+        {
+          "icon": "⚠️",
+          "type": "warn",
+          "text": "Công đoạn \"co_nhuom_giat\" không hợp lệ hoặc chưa có quy tắc hoạt động cho ngành \"det_nhuom\".",
+          "ref": ""
+        }
+      ],
+      "infoExtra": [],
+      "luyTien": [],
+      "industryNote": "Cần xác minh đơn vị tính (triệu m²/năm đối với vải hay tấn/năm đối với sợi) và công đoạn có nhuộm/giặt mài hay không (NEEDS_LEGAL_VERIFICATION)."
+    },
+    {
+      "projectGroup": null,
+      "nhom": null,
+      "hs": null,
+      "tq": null,
+      "coQuan": null,
+      "phuluc": null,
+      "ref": null,
+      "ref_law_id": null,
+      "thoiHan": null,
+      "conclusionStatus": "NEEDS_REVIEW",
+      "verificationStatus": "NEEDS_LEGAL_VERIFICATION",
+      "isOfficialConclusion": false,
+      "canExportOfficialReport": false,
+      "isPreliminary": false,
+      "officialConclusion": null,
+      "preliminary": null,
+      "errorCode": "MISSING_PROCESS_STAGE",
+      "errorMessage": "Ngành \"Dệt, nhuộm, hoàn tất vải sợi\" bắt buộc phải chọn công đoạn / loại nhiên liệu trước khi phân loại.",
+      "availableProcessStages": [
+        {
+          "key": "dyeing_washing",
+          "label": "Có công đoạn nhuộm, giặt mài, hoàn tất hóa chất"
+        },
+        {
+          "key": "weaving_garment_no_dyeing",
+          "label": "Chỉ dệt, may mặc (không nhuộm/giặt mài)"
+        }
+      ],
+      "unverifiedReasons": [
+        "Ngành \"Dệt, nhuộm, hoàn tất vải sợi\" bắt buộc phải chọn công đoạn / loại nhiên liệu trước khi phân loại."
+      ],
+      "environmentalObligations": [],
+      "obligationDetails": [],
+      "competentAuthority": {
+        "competentPerson": null,
+        "competentAgency": null,
+        "receivingAgency": null,
+        "processingUnit": null,
+        "legalBasis": [],
+        "effectiveFrom": null,
+        "effectiveTo": null,
+        "verificationStatus": "NEEDS_LEGAL_VERIFICATION"
+      },
+      "ruleSource": "FALLBACK_UNVERIFIED",
+      "fallbackReason": null,
+      "ruleVersion": "2026.2-audit",
+      "appliedRuleVersion": "2026.2-audit",
+      "appliedEffectiveFrom": null,
+      "appliedEffectiveTo": null,
+      "isHistoricalEvaluation": false,
+      "sensitiveVerificationStatus": "NOT_REQUIRED",
+      "evaluationDate": "2026-03-01",
+      "hi": null,
+      "cl": {
+        "bat_buoc": [],
+        "bo_sung": []
+      },
+      "lr": [],
+      "nangNhom": [],
+      "cauNhom": [
+        {
+          "icon": "⚠️",
+          "type": "warn",
+          "text": "Ngành \"Dệt, nhuộm, hoàn tất vải sợi\" bắt buộc phải chọn công đoạn / loại nhiên liệu trước khi phân loại.",
+          "ref": ""
+        }
+      ],
+      "infoExtra": [],
+      "luyTien": [],
+      "industryNote": "Cần xác minh đơn vị tính (triệu m²/năm đối với vải hay tấn/năm đối với sợi) và công đoạn có nhuộm/giặt mài hay không (NEEDS_LEGAL_VERIFICATION)."
+    },
+    {
+      "projectGroup": null,
+      "nhom": null,
+      "hs": null,
+      "tq": null,
+      "coQuan": null,
+      "phuluc": null,
+      "ref": null,
+      "ref_law_id": null,
+      "thoiHan": null,
+      "conclusionStatus": "NEEDS_REVIEW",
+      "verificationStatus": "NEEDS_LEGAL_VERIFICATION",
+      "isOfficialConclusion": false,
+      "canExportOfficialReport": false,
+      "isPreliminary": false,
+      "officialConclusion": null,
+      "preliminary": null,
+      "errorCode": "NO_ACTIVE_RULE_FOR_DATE",
+      "errorMessage": "Không có quy tắc/ngưỡng phân loại nào đang có hiệu lực tại ngày đánh giá 2025-05-01 cho ngành \"che_bien_go\". Hệ thống không tự động dùng quy tắc của thời kỳ khác.",
+      "availableProcessStages": null,
+      "unverifiedReasons": [
+        "Không có quy tắc/ngưỡng phân loại nào đang có hiệu lực tại ngày đánh giá 2025-05-01 cho ngành \"che_bien_go\". Hệ thống không tự động dùng quy tắc của thời kỳ khác."
+      ],
+      "environmentalObligations": [],
+      "obligationDetails": [],
+      "competentAuthority": {
+        "competentPerson": null,
+        "competentAgency": null,
+        "receivingAgency": null,
+        "processingUnit": null,
+        "legalBasis": [],
+        "effectiveFrom": null,
+        "effectiveTo": null,
+        "verificationStatus": "NEEDS_LEGAL_VERIFICATION"
+      },
+      "ruleSource": "FALLBACK_UNVERIFIED",
+      "fallbackReason": null,
+      "ruleVersion": "2026.2-audit",
+      "appliedRuleVersion": "2026.2-audit",
+      "appliedEffectiveFrom": null,
+      "appliedEffectiveTo": null,
+      "isHistoricalEvaluation": true,
+      "sensitiveVerificationStatus": "NOT_REQUIRED",
+      "evaluationDate": "2025-05-01",
+      "hi": null,
+      "cl": {
+        "bat_buoc": [],
+        "bo_sung": []
+      },
+      "lr": [],
+      "nangNhom": [],
+      "cauNhom": [
+        {
+          "icon": "⚠️",
+          "type": "warn",
+          "text": "Không có quy tắc/ngưỡng phân loại nào đang có hiệu lực tại ngày đánh giá 2025-05-01 cho ngành \"che_bien_go\". Hệ thống không tự động dùng quy tắc của thời kỳ khác.",
+          "ref": ""
+        }
+      ],
+      "infoExtra": [],
+      "luyTien": [],
+      "industryNote": "Ngưỡng công suất cần đối chiếu nguyên văn Phụ lục III, IV VBHN 49/VBHN-BNNMT trước khi kết luận chính thức (NEEDS_LEGAL_VERIFICATION)."
+    },
+    {
+      "conclusionStatus": "NEEDS_REVIEW",
+      "verificationStatus": "NEEDS_LEGAL_VERIFICATION",
+      "sensitiveVerificationStatus": "PENDING_SERVER_VERIFICATION",
+      "isOfficialConclusion": false,
+      "canExportOfficialReport": false,
+      "isPreliminary": true,
+      "officialConclusion": null,
+      "preliminary": {
+        "projectGroup": "Nhóm II",
+        "nhom": "Nhóm II",
+        "hs": "DTM",
+        "tq": "cap_so",
+        "coQuan": "UBND cấp tỉnh (Thẩm định: Sở Nông nghiệp và Môi trường)",
+        "phuluc": "Phụ lục IV, Mục 1",
+        "ref": "NĐ 08/2022 (VBHN 49/2026)",
+        "processStage": null,
+        "environmentalObligations": ["DTM", "GPMT"],
+        "obligationDetails": [
+          {
+            "type": "DTM",
+            "required": true,
+            "legalBasis": ["Khoản 1, Điều 30, Luật BVMT 2020"]
+          },
+          {
+            "type": "GPMT",
+            "required": true,
+            "legalBasis": ["Khoản 1, Điều 39, Luật BVMT 2020"]
+          }
+        ],
+        "competentAuthority": {
+          "competentPerson": "Chủ tịch UBND cấp tỉnh / UBND cấp tỉnh",
+          "competentAgency": "UBND cấp tỉnh",
+          "receivingAgency": "Trung tâm Phục vụ hành chính công cấp tỉnh (Sở Nông nghiệp và Môi trường)",
+          "processingUnit": "Sở Nông nghiệp và Môi trường cấp tỉnh",
+          "legalBasis": ["Khoản 3, Điều 35, Luật BVMT 2020", "VBHN 49/VBHN-BNNMT"],
+          "effectiveFrom": "2025-07-01",
+          "effectiveTo": null,
+          "verificationStatus": "NEEDS_LEGAL_VERIFICATION"
+        }
+      },
+      "unverifiedReasons": [
+        "Chưa tải được danh mục quy định từ cơ sở dữ liệu; hệ thống đang dùng dữ liệu dự phòng và chỉ hiển thị kết quả ở mức tham khảo.",
+        "Chưa chứng minh được các ngưỡng 200.000 / 50.000 / 5.000 từ đúng hàng phụ lục hiện hành; cần đối chiếu Phụ lục II, III, IV VBHN 49/VBHN-BNNMT.",
+        "Ngưỡng phân loại theo công suất / công đoạn / yếu tố nhạy cảm hiện chưa hoàn tất bước xác minh pháp lý.",
+        "Khai báo vùng nhạy cảm / tiêu chí nâng nhóm chưa có quyết định xác minh hợp lệ từ quản trị viên.",
+        "Thẩm quyền tiếp nhận/thẩm định cần chuyên viên pháp lý kiểm tra thêm các điều kiện phân cấp hoặc ngoại lệ."
+      ],
+      "ruleSource": "FALLBACK_UNVERIFIED",
+      "fallbackReason": null,
+      "ruleVersion": "2026.2-audit",
+      "appliedRuleVersion": "2026.2-audit",
+      "appliedEffectiveFrom": "2026-01-29",
+      "appliedEffectiveTo": null,
+      "isHistoricalEvaluation": false,
+      "evaluationDate": "2026-03-01",
+      "retrievedAt": "2026-12-11T12:50:18.508Z",
+      "gisSource": null,
+      "projectGroup": null,
+      "environmentalObligations": ["DTM", "GPMT"],
+      "obligationDetails": [
+        {
+          "type": "DTM",
+          "required": true,
+          "legalBasis": ["Khoản 1, Điều 30, Luật BVMT 2020"]
+        },
+        {
+          "type": "GPMT",
+          "required": true,
+          "legalBasis": ["Khoản 1, Điều 39, Luật BVMT 2020"]
+        }
+      ],
+      "competentAuthority": {
+        "competentPerson": "Chủ tịch UBND cấp tỉnh / UBND cấp tỉnh",
+        "competentAgency": "UBND cấp tỉnh",
+        "receivingAgency": "Trung tâm Phục vụ hành chính công cấp tỉnh (Sở Nông nghiệp và Môi trường)",
+        "processingUnit": "Sở Nông nghiệp và Môi trường cấp tỉnh",
+        "legalBasis": ["Khoản 3, Điều 35, Luật BVMT 2020", "VBHN 49/VBHN-BNNMT"],
+        "effectiveFrom": "2025-07-01",
+        "effectiveTo": null,
+        "verificationStatus": "NEEDS_LEGAL_VERIFICATION"
+      },
+      "hs": null,
+      "tq": null,
+      "phuluc": "Phụ lục IV, Mục 1",
+      "ref": "NĐ 08/2022 (VBHN 49/2026)",
+      "ref_law_id": "vbhn_49_2026",
+      "nhom": null,
+      "coQuan": null,
+      "thoiHan": "30 ngày làm việc",
+      "impactRadiusMeters": 1000,
+      "spatialAnalysis": null,
+      "hi": null,
+      "cl": {
+        "bat_buoc": [
+          "Thuyết minh dự án đầu tư / Báo cáo nghiên cứu tiền khả thi hoặc khả thi",
+          "Bản đồ vị trí địa lý và ranh giới dự án (tỷ lệ phù hợp, có tọa độ)",
+          "Báo cáo hiện trạng môi trường khu vực thực hiện dự án (nước mặt, nước ngầm, không khí, đất)",
+          "Kết quả đo đạc, lấy mẫu và phân tích môi trường nền (đơn vị có chứng nhận đủ điều kiện hoạt động dịch vụ quan trắc môi trường)",
+          "Đánh giá, dự báo tác động môi trường trong thi công và vận hành",
+          "Chương trình quản lý và giám sát môi trường trong toàn bộ vòng đời dự án",
+          "Văn bản kết quả tham vấn UBND cấp xã và cộng đồng dân cư chịu tác động trực tiếp",
+          "Cam kết và kế hoạch thực hiện các biện pháp bảo vệ môi trường",
+          "Báo cáo ĐTM lập theo biểu mẫu hiện hành (TT 02/2022/TT-BTNMT được sửa đổi, bổ sung bởi TT 09/2026/TT-BNNMT)"
+        ],
+        "bo_sung": [
+          "Quyết định chủ trương đầu tư hoặc Giấy chứng nhận đăng ký đầu tư",
+          "Hợp đồng thuê đất / Quyết định giao đất / Văn bản chấp thuận sử dụng đất",
+          "Bản đồ quy hoạch sử dụng đất được phê duyệt tại khu vực dự án",
+          "Hồ sơ địa chất công trình, địa chất thủy văn (nếu dự án ảnh hưởng nguồn nước)",
+          "Phương án phòng ngừa và ứng phó sự cố môi trường (nếu có nguy cơ cao)"
+        ]
+      },
+      "lr": [
+        {
+          "num": "Điều 25 & Điều 28, Luật BVMT 2020",
+          "law_id": "luat_bvmt_2020",
+          "desc": "Yếu tố nhạy cảm về môi trường và tiêu chí phân loại dự án đầu tư theo mức độ tác động môi trường"
+        },
+        {
+          "num": "Điều 30, Luật BVMT 2020",
+          "law_id": "luat_bvmt_2020",
+          "desc": "Đối tượng phải thực hiện đánh giá tác động môi trường (dự án Nhóm I và một số dự án Nhóm II)"
+        },
+        {
+          "num": "Điều 35, Luật BVMT 2020",
+          "law_id": "luat_bvmt_2020",
+          "desc": "Thẩm quyền thẩm định báo cáo đánh giá tác động môi trường"
+        },
+        {
+          "num": "Điều 37, Luật BVMT 2020",
+          "law_id": "luat_bvmt_2020",
+          "desc": "Trách nhiệm của chủ dự án đầu tư sau khi có quyết định phê duyệt kết quả thẩm định báo cáo ĐTM"
+        },
+        {
+          "num": "VBHN 49/VBHN-BNNMT (NĐ 08/2022 + NĐ 05/2025 + NĐ 48/2026)",
+          "law_id": "vbhn_49_2026",
+          "desc": "Quy định chi tiết một số điều của Luật Bảo vệ môi trường và Phụ lục phân loại dự án (cần đối chiếu nguyên văn phụ lục)"
+        },
+        {
+          "num": "TT 02/2022/TT-BTNMT (sửa đổi bởi TT 09/2026/TT-BNNMT)",
+          "law_id": "tt_09_2026",
+          "desc": "Quy định chi tiết thi hành một số điều của Luật BVMT và hệ thống biểu mẫu báo cáo"
+        }
+      ],
+      "nangNhom": [],
+      "cauNhom": [
+        {
+          "icon": "🔒",
+          "type": "warn",
+          "text": "Thông tin vùng nhạy cảm / diện tích chuyển đổi do người dùng khai báo hiện mới ở mức ghi nhận ban đầu, chưa có hiệu lực nâng nhóm chính thức cho đến khi quản trị viên xác minh hợp lệ.",
+          "ref": "Điều 25 NĐ 08/2022/NĐ-CP"
+        },
+        {
+          "icon": "🔍",
+          "type": "warn",
+          "text": "Chưa chứng minh được các ngưỡng 200.000 / 50.000 / 5.000 từ đúng hàng phụ lục hiện hành; cần đối chiếu Phụ lục II, III, IV VBHN 49/VBHN-BNNMT.",
+          "ref": "VBHN 49/VBHN-BNNMT"
+        }
+      ],
+      "infoExtra": [],
+      "luyTien": [
+        {
+          "icon": "📋",
+          "text": "Kết quả phân loại và thẩm quyền cần được chuyên viên đối chiếu trực tiếp với Phụ lục II, III, IV của VBHN 49/VBHN-BNNMT (hợp nhất NĐ 08/2022, NĐ 05/2025, NĐ 48/2026) trước khi nộp hồ sơ chính thức.",
+          "ref": "VBHN 49/VBHN-BNNMT",
+          "law_id": "vbhn_49_2026"
+        },
+        {
+          "icon": "📝",
+          "text": "Biểu mẫu hồ sơ ĐTM, GPMT, ĐKMT áp dụng theo Thông tư 02/2022/TT-BTNMT được sửa đổi, bổ sung bởi Thông tư 09/2026/TT-BNNMT.",
+          "ref": "TT 09/2026/TT-BNNMT",
+          "law_id": "tt_09_2026"
+        }
+      ],
+      "industryNote": "Ngưỡng công suất cần đối chiếu nguyên văn Phụ lục III, IV VBHN 49/VBHN-BNNMT trước khi kết luận chính thức (NEEDS_LEGAL_VERIFICATION).",
+      "classificationRationale": {
+        "industryCode": "che_bien_go",
+        "industryName": "che_bien_go",
+        "processStage": null,
+        "processStageLabel": null,
+        "inputCapacity": 60000,
+        "unit": "",
+        "matchedMin": 50000,
+        "matchedMax": null,
+        "thresholdText": "Từ 50.000  trở lên",
+        "capacityScale": "MEDIUM",
+        "capacityScaleLabel": "Trung bình",
+        "projectGroup": null,
+        "procedureCode": null,
+        "procedureLabel": null,
+        "authorityLabel": null,
+        "adjustments": [],
+        "legalRefs": [
+          "Phụ lục IV, Mục 1",
+          "NĐ 08/2022 (VBHN 49/2026)",
+          "Khoản 1, Điều 30, Luật BVMT 2020",
+          "Khoản 1, Điều 39, Luật BVMT 2020",
+          "Khoản 3, Điều 35, Luật BVMT 2020",
+          "VBHN 49/VBHN-BNNMT"
+        ],
+        "summaryText": "Ngành \"che_bien_go\" · Quy mô 60.000 (Từ 50.000  trở lên) → Nhóm II · Báo cáo Đánh giá tác động môi trường"
+      }
+    },
+    {
+      "conclusionStatus": "NEEDS_REVIEW",
+      "verificationStatus": "NEEDS_LEGAL_VERIFICATION",
+      "sensitiveVerificationStatus": "NOT_REQUIRED",
+      "isOfficialConclusion": false,
+      "canExportOfficialReport": false,
+      "isPreliminary": true,
+      "officialConclusion": null,
+      "preliminary": {
+        "projectGroup": "Nhóm II",
+        "nhom": "Nhóm II",
+        "hs": "DTM",
+        "tq": "cap_so",
+        "coQuan": "UBND cấp tỉnh (Thẩm định: Sở Nông nghiệp và Môi trường)",
+        "phuluc": "Phụ lục IV, Mục 1",
+        "ref": "NĐ 08/2022 (VBHN 49/2026)",
+        "processStage": null,
+        "environmentalObligations": ["DTM", "GPMT"],
+        "obligationDetails": [
+          {
+            "type": "DTM",
+            "required": true,
+            "legalBasis": ["Khoản 1, Điều 30, Luật BVMT 2020"]
+          },
+          {
+            "type": "GPMT",
+            "required": true,
+            "legalBasis": ["Khoản 1, Điều 39, Luật BVMT 2020"]
+          }
+        ],
+        "competentAuthority": {
+          "competentPerson": "Chủ tịch UBND cấp tỉnh / UBND cấp tỉnh",
+          "competentAgency": "UBND cấp tỉnh",
+          "receivingAgency": "Trung tâm Phục vụ hành chính công cấp tỉnh (Sở Nông nghiệp và Môi trường)",
+          "processingUnit": "Sở Nông nghiệp và Môi trường cấp tỉnh",
+          "legalBasis": ["Khoản 3, Điều 35, Luật BVMT 2020", "VBHN 49/VBHN-BNNMT"],
+          "effectiveFrom": "2025-07-01",
+          "effectiveTo": null,
+          "verificationStatus": "NEEDS_LEGAL_VERIFICATION"
+        }
+      },
+      "unverifiedReasons": [
+        "Chưa tải được danh mục quy định từ cơ sở dữ liệu; hệ thống đang dùng dữ liệu dự phòng và chỉ hiển thị kết quả ở mức tham khảo.",
+        "Chưa chứng minh được các ngưỡng 200.000 / 50.000 / 5.000 từ đúng hàng phụ lục hiện hành; cần đối chiếu Phụ lục II, III, IV VBHN 49/VBHN-BNNMT.",
+        "Ngưỡng phân loại theo công suất / công đoạn / yếu tố nhạy cảm hiện chưa hoàn tất bước xác minh pháp lý.",
+        "Thẩm quyền tiếp nhận/thẩm định cần chuyên viên pháp lý kiểm tra thêm các điều kiện phân cấp hoặc ngoại lệ."
+      ],
+      "ruleSource": "FALLBACK_UNVERIFIED",
+      "fallbackReason": null,
+      "ruleVersion": "2026.2-audit",
+      "appliedRuleVersion": "2026.2-audit",
+      "appliedEffectiveFrom": "2026-01-29",
+      "appliedEffectiveTo": null,
+      "isHistoricalEvaluation": false,
+      "evaluationDate": "2026-03-01",
+      "retrievedAt": "2026-12-11T12:50:18.509Z",
+      "gisSource": null,
+      "projectGroup": null,
+      "environmentalObligations": ["DTM", "GPMT"],
+      "obligationDetails": [
+        {
+          "type": "DTM",
+          "required": true,
+          "legalBasis": ["Khoản 1, Điều 30, Luật BVMT 2020"]
+        },
+        {
+          "type": "GPMT",
+          "required": true,
+          "legalBasis": ["Khoản 1, Điều 39, Luật BVMT 2020"]
+        }
+      ],
+      "competentAuthority": {
+        "competentPerson": "Chủ tịch UBND cấp tỉnh / UBND cấp tỉnh",
+        "competentAgency": "UBND cấp tỉnh",
+        "receivingAgency": "Trung tâm Phục vụ hành chính công cấp tỉnh (Sở Nông nghiệp và Môi trường)",
+        "processingUnit": "Sở Nông nghiệp và Môi trường cấp tỉnh",
+        "legalBasis": ["Khoản 3, Điều 35, Luật BVMT 2020", "VBHN 49/VBHN-BNNMT"],
+        "effectiveFrom": "2025-07-01",
+        "effectiveTo": null,
+        "verificationStatus": "NEEDS_LEGAL_VERIFICATION"
+      },
+      "hs": null,
+      "tq": null,
+      "phuluc": "Phụ lục IV, Mục 1",
+      "ref": "NĐ 08/2022 (VBHN 49/2026)",
+      "ref_law_id": "vbhn_49_2026",
+      "nhom": null,
+      "coQuan": null,
+      "thoiHan": "30 ngày làm việc",
+      "impactRadiusMeters": 1000,
+      "spatialAnalysis": null,
+      "hi": null,
+      "cl": {
+        "bat_buoc": [
+          "Thuyết minh dự án đầu tư / Báo cáo nghiên cứu tiền khả thi hoặc khả thi",
+          "Bản đồ vị trí địa lý và ranh giới dự án (tỷ lệ phù hợp, có tọa độ)",
+          "Báo cáo hiện trạng môi trường khu vực thực hiện dự án (nước mặt, nước ngầm, không khí, đất)",
+          "Kết quả đo đạc, lấy mẫu và phân tích môi trường nền (đơn vị có chứng nhận đủ điều kiện hoạt động dịch vụ quan trắc môi trường)",
+          "Đánh giá, dự báo tác động môi trường trong thi công và vận hành",
+          "Chương trình quản lý và giám sát môi trường trong toàn bộ vòng đời dự án",
+          "Văn bản kết quả tham vấn UBND cấp xã và cộng đồng dân cư chịu tác động trực tiếp",
+          "Cam kết và kế hoạch thực hiện các biện pháp bảo vệ môi trường",
+          "Báo cáo ĐTM lập theo biểu mẫu hiện hành (TT 02/2022/TT-BTNMT được sửa đổi, bổ sung bởi TT 09/2026/TT-BNNMT)"
+        ],
+        "bo_sung": [
+          "Quyết định chủ trương đầu tư hoặc Giấy chứng nhận đăng ký đầu tư",
+          "Hợp đồng thuê đất / Quyết định giao đất / Văn bản chấp thuận sử dụng đất",
+          "Bản đồ quy hoạch sử dụng đất được phê duyệt tại khu vực dự án",
+          "Hồ sơ địa chất công trình, địa chất thủy văn (nếu dự án ảnh hưởng nguồn nước)",
+          "Phương án phòng ngừa và ứng phó sự cố môi trường (nếu có nguy cơ cao)"
+        ]
+      },
+      "lr": [
+        {
+          "num": "Điều 25 & Điều 28, Luật BVMT 2020",
+          "law_id": "luat_bvmt_2020",
+          "desc": "Yếu tố nhạy cảm về môi trường và tiêu chí phân loại dự án đầu tư theo mức độ tác động môi trường"
+        },
+        {
+          "num": "Điều 30, Luật BVMT 2020",
+          "law_id": "luat_bvmt_2020",
+          "desc": "Đối tượng phải thực hiện đánh giá tác động môi trường (dự án Nhóm I và một số dự án Nhóm II)"
+        },
+        {
+          "num": "Điều 35, Luật BVMT 2020",
+          "law_id": "luat_bvmt_2020",
+          "desc": "Thẩm quyền thẩm định báo cáo đánh giá tác động môi trường"
+        },
+        {
+          "num": "Điều 37, Luật BVMT 2020",
+          "law_id": "luat_bvmt_2020",
+          "desc": "Trách nhiệm của chủ dự án đầu tư sau khi có quyết định phê duyệt kết quả thẩm định báo cáo ĐTM"
+        },
+        {
+          "num": "VBHN 49/VBHN-BNNMT (NĐ 08/2022 + NĐ 05/2025 + NĐ 48/2026)",
+          "law_id": "vbhn_49_2026",
+          "desc": "Quy định chi tiết một số điều của Luật Bảo vệ môi trường và Phụ lục phân loại dự án (cần đối chiếu nguyên văn phụ lục)"
+        },
+        {
+          "num": "TT 02/2022/TT-BTNMT (sửa đổi bởi TT 09/2026/TT-BNNMT)",
+          "law_id": "tt_09_2026",
+          "desc": "Quy định chi tiết thi hành một số điều của Luật BVMT và hệ thống biểu mẫu báo cáo"
+        }
+      ],
+      "nangNhom": [],
+      "cauNhom": [
+        {
+          "icon": "🔍",
+          "type": "warn",
+          "text": "Chưa chứng minh được các ngưỡng 200.000 / 50.000 / 5.000 từ đúng hàng phụ lục hiện hành; cần đối chiếu Phụ lục II, III, IV VBHN 49/VBHN-BNNMT.",
+          "ref": "VBHN 49/VBHN-BNNMT"
+        }
+      ],
+      "infoExtra": [],
+      "luyTien": [
+        {
+          "icon": "📋",
+          "text": "Kết quả phân loại và thẩm quyền cần được chuyên viên đối chiếu trực tiếp với Phụ lục II, III, IV của VBHN 49/VBHN-BNNMT (hợp nhất NĐ 08/2022, NĐ 05/2025, NĐ 48/2026) trước khi nộp hồ sơ chính thức.",
+          "ref": "VBHN 49/VBHN-BNNMT",
+          "law_id": "vbhn_49_2026"
+        },
+        {
+          "icon": "📝",
+          "text": "Biểu mẫu hồ sơ ĐTM, GPMT, ĐKMT áp dụng theo Thông tư 02/2022/TT-BTNMT được sửa đổi, bổ sung bởi Thông tư 09/2026/TT-BNNMT.",
+          "ref": "TT 09/2026/TT-BNNMT",
+          "law_id": "tt_09_2026"
+        }
+      ],
+      "industryNote": "Ngưỡng công suất cần đối chiếu nguyên văn Phụ lục III, IV VBHN 49/VBHN-BNNMT trước khi kết luận chính thức (NEEDS_LEGAL_VERIFICATION).",
+      "classificationRationale": {
+        "industryCode": "che_bien_go",
+        "industryName": "che_bien_go",
+        "processStage": null,
+        "processStageLabel": null,
+        "inputCapacity": 60000,
+        "unit": "",
+        "matchedMin": 50000,
+        "matchedMax": null,
+        "thresholdText": "Từ 50.000  trở lên",
+        "capacityScale": "MEDIUM",
+        "capacityScaleLabel": "Trung bình",
+        "projectGroup": null,
+        "procedureCode": null,
+        "procedureLabel": null,
+        "authorityLabel": null,
+        "adjustments": [],
+        "legalRefs": [
+          "Phụ lục IV, Mục 1",
+          "NĐ 08/2022 (VBHN 49/2026)",
+          "Khoản 1, Điều 30, Luật BVMT 2020",
+          "Khoản 1, Điều 39, Luật BVMT 2020",
+          "Khoản 3, Điều 35, Luật BVMT 2020",
+          "VBHN 49/VBHN-BNNMT"
+        ],
+        "summaryText": "Ngành \"che_bien_go\" · Quy mô 60.000 (Từ 50.000  trở lên) → Nhóm II · Báo cáo Đánh giá tác động môi trường"
+      }
+    },
+    {
+      "projectGroup": null,
+      "nhom": null,
+      "hs": null,
+      "tq": null,
+      "coQuan": null,
+      "phuluc": null,
+      "ref": null,
+      "ref_law_id": null,
+      "thoiHan": null,
+      "conclusionStatus": "NEEDS_REVIEW",
+      "verificationStatus": "NEEDS_LEGAL_VERIFICATION",
+      "isOfficialConclusion": false,
+      "canExportOfficialReport": false,
+      "isPreliminary": false,
+      "officialConclusion": null,
+      "preliminary": null,
+      "errorCode": "UNKNOWN_INDUSTRY",
+      "errorMessage": "Mã ngành nghề \"unknown_code\" không tồn tại trong danh mục quy tắc hợp lệ. Hệ thống không gán Nhóm IV/ĐKMT mặc định.",
+      "availableProcessStages": null,
+      "unverifiedReasons": [
+        "Mã ngành nghề \"unknown_code\" không tồn tại trong danh mục quy tắc hợp lệ. Hệ thống không gán Nhóm IV/ĐKMT mặc định."
+      ],
+      "environmentalObligations": [],
+      "obligationDetails": [],
+      "competentAuthority": {
+        "competentPerson": null,
+        "competentAgency": null,
+        "receivingAgency": null,
+        "processingUnit": null,
+        "legalBasis": [],
+        "effectiveFrom": null,
+        "effectiveTo": null,
+        "verificationStatus": "NEEDS_LEGAL_VERIFICATION"
+      },
+      "ruleSource": "FALLBACK_UNVERIFIED",
+      "fallbackReason": null,
+      "ruleVersion": "2026.2-audit",
+      "appliedRuleVersion": "2026.2-audit",
+      "appliedEffectiveFrom": null,
+      "appliedEffectiveTo": null,
+      "isHistoricalEvaluation": false,
+      "sensitiveVerificationStatus": "NOT_REQUIRED",
+      "evaluationDate": "2026-03-01",
+      "hi": null,
+      "cl": {
+        "bat_buoc": [],
+        "bo_sung": []
+      },
+      "lr": [],
+      "nangNhom": [],
+      "cauNhom": [
+        {
+          "icon": "⚠️",
+          "type": "warn",
+          "text": "Mã ngành nghề \"unknown_code\" không tồn tại trong danh mục quy tắc hợp lệ. Hệ thống không gán Nhóm IV/ĐKMT mặc định.",
+          "ref": ""
+        }
+      ],
+      "infoExtra": [],
+      "luyTien": [],
+      "industryNote": null
+    },
+    {
+      "projectGroup": null,
+      "nhom": null,
+      "hs": null,
+      "tq": null,
+      "coQuan": null,
+      "phuluc": null,
+      "ref": null,
+      "ref_law_id": null,
+      "thoiHan": null,
+      "conclusionStatus": "NEEDS_REVIEW",
+      "verificationStatus": "NEEDS_LEGAL_VERIFICATION",
+      "isOfficialConclusion": false,
+      "canExportOfficialReport": false,
+      "isPreliminary": false,
+      "officialConclusion": null,
+      "preliminary": null,
+      "errorCode": "INVALID_CAPACITY",
+      "errorMessage": "Quy mô / công suất thiết kế không hợp lệ (bắt buộc là số >= 0). Hệ thống không tự động chọn bậc công suất thay thế.",
+      "availableProcessStages": null,
+      "unverifiedReasons": [
+        "Quy mô / công suất thiết kế không hợp lệ (bắt buộc là số >= 0). Hệ thống không tự động chọn bậc công suất thay thế."
+      ],
+      "environmentalObligations": [],
+      "obligationDetails": [],
+      "competentAuthority": {
+        "competentPerson": null,
+        "competentAgency": null,
+        "receivingAgency": null,
+        "processingUnit": null,
+        "legalBasis": [],
+        "effectiveFrom": null,
+        "effectiveTo": null,
+        "verificationStatus": "NEEDS_LEGAL_VERIFICATION"
+      },
+      "ruleSource": "FALLBACK_UNVERIFIED",
+      "fallbackReason": null,
+      "ruleVersion": "2026.2-audit",
+      "appliedRuleVersion": "2026.2-audit",
+      "appliedEffectiveFrom": null,
+      "appliedEffectiveTo": null,
+      "isHistoricalEvaluation": false,
+      "sensitiveVerificationStatus": "NOT_REQUIRED",
+      "evaluationDate": "2026-03-01",
+      "hi": null,
+      "cl": {
+        "bat_buoc": [],
+        "bo_sung": []
+      },
+      "lr": [],
+      "nangNhom": [],
+      "cauNhom": [
+        {
+          "icon": "⚠️",
+          "type": "warn",
+          "text": "Quy mô / công suất thiết kế không hợp lệ (bắt buộc là số >= 0). Hệ thống không tự động chọn bậc công suất thay thế.",
+          "ref": ""
+        }
+      ],
+      "infoExtra": [],
+      "luyTien": [],
+      "industryNote": "Ngưỡng công suất cần đối chiếu nguyên văn Phụ lục III, IV VBHN 49/VBHN-BNNMT trước khi kết luận chính thức (NEEDS_LEGAL_VERIFICATION)."
+    }
+  ],
+  "ruleRepoHelpers": {
+    "activeDraft": false,
+    "activePublished": true,
+    "dateOnly": "2026-03-01",
+    "validQcvn": [
+      {
+        "key": "pH",
+        "ten": "pH",
+        "don_vi": "",
+        "loai": "range",
+        "min": 6,
+        "max": 9
+      }
+    ],
+    "vnStatus": "da_xac_minh",
+    "vnLabel": "Chờ kiểm duyệt",
+    "agency": "Bộ Nông nghiệp và Môi trường"
+  }
+}
