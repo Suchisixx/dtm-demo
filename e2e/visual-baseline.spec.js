@@ -230,6 +230,18 @@ test.describe('Ảnh chuẩn giao diện Playwright (chỉ chạy local trước
       maxDiffPixelRatio: 0.002,
       mask: [page.locator('.leaflet-container')],
     });
+    await expect(page.locator('.gis-floating-controls.left')).toHaveScreenshot(
+      '04b-map-controls-left.png',
+      { animations: 'disabled', maxDiffPixelRatio: 0.002 }
+    );
+    await expect(page.locator('.gis-floating-controls.right')).toHaveScreenshot(
+      '04c-map-controls-right.png',
+      { animations: 'disabled', maxDiffPixelRatio: 0.002 }
+    );
+    await expect(page.locator('.map-legend')).toHaveScreenshot('04d-map-legend.png', {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.002,
+    });
   });
 
   test('VS-05: Màn hình Bảng điều khiển thống kê (Dashboard có dữ liệu)', async ({ page }) => {
