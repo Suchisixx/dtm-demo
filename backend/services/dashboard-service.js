@@ -1,7 +1,5 @@
 // Dịch vụ tổng hợp số liệu thống kê và chỉ số bảng điều khiển
 const defaultDb = require('../config/db');
-const { ROLES } = require('../utils/constants');
-const logger = require('../utils/logger');
 const {
   IND_DB,
   INDUSTRY_META,
@@ -88,7 +86,7 @@ function hasVerifiedSampleEvaluationMetadata(sample = {}) {
   );
 }
 
-async function loadSensitiveVerifMap() {
+async function loadSensitiveVerifMap(db = defaultDb) {
   try {
     const res = await db.query(
       `SELECT project_id, declared_flags, declared_details, evidence_ref, verification_status, verified_by
@@ -197,7 +195,7 @@ async function getDashboardStats({ userId, isAdmin = false, filterUserId = null,
   const [catalogRes, gisRes, verifMap, reminderData] = await Promise.all([
     loadClassificationCatalog({ db }),
     loadGisLayers({ db }),
-    loadSensitiveVerifMap(),
+    loadSensitiveVerifMap(db),
     listComplianceObligations({
       db,
       userId,
