@@ -8,6 +8,7 @@ const { IND_DB, INDUSTRY_META } = require('../services/classification-service');
 const { QCVN_DATA } = require('../../shared/qcvn-db.js');
 const projectVerificationRepository = require('../services/project-verification-repository');
 const { seedClassificationCatalog, seedQcvnCatalog } = require('../services/rule-repository');
+const { readVueWithImports } = require('./helpers/read-source');
 
 function createExpressMockRes() {
   return {
@@ -356,17 +357,15 @@ test('Đánh giá lại có thẩm quyền tại máy chủ trên các tuyến A
 });
 
 test('Đồng bộ Giao diện - Máy chủ - Dữ liệu nền: Loại bỏ giá trị giả định, từ khóa QCVN chuẩn và không xóa trắng bảng', () => {
-  const classifyVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/ClassifyTab.vue'),
-    'utf8'
+  const classifyVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/ClassifyTab.vue')
   );
   const classificationCatalog = fs.readFileSync(
     path.join(__dirname, '../../frontend/src/composables/useClassificationCatalog.js'),
     'utf8'
   );
-  const qcvnVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/QCVNTab.vue'),
-    'utf8'
+  const qcvnVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/QCVNTab.vue')
   );
   const qcvnKeywords = fs.readFileSync(
     path.join(__dirname, '../../frontend/src/utils/qcvn-keywords.js'),
@@ -400,21 +399,17 @@ test('Đồng bộ Giao diện - Máy chủ - Dữ liệu nền: Loại bỏ gi�
   assert.ok(!initDbJs.includes('TRUNCATE TABLE'), 'init-db.js khong duoc chay TRUNCATE TABLE');
 
   // Kiểm tra tính nhất quán giữa bản đồ, bảng điều khiển, phân loại, QCVN và quản trị.
-  const mapVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/MapTab.vue'),
-    'utf8'
+  const mapVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/MapTab.vue')
   );
-  const dashboardVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/DashboardTab.vue'),
-    'utf8'
+  const dashboardVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/DashboardTab.vue')
   );
-  const adminVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/AdminTab.vue'),
-    'utf8'
+  const adminVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/AdminTab.vue')
   );
-  const moderationWorkspaceVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/moderation/ModerationWorkspace.vue'),
-    'utf8'
+  const moderationWorkspaceVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/moderation/ModerationWorkspace.vue')
   );
 
   assert.ok(
@@ -988,13 +983,11 @@ test('Đồng bộ danh mục tùy chọn ngành nghề trên giao diện và h�
   const { evaluateClassification } = require('../services/classification-service');
   const { ensureRuntimeDatabaseReady } = require('../services/db-bootstrap');
   const serverJs = fs.readFileSync(path.join(__dirname, '../server.js'), 'utf8');
-  const classifyVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/ClassifyTab.vue'),
-    'utf8'
+  const classifyVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/ClassifyTab.vue')
   );
-  const qcvnVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/QCVNTab.vue'),
-    'utf8'
+  const qcvnVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/QCVNTab.vue')
   );
 
   // 1. Máy chủ khởi động và kiểm tra lược đồ DB theo cách không phá hủy dữ liệu.
@@ -1193,17 +1186,14 @@ test('Kiểm soát nguồn dữ liệu trực tuyến từ CSDL, bí danh ngành
   assert.equal(verified.approved_by, 'legal_lead');
 
   // 4. Kiểm tra hợp đồng mẫu dữ liệu và tính nhất quán giữa các tầng.
-  const classifyVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/ClassifyTab.vue'),
-    'utf8'
+  const classifyVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/ClassifyTab.vue')
   );
-  const qcvnVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/QCVNTab.vue'),
-    'utf8'
+  const qcvnVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/QCVNTab.vue')
   );
-  const adminVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/AdminTab.vue'),
-    'utf8'
+  const adminVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/AdminTab.vue')
   );
   const classRulesJs = fs.readFileSync(
     path.join(__dirname, '../../frontend/src/services/classification-rules.js'),

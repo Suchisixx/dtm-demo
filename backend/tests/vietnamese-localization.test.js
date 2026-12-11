@@ -10,6 +10,11 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const { toVietnameseErrorMessage } = require('../utils/error-messages');
+const {
+  readCssWithImports,
+  readVueWithImports,
+  listFrontendVueFiles,
+} = require('./helpers/read-source');
 
 async function loadLegalLabels() {
   const fileUrl = pathToFileURL(
@@ -144,23 +149,8 @@ test('Bộ chuyển đổi lỗi backend error-messages.js không trả nguyên 
   }
 });
 
-test('Quét toàn bộ <template> của 12 tệp Vue: không lộ mã kỹ thuật tiếng Anh hay JSON thô lên giao diện', () => {
-  const vueFiles = [
-    'frontend/src/App.vue',
-    'frontend/src/components/AdminTab.vue',
-    'frontend/src/components/AuthModal.vue',
-    'frontend/src/components/classify/SavedProjectsDrawer.vue',
-    'frontend/src/components/ClassifyTab.vue',
-    'frontend/src/components/DashboardTab.vue',
-    'frontend/src/components/LawsTab.vue',
-    'frontend/src/components/LegalDetailModal.vue',
-    'frontend/src/components/MapTab.vue',
-    'frontend/src/components/GuideTab.vue',
-    'frontend/src/components/moderation/ModerationDetailDrawer.vue',
-    'frontend/src/components/moderation/ModerationWorkspace.vue',
-    'frontend/src/components/QCVNTab.vue',
-    'frontend/src/components/SearchableSelect.vue',
-  ];
+test('Quét toàn bộ <template> của các tệp Vue: không lộ mã kỹ thuật tiếng Anh hay JSON thô lên giao diện', () => {
+  const vueFiles = listFrontendVueFiles();
 
   const FORBIDDEN_VISIBLE_CODES =
     /\b(AUTO_CRAWL_UPDATE|AUTO_CRAWL_CREATE|MANUAL_LEGAL_OVERRIDE|THRESHOLD_CHANGE|PENDING_REVIEW|NEEDS_LEGAL_VERIFICATION|FALLBACK_UNVERIFIED|STATIC_FIXTURE|Fast Cache Skip|On-demand|Human-in-the-loop|JSON Array)\b/;
@@ -192,30 +182,22 @@ test('Quét toàn bộ <template> của 12 tệp Vue: không lộ mã kỹ thu�
 });
 
 test('Cơ chế hiển thị chi tiết pháp lý dùng chung ở trung tâm màn hình và không điều hướng mất ngữ cảnh', () => {
-  const modalVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/LegalDetailModal.vue'),
-    'utf8'
+  const modalVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/LegalDetailModal.vue')
   );
-  const modDrawerVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/moderation/ModerationDetailDrawer.vue'),
-    'utf8'
+  const modDrawerVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/moderation/ModerationDetailDrawer.vue')
   );
-  const lawsVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/LawsTab.vue'),
-    'utf8'
+  const lawsVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/LawsTab.vue')
   );
-  const classifyVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/ClassifyTab.vue'),
-    'utf8'
+  const classifyVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/ClassifyTab.vue')
   );
-  const qcvnVue = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/QCVNTab.vue'),
-    'utf8'
+  const qcvnVue = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/QCVNTab.vue')
   );
-  const css = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/assets/css/styles.css'),
-    'utf8'
-  );
+  const css = readCssWithImports(path.join(__dirname, '../../frontend/src/assets/css/styles.css'));
 
   // 1. Modal dùng chung hỗ trợ Escape, khóa cuộn nền, căn giữa màn hình
   assert.ok(modalVue.includes('legal-modal-overlay') && modalVue.includes('legal-modal-card'));
@@ -511,24 +493,22 @@ test('Đồng bộ 1-1 giữa mã nguồn, chú thích và Tài liệu hướng 
   // 3. Đối chiếu các nhãn nút/thẻ cốt lõi giữa Tài liệu hướng dẫn và template Vue thực tế (chuẩn hóa &amp; -> &)
   const decodeHtmlAmp = (s) => s.replace(/&amp;/g, '&');
   const adminVue = decodeHtmlAmp(
-    fs.readFileSync(path.join(rootDir, 'frontend/src/components/AdminTab.vue'), 'utf8')
+    readVueWithImports(path.join(rootDir, 'frontend/src/components/AdminTab.vue'))
   );
   const classifyVue = decodeHtmlAmp(
-    fs.readFileSync(path.join(rootDir, 'frontend/src/components/ClassifyTab.vue'), 'utf8')
+    readVueWithImports(path.join(rootDir, 'frontend/src/components/ClassifyTab.vue'))
   );
   const qcvnVue = decodeHtmlAmp(
-    fs.readFileSync(path.join(rootDir, 'frontend/src/components/QCVNTab.vue'), 'utf8')
+    readVueWithImports(path.join(rootDir, 'frontend/src/components/QCVNTab.vue'))
   );
   const modWorkspaceVue = decodeHtmlAmp(
-    fs.readFileSync(
-      path.join(rootDir, 'frontend/src/components/moderation/ModerationWorkspace.vue'),
-      'utf8'
+    readVueWithImports(
+      path.join(rootDir, 'frontend/src/components/moderation/ModerationWorkspace.vue')
     )
   );
   const modDrawerVue = decodeHtmlAmp(
-    fs.readFileSync(
-      path.join(rootDir, 'frontend/src/components/moderation/ModerationDetailDrawer.vue'),
-      'utf8'
+    readVueWithImports(
+      path.join(rootDir, 'frontend/src/components/moderation/ModerationDetailDrawer.vue')
     )
   );
 
@@ -580,5 +560,26 @@ test('Đồng bộ 1-1 giữa mã nguồn, chú thích và Tài liệu hướng 
       false,
       `${name} không được chứa dấu dash dài (" — ") trong nội dung hiển thị`
     );
+  }
+});
+
+test('readCssWithImports ghép đúng thứ tự và trùng khớp byte với nội dung gốc', () => {
+  const os = require('node:os');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'read-css-test-'));
+  try {
+    const partA = '/* A */\n.a {\n  color: red;\n}\n';
+    const partB = '/* B */\n.b {\n  color: blue;\n}\n';
+    fs.writeFileSync(path.join(tmpDir, 'a.css'), partA, 'utf8');
+    fs.writeFileSync(path.join(tmpDir, 'b.css'), partB, 'utf8');
+    fs.writeFileSync(
+      path.join(tmpDir, 'index.css'),
+      "@import './a.css';\n@import './b.css';\n",
+      'utf8'
+    );
+
+    const resolved = readCssWithImports(path.join(tmpDir, 'index.css'));
+    assert.equal(resolved, `${partA}\n${partB}`);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

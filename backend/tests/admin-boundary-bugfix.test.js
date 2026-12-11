@@ -298,10 +298,9 @@ test('12 & 13: Chống race condition khi hai request ranh giới hoàn thành s
 });
 
 test('14: Bật/tắt lớp WMS toàn quốc trong MapTab không xóa lớp GeoJSON highlight dự án', () => {
-  const fs = require('node:fs');
-  const mapTabSrc = fs.readFileSync(
-    path.join(__dirname, '../../frontend/src/components/MapTab.vue'),
-    'utf8'
+  const { readVueWithImports } = require('./helpers/read-source');
+  const mapTabSrc = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/MapTab.vue')
   );
   const syncBlockMatch = mapTabSrc.match(/const syncAdminWmsLayer = \(\) => \{[\s\S]*?\n\}/);
   assert.ok(syncBlockMatch, 'Phải có hàm syncAdminWmsLayer');
