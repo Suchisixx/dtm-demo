@@ -445,13 +445,19 @@ async function migrateVietnameseSchema(db) {
     for (const [oldTable, spec] of Object.entries(TABLES)) {
       const laBangThuanVietMoi = Boolean(spec.thuanViet) || oldTable === spec.table;
       const oldKind = laBangThuanVietMoi ? null : await relationKind(client, oldTable);
-      const newKind = await relationKind(client, spec.table);
+      let newKind = await relationKind(client, spec.table);
       const oldIsTable = !laBangThuanVietMoi && (oldKind === 'r' || oldKind === 'p');
-      const newIsTable = newKind === 'r' || newKind === 'p';
+      let newIsTable = newKind === 'r' || newKind === 'p';
       if (oldIsTable && newKind)
         throw new Error(`SCHEMA_RENAME_CONFLICT:${oldTable}:${spec.table}`);
       if (oldIsTable) await client.query(`ALTER TABLE public.${oldTable} RENAME TO ${spec.table}`);
-      else if (!newIsTable) throw new Error(`SCHEMA_TABLE_MISSING:${oldTable}`);
+      else if (!newIsTable && spec.thuanViet) {
+        const { ensureThongBaoPhapLySchema } = require('./db-bootstrap');
+        await ensureThongBaoPhapLySchema(client);
+        newKind = await relationKind(client, spec.table);
+        newIsTable = newKind === 'r' || newKind === 'p';
+      }
+      if (!oldIsTable && !newIsTable) throw new Error(`SCHEMA_TABLE_MISSING:${oldTable}`);
 
       if (!laBangThuanVietMoi && oldKind === 'v') {
         await client.query(`DROP VIEW IF EXISTS public.${oldTable}`);

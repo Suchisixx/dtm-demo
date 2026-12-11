@@ -149,7 +149,7 @@ d:\ĐATN\demo\
   - `npm test --prefix backend`: **Đạt 89/89** (0 lỗi, 0 bỏ qua, ~15,09 giây).
   - `npm run build --prefix frontend`: **Đạt** (60 modules, 2,02 giây).
   - `npx playwright test`: **Đạt 6/6** (E2E-01 đến E2E-06, 9,7 giây).
-  - `npm run test:pg --prefix backend`: **0/7 đạt (7/7 lỗi sẵn trên `main`)** với lỗi `SCHEMA_TABLE_MISSING:thong_bao_phap_ly` tại `migrateVietnameseSchema` (`backend/services/vietnamese-schema.js:176`). Đã kiểm chứng thêm bằng cách kiểm tra DDL và tạo mới hoàn toàn CSDL kiểm thử `etc_legalhub_test` (không chạm DB dev), chạy lại `test:pg` vẫn ra **0/7 đạt** với cùng lỗi. Nguyên nhân gốc: `db-bootstrap.js` có `ensureThongBaoPhapLySchema` nhưng `init-db.js` chưa có DDL bảng `thong_bao_phap_ly` và `backend/tests/postgres-integration.test.js` chưa gọi `ensureThongBaoPhapLySchema` trước `migrateVietnameseSchema`. Đã ghi nhận để xử lý riêng sau đợt dọn dẹp (không sửa code test trong đợt này).
+  - `npm run test:pg --prefix backend`: Ban đầu **0/7 đạt** (`SCHEMA_TABLE_MISSING:thong_bao_phap_ly`). Sau commit `fix(db): goi ensureThongBaoPhapLySchema trong init-db va migrateVietnameseSchema` (bổ sung gọi `ensureThongBaoPhapLySchema` trong `init-db.js` và `migrateVietnameseSchema`, không sửa code test), baseline mới trên `etc_legalhub_test` là **6/7 đạt** (1 lỗi còn lại tại `postgres-integration.test.js:295`: `histRes.appliedEffectiveFrom` trả `null` thay vì `'2025-01-06'`, ghi nhận sẵn để so sánh qua các giai đoạn sau).
   - `npm run lint`: **Chưa cấu hình** (sẽ bổ sung ở Giai đoạn 2A).
 - **Lộ trình điều chỉnh đã duyệt:**
   - **Giai đoạn 2A:** Thêm ESLint + Prettier (kèm `.git-blame-ignore-revs`) và luật ESLint cấm `backend` import từ `frontend` và ngược lại (chỉ cho phép import từ `shared/`).

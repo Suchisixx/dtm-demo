@@ -357,6 +357,10 @@ async function initDatabase() {
     await targetClient.query(createAuditLogsTable);
     console.log('✔ Bảng "audit_logs" đã sẵn sàng.');
 
+    const { ensureThongBaoPhapLySchema } = require('./services/db-bootstrap');
+    await ensureThongBaoPhapLySchema(targetClient);
+    console.log('✔ Bảng "thong_bao_phap_ly" và "trang_thai_thong_bao_nguoi_dung" đã sẵn sàng.');
+
     // 3. Tạo tài khoản mẫu (chỉ áp dụng ở môi trường phát triển/kiểm thử; production dùng biến môi trường khởi tạo an toàn)
     const isProduction = process.env.NODE_ENV === 'production';
     if (isProduction) {
