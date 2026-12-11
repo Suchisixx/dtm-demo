@@ -1,0 +1,42 @@
+/* ── Kiểu hiển thị khi in ── */
+@media print {
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt !important;
+  }
+  .app-sidebar,
+  .app-topbar,
+  .app-footer,
+  .workspace-bar,
+  .qcvn-toolbar,
+  .btn-export,
+  .btn-clear,
+  .note-box,
+  .stats-row,
+  .notice-banner,
+  .filter-bar,
+  .no-print {
+    display: none !important;
+  }
+  .app-main {
+    margin-left: 0 !important;
+  }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .qcvn-table {
+    border: 1px solid #000 !important;
+  }
+  .qcvn-table th,
+  .qcvn-table td {
+    border: 1px solid #ccc !important;
+    padding: 6px 8px !important;
+  }
+  .print-only,
+  .print-only-header {
+    display: block !important;
+  }
+}
