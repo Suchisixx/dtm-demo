@@ -600,15 +600,8 @@ onUnmounted(() => {
           <i v-if="!currentUser" class="ti ti-lock sidebar-lock-icon"></i>
         </a>
 
-        <a
-          v-if="currentUser"
-          href="/guide"
-          class="sidebar-link"
-          :class="{ active: activePage === 'guide' }"
-          title="Tài liệu hướng dẫn sử dụng"
-          @mouseenter="prefetchTab('guide')"
-          @click.prevent="handlePageChange('guide')"
-        >
+        <!-- prettier-ignore -->
+        <a v-if="currentUser" href="/guide" class="sidebar-link" :class="{ active: activePage === 'guide' }" title="Tài liệu hướng dẫn sử dụng" @mouseenter="prefetchTab('guide')" @click.prevent="handlePageChange('guide')">
           <i class="ti ti-book-2"></i>
           <span class="sidebar-link-label">Tài liệu hướng dẫn</span>
         </a>
@@ -751,12 +744,8 @@ onUnmounted(() => {
             :key="`${sessionCacheKey}:map`"
             @view-project="handleViewProject"
           />
-          <GuideTab
-            v-else-if="activePage === 'guide' && currentUser"
-            :key="`${sessionCacheKey}:guide`"
-            :current-user="currentUser"
-            @navigate="handlePageChange"
-          />
+          <!-- prettier-ignore -->
+          <GuideTab v-else-if="activePage === 'guide' && currentUser" :key="`${sessionCacheKey}:guide`" :current-user="currentUser" @navigate="handlePageChange" />
           <AdminTab
             v-else-if="activePage === 'admin' && currentUser && currentUser.role === 'admin'"
             :key="`${sessionCacheKey}:admin`"

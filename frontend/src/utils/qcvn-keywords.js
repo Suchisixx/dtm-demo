@@ -1,4 +1,5 @@
 // Bảng từ khóa nhận diện nhanh các chỉ tiêu ô nhiễm khi dán kết quả phân tích phòng thí nghiệm.
+// prettier-ignore
 export const MAP_KEYWORDS = {
   ph: 'pH',
   do: 'DO',
@@ -37,7 +38,7 @@ export const MAP_KEYWORDS = {
   'crom 3': 'Cr3',
   cr3: 'Cr3',
   crom: 'Cr_tong',
-  cr: 'Cr_tong',
+  'cr': 'Cr_tong',
   'thuy ngan': 'Hg',
   mercury: 'Hg',
   hg: 'Hg',
@@ -62,7 +63,7 @@ export const MAP_KEYWORDS = {
   clo: 'Cl2',
   chlorine: 'Cl2',
   cl2: 'Cl2',
-  sunfua: 'Sulfide',
+  'sunfua': 'Sulfide',
   sulfide: 'Sulfide',
   s: 'Sulfide',
   'dau mo': 'Oil',
