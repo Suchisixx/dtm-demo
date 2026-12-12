@@ -9,7 +9,7 @@
 ## 1. Danh sách File đã sửa / tạo mới
 
 ### Backend
-- `backend/config/db.js` — Siết chặt `resolveDbPassword()` ở `NODE_ENV=production`: từ chối giá trị rỗng, mật khẩu mặc định (`admin`, `postgres`, `password`, `root`, `123456`, `12345678`, `admin123`, `etc_legalhub`) và mật khẩu ngắn hơn 8 ký tự; giữ nguyên fallback `'admin'` cho `development`/`test`.
+- `backend/config/db.js` — Siết chặt `resolveDbPassword()` ở `NODE_ENV=production`: từ chối giá trị rỗng, danh sách mật khẩu yếu phổ biến và mật khẩu ngắn hơn 8 ký tự; giữ nguyên fallback cục bộ cho `development`/`test`.
 - `backend/tests/security-and-session.test.js` — Bổ sung unit test cho `resolveDbPassword()` ở production và dev.
 - `backend/tests/task2-frontend-cache-gis.test.js` *(mới)* — Unit test cho tầng cache API (`apiClient.js`) và thuật toán diff marker GIS (`map-markers.js`).
 - `backend/package.json` — Đăng ký `tests/task2-frontend-cache-gis.test.js` vào script `npm test`.

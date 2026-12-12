@@ -23,27 +23,26 @@ ETCL hỗ trợ quản lý hồ sơ môi trường, phân loại thủ tục, đ
 
 ```text
 backend/                         Express API, dịch vụ nghiệp vụ, migration và kiểm thử
-  ├── config/                    Cấu hình kết nối PostgreSQL/PostGIS (db.js)
-  ├── fixtures/                  Dữ liệu nền phân loại (classification-catalog.js)
+  ├── config/                    Cấu hình kết nối PostgreSQL/PostGIS (`db.js`) và tham số bán kính GIS (`gis-constants.js`)
+  ├── fixtures/                  Dữ liệu nền phân loại (`classification-catalog.js`) và mẫu chuẩn crawler (`crawler-benchmark-laws.json`)
   ├── middleware/                Xác thực JWT, rate-limit, same-origin
-  ├── routes/                    11 tệp định tuyến REST API (/api/*)
-  ├── scripts/                   Migration, seed và đánh giá thực nghiệm
-  ├── services/                  Nghiệp vụ & kho lưu trữ (rule-repository/, moderation/, classification/)
-  ├── tests/                     18 tệp unit/parity (93 ca) + postgres-integration (7 ca)
-  ├── .env.example               Mẫu biến môi trường (sao chép thành backend/.env)
+  ├── routes/                    11 tệp định tuyến REST API (`/api/*`)
+  ├── scripts/                   Migration, seed, đánh giá thực nghiệm, test tải và phân tích độ nhạy GIS
+  ├── services/                  Nghiệp vụ & kho lưu trữ (`rule-repository/`, `moderation/`, `classification/`, `legal-conflict/`, `crawler-metrics.js`)
+  ├── tests/                     20 tệp unit/parity (103 ca) + `postgres-integration` (8 ca)
+  ├── .env.example               Mẫu biến môi trường (sao chép thành `backend/.env`)
   └── init-db.js                 Khởi tạo lược đồ và dữ liệu nền
 frontend/                        Ứng dụng Vue 3 + Vite + Leaflet
   └── src/
-      ├── assets/css/            styles.css nhập 7 tệp theo thứ tự (base, layout, components, pages, print, moderation, guide-and-legal)
-      ├── components/            Các tab và nhóm component con (admin/, qcvn/, dashboard/, map/, classify/, moderation/)
-      ├── composables/           Composable dùng chung (useClassificationCatalog, useAdministrativeDivisions, useAdminPagination)
-      ├── data/                  Dữ liệu hướng dẫn (user-guide-data.js)
+      ├── assets/css/            `styles.css` nhập 7 tệp theo thứ tự (`base`, `layout`, `components`, `pages`, `print`, `moderation`, `guide-and-legal`)
+      ├── components/            Các tab và nhóm component con (`admin/`, `qcvn/`, `dashboard/`, `map/`, `classify/`, `moderation/`)
+      ├── composables/           Composable dùng chung (`useClassificationCatalog`, `useAdministrativeDivisions`, `useAdminPagination`)
+      ├── data/                  Dữ liệu hướng dẫn (`user-guide-data.js`)
       ├── services/              Client gọi API backend
       └── utils/                 Tiện ích định dạng, parser, bản đồ, nhãn tiếng Việt
-shared/                          Mã/dữ liệu dùng chung Backend & Frontend (qcvn-evaluator.js, qcvn-db.js, vietnam-divisions.json)
-e2e/                             Kiểm thử đầu-cuối Playwright (6 ca E2E) & ảnh chuẩn giao diện local (__screenshots__/)
-docs/                            Tài liệu nghiệp vụ, kiến trúc, vận hành, sơ đồ (diagrams/) và bằng chứng
-AGENTS.md                        Quy tắc an toàn pháp lý và yêu cầu kiểm thử
+shared/                          Mã/dữ liệu dùng chung Backend & Frontend (`qcvn-evaluator.js`, `qcvn-db.js`, `vietnam-divisions.json`)
+e2e/                             Kiểm thử đầu-cuối Playwright (6 ca E2E) & ảnh chuẩn giao diện local (`__screenshots__/`)
+docs/                            Tài liệu nghiệp vụ, kiến trúc, vận hành, sơ đồ (`diagrams/`), báo cáo (`report/`) và kết quả đo
 ```
 
 ## Yêu cầu
@@ -75,8 +74,8 @@ npm run dev:backend
 ```powershell
 npm run lint                       # Kiểm tra quy tắc ESLint toàn repo
 npm run format:check               # Kiểm tra định dạng Prettier
-npm test --prefix backend          # 93 ca kiểm thử đơn vị và parity
-npm run test:pg --prefix backend   # 7 ca kiểm thử tích hợp PostgreSQL/PostGIS
+npm test --prefix backend          # 103 ca kiểm thử đơn vị và parity (20 tệp)
+npm run test:pg --prefix backend   # 8 ca kiểm thử tích hợp PostgreSQL/PostGIS
 npm run build:frontend             # Đóng gói giao diện Vite ra backend/public
 npx playwright test                # 6 ca kiểm thử đầu-cuối (E2E)
 npm run test:all                   # Chạy gộp lint + backend unit tests + build frontend
@@ -91,4 +90,10 @@ npm run test:visual                # Đối chiếu 20 ảnh chuẩn Playwright 
 - [Kiến trúc và luồng dữ liệu](docs/02-kien-truc-va-luong-du-lieu.md)
 - [Cơ sở dữ liệu, API và vận hành](docs/03-co-so-du-lieu-api-van-hanh.md)
 - [Lược đồ SQL](docs/etc_legalhub_schema.sql)
+- [Thuật toán giải quyết xung đột văn bản](docs/thuat-toan-xung-dot.md)
+- [Nguồn dữ liệu GIS và tham số bán kính](docs/gis-data-sources.md)
+- [Phân tích độ nhạy GIS](docs/gis-sensitivity.md)
+- [Kết quả kiểm thử chịu tải](docs/ket-qua-tai.md)
 - [Ma trận kiểm thử](docs/audit/Test_Matrix.md)
+- [Báo cáo tổng kết luận văn](docs/report/báo-cáo-luận-văn.md)
+- [Báo cáo dọn dẹp kiến trúc](docs/report/báo-cáo-dọn-dẹp.md)

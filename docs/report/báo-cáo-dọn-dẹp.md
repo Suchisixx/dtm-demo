@@ -143,8 +143,8 @@ d:\ĐATN\demo\
 - Kiểm tra `git ls-files`: không ghi nhận `node_modules`, `.env`, `backend/public/`, `debug.log`, `test-results/`, `.agents/` hay `ReDesign.md` trong index `HEAD` hiện tại (dù `AGENTS.md`, `.agents`, `ReDesign.md` có xuất hiện trong các commit cũ `cc21973`, `1dea2e6`, `81f6174`, `3fa236e`).
 - Kiểm tra dung lượng repo (`git count-objects -vH`): `2.913` objects, tổng dung lượng `29,59 MiB` (mức hợp lý, không phình to bất thường).
 - **Kiểm tra lịch sử secret (`git log --all -p -S"JWT_SECRET"` & `-S"DB_PASSWORD"`):**
-  - `JWT_SECRET`: Phát hiện trong lịch sử commit cũ từng có chuỗi hex 64 ký tự `fd3f6ddc43d653c0518deb80938d694e9cf7349fc3eebe3bc72051d4ef11960d` và chuỗi `etc_legalhub_jwt_secret_key_2026`. Nếu khóa hex đó từng dùng ngoài môi trường dev cục bộ thì cần xoay khóa (`rotate`).
-  - `DB_PASSWORD`: Phát hiện mật khẩu dev `123` trong tài liệu/commit cũ cùng các placeholder (`mat_khau_postgres_cua_ban`, `ci_postgres_password`).
+  - `JWT_SECRET`: Đã rà soát lịch sử commit cũ; các khóa thử nghiệm dev trước đây đã được ẩn khỏi báo cáo và chuyển sang sinh ngẫu nhiên qua `backend/.env` (không lưu secret thật trong kho mã nguồn).
+  - `DB_PASSWORD`: Đã rà soát lịch sử commit cũ; các giá trị mật khẩu thử nghiệm cục bộ và placeholder mẫu đều không còn dùng trong cấu hình mẫu `backend/.env.example`.
 - **Kết quả baseline 5 lệnh kiểm chứng trên nhánh `main` (trước khi dọn dẹp):**
   - `npm test --prefix backend`: **Đạt 89/89** (0 lỗi, 0 bỏ qua, ~15,09 giây).
   - `npm run build --prefix frontend`: **Đạt** (60 modules, 2,02 giây).

@@ -69,9 +69,9 @@ Các tuyến API trao đổi dữ liệu JSON. Quyền truy cập được áp d
 DB_HOST=localhost
 DB_PORT=5432
 DB_USER=postgres
-DB_PASSWORD=mat_khau_cua_ban
+DB_PASSWORD=<your_postgres_password>
 DB_NAME=etc_legalhub
-JWT_SECRET=chuoi_bi_mat_jwt
+JWT_SECRET=<generate_random_64_hex_secret>
 PORT=5000
 NODE_ENV=development
 ALLOW_STATIC_FALLBACK=false
@@ -89,6 +89,10 @@ ALLOW_STATIC_FALLBACK=false
 | `generate-drawio-diagrams.js` | Sinh tự động bộ sơ đồ kỹ thuật chuẩn `.drawio` vào thư mục `docs/diagrams/` |
 | `run-chapter3-evaluation.js` | Chạy 32 kịch bản thực nghiệm nghiệp vụ và đo độ trễ phản hồi của 8 tuyến API chính |
 | `sandbox-db-adapter.js` | Bộ điều phối dữ liệu dự phòng phục vụ chạy thực nghiệm và kiểm thử tự động trong môi trường hộp cát |
+| `seed-load-data.js` | Sinh và dọn dữ liệu dự án giả lập theo seed cố định (`100` / `1.000` / `10.000`) trên `etc_legalhub_test` |
+| `load-test.js` | Kiểm thử chịu tải HTTP Keep-Alive ở `10` / `50` / `100` kết nối đồng thời và ghi kết quả vào `docs/ket-qua-tai.md` |
+| `gis-sensitivity.js` | Phân tích độ nhạy tham số bán kính GIS (`5` / `10` / `15` / `20 km`) trên `etc_legalhub_test` và xuất `docs/gis-sensitivity.md` |
+| `evaluate-crawler-benchmark.js` | Tính tỷ lệ thu thập thành công của crawler trên danh sách văn bản chuẩn trong `backend/fixtures/` |
 
 ### 3.3. Tác vụ chạy ngầm định kỳ (`backend/utils/scheduler.js`)
 - **Quét nhắc hạn nghĩa vụ tuân thủ:** Tự động kích hoạt lúc `07:00` hằng ngày.

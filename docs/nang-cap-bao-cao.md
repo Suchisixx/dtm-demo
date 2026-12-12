@@ -12,7 +12,7 @@
 - **Giai đoạn A — Bảo mật:**
   - `A1`: Chặn khởi động ở `NODE_ENV=production` nếu thiếu `JWT_SECRET`, dùng khóa mặc định hoặc ngắn hơn 32 ký tự (`backend/utils/constants.js`); dev/test giữ fallback có cảnh báo một lần.
   - `A2`: Chặn khởi động ở `NODE_ENV=production` nếu thiếu `DB_PASSWORD` (`backend/config/db.js`).
-  - `A3`: Không seed tài khoản mẫu yếu (`admin123`, `staff123`, `staff223`) ở `NODE_ENV=production`; hỗ trợ khởi tạo quản trị viên ban đầu qua `ADMIN_INITIAL_USERNAME` và `ADMIN_INITIAL_PASSWORD` (≥ 12 ký tự) tại `backend/init-db.js`.
+  - `A3`: Không seed tài khoản mẫu yếu mặc định ở `NODE_ENV=production`; hỗ trợ khởi tạo quản trị viên ban đầu qua `ADMIN_INITIAL_USERNAME` và `ADMIN_INITIAL_PASSWORD` (≥ 12 ký tự) tại `backend/init-db.js`.
   - `A4`: Đồng bộ cờ `httpOnly`, `sameSite: 'lax'`, `path: '/'` cho mọi điểm `res.cookie` / `res.clearCookie`; bổ sung middleware chống CSRF theo `Origin` (`backend/middleware/same-origin.js`) hỗ trợ `ALLOWED_ORIGINS` và mặc định cho phép Vite dev (`localhost:5173` / `127.0.0.1:5173`) ngoài production.
   - `A5`: Tích hợp `helmet({ contentSecurityPolicy: false })`, giới hạn tốc độ `POST /api/auth/login` (10 lần / 15 phút / IP, trả 429 tiếng Việt, bỏ qua khi `NODE_ENV=test`) và cấu hình `TRUST_PROXY` (`backend/middleware/rate-limit.js`, `backend/server.js`).
   - `A6`: Khóa khởi động Fail-Closed ở `NODE_ENV=production` khi `ensureRuntimeDatabaseReady()` thất bại; bổ sung endpoint `/healthz`, `/readyz` và tắt máy êm ái (`SIGTERM`/`SIGINT`).
