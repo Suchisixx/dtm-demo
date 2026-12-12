@@ -56,6 +56,8 @@ docs/                            Tài liệu nghiệp vụ, kiến trúc, vận 
 
 ## Cài đặt và chạy
 
+Xem hướng dẫn chi tiết từng bước, tệp cấu hình mẫu và danh sách đầy đủ thư viện tại [Hướng dẫn cài đặt, cấu hình và thư viện](docs/huong-dan-cai-dat-va-cau-hinh.md).
+
 ```powershell
 npm run install:all
 npm run init-db --prefix backend
@@ -89,6 +91,7 @@ npm run test:visual                # Đối chiếu 20 ảnh chuẩn Playwright 
 - [Tổng quan nghiệp vụ](docs/01-tong-quan-nghiep-vu.md)
 - [Kiến trúc và luồng dữ liệu](docs/02-kien-truc-va-luong-du-lieu.md)
 - [Cơ sở dữ liệu, API và vận hành](docs/03-co-so-du-lieu-api-van-hanh.md)
+- [Hướng dẫn cài đặt, cấu hình và danh sách thư viện](docs/huong-dan-cai-dat-va-cau-hinh.md)
 - [Lược đồ SQL](docs/etc_legalhub_schema.sql)
 - [Thuật toán giải quyết xung đột văn bản](docs/thuat-toan-xung-dot.md)
 - [Nguồn dữ liệu GIS và tham số bán kính](docs/gis-data-sources.md)
