@@ -8,8 +8,11 @@ on:
 
 jobs:
   verify:
-    name: Kiểm thử Backend, PostGIS và Build Frontend
+    name: Kiểm thử Backend, PostGIS và Build Frontend (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22, 24]
 
     services:
       postgres:
@@ -40,10 +43,10 @@ jobs:
       - name: Tải mã nguồn
         uses: actions/checkout@v4
 
-      - name: Cài đặt Node.js 20 và cache npm
+      - name: Cài đặt Node.js ${{ matrix.node-version }} và cache npm
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node-version }}
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -52,6 +55,14 @@ jobs:
 
       - name: Cài đặt phụ thuộc toàn dự án
         run: npm run install:all
+
+      - name: Kiểm tra quy tắc mã nguồn (ESLint) và định dạng (Prettier)
+        run: |
+          npm run lint
+          npm run format:check
+
+      - name: Kiểm tra phụ thuộc vòng trong Backend (madge)
+        run: npx --yes madge --circular backend/services
 
       - name: Khởi tạo lược đồ và dữ liệu nền PostgreSQL
         run: npm run init-db --prefix backend
@@ -64,3 +75,9 @@ jobs:
 
       - name: Đóng gói giao diện Frontend (Vite build)
         run: npm run build --prefix frontend
+
+      - name: Cài đặt trình duyệt Chromium cho Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Chạy kiểm thử đầu-cuối trên trình duyệt (Playwright E2E)
+        run: npx playwright test

@@ -8,12 +8,12 @@ export function removeAccents(str) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
+    .replace(/Đ/g, 'D');
 }
 
 /**
  * Chuẩn hóa chuỗi: xóa dấu + lowercase + trim
  */
 export function normalizeString(str) {
-  return removeAccents((str || '').toLowerCase().trim())
+  return removeAccents((str || '').toLowerCase().trim());
 }

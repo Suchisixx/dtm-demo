@@ -24,7 +24,8 @@ function requireAuth(req, res, next) {
     req.user = decoded; // { id, username, fullName, role }
 
     // Gia hạn phiên trượt: nếu token hợp lệ còn dưới 6 giờ thì tự động cấp lại cookie phiên mới
-    const remainingMs = typeof decoded.exp === 'number' ? (decoded.exp * 1000 - Date.now()) : Infinity;
+    const remainingMs =
+      typeof decoded.exp === 'number' ? decoded.exp * 1000 - Date.now() : Infinity;
     if (remainingMs > 0 && remainingMs < JWT_SLIDING_REFRESH_THRESHOLD_MS) {
       const refreshedToken = jwt.sign(
         {
@@ -40,16 +41,20 @@ function requireAuth(req, res, next) {
     }
 
     next();
-  } catch (error) {
+  } catch {
     res.clearCookie(COOKIE_NAME, getClearCookieOptions());
-    return res.status(401).json({ error: 'Phiên làm việc hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.' });
+    return res
+      .status(401)
+      .json({ error: 'Phiên làm việc hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.' });
   }
 }
 
 function requireAdmin(req, res, next) {
   requireAuth(req, res, () => {
     if (req.user.role !== ROLES.ADMIN) {
-      return res.status(403).json({ error: 'Quyền truy cập bị từ chối! Bạn không có quyền Quản trị.' });
+      return res
+        .status(403)
+        .json({ error: 'Quyền truy cập bị từ chối! Bạn không có quyền Quản trị.' });
     }
     next();
   });
@@ -57,5 +62,5 @@ function requireAdmin(req, res, next) {
 
 module.exports = {
   requireAuth,
-  requireAdmin
+  requireAdmin,
 };

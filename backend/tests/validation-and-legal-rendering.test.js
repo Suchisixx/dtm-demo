@@ -40,8 +40,14 @@ test('Backend validation helpers kiểm tra chặt kiểu dữ liệu, khoảng 
   let statusCode = null;
   let body = null;
   const mockRes = {
-    status(s) { statusCode = s; return this; },
-    json(b) { body = b; return this; },
+    status(s) {
+      statusCode = s;
+      return this;
+    },
+    json(b) {
+      body = b;
+      return this;
+    },
   };
   sendValidationError(mockRes, 'Dữ liệu chưa hợp lệ', { name: 'Vui lòng nhập tên dự án.' }, 400);
   assert.equal(statusCode, 400);
@@ -50,8 +56,12 @@ test('Backend validation helpers kiểm tra chặt kiểu dữ liệu, khoảng 
 });
 
 test('Frontend formValidation & legalDocumentParser phân tích đúng 5 cấp Chương -> Mục -> Điều -> Khoản -> Điểm và bảo toàn nguyên văn', async () => {
-  const parserMod = await import(pathToFileURL(path.join(__dirname, '../../frontend/src/utils/legalDocumentParser.js')).href);
-  const valMod = await import(pathToFileURL(path.join(__dirname, '../../frontend/src/utils/formValidation.js')).href);
+  const parserMod = await import(
+    pathToFileURL(path.join(__dirname, '../../frontend/src/utils/legalDocumentParser.js')).href
+  );
+  const valMod = await import(
+    pathToFileURL(path.join(__dirname, '../../frontend/src/utils/formValidation.js')).href
+  );
 
   // 1. Form validation helpers
   assert.ok(valMod.validateRequired('   ', 'tên dự án').includes('tên dự án'));
@@ -66,7 +76,8 @@ test('Frontend formValidation & legalDocumentParser phân tích đúng 5 cấp C
     { tieu_de: 'Mục 1. Phạm vi và đối tượng', noi_dung: '' },
     {
       tieu_de: 'Điều 1. Phạm vi điều chỉnh',
-      noi_dung: '1. Quy định chung về bảo vệ môi trường.\n2. Chi tiết áp dụng:\na) Đối với dự án Nhóm I.\nb) Đối với dự án Nhóm II.'
+      noi_dung:
+        '1. Quy định chung về bảo vệ môi trường.\n2. Chi tiết áp dụng:\na) Đối với dự án Nhóm I.\nb) Đối với dự án Nhóm II.',
     },
   ]);
 
@@ -76,7 +87,7 @@ test('Frontend formValidation & legalDocumentParser phân tích đúng 5 cấp C
   assert.equal(structured.chapters[0].items.length, 1);
   assert.equal(structured.chapters[0].items[0].sectionTitle, 'Mục 1. Phạm vi và đối tượng');
   assert.equal(structured.chapters[0].items[0].title, 'Điều 1. Phạm vi điều chỉnh');
-  const types = structured.chapters[0].items[0].blocks.map(b => b.type);
+  const types = structured.chapters[0].items[0].blocks.map((b) => b.type);
   assert.deepEqual(types, ['clause', 'clause', 'point', 'point']);
 
   // 3. Văn bản không có Chương vẫn giữ nguyên nội dung gốc không tự suy đoán Chương
@@ -95,7 +106,7 @@ test('Frontend formValidation & legalDocumentParser phân tích đúng 5 cấp C
   ]);
   assert.equal(stuckChapter.chapters[0].introBlocks.length, 3);
   assert.deepEqual(
-    stuckChapter.chapters[0].introBlocks.map(b => b.text),
+    stuckChapter.chapters[0].introBlocks.map((b) => b.text),
     ['Điều 1. Phạm vi điều chỉnh', 'Điều 2. Đối tượng áp dụng', 'Điều 3. Giải thích từ ngữ']
   );
 });

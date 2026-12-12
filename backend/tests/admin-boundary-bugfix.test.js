@@ -4,14 +4,22 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const divisions = require('../../frontend/src/data/vietnam-divisions.json');
+const divisions = require('../../shared/vietnam-divisions.json');
 const boundaryService = require('../services/administrative-boundary-service');
 
 async function loadFrontendHelpers() {
-  const matcherUrl = pathToFileURL(path.join(__dirname, '../../frontend/src/utils/admin-division-matcher.js')).href;
-  const validatorUrl = pathToFileURL(path.join(__dirname, '../../frontend/src/utils/geojson-validator.js')).href;
-  const mapLayersUrl = pathToFileURL(path.join(__dirname, '../../frontend/src/utils/map-layers.js')).href;
-  const apiClientUrl = pathToFileURL(path.join(__dirname, '../../frontend/src/services/apiClient.js')).href;
+  const matcherUrl = pathToFileURL(
+    path.join(__dirname, '../../frontend/src/utils/admin-division-matcher.js')
+  ).href;
+  const validatorUrl = pathToFileURL(
+    path.join(__dirname, '../../frontend/src/utils/geojson-validator.js')
+  ).href;
+  const mapLayersUrl = pathToFileURL(
+    path.join(__dirname, '../../frontend/src/utils/map-layers.js')
+  ).href;
+  const apiClientUrl = pathToFileURL(
+    path.join(__dirname, '../../frontend/src/services/apiClient.js')
+  ).href;
   const [matcher, validator, mapLayers, apiClient] = await Promise.all([
     import(matcherUrl),
     import(validatorUrl),
@@ -23,14 +31,24 @@ async function loadFrontendHelpers() {
 
 const VALID_POLYGON_FC = {
   type: 'FeatureCollection',
-  features: [{
-    type: 'Feature',
-    properties: {},
-    geometry: {
-      type: 'Polygon',
-      coordinates: [[[106.68, 10.76], [106.72, 10.76], [106.72, 10.79], [106.68, 10.79], [106.68, 10.76]]],
+  features: [
+    {
+      type: 'Feature',
+      properties: {},
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [106.68, 10.76],
+            [106.72, 10.76],
+            [106.72, 10.79],
+            [106.68, 10.79],
+            [106.68, 10.76],
+          ],
+        ],
+      },
     },
-  }],
+  ],
 };
 
 test('1 & 2: Đối chiếu tỉnh theo tên hiện hành và tên cũ trong alias (nhiều vùng sáp nhập), không dùng includes() tùy tiện', async () => {
@@ -154,7 +172,10 @@ test('10 & 11: GeoJSON rỗng hoặc sai cấu trúc bị từ chối và không
   const { validator } = await loadFrontendHelpers();
 
   assert.equal(validator.validateBoundaryGeoJson(null).valid, false);
-  assert.equal(validator.validateBoundaryGeoJson({ type: 'FeatureCollection', features: [] }).valid, false);
+  assert.equal(
+    validator.validateBoundaryGeoJson({ type: 'FeatureCollection', features: [] }).valid,
+    false
+  );
   assert.equal(
     validator.validateBoundaryGeoJson({
       type: 'FeatureCollection',
@@ -165,12 +186,30 @@ test('10 & 11: GeoJSON rỗng hoặc sai cấu trúc bị từ chối và không
   assert.equal(
     validator.validateBoundaryGeoJson({
       type: 'FeatureCollection',
-      features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 0], [0, 0], [0, 0]]] } }],
+      features: [
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [0, 0],
+                [0, 0],
+                [0, 0],
+                [0, 0],
+              ],
+            ],
+          },
+        },
+      ],
     }).valid,
     false
   );
   assert.equal(validator.validateBoundaryGeoJson(VALID_POLYGON_FC).valid, true);
-  assert.equal(boundaryService.isValidBoundaryFeatureCollection({ type: 'FeatureCollection', features: [] }), false);
+  assert.equal(
+    boundaryService.isValidBoundaryFeatureCollection({ type: 'FeatureCollection', features: [] }),
+    false
+  );
 });
 
 test('12 & 13: Chống race condition khi hai request ranh giới hoàn thành sai thứ tự / chuyển nhanh nhiều dự án', async () => {
@@ -179,14 +218,24 @@ test('12 & 13: Chống race condition khi hai request ranh giới hoàn thành s
 
   const slowFc = {
     type: 'FeatureCollection',
-    features: [{
-      type: 'Feature',
-      properties: { tag: 'OLD_PROJECT' },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [[[105.0, 9.0], [105.5, 9.0], [105.5, 9.5], [105.0, 9.5], [105.0, 9.0]]],
+    features: [
+      {
+        type: 'Feature',
+        properties: { tag: 'OLD_PROJECT' },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [105.0, 9.0],
+              [105.5, 9.0],
+              [105.5, 9.5],
+              [105.0, 9.5],
+              [105.0, 9.0],
+            ],
+          ],
+        },
       },
-    }],
+    ],
   };
   const fastFc = VALID_POLYGON_FC;
 
@@ -212,7 +261,9 @@ test('12 & 13: Chống race condition khi hai request ranh giới hoàn thành s
   const fakeMap = { fitBounds: () => {} };
   const fakeLayerGroup = {
     layers: [],
-    clearLayers() { this.layers = []; },
+    clearLayers() {
+      this.layers = [];
+    },
     addLayer(l) {
       this.layers.push(l);
       renderedTags.push(l.fc.features[0].properties.tag || 'NEW_PROJECT');
@@ -235,7 +286,11 @@ test('12 & 13: Chống race condition khi hai request ranh giới hoàn thành s
     });
 
     await Promise.all([p1, p2]);
-    assert.deepEqual(renderedTags, ['NEW_PROJECT'], 'Request cũ xong muộn tuyệt đối không được ghi đè request mới');
+    assert.deepEqual(
+      renderedTags,
+      ['NEW_PROJECT'],
+      'Request cũ xong muộn tuyệt đối không được ghi đè request mới'
+    );
   } finally {
     apiClient.clearApiCache();
     global.fetch = originalFetch;
@@ -243,10 +298,15 @@ test('12 & 13: Chống race condition khi hai request ranh giới hoàn thành s
 });
 
 test('14: Bật/tắt lớp WMS toàn quốc trong MapTab không xóa lớp GeoJSON highlight dự án', () => {
-  const fs = require('node:fs');
-  const mapTabSrc = fs.readFileSync(path.join(__dirname, '../../frontend/src/components/MapTab.vue'), 'utf8');
+  const { readVueWithImports } = require('./helpers/read-source');
+  const mapTabSrc = readVueWithImports(
+    path.join(__dirname, '../../frontend/src/components/MapTab.vue')
+  );
   const syncBlockMatch = mapTabSrc.match(/const syncAdminWmsLayer = \(\) => \{[\s\S]*?\n\}/);
   assert.ok(syncBlockMatch, 'Phải có hàm syncAdminWmsLayer');
   const syncBlock = syncBlockMatch[0];
-  assert.ok(!syncBlock.includes('adminBoundaryLayerGroup.clearLayers()'), 'syncAdminWmsLayer không được xóa adminBoundaryLayerGroup khi bật/tắt WMS');
+  assert.ok(
+    !syncBlock.includes('adminBoundaryLayerGroup.clearLayers()'),
+    'syncAdminWmsLayer không được xóa adminBoundaryLayerGroup khi bật/tắt WMS'
+  );
 });

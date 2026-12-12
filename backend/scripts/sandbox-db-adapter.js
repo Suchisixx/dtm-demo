@@ -2,7 +2,6 @@
 // trong môi trường hộp cát (khi kết nối mạng tới PostgreSQL 127.0.0.1:5432 bị chặn).
 
 const fs = require('fs');
-const path = require('path');
 const bcrypt = require('bcryptjs');
 
 const SNAPSHOT_PATH = process.env.SANDBOX_SNAPSHOT_PATH || '';
@@ -11,7 +10,7 @@ function buildDatasetFromFixtures() {
   const { IND_DB, INDUSTRY_META } = require('../fixtures/classification-catalog');
   let qcvnMap = {};
   try {
-    qcvnMap = require('../../frontend/src/data/qcvn-db.js').QCVN_DATA || {};
+    qcvnMap = require('../../shared/qcvn-db.js').QCVN_DATA || {};
   } catch {
     qcvnMap = {};
   }
@@ -109,7 +108,8 @@ function buildDatasetFromFixtures() {
             ten: 'Văn bản hợp nhất 49/VBHN-BNNMT hợp nhất Nghị định quy định chi tiết một số điều của Luật Bảo vệ môi trường',
             hieuluc: 'Đang có hiệu lực (Hợp nhất năm 2026)',
             status: 'con_hieu_luc',
-            mo_ta: 'Văn bản hợp nhất Nghị định 08/2022/NĐ-CP, Nghị định 05/2025/NĐ-CP và Nghị định 48/2026/NĐ-CP.',
+            mo_ta:
+              'Văn bản hợp nhất Nghị định 08/2022/NĐ-CP, Nghị định 05/2025/NĐ-CP và Nghị định 48/2026/NĐ-CP.',
             dieu_khoang: [],
           },
         ],
@@ -119,27 +119,28 @@ function buildDatasetFromFixtures() {
 }
 
 function loadSnapshotDataset() {
-  const raw = SNAPSHOT_PATH && fs.existsSync(SNAPSHOT_PATH)
-    ? JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'))
-    : buildDatasetFromFixtures();
+  const raw =
+    SNAPSHOT_PATH && fs.existsSync(SNAPSHOT_PATH)
+      ? JSON.parse(fs.readFileSync(SNAPSHOT_PATH, 'utf8'))
+      : buildDatasetFromFixtures();
   const t = raw.tables || {};
 
   // Chuẩn hóa danh mục ngành và ngưỡng sang trạng thái đã xác minh (VERIFIED / da_xac_minh) như DB thực tế hiện hành
-  const industries = (t.industries?.rows || []).map(r => ({
+  const industries = (t.industries?.rows || []).map((r) => ({
     ...r,
     verification_status: 'da_xac_minh',
     publication_status: 'da_cong_bo',
   }));
 
-  const classification_thresholds = (t.classification_thresholds?.rows || []).map(r => ({
+  const classification_thresholds = (t.classification_thresholds?.rows || []).map((r) => ({
     ...r,
     verification_status: 'da_xac_minh',
     publication_status: 'da_cong_bo',
   }));
 
-  const qcvns = (t.qcvns?.rows || []).map(r => {
+  const qcvns = (t.qcvns?.rows || []).map((r) => {
     const params = Array.isArray(r.tham_so)
-      ? r.tham_so.map(p => (p.nhom ? p : { ...p, verificationStatus: 'VERIFIED' }))
+      ? r.tham_so.map((p) => (p.nhom ? p : { ...p, verificationStatus: 'VERIFIED' }))
       : r.tham_so;
     return {
       ...r,
@@ -150,14 +151,14 @@ function loadSnapshotDataset() {
     };
   });
 
-  const gis_layers = (t.gis_layers?.rows || []).map(r => ({
+  const gis_layers = (t.gis_layers?.rows || []).map((r) => ({
     ...r,
     verification_status: 'da_xac_minh',
     publication_status: 'da_cong_bo',
   }));
 
   // Chuẩn hóa các văn bản hợp nhất (49, 54, 55/VBHN-BNNMT nếu có trong snapshot; đảm bảo luôn có 49 & 55/VBHN-BNNMT) và trạng thái tiếng Việt
-  const laws = (t.laws?.rows || []).map(r => {
+  const laws = (t.laws?.rows || []).map((r) => {
     let status = r.status;
     if (status === 'valid') status = 'con_hieu_luc';
     else if (status === 'amended') status = 'da_sua_doi';
@@ -171,7 +172,8 @@ function loadSnapshotDataset() {
     if (r.id === 'tt_55_vbhn_bnnmt') {
       type = 'vbhn';
       so = '55/VBHN-BNNMT';
-      ten = 'Văn bản hợp nhất 55/VBHN-BNNMT năm 2026 hợp nhất Thông tư quy định chi tiết một số điều của Luật Bảo vệ môi trường';
+      ten =
+        'Văn bản hợp nhất 55/VBHN-BNNMT năm 2026 hợp nhất Thông tư quy định chi tiết một số điều của Luật Bảo vệ môi trường';
       sort_date = 1774828800000;
       status = 'con_hieu_luc';
     } else if (r.id === 'tt_54_vbhn_bnnmt') {
@@ -200,7 +202,7 @@ function loadSnapshotDataset() {
     };
   });
 
-  if (!laws.some(l => l.id === 'tt_55_vbhn_bnnmt')) {
+  if (!laws.some((l) => l.id === 'tt_55_vbhn_bnnmt')) {
     laws.unshift({
       id: 'tt_55_vbhn_bnnmt',
       type: 'vbhn',
@@ -214,7 +216,8 @@ function loadSnapshotDataset() {
       hieuluc: 'Đang có hiệu lực (Hợp nhất năm 2026)',
       status: 'con_hieu_luc',
       trang_thai: 'con_hieu_luc',
-      mo_ta: 'Văn bản hợp nhất Thông tư 02/2022/TT-BTNMT và các thông tư sửa đổi, bổ sung quy định chi tiết thi hành một số điều của Luật Bảo vệ môi trường.',
+      mo_ta:
+        'Văn bản hợp nhất Thông tư 02/2022/TT-BTNMT và các thông tư sửa đổi, bổ sung quy định chi tiết thi hành một số điều của Luật Bảo vệ môi trường.',
       dieu_khoang: [],
       note: 'Văn bản hợp nhất Thông tư mới nhất năm 2026',
       link: 'https://vanban.chinhphu.vn/',
@@ -224,7 +227,7 @@ function loadSnapshotDataset() {
   // Đảm bảo có tài khoản admin và staff phục vụ kiểm thử E2E đăng nhập
   const users = [...(t.users?.rows || [])];
   const adminHash = bcrypt.hashSync('admin123', 10);
-  if (!users.some(u => u.username === 'admin')) {
+  if (!users.some((u) => u.username === 'admin')) {
     users.unshift({
       id: 1,
       username: 'admin',
@@ -235,18 +238,20 @@ function loadSnapshotDataset() {
     });
   }
 
-  const projects = (t.projects?.rows || []).map(p => ({ ...p }));
-  const qcvn_samples = (t.qcvn_samples?.rows || []).map(s => ({ ...s }));
-  const audit_logs = (t.audit_logs?.rows || []).map(a => ({ ...a }));
-  const query_logs = (t.query_logs?.rows || []).map(q => ({ ...q }));
-  const law_update_history = (t.law_update_history?.rows || []).map(h => ({ ...h }));
-  const legal_appendices = (t.legal_appendices?.rows || []).map(a => ({ ...a }));
-  const rules = (t.rules?.rows || []).map(r => ({ ...r }));
-  const rule_versions = (t.rule_versions?.rows || []).map(rv => ({ ...rv }));
-  const system_settings = (t.system_settings?.rows || []).map(ss => ({ ...ss }));
-  const project_sensitive_verifications = (t.project_sensitive_verifications?.rows || []).map(v => ({ ...v }));
-  const law_rule_impacts = (t.law_rule_impacts?.rows || []).map(i => ({ ...i }));
-  const rule_candidates = (t.rule_candidates?.rows || []).map(c => ({ ...c }));
+  const projects = (t.projects?.rows || []).map((p) => ({ ...p }));
+  const qcvn_samples = (t.qcvn_samples?.rows || []).map((s) => ({ ...s }));
+  const audit_logs = (t.audit_logs?.rows || []).map((a) => ({ ...a }));
+  const query_logs = (t.query_logs?.rows || []).map((q) => ({ ...q }));
+  const law_update_history = (t.law_update_history?.rows || []).map((h) => ({ ...h }));
+  const legal_appendices = (t.legal_appendices?.rows || []).map((a) => ({ ...a }));
+  const rules = (t.rules?.rows || []).map((r) => ({ ...r }));
+  const rule_versions = (t.rule_versions?.rows || []).map((rv) => ({ ...rv }));
+  const system_settings = (t.system_settings?.rows || []).map((ss) => ({ ...ss }));
+  const project_sensitive_verifications = (t.project_sensitive_verifications?.rows || []).map(
+    (v) => ({ ...v })
+  );
+  const law_rule_impacts = (t.law_rule_impacts?.rows || []).map((i) => ({ ...i }));
+  const rule_candidates = (t.rule_candidates?.rows || []).map((c) => ({ ...c }));
   const compliance_obligations = [
     {
       id: 1,
@@ -330,10 +335,19 @@ function createSnapshotQueryHandler() {
   const ds = loadSnapshotDataset();
 
   return async function snapshotQuery(sql, params = []) {
-    const q = String(sql || '').trim().replace(/\s+/g, ' ');
+    const q = String(sql || '')
+      .trim()
+      .replace(/\s+/g, ' ');
 
     if (/SELECT version\(\)/i.test(q)) {
-      return { rows: [{ ver: 'PostgreSQL 16.4 on x86_64-pc-mingw64, compiled by Visual C++ build 1938, 64-bit' }], rowCount: 1 };
+      return {
+        rows: [
+          {
+            ver: 'PostgreSQL 16.4 on x86_64-pc-mingw64, compiled by Visual C++ build 1938, 64-bit',
+          },
+        ],
+        rowCount: 1,
+      };
     }
 
     // Đếm dòng 21 bảng vật lý
@@ -355,8 +369,11 @@ function createSnapshotQueryHandler() {
     }
 
     // Người dùng / Đăng nhập
-    if (/FROM users WHERE username = \$1/i.test(q) || /FROM nguoi_dung WHERE ten_dang_nhap = \$1/i.test(q)) {
-      const user = ds.users.find(u => u.username === params[0]);
+    if (
+      /FROM users WHERE username = \$1/i.test(q) ||
+      /FROM nguoi_dung WHERE ten_dang_nhap = \$1/i.test(q)
+    ) {
+      const user = ds.users.find((u) => u.username === params[0]);
       return { rows: user ? [user] : [], rowCount: user ? 1 : 0 };
     }
     if (/FROM users ORDER BY/i.test(q) || /FROM nguoi_dung ORDER BY/i.test(q)) {
@@ -365,7 +382,7 @@ function createSnapshotQueryHandler() {
 
     // Danh mục ngành & ngưỡng phân loại
     if (/FROM industries WHERE code = \$1/i.test(q)) {
-      const rows = ds.industries.filter(r => r.code === params[0]);
+      const rows = ds.industries.filter((r) => r.code === params[0]);
       return { rows, rowCount: rows.length };
     }
     if (/FROM industries/i.test(q) || /FROM nganh_nghe/i.test(q)) {
@@ -373,7 +390,7 @@ function createSnapshotQueryHandler() {
     }
     if (/FROM classification_thresholds WHERE industry_code = \$1/i.test(q)) {
       const rows = ds.classification_thresholds.filter(
-        r => r.industry_code === params[0] && (r.process_stage || '') === (params[1] || '')
+        (r) => r.industry_code === params[0] && (r.process_stage || '') === (params[1] || '')
       );
       return { rows, rowCount: rows.length };
     }
@@ -386,7 +403,7 @@ function createSnapshotQueryHandler() {
 
     // Danh mục QCVN
     if (/FROM qcvns WHERE id = \$1/i.test(q)) {
-      const rows = ds.qcvns.filter(r => r.id === params[0]);
+      const rows = ds.qcvns.filter((r) => r.id === params[0]);
       return { rows, rowCount: rows.length };
     }
     if (/FROM qcvns/i.test(q) || /FROM quy_chuan_qcvn/i.test(q)) {
@@ -400,7 +417,7 @@ function createSnapshotQueryHandler() {
 
     // Văn bản pháp luật (luat / laws)
     if (/FROM luat WHERE trang_thai = 'con_hieu_luc'/i.test(q)) {
-      const rows = ds.laws.filter(l => l.trang_thai === 'con_hieu_luc');
+      const rows = ds.laws.filter((l) => l.trang_thai === 'con_hieu_luc');
       return { rows, rowCount: rows.length };
     }
     if (/FROM laws GROUP BY/i.test(q) || /FROM luat GROUP BY/i.test(q)) {
@@ -409,10 +426,17 @@ function createSnapshotQueryHandler() {
         const st = l.trang_thai || l.status || 'con_hieu_luc';
         map[st] = (map[st] || 0) + 1;
       }
-      const rows = Object.entries(map).map(([status, count]) => ({ status, trang_thai: status, count }));
+      const rows = Object.entries(map).map(([status, count]) => ({
+        status,
+        trang_thai: status,
+        count,
+      }));
       return { rows, rowCount: rows.length };
     }
-    if (/SELECT COUNT\(\*\) FROM laws/i.test(q) || /SELECT COUNT\(\*\) AS count FROM laws/i.test(q)) {
+    if (
+      /SELECT COUNT\(\*\) FROM laws/i.test(q) ||
+      /SELECT COUNT\(\*\) AS count FROM laws/i.test(q)
+    ) {
       return { rows: [{ count: String(ds.laws.length) }], rowCount: 1 };
     }
     if (/FROM laws/i.test(q) || /FROM luat/i.test(q)) {
@@ -420,14 +444,20 @@ function createSnapshotQueryHandler() {
     }
 
     // Dự án & Mẫu quan trắc & Xác minh vùng nhạy cảm
-    if (/FROM project_sensitive_verifications/i.test(q) || /FROM xac_minh_yeu_to_nhay_cam_du_an/i.test(q)) {
-      return { rows: ds.project_sensitive_verifications, rowCount: ds.project_sensitive_verifications.length };
+    if (
+      /FROM project_sensitive_verifications/i.test(q) ||
+      /FROM xac_minh_yeu_to_nhay_cam_du_an/i.test(q)
+    ) {
+      return {
+        rows: ds.project_sensitive_verifications,
+        rowCount: ds.project_sensitive_verifications.length,
+      };
     }
     if (/SELECT COUNT\(\*\) as count FROM projects/i.test(q)) {
       return { rows: [{ count: String(ds.projects.length) }], rowCount: 1 };
     }
     if (/FROM projects/i.test(q) || /FROM du_an/i.test(q)) {
-      const rows = ds.projects.map(p => ({
+      const rows = ds.projects.map((p) => ({
         ...p,
         ten_du_an: p.name,
         user_name: 'Quản trị viên Hệ thống',
@@ -438,7 +468,7 @@ function createSnapshotQueryHandler() {
       return { rows: [{ count: String(ds.qcvn_samples.length) }], rowCount: 1 };
     }
     if (/FROM qcvn_samples/i.test(q) || /FROM mau_quan_trac_qcvn/i.test(q)) {
-      const rows = ds.qcvn_samples.map(s => ({
+      const rows = ds.qcvn_samples.map((s) => ({
         ...s,
         project_name: ds.projects[0]?.name || 'Dự án mẫu',
         user_name: 'Quản trị viên Hệ thống',
@@ -453,7 +483,7 @@ function createSnapshotQueryHandler() {
 
     // Nhật ký kiểm toán (audit_logs + law_update_history)
     if (/FROM audit_logs al/i.test(q)) {
-      const rows = ds.audit_logs.slice(0, 100).map(a => ({
+      const rows = ds.audit_logs.slice(0, 100).map((a) => ({
         ...a,
         actor_username: 'admin',
         actor_name: 'Quản trị viên Hệ thống',
@@ -461,8 +491,8 @@ function createSnapshotQueryHandler() {
       return { rows, rowCount: rows.length };
     }
     if (/FROM law_update_history h/i.test(q)) {
-      const rows = ds.law_update_history.slice(0, 100).map(h => {
-        const matchedLaw = ds.laws.find(l => l.id === h.law_id);
+      const rows = ds.law_update_history.slice(0, 100).map((h) => {
+        const matchedLaw = ds.laws.find((l) => l.id === h.law_id);
         return {
           ...h,
           actor_username: 'crawler',

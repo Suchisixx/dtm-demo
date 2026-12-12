@@ -1,0 +1,101 @@
+:root {
+  /* Bảng màu nền tảng */
+  --bg: #f6f8f6;
+  --bg-main: #f6f8f6;
+  --surface: #ffffff;
+  --surface2: #f0f4f1;
+  --surface-hover: #f7faf8;
+  --border: #e5ebe6;
+  --border-strong: #d0dcd3;
+
+  /* Màu thương hiệu và màu chủ đạo */
+  --accent: #286b4f;
+  --primary: #286b4f;
+  --primary-hover: #20573f;
+  --accent2: #eaf3ed;
+  --primary-light: #eaf3ed;
+
+  /* Màu chữ */
+  --text: #192a21;
+  --text-heading: #192a21;
+  --text2: #526158;
+  --text-body: #526158;
+  --text3: #89958d;
+  --text-muted: #89958d;
+
+  /* Màu sắc trạng thái */
+  --success: #25845b;
+  --success-bg: #eaf5ef;
+  --success-border: #bce0ce;
+
+  --warn: #d99a38;
+  --warn-bg: #fcf6ec;
+  --warn-border: #f2dec0;
+
+  --red: #d65b5b;
+  --danger: #d65b5b;
+  --red-bg: #fdf0f0;
+  --danger-border: #f3caca;
+
+  --info: #5681a5;
+  --info-bg: #eff4f8;
+  --info-border: #c7dae9;
+
+  /* Kích thước, bo góc và độ nổi */
+  --tag-h: 24px;
+  --control-h: 38px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-xs: 0 1px 2px rgba(25, 42, 33, 0.04);
+  --shadow: 0 1px 3px rgba(25, 42, 33, 0.05), 0 1px 2px rgba(25, 42, 33, 0.03);
+  --shadow-md: 0 4px 12px rgba(25, 42, 33, 0.07);
+  --shadow-lg: 0 12px 32px rgba(25, 42, 33, 0.12);
+
+  /* Kích thước bố cục */
+  --sidebar-w: 248px;
+  --sidebar-collapsed-w: 68px;
+  --topbar-h: 58px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    'Be Vietnam Pro',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* ── Thanh cuộn mảnh tùy chỉnh ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text3);
+}

@@ -1,0 +1,4 @@
+# Bỏ qua commit chỉ format toàn repo khi chạy git blame
+# Chạy cục bộ: git config blame.ignoreRevsFile .git-blame-ignore-revs
+c3e686ded6288ce8993984503dd00d5da2cfa94e
+89173e56014ccdaf770cc7b2f17e740b1e2093a7

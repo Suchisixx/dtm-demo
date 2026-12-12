@@ -59,7 +59,7 @@ Các component Vue dùng `<script setup>` khi phù hợp. Cách tổ chức bên
   - `LegalDetailModal.vue`: Hộp thoại trung tâm dùng chung trên toàn hệ thống để đọc điều khoản văn bản, căn cứ phân loại, bảng giới hạn QCVN và hồ sơ kiểm duyệt mà không làm mất dữ liệu đang nhập.
   - `AuthModal.vue` & `SearchableSelect.vue`: Hộp thoại đăng nhập và bộ chọn danh mục có tìm kiếm theo nhóm.
 - `composables/`: `useClassificationCatalog.js` (nạp danh mục ngành từ API), `useAdministrativeDivisions.js` (nạp 34 tỉnh và 3.321 đơn vị cấp xã), `useAdminPagination.js` (phân trang dùng chung).
-- `utils/`: `constants.js` (đường dẫn API và cấu hình chung), `legalLabels.js` (từ điển duy nhất chuyển đổi toàn bộ mã trạng thái, nguồn dữ liệu và nhật ký kiểm toán sang tiếng Việt), `map-layers.js`, `qcvn-keywords.js`, `qcvn-evaluator.js`, `string-helpers.js`, `logger.js`.
+- `utils/`: `constants.js` (đường dẫn API và cấu hình chung), `legalLabels.js` (từ điển duy nhất chuyển đổi toàn bộ mã trạng thái, nguồn dữ liệu và nhật ký kiểm toán sang tiếng Việt), `map-layers.js`, `qcvn-keywords.js`, `string-helpers.js`, `logger.js` (riêng `qcvn-evaluator.js`, `qcvn-db.js` và `vietnam-divisions.json` đặt tại `shared/` để dùng chung với backend).
 
 ### 2.2. Tầng Máy chủ (`backend/`)
 Các tuyến API được nhóm theo miền nghiệp vụ; services xử lý logic dùng chung và truy cập dữ liệu được tổ chức riêng.

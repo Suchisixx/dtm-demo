@@ -8,7 +8,11 @@ const cookieParser = require('cookie-parser');
 const { requireSameOrigin } = require('../middleware/same-origin');
 const { createLoginRateLimiter, resolveTrustProxy } = require('../middleware/rate-limit');
 const { getSessionCookieOptions, getClearCookieOptions } = require('../utils/constants');
-const { loadClassificationCatalog, verifyThresholdRule, invalidateRuleCache } = require('../services/rule-repository');
+const {
+  loadClassificationCatalog,
+  verifyThresholdRule,
+  invalidateRuleCache,
+} = require('../services/rule-repository');
 
 async function withServer(app, fn) {
   const server = http.createServer(app);
@@ -165,65 +169,73 @@ test('C2: cache quy tắc trả bản sao sâu và tự vô hiệu hóa ngay khi
         selectCalls += 1;
         return {
           rowCount: 1,
-          rows: [{
-            code: 'thep',
-            name: 'Luyện thép',
-            display_name: 'Luyện thép',
-            aliases: [],
-            capacity_label: 'Công suất',
-            unit: 'tấn/năm',
-            verification_status: 'da_xac_minh',
-            publication_status: 'da_cong_bo',
-            rule_version: '2026.2-audit',
-          }],
+          rows: [
+            {
+              code: 'thep',
+              name: 'Luyện thép',
+              display_name: 'Luyện thép',
+              aliases: [],
+              capacity_label: 'Công suất',
+              unit: 'tấn/năm',
+              verification_status: 'da_xac_minh',
+              publication_status: 'da_cong_bo',
+              rule_version: '2026.2-audit',
+            },
+          ],
         };
       }
       if (sql.includes('FROM classification_thresholds') && sql.includes('WHERE id = $1')) {
         return {
           rowCount: 1,
-          rows: [{
-            id: 99,
-            industry_code: 'thep',
-            legal_ref: 'NĐ 08/2022',
-            effective_from: '2025-01-01',
-            verification_status: thresholdStatus,
-            publication_status: 'da_cong_bo',
-          }],
+          rows: [
+            {
+              id: 99,
+              industry_code: 'thep',
+              legal_ref: 'NĐ 08/2022',
+              effective_from: '2025-01-01',
+              verification_status: thresholdStatus,
+              publication_status: 'da_cong_bo',
+            },
+          ],
         };
       }
       if (sql.includes('FROM classification_thresholds')) {
         return {
           rowCount: 1,
-          rows: [{
-            id: 99,
-            industry_code: 'thep',
-            process_stage: '',
-            min_value: 100000,
-            max_value: null,
-            operator: '>=',
-            unit: 'tấn/năm',
-            capacity_scale: 'lon',
-            project_group: 'I',
-            legal_doc_required: 'DTM',
-            tq: 'cap_bo',
-            verification_status: thresholdStatus,
-            publication_status: 'da_cong_bo',
-            tier_order: 1,
-            is_active_version: true,
-          }],
+          rows: [
+            {
+              id: 99,
+              industry_code: 'thep',
+              process_stage: '',
+              min_value: 100000,
+              max_value: null,
+              operator: '>=',
+              unit: 'tấn/năm',
+              capacity_scale: 'lon',
+              project_group: 'I',
+              legal_doc_required: 'DTM',
+              tq: 'cap_bo',
+              verification_status: thresholdStatus,
+              publication_status: 'da_cong_bo',
+              tier_order: 1,
+              is_active_version: true,
+            },
+          ],
         };
       }
       if (sql.includes('UPDATE classification_thresholds')) {
         thresholdStatus = 'da_xac_minh';
         return {
           rowCount: 1,
-          rows: [{
-            id: 99,
-            industry_code: 'thep',
-            verification_status: 'da_xac_minh',
-            publication_status: 'da_cong_bo',
-            approved_by: params[0],
-          }],
+          rows: [
+            {
+              id: 99,
+              industry_code: 'thep',
+              verification_status: 'da_xac_minh',
+              publication_status: 'da_cong_bo',
+              approved_by: params[0],
+            },
+          ],
         };
       }
       return { rowCount: 0, rows: [] };
@@ -298,7 +310,10 @@ test('C3: GET /api/laws hỗ trợ phân trang tùy chọn (tối đa 200) và g
       const legacyRes = await fetch(`${baseUrl}/api/laws`);
       assert.equal(legacyRes.status, 200);
       const legacyBody = await legacyRes.json();
-      assert.ok(Array.isArray(legacyBody), 'Không truyền page/limit phải trả mảng để giữ tương thích ngược');
+      assert.ok(
+        Array.isArray(legacyBody),
+        'Không truyền page/limit phải trả mảng để giữ tương thích ngược'
+      );
       assert.equal(legacyBody.length, 25);
 
       const pagedRes = await fetch(`${baseUrl}/api/laws?page=1&limit=20`);

@@ -2,7 +2,7 @@
 // giúp tái sử dụng marker không đổi và chỉ thêm/xóa/cập nhật marker thực sự thay đổi.
 
 export function buildProjectMarkerSignature(project, showImpactBuffers) {
-  if (!project) return ''
+  if (!project) return '';
   return JSON.stringify([
     Number(project.latitude),
     Number(project.longitude),
@@ -18,39 +18,39 @@ export function buildProjectMarkerSignature(project, showImpactBuffers) {
     project.user_name || '',
     Number(project.impact_radius_meters) || 1000,
     Boolean(showImpactBuffers),
-  ])
+  ]);
 }
 
 export function diffProjectMarkers(existingEntriesMap, nextProjects, showImpactBuffers) {
-  const nextById = new Map()
+  const nextById = new Map();
   for (const p of nextProjects || []) {
     if (p && p.id !== undefined && p.id !== null) {
-      nextById.set(p.id, p)
+      nextById.set(p.id, p);
     }
   }
 
-  const toRemove = []
+  const toRemove = [];
   for (const [id, entry] of existingEntriesMap.entries()) {
     if (!nextById.has(id)) {
-      toRemove.push({ id, entry })
+      toRemove.push({ id, entry });
     }
   }
 
-  const toAdd = []
-  const toUpdate = []
-  const unchanged = []
+  const toAdd = [];
+  const toUpdate = [];
+  const unchanged = [];
 
   for (const [id, project] of nextById.entries()) {
-    const signature = buildProjectMarkerSignature(project, showImpactBuffers)
-    const existing = existingEntriesMap.get(id)
+    const signature = buildProjectMarkerSignature(project, showImpactBuffers);
+    const existing = existingEntriesMap.get(id);
     if (!existing) {
-      toAdd.push({ id, project, signature })
+      toAdd.push({ id, project, signature });
     } else if (existing.signature !== signature) {
-      toUpdate.push({ id, project, signature, existing })
+      toUpdate.push({ id, project, signature, existing });
     } else {
-      unchanged.push({ id, project, signature, existing })
+      unchanged.push({ id, project, signature, existing });
     }
   }
 
-  return { toAdd, toUpdate, toRemove, unchanged }
+  return { toAdd, toUpdate, toRemove, unchanged };
 }

@@ -17,7 +17,7 @@ function requiresReceivingWaterConfirmation(qcvnId = '', qcvn = null) {
   if (qcvn && qcvn.sourceType) {
     return WATER_CONFIRMATION_SOURCES.has(qcvn.sourceType);
   }
-  return WATER_ID_PREFIXES.some(prefix => String(qcvnId).startsWith(prefix));
+  return WATER_ID_PREFIXES.some((prefix) => String(qcvnId).startsWith(prefix));
 }
 
 function emptySummary() {
@@ -58,20 +58,42 @@ export function parsePermitLimit(rawValue, paramType = 'max') {
       const min = rawValue[0] !== null && rawValue[0] !== '' ? parseFloat(rawValue[0]) : null;
       const max = rawValue[1] !== null && rawValue[1] !== '' ? parseFloat(rawValue[1]) : null;
       if ((min !== null && !Number.isNaN(min)) || (max !== null && !Number.isNaN(max))) {
-        if (min !== null && max !== null && !Number.isNaN(min) && !Number.isNaN(max) && min <= max) {
+        if (
+          min !== null &&
+          max !== null &&
+          !Number.isNaN(min) &&
+          !Number.isNaN(max) &&
+          min <= max
+        ) {
           return { provided: true, valid: true, value: `${min}-${max}`, min, max };
         }
       }
-      return { provided: true, valid: false, value: rawValue, error: 'Khoảng giới hạn GPMT (min-max) không hợp lệ.' };
+      return {
+        provided: true,
+        valid: false,
+        value: rawValue,
+        error: 'Khoảng giới hạn GPMT (min-max) không hợp lệ.',
+      };
     }
 
     if (typeof rawValue === 'object') {
-      const min = rawValue.min !== undefined && rawValue.min !== null && rawValue.min !== '' ? parseFloat(rawValue.min) : null;
-      const max = rawValue.max !== undefined && rawValue.max !== null && rawValue.max !== '' ? parseFloat(rawValue.max) : null;
+      const min =
+        rawValue.min !== undefined && rawValue.min !== null && rawValue.min !== ''
+          ? parseFloat(rawValue.min)
+          : null;
+      const max =
+        rawValue.max !== undefined && rawValue.max !== null && rawValue.max !== ''
+          ? parseFloat(rawValue.max)
+          : null;
       if (min !== null && max !== null && !Number.isNaN(min) && !Number.isNaN(max) && min <= max) {
         return { provided: true, valid: true, value: `${min}-${max}`, min, max };
       }
-      return { provided: true, valid: false, value: rawValue, error: 'Giới hạn GPMT dạng khoảng phải có đủ cả min và max (min <= max).' };
+      return {
+        provided: true,
+        valid: false,
+        value: rawValue,
+        error: 'Giới hạn GPMT dạng khoảng phải có đủ cả min và max (min <= max).',
+      };
     }
 
     const str = String(rawValue).trim();
@@ -88,13 +110,19 @@ export function parsePermitLimit(rawValue, paramType = 'max') {
       provided: true,
       valid: false,
       value: rawValue,
-      error: 'Thông số dạng khoảng (như pH) yêu cầu giới hạn GPMT dạng "min-max" (ví dụ: 6.5-8.5), không dùng 1 số đơn.',
+      error:
+        'Thông số dạng khoảng (như pH) yêu cầu giới hạn GPMT dạng "min-max" (ví dụ: 6.5-8.5), không dùng 1 số đơn.',
     };
   }
 
   const num = parseFloat(rawValue);
   if (Number.isNaN(num)) {
-    return { provided: true, valid: false, value: rawValue, error: 'Giá trị giới hạn GPMT không phải số hợp lệ.' };
+    return {
+      provided: true,
+      valid: false,
+      value: rawValue,
+      error: 'Giá trị giới hạn GPMT không phải số hợp lệ.',
+    };
   }
   return { provided: true, valid: true, value: num, min: null, max: null };
 }
@@ -132,7 +160,8 @@ export function selectApplicableQcvn({
       return {
         status: 'NEEDS_REVIEW',
         reason: 'MISSING_RECEIVING_SOURCE',
-        message: 'Chưa xác nhận nguồn nước tiếp nhận thực tế. Hệ thống không tự động chọn cột quy chuẩn.',
+        message:
+          'Chưa xác nhận nguồn nước tiếp nhận thực tế. Hệ thống không tự động chọn cột quy chuẩn.',
         qcvnId: null,
         isOfficialConclusion: false,
         ruleSource,
@@ -143,7 +172,8 @@ export function selectApplicableQcvn({
       return {
         status: 'NEEDS_REVIEW',
         reason: 'MISSING_RECEIVING_WATER_CLASS',
-        message: 'Thiếu thông tin phân vùng/mục đích sử dụng nguồn nước tiếp nhận (Cột A, B hoặc C). Hệ thống không tự động chọn cột và không kết luận đạt/không đạt.',
+        message:
+          'Thiếu thông tin phân vùng/mục đích sử dụng nguồn nước tiếp nhận (Cột A, B hoặc C). Hệ thống không tự động chọn cột và không kết luận đạt/không đạt.',
         qcvnId: null,
         isOfficialConclusion: false,
         ruleSource,
@@ -163,11 +193,18 @@ export function selectApplicableQcvn({
     }
 
     if (sourceType === 'nuoc_thai_cn') {
-      if (flowRate === null || flowRate === undefined || flowRate === '' || !Number.isFinite(Number(flowRate)) || Number(flowRate) <= 0) {
+      if (
+        flowRate === null ||
+        flowRate === undefined ||
+        flowRate === '' ||
+        !Number.isFinite(Number(flowRate)) ||
+        Number(flowRate) <= 0
+      ) {
         return {
           status: 'NEEDS_REVIEW',
           reason: 'MISSING_FLOW_RATE',
-          message: 'Thiếu lưu lượng xả thải F (m³/ngày đêm) để xác định ngưỡng lưu lượng F ≤ 2.000 hay F > 2.000 m³/ngày.',
+          message:
+            'Thiếu lưu lượng xả thải F (m³/ngày đêm) để xác định ngưỡng lưu lượng F ≤ 2.000 hay F > 2.000 m³/ngày.',
           qcvnId: null,
           isOfficialConclusion: false,
           ruleSource,
@@ -185,8 +222,11 @@ export function selectApplicableQcvn({
       const inTransition = Boolean(isExistingFacility && evaluationDate < mandatoryFrom);
 
       if (inTransition) {
-        const legacyId = [`qcvn40_2011_${col.toLowerCase()}_${flowKey}`, `qcvn40_2011_${col.toLowerCase()}`, 'qcvn40_2011']
-          .find(candidate => Boolean(catalog[candidate]));
+        const legacyId = [
+          `qcvn40_2011_${col.toLowerCase()}_${flowKey}`,
+          `qcvn40_2011_${col.toLowerCase()}`,
+          'qcvn40_2011',
+        ].find((candidate) => Boolean(catalog[candidate]));
         if (!legacyId) {
           return {
             status: 'NEEDS_REVIEW',
@@ -197,7 +237,8 @@ export function selectApplicableQcvn({
             inTransition: true,
             requestedTransitionStandard: 'QCVN 40:2011/BTNMT',
             applicableStandard: 'QCVN 40:2011/BTNMT (chưa có bảng giới hạn trong CSDL)',
-            message: 'Cơ sở thuộc giai đoạn chuyển tiếp áp dụng QCVN 40:2011/BTNMT (đến 31/12/2031), nhưng CSDL hiện chưa có bảng giới hạn QCVN 40:2011/BTNMT. Hệ thống không dùng bảng QCVN 40:2025 thay thế.',
+            message:
+              'Cơ sở thuộc giai đoạn chuyển tiếp áp dụng QCVN 40:2011/BTNMT (đến 31/12/2031), nhưng CSDL hiện chưa có bảng giới hạn QCVN 40:2011/BTNMT. Hệ thống không dùng bảng QCVN 40:2025 thay thế.',
             isOfficialConclusion: false,
             ruleSource,
           };
@@ -253,8 +294,11 @@ export function selectApplicableQcvn({
     const inTransition = Boolean(isExistingFacility && evaluationDate < mandatoryFrom);
 
     if (inTransition) {
-      const legacyId = [`qcvn14_2008_${prefix}_${col.toLowerCase()}`, `qcvn14_2008_${col.toLowerCase()}`, 'qcvn14_2008']
-        .find(candidate => Boolean(catalog[candidate]));
+      const legacyId = [
+        `qcvn14_2008_${prefix}_${col.toLowerCase()}`,
+        `qcvn14_2008_${col.toLowerCase()}`,
+        'qcvn14_2008',
+      ].find((candidate) => Boolean(catalog[candidate]));
       if (!legacyId) {
         return {
           status: 'NEEDS_REVIEW',
@@ -264,7 +308,8 @@ export function selectApplicableQcvn({
           inTransition: true,
           requestedTransitionStandard: 'QCVN 14:2008/BTNMT',
           applicableStandard: 'QCVN 14:2008/BTNMT (chưa có bảng giới hạn trong CSDL)',
-          message: 'Cơ sở thuộc giai đoạn chuyển tiếp áp dụng QCVN 14:2008/BTNMT (đến 31/12/2031), nhưng CSDL hiện chưa có bảng giới hạn QCVN 14:2008/BTNMT. Hệ thống không dùng bảng QCVN 14:2025 thay thế.',
+          message:
+            'Cơ sở thuộc giai đoạn chuyển tiếp áp dụng QCVN 14:2008/BTNMT (đến 31/12/2031), nhưng CSDL hiện chưa có bảng giới hạn QCVN 14:2008/BTNMT. Hệ thống không dùng bảng QCVN 14:2025 thay thế.',
           isOfficialConclusion: false,
           ruleSource,
         };
@@ -347,18 +392,22 @@ export function selectApplicableQcvn({
         status: 'NEEDS_REVIEW',
         reason: 'MISSING_RECEIVING_SOURCE',
         qcvnId: null,
-        message: 'Chưa xác nhận mục đích sử dụng / phân vùng chất lượng nước mặt (Mức A, B, C hoặc D). Hệ thống không tự động chọn mức quy chuẩn.',
+        message:
+          'Chưa xác nhận mục đích sử dụng / phân vùng chất lượng nước mặt (Mức A, B, C hoặc D). Hệ thống không tự động chọn mức quy chuẩn.',
         isOfficialConclusion: false,
         ruleSource,
       };
     }
-    const col = String(receivingWaterClass || '').trim().toUpperCase();
+    const col = String(receivingWaterClass || '')
+      .trim()
+      .toUpperCase();
     if (!['A', 'B', 'C', 'D'].includes(col)) {
       return {
         status: 'NEEDS_REVIEW',
         reason: 'MISSING_RECEIVING_WATER_CLASS',
         qcvnId: null,
-        message: 'Thiếu thông tin phân vùng chất lượng nước mặt (Mức A, B, C hoặc D) theo QCVN 08:2023/BTNMT.',
+        message:
+          'Thiếu thông tin phân vùng chất lượng nước mặt (Mức A, B, C hoặc D) theo QCVN 08:2023/BTNMT.',
         isOfficialConclusion: false,
         ruleSource,
       };
@@ -430,7 +479,8 @@ export function evaluateQcvnSample({
 } = {}) {
   const catalog = qcvnDatabase || {};
   const qcvn = catalog[qcvnId];
-  const isFallbackSource = ruleSource === 'FALLBACK_UNVERIFIED' || Object.keys(catalog).length === 0;
+  const isFallbackSource =
+    ruleSource === 'FALLBACK_UNVERIFIED' || Object.keys(catalog).length === 0;
 
   if (!qcvn) {
     return {
@@ -461,17 +511,22 @@ export function evaluateQcvnSample({
   let invalidPermitLimits = 0;
   let hasUnverifiedParam = false;
 
-  const evaluatedParams = (qcvn.tham_so || []).map(p => {
+  const evaluatedParams = (qcvn.tham_so || []).map((p) => {
     if (p.nhom) {
       return {
         ...p,
-        nhom: String(p.nhom).replace(/\s*\[NEEDS_LEGAL_VERIFICATION\]\s*/g, '').trim(),
+        nhom: String(p.nhom)
+          .replace(/\s*\[NEEDS_LEGAL_VERIFICATION\]\s*/g, '')
+          .trim(),
       };
     }
 
-    const rawVal = measuredValues[p.key] !== undefined
-      ? measuredValues[p.key]
-      : (p.key === 'Cr_tong' ? measuredValues.Cr3 : undefined);
+    const rawVal =
+      measuredValues[p.key] !== undefined
+        ? measuredValues[p.key]
+        : p.key === 'Cr_tong'
+          ? measuredValues.Cr3
+          : undefined;
     const val = parseNumericInput(rawVal);
     const isRequired = p.required !== false;
 
@@ -593,7 +648,10 @@ export function evaluateQcvnSample({
   };
 
   const needReceivingConfirmation = requiresReceivingWaterConfirmation(qcvnId, qcvn);
-  if (receivingWaterConfirmed === false || (needReceivingConfirmation && receivingWaterConfirmed !== true)) {
+  if (
+    receivingWaterConfirmed === false ||
+    (needReceivingConfirmation && receivingWaterConfirmed !== true)
+  ) {
     return {
       overallStatus: 'NEEDS_REVIEW',
       conclusionStatus: 'NEEDS_REVIEW',
@@ -602,10 +660,13 @@ export function evaluateQcvnSample({
       reason: 'MISSING_RECEIVING_SOURCE',
       isOfficialConclusion: false,
       canExportOfficialReport: false,
-      verificationStatus: qcvn.verificationStatus === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION',
+      verificationStatus:
+        qcvn.verificationStatus === 'VERIFIED' ? 'VERIFIED' : 'NEEDS_LEGAL_VERIFICATION',
       ruleSource,
       ruleVersion: qcvn.ruleVersion || null,
-      unverifiedReasons: ['Chưa xác nhận nguồn tiếp nhận nước thải / nước mặt (Cột A, B hoặc C). Hệ thống không mặc định đạt hay chọn cột thay.'],
+      unverifiedReasons: [
+        'Chưa xác nhận nguồn tiếp nhận nước thải / nước mặt (Cột A, B hoặc C). Hệ thống không mặc định đạt hay chọn cột thay.',
+      ],
       evaluatedParams,
       summary: computedSummary,
     };
@@ -624,18 +685,25 @@ export function evaluateQcvnSample({
   const qcvnVerified = qcvn.verificationStatus === 'VERIFIED';
   const unverifiedReasons = [];
   if (isFallbackSource) {
-    unverifiedReasons.push('Hiện chưa tải được danh mục QCVN từ cơ sở dữ liệu; kết quả đang dùng dữ liệu dự phòng ở mức tham khảo.');
+    unverifiedReasons.push(
+      'Hiện chưa tải được danh mục QCVN từ cơ sở dữ liệu; kết quả đang dùng dữ liệu dự phòng ở mức tham khảo.'
+    );
   }
   if (!qcvnVerified) {
-    unverifiedReasons.push(`Bộ quy chuẩn "${qcvn.ten || qcvnId}" đang chờ đối chiếu xác minh chính thức từ văn bản gốc.`);
+    unverifiedReasons.push(
+      `Bộ quy chuẩn "${qcvn.ten || qcvnId}" đang chờ đối chiếu xác minh chính thức từ văn bản gốc.`
+    );
   }
   if (hasUnverifiedParam) {
-    unverifiedReasons.push('Trong bảng có chỉ tiêu chưa hoàn tất xác minh ngưỡng từ văn bản quy chuẩn gốc.');
+    unverifiedReasons.push(
+      'Trong bảng có chỉ tiêu chưa hoàn tất xác minh ngưỡng từ văn bản quy chuẩn gốc.'
+    );
   }
 
-  const verificationStatus = (!isFallbackSource && qcvnVerified && !hasUnverifiedParam)
-    ? 'VERIFIED'
-    : 'NEEDS_LEGAL_VERIFICATION';
+  const verificationStatus =
+    !isFallbackSource && qcvnVerified && !hasUnverifiedParam
+      ? 'VERIFIED'
+      : 'NEEDS_LEGAL_VERIFICATION';
 
   let overallStatus = preliminaryStatus;
   let conclusionStatus = preliminaryStatus;
@@ -665,9 +733,10 @@ export function evaluateQcvnSample({
   }
 
   const trang_thai_tong_quat = QCVN_STATUS_TO_DB[overallStatus] || 'can_ra_soat';
-  const isOfficialConclusion = !isFallbackSource
-    && verificationStatus === 'VERIFIED'
-    && ['PASS', 'PASS_WITH_WARNING', 'FAIL'].includes(overallStatus);
+  const isOfficialConclusion =
+    !isFallbackSource &&
+    verificationStatus === 'VERIFIED' &&
+    ['PASS', 'PASS_WITH_WARNING', 'FAIL'].includes(overallStatus);
 
   return {
     overallStatus,
@@ -681,10 +750,22 @@ export function evaluateQcvnSample({
     ruleSource,
     ruleVersion: qcvn.ruleVersion || null,
     unverifiedReasons,
-    qcvnComplianceStatus: qcvnFail > 0 ? 'FAIL' : (periodMismatch > 0 ? 'NEEDS_REVIEW' : ((total === 0 || missingRequired > 0) ? 'INCOMPLETE' : 'PASS')),
-    permitComplianceStatus: (permitLimits && Object.keys(permitLimits).length > 0)
-      ? (invalidPermitLimits > 0 ? 'NEEDS_REVIEW' : (permitFail > 0 ? 'FAIL' : 'PASS'))
-      : 'NOT_APPLICABLE',
+    qcvnComplianceStatus:
+      qcvnFail > 0
+        ? 'FAIL'
+        : periodMismatch > 0
+          ? 'NEEDS_REVIEW'
+          : total === 0 || missingRequired > 0
+            ? 'INCOMPLETE'
+            : 'PASS',
+    permitComplianceStatus:
+      permitLimits && Object.keys(permitLimits).length > 0
+        ? invalidPermitLimits > 0
+          ? 'NEEDS_REVIEW'
+          : permitFail > 0
+            ? 'FAIL'
+            : 'PASS'
+        : 'NOT_APPLICABLE',
     evaluatedParams,
     summary: {
       total,

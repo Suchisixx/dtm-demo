@@ -29,12 +29,19 @@ router.post('/login', async (req, res) => {
     fieldErrors.password = 'Vui lòng nhập mật khẩu.';
   }
   if (Object.keys(fieldErrors).length > 0) {
-    return sendValidationError(res, 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!', fieldErrors, 400);
+    return sendValidationError(
+      res,
+      'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!',
+      fieldErrors,
+      400
+    );
   }
 
   try {
-    const userRes = await db.query('SELECT * FROM users WHERE username = $1', [username.toLowerCase().trim()]);
-    
+    const userRes = await db.query('SELECT * FROM users WHERE username = $1', [
+      username.toLowerCase().trim(),
+    ]);
+
     if (userRes.rowCount === 0) {
       await logAudit(null, ACTIONS.LOGIN_FAILED, req, { username });
       return res.status(401).json({ error: 'Tên đăng nhập hoặc mật khẩu không chính xác!' });
@@ -42,7 +49,7 @@ router.post('/login', async (req, res) => {
 
     const user = userRes.rows[0];
     const isMatch = await bcrypt.compare(password, user.password_hash);
-    
+
     if (!isMatch) {
       await logAudit(user.id, ACTIONS.LOGIN_FAILED, req, { username });
       return res.status(401).json({ error: 'Tên đăng nhập hoặc mật khẩu không chính xác!' });
@@ -53,9 +60,9 @@ router.post('/login', async (req, res) => {
       id: user.id,
       username: user.username,
       fullName: user.full_name,
-      role: user.role
+      role: user.role,
     };
-    
+
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRY });
 
     // Gửi JWT qua cookie HttpOnly + SameSite=Lax (hiệu lực 24 giờ) để chống XSS/CSRF
@@ -70,8 +77,8 @@ router.post('/login', async (req, res) => {
         id: user.id,
         username: user.username,
         fullName: user.full_name,
-        role: user.role
-      }
+        role: user.role,
+      },
     });
   } catch (error) {
     logger.error('Lỗi API Login:', error);
@@ -86,7 +93,7 @@ router.post('/logout', async (req, res) => {
     try {
       const decoded = jwt.verify(token, JWT_SECRET);
       await logAudit(decoded.id, ACTIONS.LOGOUT, req);
-    } catch (e) {
+    } catch {
       // Bỏ qua lỗi khi xóa cookie phiên
     }
   }
@@ -106,9 +113,9 @@ router.get('/me', async (req, res) => {
     const decoded = jwt.verify(token, JWT_SECRET);
     return res.json({
       loggedIn: true,
-      user: decoded
+      user: decoded,
     });
-  } catch (error) {
+  } catch {
     res.clearCookie(COOKIE_NAME, getClearCookieOptions());
     return res.json({ loggedIn: false });
   }

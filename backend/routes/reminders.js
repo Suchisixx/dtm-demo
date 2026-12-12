@@ -24,9 +24,10 @@ router.get('/', async (req, res) => {
   try {
     const isAdmin = req.user.role === ROLES.ADMIN;
     const projectId = req.query.project_id ? parseInt(req.query.project_id, 10) : null;
-    const filterUserId = isAdmin && req.query.user_id && req.query.user_id !== 'all'
-      ? parseInt(req.query.user_id, 10)
-      : null;
+    const filterUserId =
+      isAdmin && req.query.user_id && req.query.user_id !== 'all'
+        ? parseInt(req.query.user_id, 10)
+        : null;
     const alertLevel = req.query.muc_canh_bao ? String(req.query.muc_canh_bao).trim() : null;
 
     const data = await listComplianceObligations({
@@ -62,7 +63,10 @@ router.post('/', async (req, res) => {
   } catch (err) {
     const status = err.statusCode || 500;
     if (status >= 500) logger.error('Lỗi POST /api/reminders:', err);
-    const safeMsg = status >= 500 ? 'Không thể tạo mốc nhắc hạn do lỗi hệ thống.' : (err.message || 'Không thể tạo mốc nhắc hạn.');
+    const safeMsg =
+      status >= 500
+        ? 'Không thể tạo mốc nhắc hạn do lỗi hệ thống.'
+        : err.message || 'Không thể tạo mốc nhắc hạn.';
     return res.status(status).json({ error: safeMsg });
   }
 });
@@ -97,16 +101,20 @@ router.post('/projects/:projectId/sync', async (req, res) => {
     });
 
     return res.json({
-      message: syncRes.inserted > 0
-        ? `Đã khởi tạo ${syncRes.inserted} nghĩa vụ tuân thủ theo hồ sơ dự án.`
-        : 'Các nghĩa vụ mặc định cho dự án đã tồn tại đầy đủ.',
+      message:
+        syncRes.inserted > 0
+          ? `Đã khởi tạo ${syncRes.inserted} nghĩa vụ tuân thủ theo hồ sơ dự án.`
+          : 'Các nghĩa vụ mặc định cho dự án đã tồn tại đầy đủ.',
       inserted: syncRes.inserted,
       items: syncRes.items,
     });
   } catch (err) {
     const status = err.statusCode || 500;
     if (status >= 500) logger.error('Lỗi POST /api/reminders/projects/:projectId/sync:', err);
-    const safeMsg = status >= 500 ? 'Không thể đồng bộ nghĩa vụ mặc định do lỗi hệ thống.' : (err.message || 'Không thể đồng bộ nghĩa vụ mặc định.');
+    const safeMsg =
+      status >= 500
+        ? 'Không thể đồng bộ nghĩa vụ mặc định do lỗi hệ thống.'
+        : err.message || 'Không thể đồng bộ nghĩa vụ mặc định.';
     return res.status(status).json({ error: safeMsg });
   }
 });
@@ -141,7 +149,10 @@ router.patch('/:id/complete', async (req, res) => {
   } catch (err) {
     const status = err.statusCode || 500;
     if (status >= 500) logger.error('Lỗi PATCH /api/reminders/:id/complete:', err);
-    const safeMsg = status >= 500 ? 'Không thể cập nhật trạng thái nghĩa vụ do lỗi hệ thống.' : (err.message || 'Không thể cập nhật trạng thái nghĩa vụ.');
+    const safeMsg =
+      status >= 500
+        ? 'Không thể cập nhật trạng thái nghĩa vụ do lỗi hệ thống.'
+        : err.message || 'Không thể cập nhật trạng thái nghĩa vụ.';
     return res.status(status).json({ error: safeMsg });
   }
 });
@@ -169,7 +180,10 @@ router.delete('/:id', async (req, res) => {
   } catch (err) {
     const status = err.statusCode || 500;
     if (status >= 500) logger.error('Lỗi DELETE /api/reminders/:id:', err);
-    const safeMsg = status >= 500 ? 'Không thể xóa mốc nhắc hạn do lỗi hệ thống.' : (err.message || 'Không thể xóa mốc nhắc hạn.');
+    const safeMsg =
+      status >= 500
+        ? 'Không thể xóa mốc nhắc hạn do lỗi hệ thống.'
+        : err.message || 'Không thể xóa mốc nhắc hạn.';
     return res.status(status).json({ error: safeMsg });
   }
 });

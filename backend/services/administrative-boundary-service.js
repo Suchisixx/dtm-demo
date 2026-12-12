@@ -1,6 +1,6 @@
 // Dịch vụ tra cứu ranh giới hành chính (GeoJSON) và xác định đơn vị cấp tỉnh/cấp xã theo tọa độ từ danh mục 34 tỉnh/thành.
 
-const divisions = require('../../frontend/src/data/vietnam-divisions.json');
+const divisions = require('../../shared/vietnam-divisions.json');
 const logger = require('../utils/logger');
 
 const BASE_URL = 'https://sapnhap.bando.com.vn';
@@ -25,7 +25,7 @@ for (const province of divisions) {
   }
 }
 
-const getProvinceCatalog = () => divisions.map(({ wards, ...province }) => province);
+const getProvinceCatalog = () => divisions.map(({ wards: _wards, ...province }) => province);
 
 const getProvinceUnits = (provinceCode) => {
   const province = provinceByCode.get(String(provinceCode || '').trim());
@@ -37,7 +37,11 @@ const getProvinceUnits = (provinceCode) => {
   return province.wards || [];
 };
 
-const fetchJson = async (url, options = {}, { label = 'boundary-api', retries = 1, timeoutMs = 10000 } = {}) => {
+const fetchJson = async (
+  url,
+  options = {},
+  { label = 'boundary-api', retries = 1, timeoutMs = 10000 } = {}
+) => {
   const startedAt = Date.now();
   let lastError = null;
 
@@ -46,7 +50,7 @@ const fetchJson = async (url, options = {}, { label = 'boundary-api', retries = 
       const response = await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
       if (!response.ok) {
         const err = new Error(`Dịch vụ bản đồ trả HTTP ${response.status}`);
-        err.status = response.status === 404 ? 404 : (response.status >= 500 ? 502 : response.status);
+        err.status = response.status === 404 ? 404 : response.status >= 500 ? 502 : response.status;
         // Không retry với lỗi 4xx từ phía dữ liệu
         if (response.status >= 400 && response.status < 500) {
           logger.warn(`[${label}] Lỗi HTTP ${response.status} sau ${Date.now() - startedAt}ms`);
@@ -67,7 +71,9 @@ const fetchJson = async (url, options = {}, { label = 'boundary-api', retries = 
     }
   }
 
-  logger.warn(`[${label}] Thất bại sau ${Date.now() - startedAt}ms: ${lastError?.message || lastError}`);
+  logger.warn(
+    `[${label}] Thất bại sau ${Date.now() - startedAt}ms: ${lastError?.message || lastError}`
+  );
   if (lastError && !lastError.status) {
     lastError.status = 502;
   }
@@ -76,7 +82,10 @@ const fetchJson = async (url, options = {}, { label = 'boundary-api', retries = 
 
 const normalizeGeometry = (value) => {
   if (typeof value === 'string') {
-    const pair = value.trim().split(/[\s,]+/).map(Number);
+    const pair = value
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
     return pair.length === 2 && pair.every(Number.isFinite) ? pair : value;
   }
   if (!Array.isArray(value)) return value;
@@ -84,7 +93,7 @@ const normalizeGeometry = (value) => {
     const pair = value[0].trim().split(/\s+/).map(Number);
     if (pair.length === 2 && pair.every(Number.isFinite)) return pair;
   }
-  if (value.length === 2 && value.every(item => typeof item === 'string')) {
+  if (value.length === 2 && value.every((item) => typeof item === 'string')) {
     const pair = value.map(Number);
     if (pair.every(Number.isFinite)) return pair;
   }
@@ -94,27 +103,37 @@ const normalizeGeometry = (value) => {
 function hasValidCoordinates(coords) {
   if (!Array.isArray(coords) || coords.length === 0) return false;
   if (typeof coords[0] === 'number') {
-    return coords.length >= 2
-      && Number.isFinite(coords[0])
-      && Number.isFinite(coords[1])
-      && !(coords[0] === 0 && coords[1] === 0)
-      && coords[0] >= -180 && coords[0] <= 180
-      && coords[1] >= -90 && coords[1] <= 90;
+    return (
+      coords.length >= 2 &&
+      Number.isFinite(coords[0]) &&
+      Number.isFinite(coords[1]) &&
+      !(coords[0] === 0 && coords[1] === 0) &&
+      coords[0] >= -180 &&
+      coords[0] <= 180 &&
+      coords[1] >= -90 &&
+      coords[1] <= 90
+    );
   }
   return coords.every((sub) => hasValidCoordinates(sub));
 }
 
 function isValidBoundaryFeatureCollection(data) {
-  if (!data || data.type !== 'FeatureCollection' || !Array.isArray(data.features) || data.features.length === 0) {
+  if (
+    !data ||
+    data.type !== 'FeatureCollection' ||
+    !Array.isArray(data.features) ||
+    data.features.length === 0
+  ) {
     return false;
   }
-  return data.features.every((feature) => (
-    feature
-    && feature.type === 'Feature'
-    && feature.geometry
-    && (feature.geometry.type === 'Polygon' || feature.geometry.type === 'MultiPolygon')
-    && hasValidCoordinates(feature.geometry.coordinates)
-  ));
+  return data.features.every(
+    (feature) =>
+      feature &&
+      feature.type === 'Feature' &&
+      feature.geometry &&
+      (feature.geometry.type === 'Polygon' || feature.geometry.type === 'MultiPolygon') &&
+      hasValidCoordinates(feature.geometry.coordinates)
+  );
 }
 
 const getBoundaryByCode = async (code) => {
@@ -129,7 +148,9 @@ const getBoundaryByCode = async (code) => {
         entry = { ...p, province: p };
         break;
       }
-      const matchedWard = (p.wards || []).find(w => String(w.name || '').toLowerCase() === normKey);
+      const matchedWard = (p.wards || []).find(
+        (w) => String(w.name || '').toLowerCase() === normKey
+      );
       if (matchedWard) {
         entry = { ...matchedWard, province: p };
         break;
@@ -155,13 +176,19 @@ const getBoundaryByCode = async (code) => {
       },
       { label: `boundary:${key}`, retries: 1, timeoutMs: 10000 }
     );
-    if (!data || data.type !== 'FeatureCollection' || !Array.isArray(data.features) || !data.features.length) {
+    if (
+      !data ||
+      data.type !== 'FeatureCollection' ||
+      !Array.isArray(data.features) ||
+      !data.features.length
+    ) {
       const err = new Error('Dịch vụ bản đồ không trả về dữ liệu ranh giới hợp lệ');
       err.status = 502;
       throw err;
     }
     for (const feature of data.features) {
-      if (feature.geometry) feature.geometry.coordinates = normalizeGeometry(feature.geometry.coordinates);
+      if (feature.geometry)
+        feature.geometry.coordinates = normalizeGeometry(feature.geometry.coordinates);
     }
     if (!isValidBoundaryFeatureCollection(data)) {
       const err = new Error('Dữ liệu GeoJSON ranh giới hành chính không hợp lệ');
@@ -172,13 +199,25 @@ const getBoundaryByCode = async (code) => {
     return data;
   })();
   boundaryCache.set(key, { promise, expiresAt: Date.now() + CACHE_TTL_MS });
-  try { return await promise; } catch (error) { boundaryCache.delete(key); throw error; }
+  try {
+    return await promise;
+  } catch (error) {
+    boundaryCache.delete(key);
+    throw error;
+  }
 };
 
 const locateAdministrativeUnit = async (latitude, longitude) => {
   const lat = Number(latitude);
   const lng = Number(longitude);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
+    lat < -90 ||
+    lat > 90 ||
+    lng < -180 ||
+    lng > 180
+  ) {
     const error = new Error('Tọa độ không hợp lệ');
     error.status = 400;
     throw error;
@@ -191,14 +230,27 @@ const locateAdministrativeUnit = async (latitude, longitude) => {
   }
 
   const promise = (async () => {
-    const x = lng * 20037508.34 / 180;
-    const y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) / (Math.PI / 180) * 20037508.34 / 180;
+    const x = (lng * 20037508.34) / 180;
+    const y =
+      ((Math.log(Math.tan(((90 + lat) * Math.PI) / 360)) / (Math.PI / 180)) * 20037508.34) / 180;
     const params = new URLSearchParams({
-      SERVICE: 'WMS', VERSION: '1.3.0', REQUEST: 'GetFeatureInfo', MAP: MAP_PATH,
-      LAYERS: 'bando', QUERY_LAYERS: 'bando', STYLES: '', FORMAT: 'image/png',
-      TRANSPARENT: 'true', INFO_FORMAT: 'application/json', CRS: 'EPSG:3857',
+      SERVICE: 'WMS',
+      VERSION: '1.3.0',
+      REQUEST: 'GetFeatureInfo',
+      MAP: MAP_PATH,
+      LAYERS: 'bando',
+      QUERY_LAYERS: 'bando',
+      STYLES: '',
+      FORMAT: 'image/png',
+      TRANSPARENT: 'true',
+      INFO_FORMAT: 'application/json',
+      CRS: 'EPSG:3857',
       BBOX: `${x - 150},${y - 150},${x + 150},${y + 150}`,
-      WIDTH: '101', HEIGHT: '101', I: '50', J: '50', FEATURE_COUNT: '10',
+      WIDTH: '101',
+      HEIGHT: '101',
+      I: '50',
+      J: '50',
+      FEATURE_COUNT: '10',
     });
     const data = await fetchJson(
       `${BASE_URL}/gis/?${params}`,
@@ -213,7 +265,11 @@ const locateAdministrativeUnit = async (latitude, longitude) => {
       const unit = unitByMalk.get(malk);
       if (unit) {
         resolved = {
-          province: { code: unit.province.code, name: unit.province.name, malk: unit.province.malk },
+          province: {
+            code: unit.province.code,
+            name: unit.province.name,
+            malk: unit.province.malk,
+          },
           unit: { code: unit.code, name: unit.name, malk: unit.malk, type: unit.type },
         };
         break;
@@ -262,20 +318,22 @@ const getAllProvinceBoundaries = async () => {
           for (let attempt = 0; attempt < 2; attempt += 1) {
             try {
               const fc = await getBoundaryByCode(prov.code);
-              return (fc?.features || []).map((f) => ({
-                type: 'Feature',
-                properties: {
-                  ...(f.properties || {}),
-                  provinceCode: String(prov.code),
-                  provinceName: prov.name,
-                },
-                geometry: f.geometry
-                  ? {
-                      type: f.geometry.type,
-                      coordinates: roundCoordinates(f.geometry.coordinates, 5),
-                    }
-                  : null,
-              })).filter((f) => f.geometry);
+              return (fc?.features || [])
+                .map((f) => ({
+                  type: 'Feature',
+                  properties: {
+                    ...(f.properties || {}),
+                    provinceCode: String(prov.code),
+                    provinceName: prov.name,
+                  },
+                  geometry: f.geometry
+                    ? {
+                        type: f.geometry.type,
+                        coordinates: roundCoordinates(f.geometry.coordinates, 5),
+                      }
+                    : null,
+                }))
+                .filter((f) => f.geometry);
             } catch {
               if (attempt === 1) return [];
             }
@@ -338,7 +396,14 @@ const fetchAdminWmsTile = async (rawQuery = {}) => {
 
   const width = Number(normalized.WIDTH || 512);
   const height = Number(normalized.HEIGHT || 512);
-  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 64 || width > 1024 || height < 64 || height > 1024) {
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    width < 64 ||
+    width > 1024 ||
+    height < 64 ||
+    height > 1024
+  ) {
     const err = new Error('Kích thước tile WMS không hợp lệ');
     err.status = 400;
     throw err;

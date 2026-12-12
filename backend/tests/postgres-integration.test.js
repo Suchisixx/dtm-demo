@@ -35,9 +35,12 @@ const {
   reviewQcvnCatalogRecord,
 } = require('../services/rule-repository');
 const { migrateVietnameseSchema } = require('../services/vietnamese-schema');
-const { ensureComplianceReminderSchema, ensureDatabaseConstraintsAndIndexes } = require('../services/db-bootstrap');
+const {
+  ensureComplianceReminderSchema,
+  ensureDatabaseConstraintsAndIndexes,
+} = require('../services/db-bootstrap');
 
-const { QCVN_DATA } = require('../../frontend/src/data/qcvn-db');
+const { QCVN_DATA } = require('../../shared/qcvn-db');
 
 const {
   IND_DB,
@@ -51,9 +54,7 @@ const {
   VIETNAM_INDUSTRIAL_PARKS,
 } = require('../services/spatial-gis-service');
 
-const {
-  selectQcvnForProjectWithDb,
-} = require('../services/qcvn-service');
+const { selectQcvnForProjectWithDb } = require('../services/qcvn-service');
 
 const {
   detectImpactedRules,
@@ -61,7 +62,11 @@ const {
 } = require('../services/crawler-sync-service');
 
 const TEST_DB_NAME = process.env.PGDATABASE_TEST || 'etc_legalhub_test';
-assert.notEqual(TEST_DB_NAME, 'etc_legalhub', 'TUYET DOI KHONG chay test PG truc tiep tren DB etc_legalhub');
+assert.notEqual(
+  TEST_DB_NAME,
+  'etc_legalhub',
+  'TUYET DOI KHONG chay test PG truc tiep tren DB etc_legalhub'
+);
 
 function buildPgConfig(database) {
   return {
@@ -80,10 +85,9 @@ let postgisAvailable = false;
 test.before(async () => {
   const adminPool = new Pool(buildPgConfig('postgres'));
   try {
-    const existsRes = await adminPool.query(
-      'SELECT 1 FROM pg_database WHERE datname = $1',
-      [TEST_DB_NAME]
-    );
+    const existsRes = await adminPool.query('SELECT 1 FROM pg_database WHERE datname = $1', [
+      TEST_DB_NAME,
+    ]);
     if (existsRes.rowCount === 0) {
       await adminPool.query(`CREATE DATABASE "${TEST_DB_NAME}"`);
     }
@@ -193,7 +197,9 @@ test.before(async () => {
     await ensureGisSchema(pgPool);
   }
 
-  const postgisCheck = await pgPool.query("SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'postgis') AS available");
+  const postgisCheck = await pgPool.query(
+    "SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'postgis') AS available"
+  );
   postgisAvailable = postgisCheck.rows[0].available === true;
 
   await seedClassificationCatalog(pgPool, { indDb: IND_DB, industryMeta: INDUSTRY_META });
@@ -276,29 +282,38 @@ test('Tích hợp PostgreSQL: So sánh kiểu DATE thực tế và chuyển đ�
      WHERE industry_code = 'thuc_pham' AND legal_doc_required = 'DKMT'`
   );
 
-  const histRes = await evaluateClassificationWithDb({
-    nganh: 'thuc_pham',
-    capacity: 50,
-    evaluationDate: '2025-05-01',
-  }, { db: pgPool });
+  const histRes = await evaluateClassificationWithDb(
+    {
+      nganh: 'thuc_pham',
+      capacity: 50,
+      evaluationDate: '2025-05-01',
+    },
+    { db: pgPool }
+  );
   assert.equal(histRes.evaluationDate, '2025-05-01');
   assert.equal(histRes.isHistoricalEvaluation, true);
   assert.equal(histRes.appliedEffectiveFrom, '2025-01-06');
   assert.equal(histRes.tq, 'cap_huyen');
 
-  const curRes = await evaluateClassificationWithDb({
-    nganh: 'thuc_pham',
-    capacity: 50,
-    evaluationDate: '2026-08-01',
-  }, { db: pgPool });
+  const curRes = await evaluateClassificationWithDb(
+    {
+      nganh: 'thuc_pham',
+      capacity: 50,
+      evaluationDate: '2026-08-01',
+    },
+    { db: pgPool }
+  );
   assert.equal(curRes.isHistoricalEvaluation, false);
   assert.equal(curRes.tq, 'cap_xa');
 
-  const noDateRes = await evaluateClassificationWithDb({
-    nganh: 'thuc_pham',
-    capacity: 50,
-    evaluationDate: '2020-01-01',
-  }, { db: pgPool });
+  const noDateRes = await evaluateClassificationWithDb(
+    {
+      nganh: 'thuc_pham',
+      capacity: 50,
+      evaluationDate: '2020-01-01',
+    },
+    { db: pgPool }
+  );
   assert.equal(noDateRes.conclusionStatus, 'NEEDS_REVIEW');
   assert.equal(noDateRes.errorCode, 'NO_ACTIVE_RULE_FOR_DATE');
 });
@@ -323,13 +338,27 @@ test('Tích hợp PostGIS: Kiểm tra điểm trong/trên biên đa giác ST_Cov
                $2::jsonb, 'test', 'VERIFIED', 'PUBLISHED')
        ON CONFLICT (${vietnamese ? 'ma_lbd' : 'id'}) DO UPDATE SET ${vietnamese ? 'hinh_hoc' : 'geometry_json'} = EXCLUDED.${vietnamese ? 'hinh_hoc' : 'geometry_json'},
          ${vietnamese ? 'trang_thai_xac_minh' : 'verification_status'} = 'VERIFIED', ${vietnamese ? 'trang_thai_cong_bo' : 'publication_status'} = 'PUBLISHED'`,
-      [id, JSON.stringify({ type: 'Polygon', coordinates: [[[106, 10], [106.02, 10], [106.02, 10.02], [106, 10.02], [106, 10]]] })]
+      [
+        id,
+        JSON.stringify({
+          type: 'Polygon',
+          coordinates: [
+            [
+              [106, 10],
+              [106.02, 10],
+              [106.02, 10.02],
+              [106, 10.02],
+              [106, 10],
+            ],
+          ],
+        }),
+      ]
     );
 
     const inside = await evaluateSpatialLayers(10.01, 106.01, { db: pgPool });
     const boundary = await evaluateSpatialLayers(10, 106.01, { db: pgPool });
     const outside = await evaluateSpatialLayers(10.03, 106.01, { db: pgPool });
-    const lookup = rows => rows.find(row => row.id === id);
+    const lookup = (rows) => rows.find((row) => row.id === id);
     assert.equal(lookup(inside).covers_point, true);
     assert.equal(lookup(boundary).covers_point, true);
     assert.equal(lookup(outside).covers_point, false);
@@ -346,7 +375,9 @@ test('Tích hợp PostGIS: Kiểm tra điểm trong/trên biên đa giác ST_Cov
     assert.equal(project.rows[0].spatial_type, 'ST_Point');
   } finally {
     await pgPool.query(`DELETE FROM ${gisTable} WHERE ${vietnamese ? 'ma_lbd' : 'id'} = $1`, [id]);
-    await pgPool.query(`DELETE FROM ${projectTable} WHERE ${vietnamese ? 'ten_du_an' : 'name'} = 'PostGIS point sync test'`);
+    await pgPool.query(
+      `DELETE FROM ${projectTable} WHERE ${vietnamese ? 'ten_du_an' : 'name'} = 'PostGIS point sync test'`
+    );
   }
 });
 
@@ -383,7 +414,11 @@ test('Tích hợp PostgreSQL: Vòng đời xác minh yếu tố nhạy cảm ph�
 
   // Trước khi quản trị viên duyệt, không được chính thức nâng từ Nhóm II lên Nhóm I.
   const beforeEval = await evaluateClassificationWithDb(
-    { ...project.form_data, latitude: Number(project.latitude), longitude: Number(project.longitude) },
+    {
+      ...project.form_data,
+      latitude: Number(project.latitude),
+      longitude: Number(project.longitude),
+    },
     { db: pgPool, projectId: project.id }
   );
   assert.notEqual(beforeEval.sensitiveVerificationStatus, 'VERIFIED');
@@ -422,12 +457,15 @@ test('Tích hợp PostgreSQL: Vòng đời xác minh yếu tố nhạy cảm ph�
 });
 
 test('Tích hợp PostgreSQL: Đồng bộ đề xuất quy tắc chờ duyệt, phê duyệt quản trị và nạp QCVN chuyển tiếp', async () => {
-  await detectImpactedRules({
-    lawId: 'nd_08_2022',
-    lawTitle: 'Nghi dinh 08/2022',
-    so: '08/2022/ND-CP',
-    eventAction: 'AUTO_CRAWL_UPDATE',
-  }, { db: pgPool });
+  await detectImpactedRules(
+    {
+      lawId: 'nd_08_2022',
+      lawTitle: 'Nghi dinh 08/2022',
+      so: '08/2022/ND-CP',
+      eventAction: 'AUTO_CRAWL_UPDATE',
+    },
+    { db: pgPool }
+  );
 
   const impacts = await listLawRuleImpacts({ status: 'OPEN', db: pgPool });
   assert.ok(impacts.length >= 1);
@@ -437,16 +475,21 @@ test('Tích hợp PostgreSQL: Đồng bộ đề xuất quy tắc chờ duyệt,
      VALUES ('vb_pg_test_2026', 'tt', 2026, '88/2026/TT-BTNMT', 'Thông tư cập nhật QCVN 40:2025 và Phụ lục III', 'con_hieu_luc')
      ON CONFLICT (id) DO NOTHING`
   );
-  const createdCands = await extractRuleCandidatesFromLaw({
-    id: 'vb_pg_test_2026',
-    ten: 'Thông tư cập nhật QCVN 40:2025 và Phụ lục III',
-    so: '88/2026/TT-BTNMT',
-    dieu_khoang: [{ tieu_de: 'Điều 2', noi_dung: 'Sửa đổi Phụ lục III về ngành sản xuất gỗ' }],
-  }, { db: pgPool });
+  const createdCands = await extractRuleCandidatesFromLaw(
+    {
+      id: 'vb_pg_test_2026',
+      ten: 'Thông tư cập nhật QCVN 40:2025 và Phụ lục III',
+      so: '88/2026/TT-BTNMT',
+      dieu_khoang: [{ tieu_de: 'Điều 2', noi_dung: 'Sửa đổi Phụ lục III về ngành sản xuất gỗ' }],
+    },
+    { db: pgPool }
+  );
   assert.ok(createdCands.length >= 1);
 
   const pendingList = await listRuleCandidates({ status: 'PENDING_REVIEW', db: pgPool });
-  const targetCand = pendingList.find(c => c.law_id === 'vb_pg_test_2026' && c.target_type === 'CLASSIFICATION_THRESHOLD');
+  const targetCand = pendingList.find(
+    (c) => c.law_id === 'vb_pg_test_2026' && c.target_type === 'CLASSIFICATION_THRESHOLD'
+  );
   assert.ok(targetCand);
 
   // Duyệt đề xuất ngưỡng cần sourceDocument và tạo bản ghi ngưỡng VERIFIED.
@@ -486,19 +529,24 @@ test('Tích hợp PostgreSQL: Đồng bộ đề xuất quy tắc chờ duyệt,
   assert.equal(qcvnCatalog.ok, true);
   assert.ok(qcvnCatalog.catalog.qcvn40_2011_b);
 
-  const selRes = await selectQcvnForProjectWithDb({
-    nganh: 'che_bien_go',
-    receivingWaterClass: 'B',
-    receivingWaterConfirmed: true,
-    flowRate: 120,
-    isExistingFacility: true,
-    evaluationDate: '2026-06-01',
-  }, { db: pgPool });
+  const selRes = await selectQcvnForProjectWithDb(
+    {
+      nganh: 'che_bien_go',
+      receivingWaterClass: 'B',
+      receivingWaterConfirmed: true,
+      flowRate: 120,
+      isExistingFacility: true,
+      evaluationDate: '2026-06-01',
+    },
+    { db: pgPool }
+  );
   assert.equal(selRes.status, 'OK');
   assert.equal(selRes.qcvnId, 'qcvn40_2011_b');
 
   // Dọn dữ liệu kiểm thử trong cơ sở dữ liệu riêng.
-  await pgPool.query(`DELETE FROM classification_thresholds WHERE industry_code = 'che_bien_go' AND min_value = 99999999`);
+  await pgPool.query(
+    `DELETE FROM classification_thresholds WHERE industry_code = 'che_bien_go' AND min_value = 99999999`
+  );
   await pgPool.query(`DELETE FROM rule_candidates WHERE law_id = 'vb_pg_test_2026'`);
   await pgPool.query(`DELETE FROM laws WHERE id = 'vb_pg_test_2026'`);
   await pgPool.query(`DELETE FROM law_rule_impacts WHERE law_id = 'nd_08_2022'`);
@@ -546,12 +594,14 @@ test('Tích hợp PostgreSQL: Kiểm chứng ràng buộc toàn vẹn (CHECK, FO
   // 5. Xác nhận các chỉ mục B-Tree cốt lõi đã được tạo trong pg_indexes
   const idxRes = await pgPool.query(
     `SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND indexname = ANY($1::text[])`,
-    [[
-      'idx_du_an_nguoi_dung_tao_luc',
-      'idx_nguong_phan_loai_tra_cuu',
-      'idx_nghia_vu_du_an_han_nop',
-      'idx_nhat_ky_kiem_toan_tao_luc',
-    ]]
+    [
+      [
+        'idx_du_an_nguoi_dung_tao_luc',
+        'idx_nguong_phan_loai_tra_cuu',
+        'idx_nghia_vu_du_an_han_nop',
+        'idx_nhat_ky_kiem_toan_tao_luc',
+      ],
+    ]
   );
   assert.equal(idxRes.rowCount, 4);
 });
@@ -575,7 +625,7 @@ test('Tích hợp PostgreSQL: Quy trình kiểm duyệt toàn trình văn bản,
   });
 
   const pendingLaws = await listLawsForModeration({ verificationStatus: 'cho_duyet', db: pgPool });
-  assert.ok(pendingLaws.some(l => l.id === 'tt_kiem_duyet_pg_2026'));
+  assert.ok(pendingLaws.some((l) => l.id === 'tt_kiem_duyet_pg_2026'));
 
   // 2. Từ chối văn bản kèm lý do -> trạng thái tu_choi trong PostgreSQL
   const rejectedLaw = await reviewLawRecord(pgPool, {
@@ -663,16 +713,89 @@ test('Tích hợp PostgreSQL: Quy trình kiểm duyệt toàn trình văn bản,
     `INSERT INTO laws (id, type, year, so, ten, status, hieuluc, mo_ta, dieu_khoang)
      VALUES ('vbhn_49_2026', 'vbhn', 2026, '49/VBHN-BNNMT', 'Văn bản hợp nhất 49/VBHN-BNNMT', 'con_hieu_luc', 'Đang áp dụng', 'Hợp nhất NĐ 08/2022', $1::jsonb)
      ON CONFLICT (id) DO UPDATE SET dieu_khoang = EXCLUDED.dieu_khoang`,
-    [JSON.stringify(['Phụ lục III — Nhóm I (Bộ NNMT)', 'Phụ lục II — Ngành nghề nguy cơ ô nhiễm cao'])]
+    [
+      JSON.stringify([
+        'Phụ lục III — Nhóm I (Bộ NNMT)',
+        'Phụ lục II — Ngành nghề nguy cơ ô nhiễm cao',
+      ]),
+    ]
   );
   await ensureLawClausesEnriched(pgPool);
   const checkVb49 = await pgPool.query(`SELECT dieu_khoang FROM laws WHERE id = 'vbhn_49_2026'`);
   const vb49Clauses = checkVb49.rows[0].dieu_khoang;
   assert.ok(Array.isArray(vb49Clauses) && vb49Clauses.length >= 5);
-  assert.ok(vb49Clauses.every(c => c && typeof c === 'object' && String(c.noi_dung || '').trim().length > 40));
+  assert.ok(
+    vb49Clauses.every(
+      (c) => c && typeof c === 'object' && String(c.noi_dung || '').trim().length > 40
+    )
+  );
 
   // Dọn dữ liệu kiểm thử
   await pgPool.query(`DELETE FROM rule_candidates WHERE id = $1`, [proposal.id]);
   await pgPool.query(`DELETE FROM law_update_history WHERE law_id = 'tt_kiem_duyet_pg_2026'`);
   await pgPool.query(`DELETE FROM laws WHERE id IN ('tt_kiem_duyet_pg_2026', 'vbhn_49_2026')`);
+});
+
+test('Tích hợp PostGIS (T2): Kiểm tra giao cắt ST_Intersects và ST_DWithin cho toàn bộ 4 lớp đa giác Polygon trên DB test', async (t) => {
+  if (!postgisAvailable) {
+    t.skip('PostGIS server files are not installed in this PostgreSQL instance');
+    return;
+  }
+  const { SENSITIVE_BUFFER_KM } = require('../config/gis-constants');
+  const schemaRes = await pgPool.query(
+    `SELECT EXISTS (SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'public' AND c.relname = 'lop_ban_do' AND c.relkind IN ('r', 'p')) AS vietnamese`
+  );
+  const vietnamese = schemaRes.rows[0].vietnamese;
+  const table = vietnamese ? 'lop_ban_do' : 'gis_layers';
+  const idCol = vietnamese ? 'ma_lbd' : 'id';
+  const geomCol = vietnamese ? 'hinh_hoc_khong_gian' : 'spatial_geometry';
+
+  const polygonCases = [
+    { id: 'vqg_cat_tien', insideLat: 11.4, insideLng: 107.4 },
+    { id: 'kdt_can_gio', insideLat: 10.5, insideLng: 106.86 },
+    { id: 'kcn_hiep_phuoc', insideLat: 10.624, insideLng: 106.744 },
+    { id: 'kcn_vsip_1', insideLat: 10.926, insideLng: 106.71 },
+  ];
+  const farLat = 21.0285;
+  const farLng = 105.8542;
+
+  for (const item of polygonCases) {
+    const res = await pgPool.query(
+      `SELECT ${idCol} AS id,
+              ST_IsValid(${geomCol}) AS geom_valid,
+              GeometryType(${geomCol}) AS geom_type,
+              ST_Intersects(${geomCol}, ST_SetSRID(ST_MakePoint($2, $3), 4326)) AS intersects_inside,
+              ST_Intersects(${geomCol}, ST_SetSRID(ST_MakePoint($4, $5), 4326)) AS intersects_far,
+              ST_DWithin(${geomCol}::geography, ST_SetSRID(ST_MakePoint($2, $3), 4326)::geography, $6) AS dwithin_inside,
+              ST_DWithin(${geomCol}::geography, ST_SetSRID(ST_MakePoint($4, $5), 4326)::geography, $6) AS dwithin_far
+       FROM ${table}
+       WHERE ${idCol} = $1`,
+      [item.id, item.insideLng, item.insideLat, farLng, farLat, SENSITIVE_BUFFER_KM * 1000]
+    );
+
+    assert.equal(res.rows.length, 1, `Phải tồn tại lớp polygon ${item.id} trong gis_layers`);
+    const row = res.rows[0];
+    assert.equal(row.geom_valid, true, `${item.id} phải có hình học hợp lệ`);
+    assert.ok(
+      ['POLYGON', 'MULTIPOLYGON'].includes(row.geom_type),
+      `${item.id} phải có kiểu hình học Polygon/MultiPolygon`
+    );
+    assert.equal(row.intersects_inside, true, `${item.id}: điểm tâm phải ST_Intersects = true`);
+    assert.equal(
+      row.intersects_far,
+      false,
+      `${item.id}: điểm xa (Hà Nội) phải ST_Intersects = false`
+    );
+    assert.equal(
+      row.dwithin_inside,
+      true,
+      `${item.id}: ST_DWithin(${SENSITIVE_BUFFER_KM}km) bên trong phải true`
+    );
+    assert.equal(
+      row.dwithin_far,
+      false,
+      `${item.id}: ST_DWithin(${SENSITIVE_BUFFER_KM}km) tại Hà Nội phải false`
+    );
+  }
 });

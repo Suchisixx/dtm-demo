@@ -18,18 +18,19 @@ const MIN_PRODUCTION_DB_PASSWORD_LENGTH = 8;
 
 function resolveDbPassword() {
   const isProduction = process.env.NODE_ENV === 'production';
-  const configuredPassword = typeof process.env.DB_PASSWORD === 'string'
-    ? process.env.DB_PASSWORD
-    : '';
+  const configuredPassword =
+    typeof process.env.DB_PASSWORD === 'string' ? process.env.DB_PASSWORD : '';
   const trimmedPassword = configuredPassword.trim();
 
   if (isProduction) {
     if (!trimmedPassword) {
-      throw new Error('Cấu hình bảo mật không hợp lệ: biến môi trường DB_PASSWORD là bắt buộc ở môi trường production.');
+      throw new Error(
+        'Cấu hình bảo mật không hợp lệ: biến môi trường DB_PASSWORD là bắt buộc ở môi trường production.'
+      );
     }
     if (
-      WEAK_DB_PASSWORDS.has(trimmedPassword.toLowerCase())
-      || trimmedPassword.length < MIN_PRODUCTION_DB_PASSWORD_LENGTH
+      WEAK_DB_PASSWORDS.has(trimmedPassword.toLowerCase()) ||
+      trimmedPassword.length < MIN_PRODUCTION_DB_PASSWORD_LENGTH
     ) {
       throw new Error(
         `Cấu hình bảo mật không hợp lệ: DB_PASSWORD ở môi trường production không được sử dụng mật khẩu mặc định/yếu (như "admin", "password", "postgres") và phải có tối thiểu ${MIN_PRODUCTION_DB_PASSWORD_LENGTH} ký tự.`

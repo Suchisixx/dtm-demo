@@ -13,7 +13,7 @@ async function seedDemoProjects() {
     // 1. Lấy danh sách tài khoản hợp lệ
     const usersRes = await client.query('SELECT id, username, role FROM users');
     const userMap = new Map();
-    usersRes.rows.forEach(u => userMap.set(u.username, u.id));
+    usersRes.rows.forEach((u) => userMap.set(u.username, u.id));
 
     const adminId = userMap.get('admin') || usersRes.rows[0]?.id || 1;
     const staff1Id = userMap.get('staff1') || adminId;
@@ -25,7 +25,8 @@ async function seedDemoProjects() {
         userId: adminId,
         latitude: 16.0754,
         longitude: 108.1482,
-        dia_chi_hien_thi: 'Đường số 3, KCN Hoà Khánh, Phường Hoà Khánh Bắc, Quận Liên Chiểu, TP. Đà Nẵng',
+        dia_chi_hien_thi:
+          'Đường số 3, KCN Hoà Khánh, Phường Hoà Khánh Bắc, Quận Liên Chiểu, TP. Đà Nẵng',
         quan_huyen: 'Quận Liên Chiểu',
         phuong_xa: 'Phường Hoà Khánh Bắc',
         form_data: {
@@ -45,7 +46,7 @@ async function seedDemoProjects() {
           phanky: false,
           morongdt: false,
           latitude: 16.0754,
-          longitude: 108.1482
+          longitude: 108.1482,
         },
         samples: [
           {
@@ -62,19 +63,20 @@ async function seedDemoProjects() {
               NH4N: 3.5,
               TotalN: 15,
               TotalP: 3.0,
-              Coliform: 2200
+              Coliform: 2200,
             },
             receivingWaterConfirmed: true,
-            flowRate: 1500
-          }
-        ]
+            flowRate: 1500,
+          },
+        ],
       },
       {
         name: 'Nhà máy Chế biến Thủy hải sản Xuất khẩu Sao Mai',
         userId: staff1Id,
         latitude: 10.0152,
         longitude: 105.1085,
-        dia_chi_hien_thi: 'Khu tiểu thủ công nghiệp Vĩnh Hiệp, Phường Vĩnh Hiệp, TP. Rạch Giá, Tỉnh Kiên Giang',
+        dia_chi_hien_thi:
+          'Khu tiểu thủ công nghiệp Vĩnh Hiệp, Phường Vĩnh Hiệp, TP. Rạch Giá, Tỉnh Kiên Giang',
         quan_huyen: 'Thành phố Rạch Giá',
         phuong_xa: 'Phường Vĩnh Hiệp',
         form_data: {
@@ -94,7 +96,7 @@ async function seedDemoProjects() {
           phanky: false,
           morongdt: false,
           latitude: 10.0152,
-          longitude: 105.1085
+          longitude: 105.1085,
         },
         samples: [
           {
@@ -110,10 +112,10 @@ async function seedDemoProjects() {
               TotalN: 18,
               TotalP: 3.5,
               Oil: 6.0,
-              Coliform: 1800
+              Coliform: 1800,
             },
             receivingWaterConfirmed: true,
-            createdAt: new Date(Date.now() - 7200000) // 2 giờ trước
+            createdAt: new Date(Date.now() - 7200000), // 2 giờ trước
           },
           {
             name: 'Mẫu NT-01: Nước thải chế biến thủy sản sau hệ thống sinh học',
@@ -129,13 +131,13 @@ async function seedDemoProjects() {
               NH4N: 15,
               TotalN: 32,
               TotalP: 4.5,
-              Coliform: 3500
+              Coliform: 3500,
             },
             receivingWaterConfirmed: true,
             flowRate: 850,
-            createdAt: new Date(Date.now()) // Quan trắc gần nhất -> Vượt ngưỡng
-          }
-        ]
+            createdAt: new Date(Date.now()), // Quan trắc gần nhất -> Vượt ngưỡng
+          },
+        ],
       },
       {
         name: 'Nhà máy Chế biến Gỗ & Sản xuất Nội thất Tân Uyên',
@@ -162,7 +164,7 @@ async function seedDemoProjects() {
           phanky: false,
           morongdt: false,
           latitude: 11.0825,
-          longitude: 106.8123
+          longitude: 106.8123,
         },
         samples: [
           {
@@ -173,12 +175,12 @@ async function seedDemoProjects() {
               Dust: 75,
               SO2: 180,
               NOx: 280,
-              CO: 220
+              CO: 220,
             },
-            receivingWaterConfirmed: true
-          }
-        ]
-      }
+            receivingWaterConfirmed: true,
+          },
+        ],
+      },
     ];
 
     for (const pDef of DEMO_PROJECTS) {
@@ -186,11 +188,15 @@ async function seedDemoProjects() {
 
       // 1. Phân loại chuẩn xác trên Server từ PostgreSQL
       const dbWrapper = { query: (t, p) => client.query(t, p) };
-      const classificationResult = await evaluateClassificationWithDb(pDef.form_data, { db: dbWrapper });
+      const classificationResult = await evaluateClassificationWithDb(pDef.form_data, {
+        db: dbWrapper,
+      });
 
       console.log(`   - Nhóm: ${classificationResult.projectGroup || classificationResult.nhom}`);
       console.log(`   - Thủ tục: ${classificationResult.hs || 'N/A'}`);
-      console.log(`   - Thẩm quyền: ${classificationResult.competentAuthority?.competentAgency || classificationResult.coQuan}`);
+      console.log(
+        `   - Thẩm quyền: ${classificationResult.competentAuthority?.competentAgency || classificationResult.coQuan}`
+      );
 
       // 2. Chèn hoặc cập nhật dự án (an toàn khi chạy lặp)
       let projectId = null;
@@ -211,7 +217,7 @@ async function seedDemoProjects() {
             pDef.quan_huyen,
             pDef.phuong_xa,
             JSON.stringify(classificationResult),
-            projectId
+            projectId,
           ]
         );
         console.log(`   ✔ Đã cập nhật dự án (ID: ${projectId})`);
@@ -230,7 +236,7 @@ async function seedDemoProjects() {
             pDef.dia_chi_hien_thi,
             pDef.quan_huyen,
             pDef.phuong_xa,
-            JSON.stringify(classificationResult)
+            JSON.stringify(classificationResult),
           ]
         );
         projectId = insertRes.rows[0].id;
@@ -242,12 +248,15 @@ async function seedDemoProjects() {
         console.log(`   - Đang đánh giá & nạp mẫu: "${sDef.name}"...`);
 
         // Đánh giá QCVN chuẩn xác qua server evaluator
-        const evalRes = await evaluateQcvnSampleWithDb({
-          qcvnId: sDef.sub_type,
-          measuredValues: sDef.values,
-          receivingWaterConfirmed: sDef.receivingWaterConfirmed,
-          flowRate: sDef.flowRate
-        }, { db: dbWrapper });
+        const evalRes = await evaluateQcvnSampleWithDb(
+          {
+            qcvnId: sDef.sub_type,
+            measuredValues: sDef.values,
+            receivingWaterConfirmed: sDef.receivingWaterConfirmed,
+            flowRate: sDef.flowRate,
+          },
+          { db: dbWrapper }
+        );
 
         let computedDbStatus = 'can_ra_soat';
         if (evalRes.preliminaryStatus === 'FAIL' || evalRes.overallStatus === 'FAIL') {
@@ -260,13 +269,14 @@ async function seedDemoProjects() {
           computedDbStatus = 'chua_du_thong_so';
         }
 
-        const overallStatusToStore = (evalRes.preliminaryStatus === 'FAIL')
-          ? 'FAIL'
-          : (evalRes.preliminaryStatus === 'PASS_WITH_WARNING'
+        const overallStatusToStore =
+          evalRes.preliminaryStatus === 'FAIL'
+            ? 'FAIL'
+            : evalRes.preliminaryStatus === 'PASS_WITH_WARNING'
               ? 'PASS_WITH_WARNING'
-              : (evalRes.preliminaryStatus === 'PASS'
-                  ? 'PASS'
-                  : evalRes.overallStatus));
+              : evalRes.preliminaryStatus === 'PASS'
+                ? 'PASS'
+                : evalRes.overallStatus;
 
         const evaluationDetails = {
           overallStatus: overallStatusToStore,
@@ -277,13 +287,16 @@ async function seedDemoProjects() {
           ruleVersion: evalRes.ruleVersion,
           evaluations: evalRes.evaluations || [],
           summary: evalRes.summary || {},
-          unverifiedReasons: evalRes.unverifiedReasons || []
+          unverifiedReasons: evalRes.unverifiedReasons || [],
         };
 
         const sampleCreatedAt = sDef.createdAt || new Date();
 
         // Kiểm tra xem mẫu đã tồn tại chưa
-        const sampleExistRes = await client.query('SELECT id FROM qcvn_samples WHERE name = $1 AND project_id = $2', [sDef.name, projectId]);
+        const sampleExistRes = await client.query(
+          'SELECT id FROM qcvn_samples WHERE name = $1 AND project_id = $2',
+          [sDef.name, projectId]
+        );
         if (sampleExistRes.rows.length > 0) {
           const sampleId = sampleExistRes.rows[0].id;
           await client.query(
@@ -302,10 +315,12 @@ async function seedDemoProjects() {
               evalRes.ruleVersion || null,
               evalRes.verificationStatus || 'NEEDS_LEGAL_VERIFICATION',
               sampleCreatedAt,
-              sampleId
+              sampleId,
             ]
           );
-          console.log(`     ✔ Cập nhật mẫu (ID: ${sampleId}) — Trạng thái: ${overallStatusToStore} (${computedDbStatus})`);
+          console.log(
+            `     ✔ Cập nhật mẫu (ID: ${sampleId}) — Trạng thái: ${overallStatusToStore} (${computedDbStatus})`
+          );
         } else {
           const sampleInsertRes = await client.query(
             `INSERT INTO qcvn_samples (user_id, name, type, sub_type, values, project_id, trang_thai_tong_quat, overall_status, evaluation_details, evaluated_rule_version, evaluated_verification_status, created_at)
@@ -323,10 +338,12 @@ async function seedDemoProjects() {
               JSON.stringify(evaluationDetails),
               evalRes.ruleVersion || null,
               evalRes.verificationStatus || 'NEEDS_LEGAL_VERIFICATION',
-              sampleCreatedAt
+              sampleCreatedAt,
             ]
           );
-          console.log(`     ✔ Tạo mới mẫu (ID: ${sampleInsertRes.rows[0].id}) — Trạng thái: ${overallStatusToStore} (${computedDbStatus})`);
+          console.log(
+            `     ✔ Tạo mới mẫu (ID: ${sampleInsertRes.rows[0].id}) — Trạng thái: ${overallStatusToStore} (${computedDbStatus})`
+          );
         }
       }
     }

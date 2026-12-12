@@ -24,7 +24,9 @@ function init() {
     }
   });
 
-  logger.info('✔ Bộ lập lịch sẵn sàng (Quét nhắc hạn nghĩa vụ tuân thủ lúc 07:00 sáng hằng ngày; Web Crawler chạy theo yêu cầu thủ công).');
+  logger.info(
+    '✔ Bộ lập lịch sẵn sàng (Quét nhắc hạn nghĩa vụ tuân thủ lúc 07:00 sáng hằng ngày; Web Crawler chạy theo yêu cầu thủ công).'
+  );
 }
 
 module.exports = {

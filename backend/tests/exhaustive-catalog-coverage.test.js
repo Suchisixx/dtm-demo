@@ -1,19 +1,16 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const {
-  IND_DB,
-  evaluateClassification,
-} = require('../services/classification-service');
+const { IND_DB, evaluateClassification } = require('../services/classification-service');
 const { evaluateQcvnSample } = require('../services/qcvn-service');
 
 async function loadQcvnFixture() {
   try {
-    return require('../../frontend/src/data/qcvn-db.js');
+    return require('../../shared/qcvn-db.js');
   } catch {
     const path = require('path');
     const { pathToFileURL } = require('url');
-    return import(pathToFileURL(path.join(__dirname, '../../frontend/src/data/qcvn-db.js')).href);
+    return import(pathToFileURL(path.join(__dirname, '../../shared/qcvn-db.js')).href);
   }
 }
 
@@ -36,7 +33,8 @@ function buildSampleCapacityForTier(tiers, idx) {
 
   // Khoảng giữa tier.min và upperMin (tránh chạm vào bậc trên nếu bậc trên dùng >=)
   if (upperMin > tier.min) {
-    const boundaryVal = op === '>' ? tier.min + Math.min(0.01, (upperMin - tier.min) / 4) : tier.min;
+    const boundaryVal =
+      op === '>' ? tier.min + Math.min(0.01, (upperMin - tier.min) / 4) : tier.min;
     return Number(boundaryVal.toFixed(4));
   }
   return tier.min;
@@ -59,7 +57,11 @@ test('Độ phủ danh mục 100%: Toàn bộ 39 ngành nghề, 12 công đoạn
         { nganh: code, capacity: 10, processStage: '' },
         { catalog: IND_DB, ruleSource: 'DATABASE' }
       );
-      assert.equal(missingStageRes.errorCode, 'MISSING_PROCESS_STAGE', `${code} missing processStage must fail-closed`);
+      assert.equal(
+        missingStageRes.errorCode,
+        'MISSING_PROCESS_STAGE',
+        `${code} missing processStage must fail-closed`
+      );
       assert.equal(missingStageRes.conclusionStatus, 'NEEDS_REVIEW');
 
       for (const [stageKey, tiers] of Object.entries(ind.processRules)) {
@@ -72,9 +74,16 @@ test('Độ phủ danh mục 100%: Toàn bộ 39 ngành nghề, 12 công đoạn
           if (tier.hs === 'DKMT') form.noWasteGenerated = true;
 
           const res = evaluateClassification(form, { catalog: IND_DB, ruleSource: 'DATABASE' });
-          assert.equal(res.nhom, deriveExpectedGroup(tier), `${code}/${stageKey} tier#${i} cap=${cap}`);
+          assert.equal(
+            res.nhom,
+            deriveExpectedGroup(tier),
+            `${code}/${stageKey} tier#${i} cap=${cap}`
+          );
           assert.equal(res.hs, tier.hs, `${code}/${stageKey} tier#${i} hs mismatch`);
-          assert.ok(res.ref && res.ref.length > 0, `${code}/${stageKey} tier#${i} missing legal ref`);
+          assert.ok(
+            res.ref && res.ref.length > 0,
+            `${code}/${stageKey} tier#${i} missing legal ref`
+          );
           assert.ok(tier.effectiveFrom, `${code}/${stageKey} tier#${i} missing effectiveFrom`);
           checkedTiers++;
         }
@@ -83,9 +92,7 @@ test('Độ phủ danh mục 100%: Toàn bộ 39 ngành nghề, 12 công đoạn
 
     if (Array.isArray(ind.t) && ind.t.length > 0) {
       const sortedTiers = [...ind.t].sort((a, b) => b.min - a.min);
-      const testCatalog = hasProcessRules
-        ? { [code]: { ...ind, processRules: null } }
-        : IND_DB;
+      const testCatalog = hasProcessRules ? { [code]: { ...ind, processRules: null } } : IND_DB;
       for (let i = 0; i < sortedTiers.length; i++) {
         const tier = sortedTiers[i];
         const cap = buildSampleCapacityForTier(sortedTiers, i);
@@ -102,7 +109,11 @@ test('Độ phủ danh mục 100%: Toàn bộ 39 ngành nghề, 12 công đoạn
     }
   }
 
-  assert.equal(checkedProcessStages, 12, 'Must cover all 12 processStages across 6 branched industries');
+  assert.equal(
+    checkedProcessStages,
+    12,
+    'Must cover all 12 processStages across 6 branched industries'
+  );
   assert.equal(checkedTiers, 143, 'Must verify 100% of 143 thresholds');
 });
 
@@ -113,11 +124,11 @@ test('Độ phủ danh mục 100%: Toàn bộ 32 bảng giới hạn QCVN xử l
 
   for (const id of qcvnIds) {
     const qcvn = QCVN_DATA[id];
-    const params = (qcvn.tham_so || []).filter(p => !p.nhom && p.key);
+    const params = (qcvn.tham_so || []).filter((p) => !p.nhom && p.key);
     assert.ok(params.length > 0, `${id} must have parameters`);
 
     const passValues = {};
-    const requiredParams = params.filter(p => p.required !== false);
+    const requiredParams = params.filter((p) => p.required !== false);
     for (const p of requiredParams) {
       if (p.loai === 'range') passValues[p.key] = Number(((p.min + p.max) / 2).toFixed(2));
       else if (p.loai === 'min') passValues[p.key] = Number((p.gioi_han * 1.5 + 1).toFixed(2));
@@ -129,7 +140,9 @@ test('Độ phủ danh mục 100%: Toàn bộ 32 bảng giới hạn QCVN xử l
       [id]: {
         ...qcvn,
         verificationStatus: 'VERIFIED',
-        tham_so: (qcvn.tham_so || []).map(p => (p.nhom ? p : { ...p, verificationStatus: 'VERIFIED' })),
+        tham_so: (qcvn.tham_so || []).map((p) =>
+          p.nhom ? p : { ...p, verificationStatus: 'VERIFIED' }
+        ),
       },
     };
     const passRes = evaluateQcvnSample({
@@ -146,7 +159,8 @@ test('Độ phủ danh mục 100%: Toàn bộ 32 bảng giới hạn QCVN xử l
     const targetFail = requiredParams[0];
     const failValues = { ...passValues };
     if (targetFail.loai === 'range') failValues[targetFail.key] = targetFail.max + 2;
-    else if (targetFail.loai === 'min') failValues[targetFail.key] = Math.max(0, targetFail.gioi_han - 2);
+    else if (targetFail.loai === 'min')
+      failValues[targetFail.key] = Math.max(0, targetFail.gioi_han - 2);
     else failValues[targetFail.key] = targetFail.gioi_han + 10;
 
     const failRes = evaluateQcvnSample({
@@ -168,7 +182,11 @@ test('Độ phủ danh mục 100%: Toàn bộ 32 bảng giới hạn QCVN xử l
         qcvnDatabase: verifiedCatalog,
         ruleSource: 'DATABASE',
       });
-      assert.equal(incRes.overallStatus, 'INCOMPLETE', `${id} missing required parameters must be INCOMPLETE`);
+      assert.equal(
+        incRes.overallStatus,
+        'INCOMPLETE',
+        `${id} missing required parameters must be INCOMPLETE`
+      );
     }
 
     // 4. MISSING_RECEIVING_SOURCE gate cho nhóm nước mặt & nước thải
@@ -191,38 +209,76 @@ test('Đối chiếu các tình huống điển hình theo Luật BVMT 2020 và 
   const goldenCases = [
     {
       citation: 'Phụ lục II & III, VBHN 49/2026 — Dệt có nhuộm công suất lớn (>= 50 triệu m²/năm)',
-      input: { nganh: 'det_nhuom', processStage: 'dyeing_washing', capacity: 50, evaluationDate: '2026-06-01' },
+      input: {
+        nganh: 'det_nhuom',
+        processStage: 'dyeing_washing',
+        capacity: 50,
+        evaluationDate: '2026-06-01',
+      },
       expected: { nhom: 'Nhóm I', hs: 'DTM', tq: 'cap_bo' },
     },
     {
       citation: 'Phụ lục IV, VBHN 49/2026 — Chỉ dệt may không nhuộm giặt (không phụ thuộc quy mô)',
-      input: { nganh: 'det_nhuom', processStage: 'weaving_garment_no_dyeing', capacity: 80, evaluationDate: '2026-06-01' },
+      input: {
+        nganh: 'det_nhuom',
+        processStage: 'weaving_garment_no_dyeing',
+        capacity: 80,
+        evaluationDate: '2026-06-01',
+      },
       expected: { nhom: 'Nhóm III', hs: 'GPMT', tq: 'cap_so' },
     },
     {
-      citation: 'Phụ lục II & III, VBHN 49/2026 — Luyện gang thép từ quặng công suất >= 0.3 triệu tấn/năm',
-      input: { nganh: 'thep', processStage: 'ore_smelting', capacity: 0.35, evaluationDate: '2026-06-01' },
+      citation:
+        'Phụ lục II & III, VBHN 49/2026 — Luyện gang thép từ quặng công suất >= 0.3 triệu tấn/năm',
+      input: {
+        nganh: 'thep',
+        processStage: 'ore_smelting',
+        capacity: 0.35,
+        evaluationDate: '2026-06-01',
+      },
       expected: { nhom: 'Nhóm I', hs: 'DTM', tq: 'cap_bo' },
     },
     {
       citation: 'Phụ lục IV, VBHN 49/2026 — Cán kéo thép cơ khí không nấu luyện',
-      input: { nganh: 'thep', processStage: 'rolling_only', capacity: 0.05, evaluationDate: '2026-06-01' },
+      input: {
+        nganh: 'thep',
+        processStage: 'rolling_only',
+        capacity: 0.05,
+        evaluationDate: '2026-06-01',
+      },
       expected: { nhom: 'Nhóm III', hs: 'GPMT', tq: 'cap_so' },
     },
     {
       citation: 'Phụ lục II & III — Bột giấy công suất >= 50.000 tấn/năm (Nhóm I, Cấp Bộ)',
-      input: { nganh: 'giay_bot', processStage: 'pulp_or_recycled', capacity: 50000, evaluationDate: '2026-06-01' },
+      input: {
+        nganh: 'giay_bot',
+        processStage: 'pulp_or_recycled',
+        capacity: 50000,
+        evaluationDate: '2026-06-01',
+      },
       expected: { nhom: 'Nhóm I', hs: 'DTM', tq: 'cap_bo' },
     },
     {
-      citation: 'Điều 25 & Điều 28 Luật BVMT 2020 — Dự án Nhóm II nằm trong lõi khu bảo tồn đã xác minh nâng lên Nhóm I',
+      citation:
+        'Điều 25 & Điều 28 Luật BVMT 2020 — Dự án Nhóm II nằm trong lõi khu bảo tồn đã xác minh nâng lên Nhóm I',
       input: { nganh: 'che_bien_go', capacity: 60000, bao_ton: true, evaluationDate: '2026-06-01' },
-      serverVerif: { verification_status: 'VERIFIED', verified_by: 1, evidence_ref: 'QĐ-108/QĐ-UBND', declared_details: { insideCoreProtectedZone: true } },
+      serverVerif: {
+        verification_status: 'VERIFIED',
+        verified_by: 1,
+        evidence_ref: 'QĐ-108/QĐ-UBND',
+        declared_details: { insideCoreProtectedZone: true },
+      },
       expected: { nhom: 'Nhóm I', hs: 'DTM', tq: 'cap_bo' },
     },
     {
-      citation: 'Mô hình 02 cấp từ 01/07/2025 — Dự án Nhóm IV thuộc thẩm quyền UBND cấp xã (cap_xa)',
-      input: { nganh: 'trung_tam_tm', capacity: 2000, noWasteGenerated: true, evaluationDate: '2026-06-01' },
+      citation:
+        'Mô hình 02 cấp từ 01/07/2025 — Dự án Nhóm IV thuộc thẩm quyền UBND cấp xã (cap_xa)',
+      input: {
+        nganh: 'trung_tam_tm',
+        capacity: 2000,
+        noWasteGenerated: true,
+        evaluationDate: '2026-06-01',
+      },
       expected: { nhom: 'Nhóm IV', hs: 'DKMT', tq: 'cap_xa' },
     },
   ];
@@ -244,8 +300,22 @@ test('Đối chiếu các tình huống điển hình theo Luật BVMT 2020 và 
       code: 'thuc_pham_v',
       name: 'Chế biến thực phẩm (Versioned)',
       t: [
-        { min: 0, hs: 'DKMT', tq: 'cap_huyen', effectiveFrom: '2022-01-10', effectiveTo: '2025-06-30', ref: 'NĐ 08/2022/NĐ-CP' },
-        { min: 0, hs: 'DKMT', tq: 'cap_xa', historicalTq: 'cap_huyen', effectiveFrom: '2025-07-01', ref: 'NĐ 48/2026 & VBHN 49/2026' },
+        {
+          min: 0,
+          hs: 'DKMT',
+          tq: 'cap_huyen',
+          effectiveFrom: '2022-01-10',
+          effectiveTo: '2025-06-30',
+          ref: 'NĐ 08/2022/NĐ-CP',
+        },
+        {
+          min: 0,
+          hs: 'DKMT',
+          tq: 'cap_xa',
+          historicalTq: 'cap_huyen',
+          effectiveFrom: '2025-07-01',
+          ref: 'NĐ 48/2026 & VBHN 49/2026',
+        },
       ],
     },
   };

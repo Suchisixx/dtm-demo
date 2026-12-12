@@ -1,224 +1,126 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1180" viewBox="0 0 1120 1180" font-family="'Segoe UI', Inter, Arial, sans-serif">
-  <defs>
-    <filter id="soft-shadow" x="-4%" y="-4%" width="108%" height="112%">
-      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.06"/>
-    </filter>
-    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#334155"/>
-    </marker>
-    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#DC2626"/>
-    </marker>
-    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#16A34A"/>
-    </marker>
-    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#D97706"/>
-    </marker>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#2563EB"/>
-    </marker>
-  </defs>
-  <rect width="100%" height="100%" fill="#FFFFFF"/>
-  
-  <g>
-    <polyline points="320,62 320,86" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="320,148 320,174" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="535,220 635,220" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-    
-    <rect x="567.0" y="211.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="584" y="223.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">Sai</text>
-  </g>
-  <g>
-    <polyline points="1010,220 1086,220 1086,1111 930,1111" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-    
-  </g>
-  <g>
-    <polyline points="320,266 320,292" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-    <rect x="301.0" y="269.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="320" y="281.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Đúng</text>
-  </g>
-  <g>
-    <polyline points="320,356 320,380" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="320,438 320,462" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="520,504 635,504" fill="none" stroke="#DC2626" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-    
-    <rect x="561.0" y="495.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="578" y="507.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#DC2626">Có</text>
-  </g>
-  <g>
-    <polyline points="320,546 320,572" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-    <rect x="297.8" y="549.5" width="44.5" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="320" y="561.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Không</text>
-  </g>
-  <g>
-    <polyline points="525,615 635,615" fill="none" stroke="#D97706" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
-    
-    <rect x="563.0" y="606.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="580" y="618.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">Sai</text>
-  </g>
-  <g>
-    <polyline points="320,658 320,684" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-    <rect x="301.0" y="661.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="320" y="673.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Đúng</text>
-  </g>
-  <g>
-    <polyline points="520,726 635,726" fill="none" stroke="#D97706" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
-    
-    <rect x="561.0" y="717.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="578" y="729.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">Sai</text>
-  </g>
-  <g>
-    <polyline points="320,768 320,794" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-    <rect x="301.0" y="771.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="320" y="783.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Đúng</text>
-  </g>
-  <g>
-    <polyline points="525,837 635,837" fill="none" stroke="#D97706" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
-    
-    <rect x="563.0" y="828.5" width="34.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="580" y="840.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">Có</text>
-  </g>
-  <g>
-    <polyline points="320,880 320,906" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-    <rect x="297.8" y="883.5" width="44.5" height="16.5" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-    <text x="320" y="895.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Không</text>
-  </g>
-  <g>
-    <polyline points="320,962 320,986" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-  </g>
-  <g>
-    <polyline points="1010,504 1048,504 1048,1017 555,1017" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="1010,615 1048,615" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="1048" cy="615" r="3.2" fill="#334155"/>
-  </g>
-  <g>
-    <polyline points="1010,726 1048,726" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="1048" cy="726" r="3.2" fill="#334155"/>
-  </g>
-  <g>
-    <polyline points="1010,837 1048,837" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="1048" cy="837" r="3.2" fill="#334155"/>
-  </g>
-  <g>
-    <polyline points="320,1048 320,1072" fill="none" stroke="#334155" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="572,1111 720,1111" fill="none" stroke="#16A34A" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-  </g>
-  <g id="start" filter="url(#soft-shadow)">
-    <rect x="210" y="20" width="220" height="42" rx="21" ry="21" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.7"/>
-    <text x="320" y="45.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Bắt đầu</text>
-  </g>
-  <g id="io_in" filter="url(#soft-shadow)">
-    <polygon points="81,86 575,86 559,148 65,148" fill="#FEF3C7" stroke="#B45309" stroke-width="1.6"/>
-    <text x="320" y="112.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Nhập mẫu quan trắc: Loại nguồn thải, lưu lượng F, xác nhận</text>
-    <text x="320" y="129.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">nguồn tiếp nhận (A/B/C), chu kỳ đo, giới hạn GPMT &amp; giá trị đo</text>
-  </g>
-  <g id="dec_select" filter="url(#soft-shadow)">
-    <polygon points="320,174 535,220 320,266 105,220" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="320" y="216.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Đủ lưu lượng F &gt; 0, đã xác nhận nguồn tiếp nhận</text>
-    <text x="320" y="231.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">&amp; có bảng QCVN áp dụng (kể cả chuyển tiếp)?</text>
-  </g>
-  <g id="warn_select" filter="url(#soft-shadow)">
-    <rect x="635" y="188" width="375" height="64" rx="7" ry="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
-    <text x="822.5" y="215.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#7F1D1D">Chặn an toàn (can_ra_soat): Không gán giả cột B,</text>
-    <text x="822.5" y="232.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#7F1D1D">lưu lượng 100 m³/ngày hay áp bảng 2025 thay thế</text>
-  </g>
-  <g id="db_qcvn" filter="url(#soft-shadow)">
-    <path d="M 85 301 L 85 347 A 235 9 0 0 0 555 347 L 555 301 Z" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
-    <ellipse cx="320" cy="301" rx="235" ry="9" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
-    <text x="320" y="323.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Truy vấn bảng quy_chuan_qcvn trong PostgreSQL</text>
-    <text x="320" y="340.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">(Nạp danh mục chỉ tiêu &amp; giới hạn theo cột A/B/C, F1/F2/F3)</text>
-  </g>
-  <g id="proc_cmp" filter="url(#soft-shadow)">
-    <rect x="80" y="380" width="480" height="58" rx="7" ry="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
-    <text x="320" y="404.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">Đối chiếu từng chỉ tiêu với giới hạn QCVN (Max, Min, khoảng pH)</text>
-    <text x="320" y="421.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#0F172A">và giới hạn riêng trong GPMT (nếu có); tính tỷ lệ vượt (%)</text>
-  </g>
-  <g id="dec_fail" filter="url(#soft-shadow)">
-    <polygon points="320,462 520,504 320,546 120,504" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="320" y="500.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Có ít nhất 1 chỉ tiêu vượt QCVN</text>
-    <text x="320" y="515.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">hoặc vượt giới hạn GPMT?</text>
-  </g>
-  <g id="st_fail" filter="url(#soft-shadow)">
-    <rect x="635" y="474" width="375" height="60" rx="7" ry="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
-    <text x="822.5" y="499.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#7F1D1D">Xếp loại: VƯỢT NGƯỠNG (vuot_nguong)</text>
-    <text x="822.5" y="516.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#7F1D1D">Ghi nhận thông số vượt chuẩn &amp; mức vượt cao nhất</text>
-  </g>
-  <g id="dec_comp" filter="url(#soft-shadow)">
-    <polygon points="320,572 525,615 320,658 115,615" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="320" y="611.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Đủ mọi chỉ tiêu bắt buộc, đúng</text>
-    <text x="320" y="626.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">chu kỳ đo &amp; giới hạn GPMT hợp lệ?</text>
-  </g>
-  <g id="st_inc" filter="url(#soft-shadow)">
-    <rect x="635" y="585" width="375" height="60" rx="7" ry="7" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
-    <text x="822.5" y="610.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#78350F">Xếp loại: CHƯA ĐỦ THÔNG SỐ (chua_du_thong_so)</text>
-    <text x="822.5" y="627.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#78350F">hoặc CẦN RÀ SOÁT (lệch chu kỳ đo) — Cấm xếp Đạt</text>
-  </g>
-  <g id="dec_verif" filter="url(#soft-shadow)">
-    <polygon points="320,684 520,726 320,768 120,726" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="320" y="722.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Bảng QCVN &amp; các chỉ tiêu</text>
-    <text x="320" y="737.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">đã xác minh pháp lý (VERIFIED)?</text>
-  </g>
-  <g id="st_unverif" filter="url(#soft-shadow)">
-    <rect x="635" y="696" width="375" height="60" rx="7" ry="7" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
-    <text x="822.5" y="721.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#78350F">Xếp loại: CẦN RÀ SOÁT PHÁP LÝ (can_ra_soat)</text>
-    <text x="822.5" y="738.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#78350F">Kết quả tham khảo, khóa xuất báo cáo chính thức</text>
-  </g>
-  <g id="dec_near" filter="url(#soft-shadow)">
-    <polygon points="320,794 525,837 320,880 115,837" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.6"/>
-    <text x="320" y="833.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Có chỉ tiêu tiệm cận ngưỡng?</text>
-    <text x="320" y="848.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">(&gt;80% Max, &lt;120% Min, sát biên 5%)</text>
-  </g>
-  <g id="st_warn" filter="url(#soft-shadow)">
-    <rect x="635" y="807" width="375" height="60" rx="7" ry="7" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
-    <text x="822.5" y="832.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#78350F">Xếp loại: CẢNH BÁO TIỆM CẬN (canh_bao)</text>
-    <text x="822.5" y="849.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#78350F">Đạt quy chuẩn nhưng cần giám sát sát vận hành</text>
-  </g>
-  <g id="st_pass" filter="url(#soft-shadow)">
-    <rect x="115" y="906" width="410" height="56" rx="7" ry="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
-    <text x="320" y="929.9" text-anchor="middle" font-size="11.8" font-weight="700" fill="#064E3B">Xếp loại: ĐẠT CHUẨN (dat)</text>
-    <text x="320" y="946.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#064E3B">100% chỉ tiêu bắt buộc nằm trong giới hạn an toàn</text>
-  </g>
-  <g id="db_save" filter="url(#soft-shadow)">
-    <path d="M 85 995 L 85 1039 A 235 9 0 0 0 555 1039 L 555 995 Z" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
-    <ellipse cx="320" cy="995" rx="235" ry="9" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6"/>
-    <text x="320" y="1016.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">Đánh giá lại tại máy chủ &amp; lưu bảng mau_quan_trac_qcvn</text>
-    <text x="320" y="1033.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#0F172A">(trang_thai_danh_gia, chi tiết từng thông số, liên kết du_an)</text>
-  </g>
-  <g id="io_out" filter="url(#soft-shadow)">
-    <polygon points="76,1072 580,1072 564,1150 60,1150" fill="#FEF3C7" stroke="#B45309" stroke-width="1.6"/>
-    <text x="320" y="1099.0" text-anchor="middle" font-size="11.4" font-weight="600" fill="#0F172A">Cập nhật KPI Dashboard &amp; huy hiệu QCVN trong Popup bản đồ</text>
-    <text x="320" y="1114.9" text-anchor="middle" font-size="11.4" font-weight="600" fill="#0F172A">(Ghim Marker bản đồ giữ màu theo Nhóm dự án I–IV / Cần rà soát;</text>
-    <text x="320" y="1130.8" text-anchor="middle" font-size="11.4" font-weight="600" fill="#0F172A">chỉ mở xuất báo cáo chính thức khi đã VERIFIED)</text>
-  </g>
-  <g id="end" filter="url(#soft-shadow)">
-    <rect x="720" y="1089" width="210" height="44" rx="22" ry="22" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.7"/>
-    <text x="825" y="1115.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F172A">Kết thúc</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 -30 1095 1216" width="1095" height="1216">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#000000"/></marker></defs>
+<rect x="15" y="-30" width="1095" height="1216" fill="#FFFFFF"/>
+<polygon points="320,174 535,220 320,266 105,220" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="105" y="174" width="430" height="92">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Đủ lưu lượng F &gt; 0, đã xác nhận nguồn tiếp nhận và có bảng QCVN áp dụng ?</div></div>
+</foreignObject>
+<polygon points="320,462 520,504 320,546 120,504" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="120" y="462" width="400" height="84">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Có ít nhất 1 chỉ tiêu vượt QCVN hoặc vượt giới hạn GPMT?</div></div>
+</foreignObject>
+<polygon points="320,572 507.5,615 320,658 132.5,615" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="132.5" y="572" width="375" height="86">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Đủ mọi chỉ tiêu bắt buộc, đúng chu kỳ đo với giới hạn GPMT hợp lệ?</div></div>
+</foreignObject>
+<polygon points="320,684 490,726 320,768 150,726" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="150" y="684" width="340" height="84">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Bảng QCVN và các chỉ tiêu đã xác minh pháp lý ?</div></div>
+</foreignObject>
+<polygon points="320,794 467.5,837 320,880 172.5,837" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="172.5" y="794" width="295" height="86">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Có chỉ tiêu tiệm cận ngưỡng?</div></div>
+</foreignObject>
+<rect x="137.5" y="292" width="365" height="64" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="137.5" y="292" width="365" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Truy vấn trong PostgreSQL (Nạp danh mục chỉ tiêu &amp; giới hạn theo cột A/B/C)</div></div>
+</foreignObject>
+<rect x="142.5" y="87" width="355" height="62" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="142.5" y="87" width="355" height="62">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Nhập mẫu quan trắc: Loại nguồn thải, lưu lượng F, xác nhận nguồn tiếp nhận (A/B/C)</div></div>
+</foreignObject>
+<rect x="150" y="990" width="340" height="62" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="150" y="990" width="340" height="62">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Đánh giá lại tại máy chủ và lưu mẫu quan trắc</div></div>
+</foreignObject>
+<rect x="142.5" y="380" width="355" height="58" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="142.5" y="380" width="355" height="58">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Đối chiếu từng chỉ tiêu với giới hạn QCVN và giới hạn riêng trong GPMT (nếu có); tính tỷ lệ vượt (%)</div></div>
+</foreignObject>
+<rect x="137.5" y="910" width="365" height="56" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="137.5" y="910" width="365" height="56">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Xếp loại: ĐẠT CHUẨN chỉ tiêu bắt buộc nằm trong giới hạn an toàn</div></div>
+</foreignObject>
+<rect x="595" y="585" width="315" height="60" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="595" y="585" width="315" height="60">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Xếp loại: CHƯA ĐỦ THÔNG SỐ hoặc CẦN RÀ SOÁT do lệch chu kỳ đo, không Đạt</div></div>
+</foreignObject>
+<rect x="595" y="696" width="315" height="60" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="595" y="696" width="315" height="60">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Xếp loại: CẦN RÀ SOÁT PHÁP LÝ Kết quả tham khảo, khóa xuất báo cáo chính thức</div></div>
+</foreignObject>
+<rect x="595" y="807" width="315" height="60" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="595" y="807" width="315" height="60">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Xếp loại: CẢNH BÁO TIỆM CẬN Đạt quy chuẩn nhưng cần giám sát sát vận hành</div></div>
+</foreignObject>
+<rect x="132.5" y="1086" width="375" height="50" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="132.5" y="1086" width="375" height="50">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Cập nhật KPI Dashboard và QCVN trong Popup bản đồ</div></div>
+</foreignObject>
+<rect x="595" y="474" width="305" height="60" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="595" y="474" width="305" height="60">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Xếp loại: VƯỢT NGƯỠNG Ghi nhận thông số vượt chuẩn và mức vượt cao nhất</div></div>
+</foreignObject>
+<rect x="635" y="188" width="265" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="635" y="188" width="265" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Chặn an toàn: Không gán giả cột B, lưu lượng hay áp bảng 2025 thay thế</div></div>
+</foreignObject>
+<rect x="720" y="1089" width="120" height="44" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="720" y="1089" width="120" height="44">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Kết thúc</div></div>
+</foreignObject>
+<rect x="265" y="20" width="110" height="42" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="265" y="20" width="110" height="42">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Bắt đầu</div></div>
+</foreignObject>
+<path d="M 320.0 62.0 L 320.0 87.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 320.0 149.0 L 320.0 174.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 535.0 220.0 L 635.0 220.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="562" y="208.25" width="46" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Sai</div>
+</foreignObject>
+<path d="M 900.0 220.0 L 1020.0 220.0 L 1020.0 1111.0 L 840.0 1111.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 320.0 266.0 L 320.0 292.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="296.26" y="267.25" width="47.48" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Đúng</div>
+</foreignObject>
+<path d="M 320.0 356.0 L 320.0 380.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 320.0 438.0 L 320.0 462.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 520.0 504.0 L 595.0 504.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="534.5" y="492.25" width="46" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Có</div>
+</foreignObject>
+<path d="M 320.0 546.0 L 320.0 572.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="292.075" y="547.25" width="55.849999999999994" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Không</div>
+</foreignObject>
+<path d="M 507.5 615.0 L 595.0 615.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="528.25" y="603.25" width="46" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Sai</div>
+</foreignObject>
+<path d="M 320.0 658.0 L 320.0 684.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="296.26" y="659.25" width="47.48" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Đúng</div>
+</foreignObject>
+<path d="M 490.0 726.0 L 595.0 726.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="519.5" y="714.25" width="46" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Sai</div>
+</foreignObject>
+<path d="M 320.0 768.0 L 320.0 794.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="296.26" y="769.25" width="47.48" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Đúng</div>
+</foreignObject>
+<path d="M 467.5 837.0 L 595.0 837.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="508.25" y="825.25" width="46" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Có</div>
+</foreignObject>
+<path d="M 320.0 880.0 L 320.0 910.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="292.075" y="883.25" width="55.849999999999994" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Không</div>
+</foreignObject>
+<path d="M 320.0 966.0 L 320.0 990.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 900.0 504.0 L 980.0 504.0 L 980.0 1020.0 L 490.0 1021.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 320.0 1052.0 L 320.0 1086.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 507.5 1111.0 L 720.0 1111.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
 </svg>

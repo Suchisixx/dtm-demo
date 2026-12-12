@@ -32,7 +32,7 @@ async function requestApp(app, { method = 'GET', path = '/', token = null, body 
     const data = await res.json().catch(() => ({}));
     return { status: res.status, data };
   } finally {
-    await new Promise(resolve => server.close(resolve));
+    await new Promise((resolve) => server.close(resolve));
   }
 }
 
@@ -55,7 +55,10 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
         status: 'con_hieu_luc',
         mo_ta: 'Thông tư mới phát hiện từ crawler cần kiểm duyệt',
         dieu_khoang: [
-          { tieu_de: 'Điều 1. Phạm vi điều chỉnh', noi_dung: 'Quy định chi tiết về quan trắc nước thải công nghiệp.' },
+          {
+            tieu_de: 'Điều 1. Phạm vi điều chỉnh',
+            noi_dung: 'Quy định chi tiết về quan trắc nước thải công nghiệp.',
+          },
           { tieu_de: 'Điều 2. Hiệu lực thi hành', noi_dung: 'Có hiệu lực từ ngày 01/06/2026.' },
         ],
         link: 'https://www.luatmoitruong.vn/thong-tu-12-2026-tt-bnnmt',
@@ -146,10 +149,43 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
         source_document: null,
         rule_version: '2026.2-audit',
         tham_so: [
-          { key: 'pH', ten: 'Độ pH', don_vi: '-', loai: 'range', min: 5.5, max: 9, required: true, averagingPeriod: '24_gio' },
-          { key: 'BOD5', ten: 'Nhu cầu oxy sinh hóa (BOD5)', don_vi: 'mg/L', loai: 'max', gioi_han: 50, required: true, averagingPeriod: '24_gio' },
-          { key: 'COD', ten: 'Nhu cầu oxy hóa học (COD)', don_vi: 'mg/L', loai: 'max', gioi_han: 150, required: true, averagingPeriod: '24_gio' },
-          { key: 'TSS', ten: 'Tổng chất rắn lơ lửng (TSS)', don_vi: 'mg/L', loai: 'max', gioi_han: 100, required: true, averagingPeriod: '24_gio' },
+          {
+            key: 'pH',
+            ten: 'Độ pH',
+            don_vi: '-',
+            loai: 'range',
+            min: 5.5,
+            max: 9,
+            required: true,
+            averagingPeriod: '24_gio',
+          },
+          {
+            key: 'BOD5',
+            ten: 'Nhu cầu oxy sinh hóa (BOD5)',
+            don_vi: 'mg/L',
+            loai: 'max',
+            gioi_han: 50,
+            required: true,
+            averagingPeriod: '24_gio',
+          },
+          {
+            key: 'COD',
+            ten: 'Nhu cầu oxy hóa học (COD)',
+            don_vi: 'mg/L',
+            loai: 'max',
+            gioi_han: 150,
+            required: true,
+            averagingPeriod: '24_gio',
+          },
+          {
+            key: 'TSS',
+            ten: 'Tổng chất rắn lơ lửng (TSS)',
+            don_vi: 'mg/L',
+            loai: 'max',
+            gioi_han: 100,
+            required: true,
+            averagingPeriod: '24_gio',
+          },
         ],
       },
     ],
@@ -166,21 +202,24 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
       return { rows: [{ ready: false }], rowCount: 1 };
     }
     if (/FROM\s+laws\s+WHERE\s+id\s*=\s*\$1/i.test(s)) {
-      const found = mem.laws.find(l => l.id === params[0]);
+      const found = mem.laws.find((l) => l.id === params[0]);
       return { rows: found ? [{ ...found }] : [], rowCount: found ? 1 : 0 };
     }
     if (/SELECT\s+\*\s+FROM\s+laws/i.test(s)) {
-      return { rows: mem.laws.map(l => ({ ...l })), rowCount: mem.laws.length };
+      return { rows: mem.laws.map((l) => ({ ...l })), rowCount: mem.laws.length };
     }
     if (/UPDATE\s+laws\s+SET\s+review_checklist/i.test(s)) {
-      const idx = mem.laws.findIndex(l => l.id === params[1]);
+      const idx = mem.laws.findIndex((l) => l.id === params[1]);
       if (idx === -1) return { rows: [], rowCount: 0 };
       mem.laws[idx].review_checklist = JSON.parse(params[0]);
-      return { rows: [{ id: mem.laws[idx].id, review_checklist: mem.laws[idx].review_checklist }], rowCount: 1 };
+      return {
+        rows: [{ id: mem.laws[idx].id, review_checklist: mem.laws[idx].review_checklist }],
+        rowCount: 1,
+      };
     }
     if (/UPDATE\s+laws/i.test(s)) {
       const lawId = params[14];
-      const idx = mem.laws.findIndex(l => l.id === lawId);
+      const idx = mem.laws.findIndex((l) => l.id === lawId);
       if (idx === -1) return { rows: [], rowCount: 0 };
       mem.laws[idx] = {
         ...mem.laws[idx],
@@ -215,30 +254,34 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
       return { rows: [item], rowCount: 1 };
     }
     if (/FROM\s+law_update_history/i.test(s)) {
-      const list = params[0] && /WHERE\s+h\.law_id/i.test(s)
-        ? mem.law_update_history.filter(h => h.law_id === params[0])
-        : mem.law_update_history;
+      const list =
+        params[0] && /WHERE\s+h\.law_id/i.test(s)
+          ? mem.law_update_history.filter((h) => h.law_id === params[0])
+          : mem.law_update_history;
       return { rows: list, rowCount: list.length };
     }
-    if (/FROM\s+classification_thresholds\s+ct[\s\S]*WHERE\s+ct\.id\s*=\s*\$1/i.test(s) || /SELECT\s+\*\s+FROM\s+classification_thresholds\s+WHERE\s+id\s*=\s*\$1/i.test(s)) {
-      const found = mem.thresholds.find(t => t.id === Number(params[0]));
+    if (
+      /FROM\s+classification_thresholds\s+ct[\s\S]*WHERE\s+ct\.id\s*=\s*\$1/i.test(s) ||
+      /SELECT\s+\*\s+FROM\s+classification_thresholds\s+WHERE\s+id\s*=\s*\$1/i.test(s)
+    ) {
+      const found = mem.thresholds.find((t) => t.id === Number(params[0]));
       if (!found) return { rows: [], rowCount: 0 };
-      const ind = mem.industries.find(i => i.code === found.industry_code);
+      const ind = mem.industries.find((i) => i.code === found.industry_code);
       return {
         rows: [{ ...found, industry_name: ind ? ind.display_name : found.industry_code }],
         rowCount: 1,
       };
     }
     if (/FROM\s+classification_thresholds/i.test(s) && /^SELECT/i.test(s)) {
-      const rows = mem.thresholds.map(t => {
-        const ind = mem.industries.find(i => i.code === t.industry_code);
+      const rows = mem.thresholds.map((t) => {
+        const ind = mem.industries.find((i) => i.code === t.industry_code);
         return { ...t, industry_name: ind ? ind.display_name : t.industry_code };
       });
       return { rows, rowCount: rows.length };
     }
     if (/UPDATE\s+classification_thresholds/i.test(s)) {
       const ruleId = Number(params[params.length - 1]);
-      const idx = mem.thresholds.findIndex(t => t.id === ruleId);
+      const idx = mem.thresholds.findIndex((t) => t.id === ruleId);
       if (idx === -1) return { rows: [], rowCount: 0 };
       if (params.length === 19) {
         mem.thresholds[idx] = {
@@ -287,7 +330,7 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
       return { rows: [cand], rowCount: 1 };
     }
     if (/FROM\s+rule_candidates/i.test(s) && /^SELECT/i.test(s)) {
-      return { rows: mem.candidates.map(c => ({ ...c })), rowCount: mem.candidates.length };
+      return { rows: mem.candidates.map((c) => ({ ...c })), rowCount: mem.candidates.length };
     }
     if (/INSERT\s+INTO\s+rule_versions/i.test(s)) {
       const rv = {
@@ -306,15 +349,15 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
       return { rows: mem.rule_versions, rowCount: mem.rule_versions.length };
     }
     if (/SELECT\s+\*\s+FROM\s+qcvns\s+WHERE\s+id\s*=\s*\$1/i.test(s)) {
-      const found = mem.qcvns.find(q => q.id === params[0]);
+      const found = mem.qcvns.find((q) => q.id === params[0]);
       return { rows: found ? [{ ...found }] : [], rowCount: found ? 1 : 0 };
     }
     if (/FROM\s+qcvns/i.test(s) && /^SELECT/i.test(s)) {
-      return { rows: mem.qcvns.map(q => ({ ...q })), rowCount: mem.qcvns.length };
+      return { rows: mem.qcvns.map((q) => ({ ...q })), rowCount: mem.qcvns.length };
     }
     if (/UPDATE\s+qcvns/i.test(s)) {
       const qId = params[params.length - 1];
-      const idx = mem.qcvns.findIndex(q => q.id === qId);
+      const idx = mem.qcvns.findIndex((q) => q.id === qId);
       if (idx === -1) return { rows: [], rowCount: 0 };
       mem.qcvns[idx] = {
         ...mem.qcvns[idx],
@@ -338,7 +381,7 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
       return { rows: [{ ...mem.qcvns[idx] }], rowCount: 1 };
     }
     if (/FROM\s+industries/i.test(s) && /^SELECT/i.test(s)) {
-      return { rows: mem.industries.map(i => ({ ...i })), rowCount: mem.industries.length };
+      return { rows: mem.industries.map((i) => ({ ...i })), rowCount: mem.industries.length };
     }
     if (/FROM\s+law_rule_impacts/i.test(s) && /^SELECT/i.test(s)) {
       return { rows: mem.impacts, rowCount: mem.impacts.length };
@@ -358,7 +401,7 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
     }
     if (/FROM\s+audit_logs/i.test(s)) {
       return {
-        rows: mem.audit_logs.map(l => ({
+        rows: mem.audit_logs.map((l) => ({
           ...l,
           actor_username: 'admin_test',
           actor_name: 'Quản trị viên Kiểm thử',
@@ -376,8 +419,18 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
     app.use('/api/admin/rules', adminRulesRouter);
     app.use('/api/admin', adminRouter);
 
-    const adminToken = createToken({ id: 1, username: 'admin_test', fullName: 'Quản trị viên', role: 'admin' });
-    const staffToken = createToken({ id: 2, username: 'staff_test', fullName: 'Chuyên viên', role: 'staff' });
+    const adminToken = createToken({
+      id: 1,
+      username: 'admin_test',
+      fullName: 'Quản trị viên',
+      role: 'admin',
+    });
+    const staffToken = createToken({
+      id: 2,
+      username: 'staff_test',
+      fullName: 'Chuyên viên',
+      role: 'staff',
+    });
 
     // Tình huống 11: Tài khoản Nhân viên (staff) không có quyền kiểm duyệt -> bị chặn 403 Forbidden
     const staffRes = await requestApp(app, {
@@ -427,7 +480,10 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
     });
     assert.equal(rejectLawWithReason.status, 200);
     assert.equal(rejectLawWithReason.data.law.verification_status, 'tu_choi');
-    assert.equal(rejectLawWithReason.data.law.review_note, 'Văn bản dự thảo chưa có số công báo chính thức');
+    assert.equal(
+      rejectLawWithReason.data.law.review_note,
+      'Văn bản dự thảo chưa có số công báo chính thức'
+    );
 
     // Tình huống 3: Phê duyệt một văn bản (da_xac_minh) và bảo đảm quy tắc phân loại không bị tự động thay đổi
     const approveLawRes = await requestApp(app, {
@@ -438,7 +494,11 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
     });
     assert.equal(approveLawRes.status, 200);
     assert.equal(approveLawRes.data.law.verification_status, 'da_xac_minh');
-    assert.equal(mem.thresholds[0].verification_status, 'can_xac_minh_phap_ly', 'Phê duyệt văn bản không tự động thay đổi trạng thái quy tắc phân loại');
+    assert.equal(
+      mem.thresholds[0].verification_status,
+      'can_xac_minh_phap_ly',
+      'Phê duyệt văn bản không tự động thay đổi trạng thái quy tắc phân loại'
+    );
 
     // Tình huống 5: Xem danh sách quy tắc có trạng thái can_xac_minh_phap_ly
     const unverifiedRulesRes = await requestApp(app, {
@@ -449,7 +509,10 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
     assert.equal(unverifiedRulesRes.status, 200);
     assert.equal(unverifiedRulesRes.data.thresholds.length, 1);
     assert.equal(unverifiedRulesRes.data.thresholds[0].id, 201);
-    assert.equal(unverifiedRulesRes.data.thresholds[0].verification_status_vi, 'can_xac_minh_phap_ly');
+    assert.equal(
+      unverifiedRulesRes.data.thresholds[0].verification_status_vi,
+      'can_xac_minh_phap_ly'
+    );
 
     // Tình huống 6: Tạo đề xuất thay đổi quy tắc phân loại (lưu vào de_xuat_quy_tac với trạng thái cho_duyet mà không làm mất quy tắc cũ)
     const proposalRes = await requestApp(app, {
@@ -473,7 +536,11 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
     });
     assert.equal(proposalRes.status, 201);
     assert.equal(proposalRes.data.proposal.status, 'cho_duyet');
-    assert.equal(mem.thresholds[0].min_value, 100000, 'Quy tắc hiện tại không bị ghi đè khi mới tạo đề xuất');
+    assert.equal(
+      mem.thresholds[0].min_value,
+      100000,
+      'Quy tắc hiện tại không bị ghi đè khi mới tạo đề xuất'
+    );
 
     // Tình huống 8: Từ chối hoặc yêu cầu bổ sung thông tin (can_bo_sung) cho quy tắc phân loại (bắt buộc có lý do)
     const needInfoRuleNoReason = await requestApp(app, {
@@ -488,7 +555,10 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
       method: 'POST',
       path: '/api/admin/rules/thresholds/201/review',
       token: adminToken,
-      body: { decision: 'can_bo_sung', reviewNote: 'Cần bổ sung trích dẫn mục cụ thể trong Phụ lục III' },
+      body: {
+        decision: 'can_bo_sung',
+        reviewNote: 'Cần bổ sung trích dẫn mục cụ thể trong Phụ lục III',
+      },
     });
     assert.equal(needInfoRuleOk.status, 200);
     assert.equal(needInfoRuleOk.data.rule.verification_status, 'can_bo_sung');
@@ -515,7 +585,10 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
     });
     assert.equal(approveRuleOk.status, 200);
     assert.equal(approveRuleOk.data.rule.verification_status, 'da_xac_minh');
-    assert.ok(mem.rule_versions.length >= 2, 'Bảng phien_ban_quy_tac (rule_versions) phải lưu đầy đủ các phiên bản trước và sau kiểm duyệt');
+    assert.ok(
+      mem.rule_versions.length >= 2,
+      'Bảng phien_ban_quy_tac (rule_versions) phải lưu đầy đủ các phiên bản trước và sau kiểm duyệt'
+    );
 
     // Tình huống 9: Xem chi tiết một QCVN và danh sách đầy đủ thông số môi trường (tham_so) của QCVN đó
     const qcvnDetailRes = await requestApp(app, {
@@ -571,16 +644,28 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
     assert.equal(auditRes.status, 200);
     assert.ok(auditRes.data.logs.length >= 5);
     const hasQcvnReviewLog = auditRes.data.logs.some(
-      l => l.action === 'REVIEW_QCVN_CATALOG' && l.details?.decision === 'da_xac_minh' && l.details?.before && l.details?.after
+      (l) =>
+        l.action === 'REVIEW_QCVN_CATALOG' &&
+        l.details?.decision === 'da_xac_minh' &&
+        l.details?.before &&
+        l.details?.after
     );
-    assert.equal(hasQcvnReviewLog, true, 'Audit log phải chứa đầy đủ trạng thái before/after và quyết định da_xac_minh');
+    assert.equal(
+      hasQcvnReviewLog,
+      true,
+      'Audit log phải chứa đầy đủ trạng thái before/after và quyết định da_xac_minh'
+    );
 
     // Tình huống bổ sung Redesign: Lưu Checklist thật vào DB & Kiểm tra Tổng quan 3 nhóm + Lịch sử kiểm duyệt + RBAC staff
     const staffChecklistRes = await requestApp(app, {
       method: 'PUT',
       path: '/api/admin/rules/checklist',
       token: staffToken,
-      body: { targetType: 'law', targetId: 'vb_crawl_moi_2026', checklist: { nguon_chinh_thuc: true } },
+      body: {
+        targetType: 'law',
+        targetId: 'vb_crawl_moi_2026',
+        checklist: { nguon_chinh_thuc: true },
+      },
     });
     assert.equal(staffChecklistRes.status, 403, 'Nhân viên không được lưu checklist kiểm duyệt');
 
@@ -608,7 +693,9 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
     assert.ok(overviewRes.data.stats.approved);
     assert.ok(overviewRes.data.stats.rejected);
     assert.equal(
-      overviewRes.data.queueItems.every(i => ['cho_duyet', 'can_xac_minh_phap_ly', 'can_bo_sung'].includes(i.trang_thai)),
+      overviewRes.data.queueItems.every((i) =>
+        ['cho_duyet', 'can_xac_minh_phap_ly', 'can_bo_sung'].includes(i.trang_thai)
+      ),
       true,
       'Hàng đợi queueItems không được trộn lẫn bản ghi đã phê duyệt hoặc đã từ chối'
     );
@@ -619,7 +706,10 @@ test('Kiểm duyệt dữ liệu pháp lý: 12 kịch bản nghiệm thu (Văn b
       token: adminToken,
     });
     assert.equal(historyRes.status, 200);
-    assert.ok(historyRes.data.items.length >= 2, 'Lịch sử kiểm duyệt phải trả về các bản ghi đã phê duyệt');
+    assert.ok(
+      historyRes.data.items.length >= 2,
+      'Lịch sử kiểm duyệt phải trả về các bản ghi đã phê duyệt'
+    );
   } finally {
     db.query = originalQuery;
     db.pool = originalPool;

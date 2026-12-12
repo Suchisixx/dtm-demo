@@ -4,6 +4,7 @@
 const defaultDb = require('../config/db');
 const logger = require('../utils/logger');
 const { migrateVietnameseSchema } = require('./vietnamese-schema');
+const { ensureThongBaoPhapLySchema } = require('./thong-bao-phap-ly-schema');
 const {
   ensureClassificationSchema,
   ensureQcvnSchema,
@@ -186,73 +187,11 @@ async function ensureComplianceReminderSchema(db) {
   `);
 }
 
-async function ensureThongBaoPhapLySchema(db) {
-  const kiemTraBangCha = await db.query(
-    `SELECT
-       EXISTS (
-         SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-         WHERE n.nspname = 'public' AND c.relname = 'nguoi_dung' AND c.relkind IN ('r', 'p')
-       ) AS co_nguoi_dung,
-       EXISTS (
-         SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-         WHERE n.nspname = 'public' AND c.relname = 'luat' AND c.relkind IN ('r', 'p')
-       ) AS co_luat,
-       EXISTS (
-         SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-         WHERE n.nspname = 'public' AND c.relname = 'quy_chuan_qcvn' AND c.relkind IN ('r', 'p')
-       ) AS co_qcvn`
-  );
-  const thamChieuNguoiDung = kiemTraBangCha.rows?.[0]?.co_nguoi_dung ? 'nguoi_dung(ma_nguoi_dung)' : 'users(id)';
-  const thamChieuLuat = kiemTraBangCha.rows?.[0]?.co_luat ? 'luat(ma_luat)' : 'laws(id)';
-  const thamChieuQcvn = kiemTraBangCha.rows?.[0]?.co_qcvn ? 'quy_chuan_qcvn(ma_qcvn)' : 'qcvns(id)';
-
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS thong_bao_phap_ly (
-      ma_tbpl SERIAL PRIMARY KEY,
-      khoa_chong_trung VARCHAR(180) NOT NULL UNIQUE,
-      loai_thay_doi VARCHAR(40) NOT NULL,
-      trang_thai_xac_minh VARCHAR(30) NOT NULL DEFAULT 'da_xac_minh',
-      doi_tuong_nhan VARCHAR(20) NOT NULL DEFAULT 'tat_ca',
-      tieu_de VARCHAR(300) NOT NULL,
-      mo_ta_ngan TEXT NOT NULL,
-      noi_dung_chi_tiet TEXT,
-      ma_luat VARCHAR(120) NULL REFERENCES ${thamChieuLuat} ON DELETE SET NULL,
-      ma_qcvn VARCHAR(120) NULL REFERENCES ${thamChieuQcvn} ON DELETE SET NULL,
-      so_hieu_van_ban VARCHAR(120) NULL,
-      ten_van_ban_lien_quan VARCHAR(350) NULL,
-      lien_ket_van_ban_goc TEXT NULL,
-      su_kien_nguon VARCHAR(60) NULL,
-      ma_bam_noi_dung VARCHAR(64) NULL,
-      phat_hien_luc TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      cong_bo_luc TIMESTAMP NULL,
-      nguoi_tao INTEGER NULL REFERENCES ${thamChieuNguoiDung} ON DELETE SET NULL,
-      tao_luc TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_thong_bao_phap_ly_doi_tuong_thoi_gian
-      ON thong_bao_phap_ly (doi_tuong_nhan, phat_hien_luc DESC, ma_tbpl DESC);
-
-    CREATE INDEX IF NOT EXISTS idx_thong_bao_phap_ly_ma_luat
-      ON thong_bao_phap_ly (ma_luat);
-
-    CREATE TABLE IF NOT EXISTS trang_thai_thong_bao_nguoi_dung (
-      ma_tttb SERIAL PRIMARY KEY,
-      ma_nguoi_dung INTEGER NOT NULL REFERENCES ${thamChieuNguoiDung} ON DELETE CASCADE,
-      ma_tbpl INTEGER NOT NULL REFERENCES thong_bao_phap_ly(ma_tbpl) ON DELETE CASCADE,
-      da_doc BOOLEAN NOT NULL DEFAULT FALSE,
-      doc_luc TIMESTAMP NULL,
-      cap_nhat_luc TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      UNIQUE (ma_nguoi_dung, ma_tbpl)
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_trang_thai_tb_nguoi_dung_da_doc
-      ON trang_thai_thong_bao_nguoi_dung (ma_nguoi_dung, da_doc, ma_tbpl);
-  `);
-}
-
 async function promoteBaselineCatalogOnce(db) {
   const flagKey = 'baseline_catalog_verified_v1';
-  const existingFlag = await db.query('SELECT value FROM system_settings WHERE key = $1', [flagKey]);
+  const existingFlag = await db.query('SELECT value FROM system_settings WHERE key = $1', [
+    flagKey,
+  ]);
   if (existingFlag.rowCount > 0 && existingFlag.rows[0].value === 'true') {
     return;
   }
@@ -300,7 +239,9 @@ async function promoteBaselineCatalogOnce(db) {
  */
 async function migrateEnglishValuesToVietnameseOnce(db) {
   const flagKey = 'db_vietnamese_values_v1';
-  const existingFlag = await db.query('SELECT value FROM system_settings WHERE key = $1', [flagKey]);
+  const existingFlag = await db.query('SELECT value FROM system_settings WHERE key = $1', [
+    flagKey,
+  ]);
   if (existingFlag.rowCount > 0 && existingFlag.rows[0].value === 'true') {
     return;
   }
@@ -541,7 +482,9 @@ async function sanitizeLawTextFieldsInDb(db) {
     const cleanMoTa = normalizeLawDescription(row.mo_ta);
     const parsedProvisions = Array.isArray(row.dieu_khoang)
       ? row.dieu_khoang
-      : (typeof row.dieu_khoang === 'string' ? JSON.parse(row.dieu_khoang) : []);
+      : typeof row.dieu_khoang === 'string'
+        ? JSON.parse(row.dieu_khoang)
+        : [];
     const cleanProvisions = normalizeLawProvisions(parsedProvisions);
     if (
       (row.ten || null) !== cleanTen ||
@@ -557,7 +500,10 @@ async function sanitizeLawTextFieldsInDb(db) {
   }
 }
 
-async function migrateQcvn40Official2025InDb(db, { qcvnData = {}, ruleVersion = '2026.6-tt06-2025' } = {}) {
+async function migrateQcvn40Official2025InDb(
+  db,
+  { qcvnData = {}, ruleVersion = '2026.6-tt06-2025' } = {}
+) {
   const targetVersion = ruleVersion || '2026.6-tt06-2025';
   const legacyF1Ids = ['qcvn40_a_f1', 'qcvn40_b_f1', 'qcvn40_c_f1'];
   let archivedCount = 0;
@@ -577,9 +523,12 @@ async function migrateQcvn40Official2025InDb(db, { qcvnData = {}, ruleVersion = 
   archivedCount = archiveRes.rowCount || 0;
 
   const officialIds = [
-    'qcvn40_a_low', 'qcvn40_a_high',
-    'qcvn40_b_low', 'qcvn40_b_high',
-    'qcvn40_c_low', 'qcvn40_c_high',
+    'qcvn40_a_low',
+    'qcvn40_a_high',
+    'qcvn40_b_low',
+    'qcvn40_b_high',
+    'qcvn40_c_low',
+    'qcvn40_c_high',
   ];
 
   for (const id of officialIds) {
@@ -614,7 +563,9 @@ async function migrateQcvn40Official2025InDb(db, { qcvnData = {}, ruleVersion = 
   }
 
   if (archivedCount > 0 || updatedCount > 0) {
-    logger.info(`Đã đồng bộ QCVN 40:2025/BTNMT (Thông tư 06/2025) trực tiếp trong PostgreSQL: cập nhật ${updatedCount} bảng, lưu trữ ${archivedCount} bảng F1 cũ.`);
+    logger.info(
+      `Đã đồng bộ QCVN 40:2025/BTNMT (Thông tư 06/2025) trực tiếp trong PostgreSQL: cập nhật ${updatedCount} bảng, lưu trữ ${archivedCount} bảng F1 cũ.`
+    );
   }
   return { archivedCount, updatedCount };
 }
@@ -629,7 +580,9 @@ async function sanitizeQcvnTextFieldsInDb(db) {
   for (const row of res.rows || []) {
     const cleanTen = stripInternalVerificationTags(row.ten);
     const cleanApDung = row.ap_dung ? stripInternalVerificationTags(row.ap_dung) : row.ap_dung;
-    const cleanSourceDoc = row.source_document ? stripInternalVerificationTags(row.source_document) : row.source_document;
+    const cleanSourceDoc = row.source_document
+      ? stripInternalVerificationTags(row.source_document)
+      : row.source_document;
     const parsedThamSo = parseJsonSafe(row.tham_so, []);
     const cleanThamSo = sanitizeQcvnThamSo(parsedThamSo);
     if (
@@ -665,7 +618,9 @@ async function ensureDatabaseConstraintsAndIndexes(db) {
   `);
 
   // 2. Cho phép de_xuat_quy_tac.ma_luat nhận NULL đối với đề xuất thủ công không gắn mã văn bản
-  await db.query(`ALTER TABLE public.de_xuat_quy_tac ALTER COLUMN ma_luat DROP NOT NULL`).catch(() => {});
+  await db
+    .query(`ALTER TABLE public.de_xuat_quy_tac ALTER COLUMN ma_luat DROP NOT NULL`)
+    .catch(() => {});
 
   // 3. Làm sạch an toàn tham chiếu mồ côi (nếu có trong dữ liệu thử nghiệm cũ) trước khi gắn khóa ngoại
   await db.query(`
@@ -692,7 +647,9 @@ async function ensureDatabaseConstraintsAndIndexes(db) {
       [tableName, constraintName]
     );
     if (existsRes.rowCount === 0) {
-      await db.query(`ALTER TABLE public.${tableName} ADD CONSTRAINT ${constraintName} ${definitionSql}`);
+      await db.query(
+        `ALTER TABLE public.${tableName} ADD CONSTRAINT ${constraintName} ${definitionSql}`
+      );
     }
   };
 
@@ -730,12 +687,36 @@ async function ensureDatabaseConstraintsAndIndexes(db) {
   // 5. Bổ sung 10 ràng buộc miền giá trị (CHECK) bảo vệ toàn vẹn dữ liệu ở tầng bảng
   const checkSpecs = [
     ['nguoi_dung', 'chk_nguoi_dung_vai_tro', `CHECK (vai_tro IN ('admin', 'staff'))`],
-    ['du_an', 'chk_du_an_toa_do', `CHECK ((vi_do IS NULL OR (vi_do >= -90 AND vi_do <= 90)) AND (kinh_do IS NULL OR (kinh_do >= -180 AND kinh_do <= 180)))`],
-    ['lop_ban_do', 'chk_lop_ban_do_toa_do_ban_kinh', `CHECK (vi_do >= -90 AND vi_do <= 90 AND kinh_do >= -180 AND kinh_do <= 180 AND ban_kinh_km > 0)`],
-    ['nguong_phan_loai', 'chk_nguong_phan_loai_khoang_gia_tri', `CHECK (gia_tri_toi_da IS NULL OR gia_tri_toi_da >= gia_tri_toi_thieu)`],
-    ['nguong_phan_loai', 'chk_nguong_phan_loai_toan_tu', `CHECK (toan_tu IN ('>', '>=', '<', '<=', '='))`],
-    ['nguong_phan_loai', 'chk_nguong_phan_loai_hieu_luc', `CHECK (hieu_luc_den IS NULL OR hieu_luc_tu IS NULL OR hieu_luc_den >= hieu_luc_tu)`],
-    ['quy_chuan_qcvn', 'chk_quy_chuan_qcvn_hieu_luc', `CHECK (hieu_luc_den IS NULL OR hieu_luc_tu IS NULL OR hieu_luc_den >= hieu_luc_tu)`],
+    [
+      'du_an',
+      'chk_du_an_toa_do',
+      `CHECK ((vi_do IS NULL OR (vi_do >= -90 AND vi_do <= 90)) AND (kinh_do IS NULL OR (kinh_do >= -180 AND kinh_do <= 180)))`,
+    ],
+    [
+      'lop_ban_do',
+      'chk_lop_ban_do_toa_do_ban_kinh',
+      `CHECK (vi_do >= -90 AND vi_do <= 90 AND kinh_do >= -180 AND kinh_do <= 180 AND ban_kinh_km > 0)`,
+    ],
+    [
+      'nguong_phan_loai',
+      'chk_nguong_phan_loai_khoang_gia_tri',
+      `CHECK (gia_tri_toi_da IS NULL OR gia_tri_toi_da >= gia_tri_toi_thieu)`,
+    ],
+    [
+      'nguong_phan_loai',
+      'chk_nguong_phan_loai_toan_tu',
+      `CHECK (toan_tu IN ('>', '>=', '<', '<=', '='))`,
+    ],
+    [
+      'nguong_phan_loai',
+      'chk_nguong_phan_loai_hieu_luc',
+      `CHECK (hieu_luc_den IS NULL OR hieu_luc_tu IS NULL OR hieu_luc_den >= hieu_luc_tu)`,
+    ],
+    [
+      'quy_chuan_qcvn',
+      'chk_quy_chuan_qcvn_hieu_luc',
+      `CHECK (hieu_luc_den IS NULL OR hieu_luc_tu IS NULL OR hieu_luc_den >= hieu_luc_tu)`,
+    ],
     ['nghia_vu_tuan_thu', 'chk_nghia_vu_so_ngay_nhac', `CHECK (so_ngay_nhac_truoc >= 0)`],
     ['quy_tac', 'chk_quy_tac_phien_ban_so_duong', `CHECK (phien_ban >= 1)`],
     ['phien_ban_quy_tac', 'chk_phien_ban_quy_tac_so_duong', `CHECK (phien_ban >= 1)`],
@@ -745,11 +726,15 @@ async function ensureDatabaseConstraintsAndIndexes(db) {
   }
 
   // 6. Dọn tên chỉ mục cũ bị ngược hậu tố và tạo 12 chỉ mục B-Tree tối ưu hiệu năng truy vấn
-  await db.query(`
+  await db
+    .query(
+      `
     DROP INDEX IF EXISTS public.idx_nguong_phan_loai_luat_ma;
     DROP INDEX IF EXISTS public.idx_mau_quan_trac_loai_con;
     DROP INDEX IF EXISTS public.idx_mau_quan_trac_qcvn_du_an_ma;
-  `).catch(() => {});
+  `
+    )
+    .catch(() => {});
 
   const indexStatements = [
     `CREATE INDEX IF NOT EXISTS idx_du_an_nguoi_dung_tao_luc ON public.du_an (ma_nguoi_dung, tao_luc DESC)`,
@@ -774,11 +759,11 @@ async function ensureDatabaseConstraintsAndIndexes(db) {
 
 async function loadQcvnSeedModule() {
   try {
-    return require('../../frontend/src/data/qcvn-db.js');
-  } catch (err) {
+    return require('../../shared/qcvn-db.js');
+  } catch {
     const path = require('path');
     const { pathToFileURL } = require('url');
-    const targetUrl = pathToFileURL(path.join(__dirname, '../../frontend/src/data/qcvn-db.js')).href;
+    const targetUrl = pathToFileURL(path.join(__dirname, '../../shared/qcvn-db.js')).href;
     return import(targetUrl);
   }
 }
@@ -803,7 +788,9 @@ async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true
     const hasLegacySchema = schemaState.rows?.[0]?.legacy_schema === true;
 
     if (hasLegacySchema && !isVietnameseSchema) {
-      throw new Error('Yêu cầu chuyển đổi sang lược đồ tiếng Việt: vui lòng sao lưu cơ sở dữ liệu rồi chạy backend/scripts/migrate-vietnamese-schema.js');
+      throw new Error(
+        'Yêu cầu chuyển đổi sang lược đồ tiếng Việt: vui lòng sao lưu cơ sở dữ liệu rồi chạy backend/scripts/migrate-vietnamese-schema.js'
+      );
     }
 
     if (!isVietnameseSchema) {
@@ -883,9 +870,12 @@ async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true
     invalidateRuleCache();
 
     if (
-      qcvnStats.inserted > 0 || qcvnStats.enriched > 0
-      || classStats.industriesInserted > 0 || classStats.industriesEnriched > 0 || classStats.thresholdsInserted > 0
-      || gisStats.inserted > 0
+      qcvnStats.inserted > 0 ||
+      qcvnStats.enriched > 0 ||
+      classStats.industriesInserted > 0 ||
+      classStats.industriesEnriched > 0 ||
+      classStats.thresholdsInserted > 0 ||
+      gisStats.inserted > 0
     ) {
       logger.info(
         `DB runtime bootstrap đã bổ sung an toàn: QCVN(+${qcvnStats.inserted}/bổ sung ${qcvnStats.enriched}), Ngành(+${classStats.industriesInserted}/bổ sung ${classStats.industriesEnriched}/ngưỡng +${classStats.thresholdsInserted}), GIS(+${gisStats.inserted}).`
@@ -896,7 +886,10 @@ async function ensureRuntimeDatabaseReady({ db = defaultDb, seedIfMissing = true
 
     return { ok: true, qcvnStats, classStats, gisStats };
   } catch (error) {
-    logger.error('Không thể tự động kiểm tra/nâng cấp schema DB lúc khởi động (hệ thống chuyển chế độ an toàn):', error.message);
+    logger.error(
+      'Không thể tự động kiểm tra/nâng cấp schema DB lúc khởi động (hệ thống chuyển chế độ an toàn):',
+      error.message
+    );
     return { ok: false, error: error.message };
   }
 }

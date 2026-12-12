@@ -21,14 +21,25 @@ function resolveIndustryCode(projectType, catalog = null) {
     if (catalog[normalized]) {
       return { resolvedCode: normalized, aliasedFrom: null };
     }
-    const cleanInput = normalized.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const cleanInput = normalized
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
     for (const [code, item] of Object.entries(catalog)) {
       if (Array.isArray(item.aliases)) {
         if (item.aliases.includes(normalized) || item.aliases.includes(cleanInput)) {
           return { resolvedCode: code, aliasedFrom: normalized };
         }
       }
-      if (item.name && item.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd') === cleanInput) {
+      if (
+        item.name &&
+        item.name
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd') === cleanInput
+      ) {
         return { resolvedCode: code, aliasedFrom: normalized };
       }
     }
@@ -38,9 +49,10 @@ function resolveIndustryCode(projectType, catalog = null) {
 
 function getAvailableProcessStages(industryKey, industryObj) {
   const keys = industryObj?.processRules ? Object.keys(industryObj.processRules) : [];
-  const metaStages = industryObj?.processStagesMeta || INDUSTRY_META[industryKey]?.processStages || [];
-  const metaMap = new Map(metaStages.map(item => [item.key, item.label]));
-  return keys.map(key => ({ key, label: metaMap.get(key) || key }));
+  const metaStages =
+    industryObj?.processStagesMeta || INDUSTRY_META[industryKey]?.processStages || [];
+  const metaMap = new Map(metaStages.map((item) => [item.key, item.label]));
+  return keys.map((key) => ({ key, label: metaMap.get(key) || key }));
 }
 
 function isValidDateString(str) {
@@ -64,12 +76,20 @@ function isEffectiveOnDate(item = {}, evaluationDate = null) {
 /**
  * Tìm tier công suất kèm chi tiết hiệu lực theo evaluationDate (chặn an toàn khi thiếu dữ liệu theo ngày hiệu lực).
  */
-function findIndustryTierDetailed(projectType, capacity, processStage = null, catalog = IND_DB, evaluationDate = null) {
+function findIndustryTierDetailed(
+  projectType,
+  capacity,
+  processStage = null,
+  catalog = IND_DB,
+  evaluationDate = null
+) {
   const { resolvedCode } = resolveIndustryCode(projectType);
   const industry = catalog?.[resolvedCode];
   if (!industry) return { tier: null, reason: 'UNKNOWN_INDUSTRY', totalTiers: 0, activeTiers: 0 };
 
-  const hasProcessRules = Boolean(industry.processRules && Object.keys(industry.processRules).length > 0);
+  const hasProcessRules = Boolean(
+    industry.processRules && Object.keys(industry.processRules).length > 0
+  );
   if (hasProcessRules) {
     if (!processStage || !Array.isArray(industry.processRules[processStage])) {
       return { tier: null, reason: 'INVALID_PROCESS_STAGE', totalTiers: 0, activeTiers: 0 };
@@ -78,15 +98,22 @@ function findIndustryTierDetailed(projectType, capacity, processStage = null, ca
 
   const allTiers = hasProcessRules
     ? industry.processRules[processStage]
-    : (Array.isArray(industry.t) ? industry.t : []);
+    : Array.isArray(industry.t)
+      ? industry.t
+      : [];
 
   if (!allTiers || allTiers.length === 0) {
     return { tier: null, reason: 'NO_ACTIVE_RULES', totalTiers: 0, activeTiers: 0 };
   }
 
-  const activeTiers = allTiers.filter(t => isEffectiveOnDate(t, evaluationDate));
+  const activeTiers = allTiers.filter((t) => isEffectiveOnDate(t, evaluationDate));
   if (activeTiers.length === 0) {
-    return { tier: null, reason: 'NO_ACTIVE_RULE_FOR_DATE', totalTiers: allTiers.length, activeTiers: 0 };
+    return {
+      tier: null,
+      reason: 'NO_ACTIVE_RULE_FOR_DATE',
+      totalTiers: allTiers.length,
+      activeTiers: 0,
+    };
   }
 
   const sortedTiers = [...activeTiers].sort((a, b) => {
@@ -102,15 +129,27 @@ function findIndustryTierDetailed(projectType, capacity, processStage = null, ca
       return { tier, reason: null, totalTiers: allTiers.length, activeTiers: sortedTiers.length };
     }
   }
-  return { tier: null, reason: 'NO_MATCHING_TIER', totalTiers: allTiers.length, activeTiers: sortedTiers.length };
+  return {
+    tier: null,
+    reason: 'NO_MATCHING_TIER',
+    totalTiers: allTiers.length,
+    activeTiers: sortedTiers.length,
+  };
 }
 
 /**
  * Tìm tier công suất theo ngành, công suất, công đoạn và ngày hiệu lực.
  * Trả về null nếu ngành không tồn tại hoặc không có ngưỡng hiệu lực phù hợp; không tự dùng dữ liệu dự phòng.
  */
-function findIndustryTier(projectType, capacity, processStage = null, catalog = IND_DB, evaluationDate = null) {
-  return findIndustryTierDetailed(projectType, capacity, processStage, catalog, evaluationDate).tier;
+function findIndustryTier(
+  projectType,
+  capacity,
+  processStage = null,
+  catalog = IND_DB,
+  evaluationDate = null
+) {
+  return findIndustryTierDetailed(projectType, capacity, processStage, catalog, evaluationDate)
+    .tier;
 }
 
 function formatAuditTextForUser(text) {

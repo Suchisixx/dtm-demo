@@ -2,16 +2,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: './e2e',
   testMatch: /e2e-system\.spec\.js/,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,
   workers: 1,
-  reporter: [
-    ['list'],
-    ['json', { outputFile: 'docs/testing-evidence/playwright-report.json' }],
-  ],
+  reporter: [['list'], ['json', { outputFile: 'docs/testing-evidence/playwright-report.json' }]],
   use: {
     trace: 'off',
   },

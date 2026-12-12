@@ -101,4 +101,4 @@ ALLOW_STATIC_FALLBACK=false
 - `backend/routes/` đăng ký endpoint theo miền nghiệp vụ; `backend/services/` chứa xử lý nghiệp vụ và truy cập dữ liệu; `backend/middleware/`, `backend/config/` và `backend/utils/` chứa các thành phần dùng chung.
 - `backend/init-db.js` và `backend/scripts/` phục vụ khởi tạo, migration và tác vụ vận hành. `backend/fixtures/` chứa dữ liệu seed/fixture.
 - `frontend/src/components/` chứa giao diện theo phân hệ; `composables/`, `services/` và `utils/` chứa logic dùng chung; `data/` chứa dữ liệu nền/fixture.
-- `backend/tests/` chứa kiểm thử backend; `tests/` chứa kiểm thử đầu-cuối Playwright. Danh sách và số lượng ca có thể thay đổi; xem `backend/package.json`, `playwright.config.js` và `docs/audit/Test_Matrix.md` để biết lệnh/phạm vi hiện tại.
+- `backend/tests/` chứa kiểm thử backend; `e2e/` chứa kiểm thử đầu-cuối Playwright. Danh sách và số lượng ca có thể thay đổi; xem `backend/package.json`, `playwright.config.js` và `docs/audit/Test_Matrix.md` để biết lệnh/phạm vi hiện tại.

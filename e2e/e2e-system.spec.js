@@ -45,7 +45,9 @@ function createFullApp() {
   return app;
 }
 
-function createAuthCookie(user = { id: 1, username: 'admin', fullName: 'Quản trị viên Hệ thống', role: 'admin' }) {
+function createAuthCookie(
+  user = { id: 1, username: 'admin', fullName: 'Quản trị viên Hệ thống', role: 'admin' }
+) {
   const token = jwt.sign(user, JWT_SECRET, { expiresIn: '24h' });
   return {
     name: COOKIE_NAME,
@@ -62,7 +64,7 @@ test.describe('Kiểm thử hệ thống tự động đầu-cuối (E2E) — ET
     await ensureRuntimeDatabaseReady(db);
     const app = createFullApp();
     server = http.createServer(app);
-    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const addr = server.address();
     const port = typeof addr === 'object' && addr ? addr.port : 3105;
     baseUrl = `http://127.0.0.1:${port}`;
@@ -70,11 +72,13 @@ test.describe('Kiểm thử hệ thống tự động đầu-cuối (E2E) — ET
 
   test.afterAll(async () => {
     if (server) {
-      await new Promise(resolve => server.close(resolve));
+      await new Promise((resolve) => server.close(resolve));
     }
   });
 
-  test('E2E-01: Khách vãng lai tra cứu Thư viện văn bản pháp lý & hiển thị chuẩn pháp lý động từ CSDL', async ({ page }) => {
+  test('E2E-01: Khách vãng lai tra cứu Thư viện văn bản pháp lý & hiển thị chuẩn pháp lý động từ CSDL', async ({
+    page,
+  }) => {
     await page.goto(`${baseUrl}/laws`);
 
     await expect(page.locator('.legal-version-pill')).toContainText('49/VBHN-BNNMT');
@@ -89,7 +93,9 @@ test.describe('Kiểm thử hệ thống tự động đầu-cuối (E2E) — ET
     await expect(page.locator('body')).toContainText('49/VBHN-BNNMT');
   });
 
-  test('E2E-02: Khách vãng lai bị chặn khi truy cập phân hệ nội bộ và tự động mở hộp thoại Đăng nhập', async ({ page }) => {
+  test('E2E-02: Khách vãng lai bị chặn khi truy cập phân hệ nội bộ và tự động mở hộp thoại Đăng nhập', async ({
+    page,
+  }) => {
     await page.goto(`${baseUrl}/laws`);
     const classifyNav = page.locator('a.sidebar-link[href="/classify"]');
     await classifyNav.click();
@@ -97,7 +103,10 @@ test.describe('Kiểm thử hệ thống tự động đầu-cuối (E2E) — ET
     await expect(page.locator('body')).toContainText('Đăng nhập');
   });
 
-  test('E2E-03: Chuyên viên / Quản trị viên truy cập Phân loại dự án & thực hiện đánh giá hồ sơ môi trường', async ({ context, page }) => {
+  test('E2E-03: Chuyên viên / Quản trị viên truy cập Phân loại dự án & thực hiện đánh giá hồ sơ môi trường', async ({
+    context,
+    page,
+  }) => {
     await context.addCookies([createAuthCookie()]);
     await page.goto(`${baseUrl}/classify`);
 
@@ -106,7 +115,10 @@ test.describe('Kiểm thử hệ thống tự động đầu-cuối (E2E) — ET
     await expect(page.locator('body')).toContainText('1. Thông tin định danh & Ngành nghề');
   });
 
-  test('E2E-04: Truy cập phân hệ Đối chiếu quy chuẩn QCVN & hiển thị danh mục quy chuẩn từ CSDL', async ({ context, page }) => {
+  test('E2E-04: Truy cập phân hệ Đối chiếu quy chuẩn QCVN & hiển thị danh mục quy chuẩn từ CSDL', async ({
+    context,
+    page,
+  }) => {
     await context.addCookies([createAuthCookie()]);
     await page.goto(`${baseUrl}/qcvn`);
 
@@ -114,7 +126,10 @@ test.describe('Kiểm thử hệ thống tự động đầu-cuối (E2E) — ET
     await expect(page.locator('body')).toContainText('QCVN');
   });
 
-  test('E2E-05: Truy cập Bảng điều khiển thống kê & Bản đồ GIS dự án', async ({ context, page }) => {
+  test('E2E-05: Truy cập Bảng điều khiển thống kê & Bản đồ GIS dự án', async ({
+    context,
+    page,
+  }) => {
     await context.addCookies([createAuthCookie()]);
     await page.goto(`${baseUrl}/dashboard`);
 
@@ -125,7 +140,10 @@ test.describe('Kiểm thử hệ thống tự động đầu-cuối (E2E) — ET
     await expect(page.locator('.breadcrumb-current')).toContainText('Bản đồ GIS dự án');
   });
 
-  test('E2E-06: Quản trị viên truy cập Quản trị hệ thống, Đồng bộ dữ liệu & Truy vết lịch sử thao tác', async ({ context, page }) => {
+  test('E2E-06: Quản trị viên truy cập Quản trị hệ thống, Đồng bộ dữ liệu & Truy vết lịch sử thao tác', async ({
+    context,
+    page,
+  }) => {
     await context.addCookies([createAuthCookie()]);
     await page.goto(`${baseUrl}/admin`);
 

@@ -102,27 +102,66 @@ async function runEvaluation() {
   // 1. Thu thập thông tin môi trường & CSDL
   const pgVersionRes = await db.query('SELECT version() AS ver');
   const physicalTables = [
-    { name: 'nguoi_dung', desc: 'Tài khoản người dùng và vai trò phân quyền (Quản trị viên, Nhân viên)' },
+    {
+      name: 'nguoi_dung',
+      desc: 'Tài khoản người dùng và vai trò phân quyền (Quản trị viên, Nhân viên)',
+    },
     { name: 'nhat_ky_kiem_toan', desc: 'Nhật ký kiểm toán toàn bộ thao tác nghiệp vụ và pháp lý' },
     { name: 'nhat_ky_truy_van', desc: 'Lịch sử truy vấn phân loại dự án và tra cứu quy chuẩn' },
     { name: 'cai_dat_he_thong', desc: 'Tham số cấu hình hệ thống vận hành' },
-    { name: 'luat', desc: 'Kho văn bản quy phạm pháp luật môi trường (Luật, Nghị định, Thông tư, VBHN)' },
-    { name: 'phu_luc_phap_ly', desc: 'Danh mục Phụ lục II, III, IV theo Nghị định 08/2022/NĐ-CP và VBHN 49/VBHN-BNNMT' },
+    {
+      name: 'luat',
+      desc: 'Kho văn bản quy phạm pháp luật môi trường (Luật, Nghị định, Thông tư, VBHN)',
+    },
+    {
+      name: 'phu_luc_phap_ly',
+      desc: 'Danh mục Phụ lục II, III, IV theo Nghị định 08/2022/NĐ-CP và VBHN 49/VBHN-BNNMT',
+    },
     { name: 'quy_tac', desc: 'Tập quy tắc suy diễn phân loại hồ sơ môi trường' },
     { name: 'phien_ban_quy_tac', desc: 'Quản lý phiên bản bộ quy tắc theo mốc hiệu lực thời gian' },
-    { name: 'lich_su_cap_nhat_van_ban', desc: 'Lịch sử thu thập và đồng bộ văn bản của tiến trình Web Crawler' },
-    { name: 'anh_huong_quy_tac_van_ban', desc: 'Bản đồ liên kết ảnh hưởng giữa văn bản pháp lý và quy tắc ngành nghề' },
+    {
+      name: 'lich_su_cap_nhat_van_ban',
+      desc: 'Lịch sử thu thập và đồng bộ văn bản của tiến trình Web Crawler',
+    },
+    {
+      name: 'anh_huong_quy_tac_van_ban',
+      desc: 'Bản đồ liên kết ảnh hưởng giữa văn bản pháp lý và quy tắc ngành nghề',
+    },
     { name: 'de_xuat_quy_tac', desc: 'Hàng đợi đề xuất cập nhật quy tắc chờ thẩm định' },
     { name: 'nganh_nghe', desc: 'Danh mục 39 nhóm ngành nghề đầu tư sản xuất kinh doanh' },
-    { name: 'nguong_phan_loai', desc: 'Bảng ngưỡng công suất định lượng và phân nhánh công đoạn sản xuất' },
+    {
+      name: 'nguong_phan_loai',
+      desc: 'Bảng ngưỡng công suất định lượng và phân nhánh công đoạn sản xuất',
+    },
     { name: 'du_an', desc: 'Hồ sơ dự án đầu tư, tọa độ GIS và kết quả phân loại' },
-    { name: 'xac_minh_yeu_to_nhay_cam_du_an', desc: 'Bản ghi thẩm định yếu tố nhạy cảm môi trường phía máy chủ' },
-    { name: 'lop_ban_do', desc: 'Dữ liệu không gian GIS (Vườn quốc gia, Khu bảo tồn, Khu công nghiệp)' },
-    { name: 'nghia_vu_tuan_thu', desc: 'Lịch nhắc hạn nghĩa vụ báo cáo và quan trắc môi trường định kỳ' },
-    { name: 'quy_chuan_qcvn', desc: 'Danh mục Quy chuẩn kỹ thuật quốc gia về môi trường và bảng giới hạn thông số' },
-    { name: 'mau_quan_trac_qcvn', desc: 'Hồ sơ mẫu quan trắc môi trường và kết quả đối chiếu chi tiết từng chỉ tiêu' },
-    { name: 'thong_bao_phap_ly', desc: 'Thông báo biến động văn bản pháp luật và cập nhật dữ liệu quy chuẩn' },
-    { name: 'trang_thai_thong_bao_nguoi_dung', desc: 'Trạng thái đã đọc/chưa đọc thông báo pháp lý riêng theo từng tài khoản' },
+    {
+      name: 'xac_minh_yeu_to_nhay_cam_du_an',
+      desc: 'Bản ghi thẩm định yếu tố nhạy cảm môi trường phía máy chủ',
+    },
+    {
+      name: 'lop_ban_do',
+      desc: 'Dữ liệu không gian GIS (Vườn quốc gia, Khu bảo tồn, Khu công nghiệp)',
+    },
+    {
+      name: 'nghia_vu_tuan_thu',
+      desc: 'Lịch nhắc hạn nghĩa vụ báo cáo và quan trắc môi trường định kỳ',
+    },
+    {
+      name: 'quy_chuan_qcvn',
+      desc: 'Danh mục Quy chuẩn kỹ thuật quốc gia về môi trường và bảng giới hạn thông số',
+    },
+    {
+      name: 'mau_quan_trac_qcvn',
+      desc: 'Hồ sơ mẫu quan trắc môi trường và kết quả đối chiếu chi tiết từng chỉ tiêu',
+    },
+    {
+      name: 'thong_bao_phap_ly',
+      desc: 'Thông báo biến động văn bản pháp luật và cập nhật dữ liệu quy chuẩn',
+    },
+    {
+      name: 'trang_thai_thong_bao_nguoi_dung',
+      desc: 'Trạng thái đã đọc/chưa đọc thông báo pháp lý riêng theo từng tài khoản',
+    },
   ];
 
   const tableCounts = [];
@@ -140,7 +179,7 @@ async function runEvaluation() {
     os: `${os.type()} ${os.release()} (${os.arch()})`,
     cpu: cpus[0]?.model ? cpus[0].model.trim() : 'x64 Processor',
     cpuCores: cpus.length,
-    totalRamGb: Number((os.totalmem() / (1024 ** 3)).toFixed(1)),
+    totalRamGb: Number((os.totalmem() / 1024 ** 3).toFixed(1)),
     nodeVersion: process.version,
     postgresVersion: (pgVersionRes.rows[0]?.ver || 'PostgreSQL').split(',')[0],
     evaluatedAt: new Date().toISOString(),
@@ -192,7 +231,8 @@ async function runEvaluation() {
     },
     {
       id: 'TC-PL-08',
-      title: 'Trung tâm thương mại, siêu thị, văn phòng quy mô nhỏ 5.000 m² sàn (không phát sinh nước thải phải xử lý)',
+      title:
+        'Trung tâm thương mại, siêu thị, văn phòng quy mô nhỏ 5.000 m² sàn (không phát sinh nước thải phải xử lý)',
       input: { nganh: 'trung_tam_tm', capacity: 5000, noWasteGenerated: true },
       expected: { nhom: 'Nhóm IV', hs: 'DKMT', tq: 'cap_xa', valid: true },
     },
@@ -210,9 +250,16 @@ async function runEvaluation() {
     },
     {
       id: 'TC-PL-10',
-      title: 'Ngành dệt nhuộm nhưng bỏ trống công đoạn sản xuất -> Chặn an toàn (MISSING_PROCESS_STAGE)',
+      title:
+        'Ngành dệt nhuộm nhưng bỏ trống công đoạn sản xuất -> Chặn an toàn (MISSING_PROCESS_STAGE)',
       input: { nganh: 'det_nhuom', processStage: '', capacity: 60 },
-      expected: { nhom: null, hs: null, tq: null, valid: false, errorCode: 'MISSING_PROCESS_STAGE' },
+      expected: {
+        nhom: null,
+        hs: null,
+        tq: null,
+        valid: false,
+        errorCode: 'MISSING_PROCESS_STAGE',
+      },
     },
   ];
 
@@ -249,7 +296,8 @@ async function runEvaluation() {
   const qcvnCases = [
     {
       id: 'TC-QC-01',
-      title: 'Nước thải công nghiệp QCVN 40:2025 Cột A (F1 ≤ 50 m³/ngày) — Đạt toàn bộ 10 chỉ tiêu bắt buộc',
+      title:
+        'Nước thải công nghiệp QCVN 40:2025 Cột A (F1 ≤ 50 m³/ngày) — Đạt toàn bộ 10 chỉ tiêu bắt buộc',
       run: async () =>
         evaluateQcvnSampleWithDb(
           {
@@ -276,7 +324,8 @@ async function runEvaluation() {
     },
     {
       id: 'TC-QC-02',
-      title: 'Nước thải công nghiệp QCVN 40:2025 Cột A (F1 ≤ 50 m³/ngày) — Vượt ngưỡng COD (140 > 75) & BOD5 (65 > 30)',
+      title:
+        'Nước thải công nghiệp QCVN 40:2025 Cột A (F1 ≤ 50 m³/ngày) — Vượt ngưỡng COD (140 > 75) & BOD5 (65 > 30)',
       run: async () =>
         evaluateQcvnSampleWithDb(
           {
@@ -302,7 +351,8 @@ async function runEvaluation() {
     },
     {
       id: 'TC-QC-03',
-      title: 'Nước thải công nghiệp QCVN 40:2025 Cột B (F2) — pH nằm ngoài khoảng cho phép (pH=4.2 < 5.5)',
+      title:
+        'Nước thải công nghiệp QCVN 40:2025 Cột B (F2) — pH nằm ngoài khoảng cho phép (pH=4.2 < 5.5)',
       run: async () =>
         evaluateQcvnSampleWithDb(
           {
@@ -328,7 +378,8 @@ async function runEvaluation() {
     },
     {
       id: 'TC-QC-04',
-      title: 'Mẫu nước thải thiếu thông số bắt buộc (chỉ nhập pH và COD) -> Chặn kết luận Đạt (INCOMPLETE)',
+      title:
+        'Mẫu nước thải thiếu thông số bắt buộc (chỉ nhập pH và COD) -> Chặn kết luận Đạt (INCOMPLETE)',
       run: async () =>
         evaluateQcvnSampleWithDb(
           {
@@ -346,7 +397,8 @@ async function runEvaluation() {
     },
     {
       id: 'TC-QC-05',
-      title: 'Chọn QCVN nước thải công nghiệp nhưng không nhập lưu lượng xả thải F -> Yêu cầu rà soát (MISSING_FLOW_RATE)',
+      title:
+        'Chọn QCVN nước thải công nghiệp nhưng không nhập lưu lượng xả thải F -> Yêu cầu rà soát (MISSING_FLOW_RATE)',
       run: async () =>
         selectApplicableQcvnWithDb(
           {
@@ -362,7 +414,8 @@ async function runEvaluation() {
     },
     {
       id: 'TC-QC-06',
-      title: 'Không khí xung quanh QCVN 05:2023 (24h) — Sai chu kỳ lấy mẫu SO2 (đo 1h thay vì 24h) -> PERIOD_MISMATCH',
+      title:
+        'Không khí xung quanh QCVN 05:2023 (24h) — Sai chu kỳ lấy mẫu SO2 (đo 1h thay vì 24h) -> PERIOD_MISMATCH',
       run: async () =>
         evaluateQcvnSampleWithDb(
           {
@@ -390,11 +443,11 @@ async function runEvaluation() {
     const actualDetail = res.reason || res.trang_thai_tong_quat || '—';
     const pass =
       actualPrimary === qc.expectedPreliminary &&
-      (
-        res.trang_thai_tong_quat === qc.expectedDbStatus
-        || res.reason === qc.expectedDbStatus
-        || (qc.acceptUnverifiedGate && res.verificationStatus === 'NEEDS_LEGAL_VERIFICATION' && res.reason === 'UNVERIFIED_QCVN_RULE')
-      );
+      (res.trang_thai_tong_quat === qc.expectedDbStatus ||
+        res.reason === qc.expectedDbStatus ||
+        (qc.acceptUnverifiedGate &&
+          res.verificationStatus === 'NEEDS_LEGAL_VERIFICATION' &&
+          res.reason === 'UNVERIFIED_QCVN_RULE'));
     qcvnResults.push({
       id: qc.id,
       title: qc.title,
@@ -406,7 +459,7 @@ async function runEvaluation() {
 
   // 4. Thực nghiệm Không gian GIS & Nhắc hạn nghĩa vụ
   const gisNearCanGio = await analyzeSpatialContextWithDb(10.5214, 106.8856, { db });
-  const gisInHcmKcn = await analyzeSpatialContextWithDb(10.7540, 106.7420, { db });
+  const gisInHcmKcn = await analyzeSpatialContextWithDb(10.754, 106.742, { db });
   const reminderOverdue = computeDeadlineStatus(
     { due_date: '2026-01-01', warning_days: 15, status: 'chua_hoan_thanh' },
     new Date('2026-06-01')
@@ -417,8 +470,10 @@ async function runEvaluation() {
   const gisAndReminderResults = [
     {
       id: 'TC-GIS-01',
-      title: 'Phân tích tọa độ nằm trong vùng lõi Khu Dự trữ Sinh quyển Cần Giờ (10.5214, 106.8856) qua PostGIS Polygon',
-      expected: 'Phát hiện vùng nhạy cảm môi trường bằng PostGIS Polygon (inCore = true, bao_ton = true)',
+      title:
+        'Phân tích tọa độ nằm trong vùng lõi Khu Dự trữ Sinh quyển Cần Giờ (10.5214, 106.8856) qua PostGIS Polygon',
+      expected:
+        'Phát hiện vùng nhạy cảm môi trường bằng PostGIS Polygon (inCore = true, bao_ton = true)',
       actual: canGioZone
         ? `Phát hiện ${canGioZone.name} (method=${canGioZone.spatialMethod}, dist=${canGioZone.distanceKm} km, inCore=${canGioZone.inCore}, bao_ton=${Boolean(gisNearCanGio.autoFlags?.bao_ton)})`
         : 'Không phát hiện',
@@ -426,14 +481,16 @@ async function runEvaluation() {
     },
     {
       id: 'TC-GIS-02',
-      title: 'Phân tích tọa độ tại KCN Tân Thuận, TP.HCM (10.7540, 106.7420) kèm tính khoảng cách đường bờ biển/biên giới',
+      title:
+        'Phân tích tọa độ tại KCN Tân Thuận, TP.HCM (10.7540, 106.7420) kèm tính khoảng cách đường bờ biển/biên giới',
       expected: 'Trả kết quả phân tích không gian hợp lệ từ CSDL (gisSource = DATABASE)',
       actual: `gisSource=${gisInHcmKcn.gisSource}, cách biên giới ${gisInHcmKcn.borderDistanceKm} km, cách bờ biển ${gisInHcmKcn.coastDistanceKm} km`,
       passed: gisInHcmKcn.gisSource === 'DATABASE' && Number.isFinite(gisInHcmKcn.borderDistanceKm),
     },
     {
       id: 'TC-RM-01',
-      title: 'Phân loại trạng thái cảnh báo nghĩa vụ đã quá hạn nộp báo cáo (hạn 2026-01-01, đối chiếu 2026-06-01)',
+      title:
+        'Phân loại trạng thái cảnh báo nghĩa vụ đã quá hạn nộp báo cáo (hạn 2026-01-01, đối chiếu 2026-06-01)',
       expected: 'muc_canh_bao = qua_han',
       actual: `muc_canh_bao = ${reminderOverdue.muc_canh_bao} (${reminderOverdue.nhan_trang_thai})`,
       passed: reminderOverdue.muc_canh_bao === 'qua_han',
@@ -450,7 +507,7 @@ async function runEvaluation() {
   // 5. Khởi chạy Express Server tạm thời để đo Hiệu năng (Benchmark) & Kiểm thử Bảo mật (Security)
   const app = createTestExpressApp();
   const server = http.createServer(app);
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   const baseUrl = `http://127.0.0.1:${port}`;
 
@@ -464,8 +521,14 @@ async function runEvaluation() {
     JWT_SECRET,
     { expiresIn: '1h' }
   );
-  const adminHeaders = { Cookie: `${COOKIE_NAME}=${adminToken}`, 'Content-Type': 'application/json' };
-  const staffHeaders = { Cookie: `${COOKIE_NAME}=${staffToken}`, 'Content-Type': 'application/json' };
+  const adminHeaders = {
+    Cookie: `${COOKIE_NAME}=${adminToken}`,
+    'Content-Type': 'application/json',
+  };
+  const staffHeaders = {
+    Cookie: `${COOKIE_NAME}=${staffToken}`,
+    'Content-Type': 'application/json',
+  };
 
   const benchmarks = [];
   const securityResults = [];
@@ -473,10 +536,22 @@ async function runEvaluation() {
   try {
     // 5A. Đo hiệu năng 8 API trọng tâm (20 lần gọi liên tiếp mỗi API)
     benchmarks.push(
-      await measureEndpoint('GET /api/laws/active-basis (Chuẩn pháp lý động)', 'GET', `${baseUrl}/api/laws/active-basis`, {}, 20)
+      await measureEndpoint(
+        'GET /api/laws/active-basis (Chuẩn pháp lý động)',
+        'GET',
+        `${baseUrl}/api/laws/active-basis`,
+        {},
+        20
+      )
     );
     benchmarks.push(
-      await measureEndpoint('GET /api/laws (Danh sách 140 văn bản pháp luật)', 'GET', `${baseUrl}/api/laws`, {}, 20)
+      await measureEndpoint(
+        'GET /api/laws (Danh sách 140 văn bản pháp luật)',
+        'GET',
+        `${baseUrl}/api/laws`,
+        {},
+        20
+      )
     );
     benchmarks.push(
       await measureEndpoint(
@@ -494,7 +569,11 @@ async function runEvaluation() {
         `${baseUrl}/api/classification/evaluate`,
         {
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nganh: 'det_nhuom', processStage: 'dyeing_washing', capacity: 60 }),
+          body: JSON.stringify({
+            nganh: 'det_nhuom',
+            processStage: 'dyeing_washing',
+            capacity: 60,
+          }),
         },
         20
       )
@@ -579,7 +658,8 @@ async function runEvaluation() {
     const sec3Res = await fetch(`${baseUrl}/api/admin/audit-logs`, { headers: staffHeaders });
     securityResults.push({
       id: 'TC-SEC-03',
-      title: 'Tài khoản Nhân viên (staff) truy cập nhật ký kiểm toán hệ thống (/api/admin/audit-logs)',
+      title:
+        'Tài khoản Nhân viên (staff) truy cập nhật ký kiểm toán hệ thống (/api/admin/audit-logs)',
       expected: 'HTTP 403 Forbidden',
       actual: `HTTP ${sec3Res.status}`,
       passed: sec3Res.status === 403,
@@ -600,7 +680,8 @@ async function runEvaluation() {
     securityResults.push({
       id: 'TC-SEC-04',
       title: 'Chống giả mạo cờ xác minh vùng nhạy cảm từ phía trình duyệt (Client Spoofing)',
-      expected: 'Không tự động nâng lên Nhóm I & giữ trạng thái chờ xác minh máy chủ (PENDING_SERVER_VERIFICATION)',
+      expected:
+        'Không tự động nâng lên Nhóm I & giữ trạng thái chờ xác minh máy chủ (PENDING_SERVER_VERIFICATION)',
       actual: `nhom=${sec4Data.nhom}, sensitiveVerificationStatus=${sec4Data.sensitiveVerificationStatus}, isOfficial=${sec4Data.isOfficialConclusion}`,
       passed:
         sec4Data.nhom === 'Nhóm II' &&
@@ -608,26 +689,33 @@ async function runEvaluation() {
         sec4Data.isOfficialConclusion === false,
     });
 
-    const sec5Res = await fetch(`${baseUrl}/api/crawler/run`, { method: 'POST', headers: staffHeaders });
+    const sec5Res = await fetch(`${baseUrl}/api/crawler/run`, {
+      method: 'POST',
+      headers: staffHeaders,
+    });
     securityResults.push({
       id: 'TC-SEC-05',
-      title: 'Chặn tài khoản không phải Quản trị viên kích hoạt tiến trình Web Crawler (/api/crawler/run)',
+      title:
+        'Chặn tài khoản không phải Quản trị viên kích hoạt tiến trình Web Crawler (/api/crawler/run)',
       expected: 'HTTP 403 Forbidden',
       actual: `HTTP ${sec5Res.status}`,
       passed: sec5Res.status === 403,
     });
 
-    const sec6Res = await fetch(`${baseUrl}/api/admin/audit-logs?scope=legal`, { headers: adminHeaders });
+    const sec6Res = await fetch(`${baseUrl}/api/admin/audit-logs?scope=legal`, {
+      headers: adminHeaders,
+    });
     const sec6Data = await sec6Res.json();
     securityResults.push({
       id: 'TC-SEC-06',
-      title: 'Kiểm chứng tính năng Truy vết lịch sử thao tác văn bản pháp lý (/api/admin/audit-logs?scope=legal)',
+      title:
+        'Kiểm chứng tính năng Truy vết lịch sử thao tác văn bản pháp lý (/api/admin/audit-logs?scope=legal)',
       expected: 'HTTP 200 & trả về danh sách bản ghi truy vết hợp lệ',
       actual: `HTTP ${sec6Res.status} (${Array.isArray(sec6Data.logs) ? sec6Data.logs.length : 0} bản ghi truy vết)`,
       passed: sec6Res.status === 200 && Array.isArray(sec6Data.logs),
     });
   } finally {
-    await new Promise(resolve => server.close(resolve));
+    await new Promise((resolve) => server.close(resolve));
   }
 
   // 6. Thực nghiệm 6 kịch bản Giá trị biên & Cổng chặn an toàn pháp lý (Fail-Closed)
@@ -635,41 +723,55 @@ async function runEvaluation() {
     {
       id: 'TC-BD-01',
       input: 'Mã ngành không tồn tại trong CSDL (dien_hat_nhan)',
-      run: async () => evaluateClassificationWithDb({ nganh: 'dien_hat_nhan', capacity: 100 }, { db }),
-      check: r => r.conclusionStatus === 'NEEDS_REVIEW' && r.hs === null && r.nhom === null && r.errorCode === 'UNKNOWN_INDUSTRY',
-      actualText: r => `conclusionStatus=${r.conclusionStatus}, hs=${r.hs}, errorCode=${r.errorCode}`,
+      run: async () =>
+        evaluateClassificationWithDb({ nganh: 'dien_hat_nhan', capacity: 100 }, { db }),
+      check: (r) =>
+        r.conclusionStatus === 'NEEDS_REVIEW' &&
+        r.hs === null &&
+        r.nhom === null &&
+        r.errorCode === 'UNKNOWN_INDUSTRY',
+      actualText: (r) =>
+        `conclusionStatus=${r.conclusionStatus}, hs=${r.hs}, errorCode=${r.errorCode}`,
     },
     {
       id: 'TC-BD-02',
       input: 'Công suất nhập giá trị âm (capacity = -50)',
-      run: async () => evaluateClassificationWithDb({ nganh: 'che_bien_go', capacity: -50 }, { db }),
-      check: r => r.conclusionStatus === 'NEEDS_REVIEW' && r.errorCode === 'INVALID_CAPACITY',
-      actualText: r => `conclusionStatus=${r.conclusionStatus}, errorCode=${r.errorCode}`,
+      run: async () =>
+        evaluateClassificationWithDb({ nganh: 'che_bien_go', capacity: -50 }, { db }),
+      check: (r) => r.conclusionStatus === 'NEEDS_REVIEW' && r.errorCode === 'INVALID_CAPACITY',
+      actualText: (r) => `conclusionStatus=${r.conclusionStatus}, errorCode=${r.errorCode}`,
     },
     {
       id: 'TC-BD-03',
       input: 'Công suất nhập chuỗi không hợp lệ (capacity = "abc")',
-      run: async () => evaluateClassificationWithDb({ nganh: 'che_bien_go', capacity: 'abc' }, { db }),
-      check: r => r.conclusionStatus === 'NEEDS_REVIEW' && r.errorCode === 'INVALID_CAPACITY',
-      actualText: r => `conclusionStatus=${r.conclusionStatus}, errorCode=${r.errorCode}`,
+      run: async () =>
+        evaluateClassificationWithDb({ nganh: 'che_bien_go', capacity: 'abc' }, { db }),
+      check: (r) => r.conclusionStatus === 'NEEDS_REVIEW' && r.errorCode === 'INVALID_CAPACITY',
+      actualText: (r) => `conclusionStatus=${r.conclusionStatus}, errorCode=${r.errorCode}`,
     },
     {
       id: 'TC-BD-04',
       input: 'Ngành có phân nhánh công đoạn nhưng truyền sai mã công đoạn (cong_doan_ao)',
-      run: async () => evaluateClassificationWithDb({ nganh: 'thep', processStage: 'cong_doan_ao', capacity: 0.5 }, { db }),
-      check: r => r.conclusionStatus === 'NEEDS_REVIEW' && r.errorCode === 'INVALID_PROCESS_STAGE',
-      actualText: r => `conclusionStatus=${r.conclusionStatus}, errorCode=${r.errorCode}`,
+      run: async () =>
+        evaluateClassificationWithDb(
+          { nganh: 'thep', processStage: 'cong_doan_ao', capacity: 0.5 },
+          { db }
+        ),
+      check: (r) =>
+        r.conclusionStatus === 'NEEDS_REVIEW' && r.errorCode === 'INVALID_PROCESS_STAGE',
+      actualText: (r) => `conclusionStatus=${r.conclusionStatus}, errorCode=${r.errorCode}`,
     },
     {
       id: 'TC-BD-05',
-      input: 'Đối chiếu nước thải nhưng chưa xác nhận nguồn tiếp nhận (receivingWaterConfirmed = false)',
+      input:
+        'Đối chiếu nước thải nhưng chưa xác nhận nguồn tiếp nhận (receivingWaterConfirmed = false)',
       run: async () =>
         evaluateQcvnSampleWithDb(
           { qcvnId: 'qcvn40_b_low', receivingWaterConfirmed: false, measuredValues: { pH: 7 } },
           { db }
         ),
-      check: r => r.overallStatus === 'NEEDS_REVIEW' && r.reason === 'MISSING_RECEIVING_SOURCE',
-      actualText: r => `overallStatus=${r.overallStatus}, reason=${r.reason}`,
+      check: (r) => r.overallStatus === 'NEEDS_REVIEW' && r.reason === 'MISSING_RECEIVING_SOURCE',
+      actualText: (r) => `overallStatus=${r.overallStatus}, reason=${r.reason}`,
     },
     {
       id: 'TC-BD-06',
@@ -686,8 +788,8 @@ async function runEvaluation() {
           },
           { db }
         ),
-      check: r => r.status === 'NEEDS_REVIEW' && r.reason === 'TRANSITION_TABLE_NOT_AVAILABLE',
-      actualText: r => `status=${r.status}, reason=${r.reason}`,
+      check: (r) => r.status === 'NEEDS_REVIEW' && r.reason === 'TRANSITION_TABLE_NOT_AVAILABLE',
+      actualText: (r) => `status=${r.status}, reason=${r.reason}`,
     },
   ];
 
@@ -720,14 +822,34 @@ async function runEvaluation() {
         for (let i = 0; i < sorted.length; i++) {
           const tier = sorted[i];
           const upperMin = i > 0 ? sorted[i - 1].min : null;
-          const cap = upperMin === null
-            ? ((tier.operator || '>=') === '>' ? tier.min + 1 : tier.min)
-            : (upperMin > tier.min ? ((tier.operator || '>=') === '>' ? tier.min + 0.01 : tier.min) : tier.min);
+          const cap =
+            upperMin === null
+              ? (tier.operator || '>=') === '>'
+                ? tier.min + 1
+                : tier.min
+              : upperMin > tier.min
+                ? (tier.operator || '>=') === '>'
+                  ? tier.min + 0.01
+                  : tier.min
+                : tier.min;
           const r = evaluateClassification(
-            { nganh: code, processStage: stageKey, capacity: cap, ...(tier.hs === 'DKMT' ? { noWasteGenerated: true } : {}) },
+            {
+              nganh: code,
+              processStage: stageKey,
+              capacity: cap,
+              ...(tier.hs === 'DKMT' ? { noWasteGenerated: true } : {}),
+            },
             { catalog: IND_DB, ruleSource: 'DATABASE' }
           );
-          const expGroup = tier.projectGroup || (tier.hs === 'DTM' && tier.tq === 'cap_bo' ? 'Nhóm I' : tier.hs === 'DTM' ? 'Nhóm II' : tier.hs === 'GPMT' ? 'Nhóm III' : 'Nhóm IV');
+          const expGroup =
+            tier.projectGroup ||
+            (tier.hs === 'DTM' && tier.tq === 'cap_bo'
+              ? 'Nhóm I'
+              : tier.hs === 'DTM'
+                ? 'Nhóm II'
+                : tier.hs === 'GPMT'
+                  ? 'Nhóm III'
+                  : 'Nhóm IV');
           if (r.nhom === expGroup && r.hs === tier.hs) covTiersPassed++;
           covTiers++;
         }
@@ -739,40 +861,82 @@ async function runEvaluation() {
       for (let i = 0; i < sorted.length; i++) {
         const tier = sorted[i];
         const upperMin = i > 0 ? sorted[i - 1].min : null;
-        const cap = upperMin === null
-          ? ((tier.operator || '>=') === '>' ? tier.min + 1 : tier.min)
-          : (upperMin > tier.min ? ((tier.operator || '>=') === '>' ? tier.min + 0.01 : tier.min) : tier.min);
+        const cap =
+          upperMin === null
+            ? (tier.operator || '>=') === '>'
+              ? tier.min + 1
+              : tier.min
+            : upperMin > tier.min
+              ? (tier.operator || '>=') === '>'
+                ? tier.min + 0.01
+                : tier.min
+              : tier.min;
         const r = evaluateClassification(
           { nganh: code, capacity: cap, ...(tier.hs === 'DKMT' ? { noWasteGenerated: true } : {}) },
           { catalog: testCat, ruleSource: 'DATABASE' }
         );
-        const expGroup = tier.projectGroup || (tier.hs === 'DTM' && tier.tq === 'cap_bo' ? 'Nhóm I' : tier.hs === 'DTM' ? 'Nhóm II' : tier.hs === 'GPMT' ? 'Nhóm III' : 'Nhóm IV');
+        const expGroup =
+          tier.projectGroup ||
+          (tier.hs === 'DTM' && tier.tq === 'cap_bo'
+            ? 'Nhóm I'
+            : tier.hs === 'DTM'
+              ? 'Nhóm II'
+              : tier.hs === 'GPMT'
+                ? 'Nhóm III'
+                : 'Nhóm IV');
         if (r.nhom === expGroup && r.hs === tier.hs) covTiersPassed++;
         covTiers++;
       }
     }
   }
   let qcvnMod;
-  try { qcvnMod = require('../../frontend/src/data/qcvn-db.js'); } catch { qcvnMod = await import('../../frontend/src/data/qcvn-db.js'); }
+  try {
+    qcvnMod = require('../../shared/qcvn-db.js');
+  } catch {
+    qcvnMod = await import('../../shared/qcvn-db.js');
+  }
   const qcvnIds = Object.keys(qcvnMod.QCVN_DATA || {});
   let covQcvnPassed = 0;
   for (const qId of qcvnIds) {
     const qObj = qcvnMod.QCVN_DATA[qId];
-    const reqP = (qObj.tham_so || []).filter(p => !p.nhom && p.key && p.required !== false);
+    const reqP = (qObj.tham_so || []).filter((p) => !p.nhom && p.key && p.required !== false);
     const vals = {};
     for (const p of reqP) {
-      vals[p.key] = p.loai === 'range' ? Number(((p.min + p.max) / 2).toFixed(2)) : p.loai === 'min' ? p.gioi_han * 1.5 + 1 : p.gioi_han * 0.5;
+      vals[p.key] =
+        p.loai === 'range'
+          ? Number(((p.min + p.max) / 2).toFixed(2))
+          : p.loai === 'min'
+            ? p.gioi_han * 1.5 + 1
+            : p.gioi_han * 0.5;
     }
-    const rPass = evaluateQcvnSample({ qcvnId: qId, measuredValues: vals, receivingWaterConfirmed: true, qcvnDatabase: { [qId]: { ...qObj, verificationStatus: 'VERIFIED', tham_so: (qObj.tham_so || []).map(p => p.nhom ? p : { ...p, verificationStatus: 'VERIFIED' }) } }, ruleSource: 'DATABASE' });
+    const rPass = evaluateQcvnSample({
+      qcvnId: qId,
+      measuredValues: vals,
+      receivingWaterConfirmed: true,
+      qcvnDatabase: {
+        [qId]: {
+          ...qObj,
+          verificationStatus: 'VERIFIED',
+          tham_so: (qObj.tham_so || []).map((p) =>
+            p.nhom ? p : { ...p, verificationStatus: 'VERIFIED' }
+          ),
+        },
+      },
+      ruleSource: 'DATABASE',
+    });
     if (rPass.overallStatus === 'PASS') covQcvnPassed++;
   }
   const covDurationMs = Number((performance.now() - covT0).toFixed(2));
 
   let postgisStatus = { enabled: false, extensions: [] };
   try {
-    const pgExt = await db.query("SELECT extname, extversion FROM pg_extension WHERE extname LIKE 'postgis%'");
+    const pgExt = await db.query(
+      "SELECT extname, extversion FROM pg_extension WHERE extname LIKE 'postgis%'"
+    );
     postgisStatus = { enabled: pgExt.rowCount > 0, extensions: pgExt.rows };
-  } catch { /* ignore in mock mode */ }
+  } catch {
+    /* ignore in mock mode */
+  }
 
   const summary = {
     environment: envInfo,
@@ -806,13 +970,13 @@ async function runEvaluation() {
     ...securityResults,
     ...boundaryResults,
   ];
-  const passedCount = allCases.filter(c => c.passed).length;
+  const passedCount = allCases.filter((c) => c.passed).length;
   console.log(`✔ Tổng kết kịch bản thực nghiệm: ${passedCount}/${allCases.length} đạt (PASS)`);
 
   await db.pool.end();
 }
 
-runEvaluation().catch(err => {
+runEvaluation().catch((err) => {
   console.error('Lỗi thực nghiệm Chương 3:', err);
   process.exit(1);
 });

@@ -1,31 +1,31 @@
 <template>
-  <div class="searchable-select-wrap" ref="wrapRef">
-    <div 
-      class="select-trigger" 
-      :class="{ 'is-open': isOpen, 'is-disabled': disabled }" 
-      @click="toggleDropdown"
+  <div ref="wrapRef" class="searchable-select-wrap">
+    <div
+      class="select-trigger"
+      :class="{ 'is-open': isOpen, 'is-disabled': disabled }"
       :title="selectedItem ? selectedItem.name : placeholder"
+      @click="toggleDropdown"
     >
       <span class="selected-text" :class="{ 'placeholder-text': !selectedItem }">
         {{ selectedItem ? selectedItem.name : placeholder }}
       </span>
-      <i class="ti ti-chevron-down arrow-icon" :class="{ 'rotated': isOpen }"></i>
+      <i class="ti ti-chevron-down arrow-icon" :class="{ rotated: isOpen }"></i>
     </div>
 
     <div v-if="isOpen && !disabled" class="dropdown-popover">
       <div class="search-box">
-        <input 
+        <input
           ref="searchInputRef"
-          type="text" 
-          v-model="searchQuery" 
-          class="search-input" 
+          v-model="searchQuery"
+          type="text"
+          class="search-input"
           :placeholder="searchPlaceholder || 'Gõ từ khóa để lọc...'"
           @click.stop
         />
-        <button 
-          v-if="searchQuery" 
-          type="button" 
-          class="clear-search-btn" 
+        <button
+          v-if="searchQuery"
+          type="button"
+          class="clear-search-btn"
           @click.stop="searchQuery = ''"
         >
           <i class="ti ti-x"></i>
@@ -69,7 +69,9 @@
             <i v-if="isSelected(opt)" class="ti ti-check check-mark"></i>
           </div>
         </template>
-        <div v-if="groups.length && filteredGroups.length === 0" class="empty-option">Không tìm thấy kết quả phù hợp</div>
+        <div v-if="groups.length && filteredGroups.length === 0" class="empty-option">
+          Không tìm thấy kết quả phù hợp
+        </div>
       </div>
     </div>
   </div>
@@ -77,126 +79,140 @@
 
 <script setup>
 // Thành phần ô chọn có tìm kiếm nhanh tiếng Việt có dấu và không dấu.
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
-import { normalizeString } from '../utils/string-helpers.js'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import { normalizeString } from '../utils/string-helpers.js';
 
 const props = defineProps({
   modelValue: {
     type: [String, Number, null],
-    default: null
+    default: null,
   },
   options: {
     type: Array,
-    default: () => []
+    default: () => [],
   },
   groups: { type: Array, default: () => [] },
   placeholder: {
     type: String,
-    default: 'Chọn danh mục...'
+    default: 'Chọn danh mục...',
   },
   searchPlaceholder: {
     type: String,
-    default: '🔍 Gõ tìm kiếm...'
+    default: '🔍 Gõ tìm kiếm...',
   },
   disabled: {
     type: Boolean,
-    default: false
-  }
-})
+    default: false,
+  },
+});
 
-const emit = defineEmits(['update:modelValue', 'change'])
+const emit = defineEmits(['update:modelValue', 'change']);
 
-const isOpen = ref(false)
-const searchQuery = ref('')
-const wrapRef = ref(null)
-const searchInputRef = ref(null)
+const isOpen = ref(false);
+const searchQuery = ref('');
+const wrapRef = ref(null);
+const searchInputRef = ref(null);
 
 const selectedItem = computed(() => {
   if (props.modelValue === null || props.modelValue === undefined || props.modelValue === '') {
-    return null
+    return null;
   }
-  return props.options.find(opt => 
-    String(opt.code) === String(props.modelValue) || 
-    opt.name === props.modelValue || 
-    (opt.wardName && opt.wardName === props.modelValue)
-  ) || null
-})
+  return (
+    props.options.find(
+      (opt) =>
+        String(opt.code) === String(props.modelValue) ||
+        opt.name === props.modelValue ||
+        (opt.wardName && opt.wardName === props.modelValue)
+    ) || null
+  );
+});
 
 const isSelected = (opt) => {
-  if (props.modelValue === null || props.modelValue === undefined) return false
-  return String(opt.code) === String(props.modelValue) || 
-         opt.name === props.modelValue || 
-         (opt.wardName && opt.wardName === props.modelValue)
-}
+  if (props.modelValue === null || props.modelValue === undefined) return false;
+  return (
+    String(opt.code) === String(props.modelValue) ||
+    opt.name === props.modelValue ||
+    (opt.wardName && opt.wardName === props.modelValue)
+  );
+};
 
 const filteredOptions = computed(() => {
   if (!searchQuery.value.trim()) {
-    return props.options
+    return props.options;
   }
-  const query = normalizeString(searchQuery.value)
-  return props.options.filter(opt => {
-    const nameClean = normalizeString(opt.name || '')
-    const wardClean = normalizeString(opt.wardName || '')
-    const distClean = normalizeString(opt.districtName || '')
-    const subClean = normalizeString(opt.subText || '')
-    const aliasClean = normalizeString(opt.alias || '')
-    return nameClean.includes(query) || 
-           wardClean.includes(query) || 
-           distClean.includes(query) || 
-           subClean.includes(query) || 
-           aliasClean.includes(query)
-  })
-})
+  const query = normalizeString(searchQuery.value);
+  return props.options.filter((opt) => {
+    const nameClean = normalizeString(opt.name || '');
+    const wardClean = normalizeString(opt.wardName || '');
+    const distClean = normalizeString(opt.districtName || '');
+    const subClean = normalizeString(opt.subText || '');
+    const aliasClean = normalizeString(opt.alias || '');
+    return (
+      nameClean.includes(query) ||
+      wardClean.includes(query) ||
+      distClean.includes(query) ||
+      subClean.includes(query) ||
+      aliasClean.includes(query)
+    );
+  });
+});
 
 const filteredGroups = computed(() => {
-  const query = normalizeString(searchQuery.value.trim())
-  return props.groups.map(group => ({
-    ...group,
-    items: (group.items || []).filter(opt => {
-      if (!query) return true
-      return [opt.name, opt.alias, opt.code].some(value => normalizeString(String(value || '')).includes(query))
-    })
-  })).filter(group => group.items.length)
-})
+  const query = normalizeString(searchQuery.value.trim());
+  return props.groups
+    .map((group) => ({
+      ...group,
+      items: (group.items || []).filter((opt) => {
+        if (!query) return true;
+        return [opt.name, opt.alias, opt.code].some((value) =>
+          normalizeString(String(value || '')).includes(query)
+        );
+      }),
+    }))
+    .filter((group) => group.items.length);
+});
 
 const toggleDropdown = () => {
-  if (props.disabled) return
-  isOpen.value = !isOpen.value
+  if (props.disabled) return;
+  isOpen.value = !isOpen.value;
   if (isOpen.value) {
-    searchQuery.value = ''
+    searchQuery.value = '';
     nextTick(() => {
       if (searchInputRef.value) {
-        searchInputRef.value.focus()
+        searchInputRef.value.focus();
       }
-    })
+    });
   }
-}
+};
 
 const selectOption = (opt) => {
-  const val = (opt.code !== undefined && opt.code !== null) ? opt.code : opt.name
-  emit('update:modelValue', val)
-  emit('change', opt)
-  isOpen.value = false
-  searchQuery.value = ''
-}
+  const val = opt.code !== undefined && opt.code !== null ? opt.code : opt.name;
+  emit('update:modelValue', val);
+  emit('change', opt);
+  isOpen.value = false;
+  searchQuery.value = '';
+};
 
 const handleClickOutside = (e) => {
   if (wrapRef.value && !wrapRef.value.contains(e.target)) {
-    isOpen.value = false
+    isOpen.value = false;
   }
-}
+};
 
 onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
-})
+  document.addEventListener('click', handleClickOutside);
+});
 
 onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
-})
+  document.removeEventListener('click', handleClickOutside);
+});
 
-watch(() => props.disabled, (newVal) => {
-  if (newVal) isOpen.value = false
-})
+watch(
+  () => props.disabled,
+  (newVal) => {
+    if (newVal) isOpen.value = false;
+  }
+);
 </script>
 
 <style scoped>
@@ -376,7 +392,7 @@ watch(() => props.disabled, (newVal) => {
   color: var(--text2, #52645a);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: .02em;
+  letter-spacing: 0.02em;
 }
 
 .option-content {
@@ -403,7 +419,7 @@ watch(() => props.disabled, (newVal) => {
 
 .option-subtext {
   font-size: 11px;
-  color: var(--text3, #89958D);
+  color: var(--text3, #89958d);
   font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
@@ -413,11 +429,11 @@ watch(() => props.disabled, (newVal) => {
 
 .option-dist-badge {
   font-size: 10.5px;
-  color: var(--text3, #89958D);
-  background: var(--surface2, #F0F4F1);
+  color: var(--text3, #89958d);
+  background: var(--surface2, #f0f4f1);
   padding: 1px 6px;
   border-radius: 4px;
-  border: 1px solid var(--border, #E5EBE6);
+  border: 1px solid var(--border, #e5ebe6);
   white-space: nowrap;
   font-weight: 500;
   flex-shrink: 0;

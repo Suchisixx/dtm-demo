@@ -1,14 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { QCVN_DATA } = require('../../frontend/src/data/qcvn-db.js');
+const { QCVN_DATA } = require('../../shared/qcvn-db.js');
 const {
   seedQcvnCatalog,
   loadQcvnCatalog,
   invalidateRuleCache,
 } = require('../services/rule-repository');
 const {
-  selectApplicableQcvn,
   evaluateQcvnSample,
   selectApplicableQcvnWithDb,
   evaluateQcvnSampleWithDb,
@@ -27,8 +26,12 @@ function createMockQcvnDb({ failQuery = false } = {}) {
       state.queries.push(trimmed);
 
       if (/^(CREATE|ALTER) TABLE/i.test(trimmed)) return { rows: [], rowCount: 0 };
-      if (trimmed.startsWith('SELECT id, standard_code, verification_status, publication_status, verified_by FROM qcvns WHERE id = $1')) {
-        const rows = state.qcvns.filter(r => r.id === params[0]);
+      if (
+        trimmed.startsWith(
+          'SELECT id, standard_code, verification_status, publication_status, verified_by FROM qcvns WHERE id = $1'
+        )
+      ) {
+        const rows = state.qcvns.filter((r) => r.id === params[0]);
         return { rows, rowCount: rows.length };
       }
       if (trimmed.startsWith('INSERT INTO qcvns')) {
@@ -59,7 +62,7 @@ function createMockQcvnDb({ failQuery = false } = {}) {
         return { rows: [], rowCount: 1 };
       }
       if (trimmed.startsWith('UPDATE qcvns')) {
-        const row = state.qcvns.find(r => r.id === params[18]);
+        const row = state.qcvns.find((r) => r.id === params[18]);
         if (row) {
           row.standard_code = row.standard_code || params[4];
           row.verification_status = row.verification_status || params[15];
@@ -67,7 +70,7 @@ function createMockQcvnDb({ failQuery = false } = {}) {
         return { rows: [], rowCount: row ? 1 : 0 };
       }
       if (trimmed.includes('FROM qcvns ORDER BY id')) {
-        return { rows: state.qcvns.map(r => ({ ...r })), rowCount: state.qcvns.length };
+        return { rows: state.qcvns.map((r) => ({ ...r })), rowCount: state.qcvns.length };
       }
       throw new Error('Unhandled mock SQL: ' + trimmed);
     },
@@ -82,7 +85,12 @@ test('QV-01 & QV-06 & QV-07: Thiếu lưu lượng xả thải hoặc chưa xác
   // QV-01: Nước thải công nghiệp thiếu flowRate; không tự gán 100 hoặc F2.
   for (const flowRate of [null, undefined, 0, '', -5, Infinity, -Infinity]) {
     const res = await selectApplicableQcvnWithDb(
-      { sourceType: 'nuoc_thai_cn', receivingWaterClass: 'B', receivingWaterConfirmed: true, flowRate },
+      {
+        sourceType: 'nuoc_thai_cn',
+        receivingWaterClass: 'B',
+        receivingWaterConfirmed: true,
+        flowRate,
+      },
       { db }
     );
     assert.equal(res.status, 'NEEDS_REVIEW');
@@ -92,7 +100,12 @@ test('QV-01 & QV-06 & QV-07: Thiếu lưu lượng xả thải hoặc chưa xác
 
   // QV-06: Thiếu cột nguồn tiếp nhận thì không tự chọn cột B.
   const noCol = await selectApplicableQcvnWithDb(
-    { sourceType: 'nuoc_thai_cn', receivingWaterClass: null, receivingWaterConfirmed: true, flowRate: 100 },
+    {
+      sourceType: 'nuoc_thai_cn',
+      receivingWaterClass: null,
+      receivingWaterConfirmed: true,
+      flowRate: 100,
+    },
     { db }
   );
   assert.equal(noCol.status, 'NEEDS_REVIEW');
@@ -101,7 +114,12 @@ test('QV-01 & QV-06 & QV-07: Thiếu lưu lượng xả thải hoặc chưa xác
 
   // QV-07: Có cột nhưng receivingWaterConfirmed = false thì cần rà soát.
   const unconfirmed = await selectApplicableQcvnWithDb(
-    { sourceType: 'nuoc_thai_cn', receivingWaterClass: 'A', receivingWaterConfirmed: false, flowRate: 100 },
+    {
+      sourceType: 'nuoc_thai_cn',
+      receivingWaterClass: 'A',
+      receivingWaterConfirmed: false,
+      flowRate: 100,
+    },
     { db }
   );
   assert.equal(unconfirmed.status, 'NEEDS_REVIEW');
@@ -131,25 +149,31 @@ test('Q-09: Cơ sở chuyển tiếp QCVN 40:2011 / 14:2008 thiếu bảng giớ
   const db = createMockQcvnDb();
   await seedQcvnCatalog(db, { qcvnData: QCVN_DATA });
 
-  const q40Transition = await selectApplicableQcvnWithDb({
-    sourceType: 'nuoc_thai_cn',
-    receivingWaterClass: 'A',
-    receivingWaterConfirmed: true,
-    flowRate: 100,
-    isExistingFacility: true,
-    evaluationDate: '2026-11-11',
-  }, { db });
+  const q40Transition = await selectApplicableQcvnWithDb(
+    {
+      sourceType: 'nuoc_thai_cn',
+      receivingWaterClass: 'A',
+      receivingWaterConfirmed: true,
+      flowRate: 100,
+      isExistingFacility: true,
+      evaluationDate: '2026-11-11',
+    },
+    { db }
+  );
   assert.equal(q40Transition.status, 'NEEDS_REVIEW');
   assert.equal(q40Transition.reason, 'TRANSITION_TABLE_NOT_AVAILABLE');
   assert.equal(q40Transition.qcvnId, null);
 
-  const q14Transition = await selectApplicableQcvnWithDb({
-    sourceType: 'nuoc_thai_sh',
-    receivingWaterClass: 'B',
-    receivingWaterConfirmed: true,
-    isExistingFacility: true,
-    evaluationDate: '2026-11-11',
-  }, { db });
+  const q14Transition = await selectApplicableQcvnWithDb(
+    {
+      sourceType: 'nuoc_thai_sh',
+      receivingWaterClass: 'B',
+      receivingWaterConfirmed: true,
+      isExistingFacility: true,
+      evaluationDate: '2026-11-11',
+    },
+    { db }
+  );
   assert.equal(q14Transition.status, 'NEEDS_REVIEW');
   assert.equal(q14Transition.reason, 'TRANSITION_TABLE_NOT_AVAILABLE');
   assert.equal(q14Transition.qcvnId, null);
@@ -161,20 +185,20 @@ test('QV-08 & QV-09: Khởi tạo QCVN bảo toàn bản ghi đã xác minh và 
   assert.equal(s1.inserted, Object.keys(QCVN_DATA).length);
 
   // Duyệt QCVN 08 mức A và đặt lại một ngưỡng BOD5 trong DB.
-  const q8 = db.state.qcvns.find(r => r.id === 'qcvn08_a');
+  const q8 = db.state.qcvns.find((r) => r.id === 'qcvn08_a');
   q8.verification_status = 'VERIFIED';
   q8.verified_by = 'reviewer_qcvn';
   q8.rule_version = '2026.5-verified';
-  q8.tham_so.forEach(p => {
+  q8.tham_so.forEach((p) => {
     if (!p.nhom) p.verificationStatus = 'VERIFIED';
   });
-  const bodParam = q8.tham_so.find(p => p.key === 'BOD5');
+  const bodParam = q8.tham_so.find((p) => p.key === 'BOD5');
   bodParam.gioi_han = 4;
 
   // Chạy nạp dữ liệu nền lại với force: true vẫn phải giữ nguyên bản ghi VERIFIED.
   const s2 = await seedQcvnCatalog(db, { qcvnData: QCVN_DATA, force: true });
   assert.ok(s2.skippedVerified >= 1);
-  assert.equal(q8.tham_so.find(p => p.key === 'BOD5').gioi_han, 4);
+  assert.equal(q8.tham_so.find((p) => p.key === 'BOD5').gioi_han, 4);
 
   const loaded = await loadQcvnCatalog({ db });
   assert.equal(loaded.ok, true);
@@ -187,7 +211,9 @@ test('QV-08 & QV-09: Khởi tạo QCVN bảo toàn bản ghi đã xác minh và 
   db.state.qcvns.push({
     id: 'qcvn_draft_new',
     ten: 'Draft QCVN',
-    tham_so: [{ key: 'COD', ten: 'COD', don_vi: 'mg/L', gioi_han: 50, loai: 'max', required: true }],
+    tham_so: [
+      { key: 'COD', ten: 'COD', don_vi: 'mg/L', gioi_han: 50, loai: 'max', required: true },
+    ],
     verification_status: 'VERIFIED',
     publication_status: 'DRAFT',
   });
@@ -196,18 +222,21 @@ test('QV-08 & QV-09: Khởi tạo QCVN bảo toàn bản ghi đã xác minh và 
 
   // Cập nhật ngưỡng COD trong DB thì mẫu vượt ngưỡng ngay.
   const allParams = {};
-  q8.tham_so.forEach(p => {
+  q8.tham_so.forEach((p) => {
     if (p.nhom) return;
     if (p.loai === 'range') allParams[p.key] = (p.min + p.max) / 2;
     else if (p.loai === 'min') allParams[p.key] = p.gioi_han * 2;
     else allParams[p.key] = p.gioi_han * 0.1;
   });
 
-  const passRes = await evaluateQcvnSampleWithDb({
-    qcvnId: 'qcvn08_a',
-    measuredValues: allParams,
-    receivingWaterConfirmed: true,
-  }, { db });
+  const passRes = await evaluateQcvnSampleWithDb(
+    {
+      qcvnId: 'qcvn08_a',
+      measuredValues: allParams,
+      receivingWaterConfirmed: true,
+    },
+    { db }
+  );
   assert.equal(passRes.overallStatus, 'PASS');
   assert.equal(passRes.trang_thai_tong_quat, 'dat');
   assert.equal(passRes.isOfficialConclusion, true);
@@ -215,21 +244,27 @@ test('QV-08 & QV-09: Khởi tạo QCVN bảo toàn bản ghi đã xác minh và 
   // Hạ giới hạn BOD5 xuống 0,1 trong DB thì kết quả vượt ngưỡng mà không cần sửa mã nguồn.
   bodParam.gioi_han = 0.1;
   invalidateRuleCache();
-  const failRes = await evaluateQcvnSampleWithDb({
-    qcvnId: 'qcvn08_a',
-    measuredValues: allParams,
-    receivingWaterConfirmed: true,
-  }, { db });
+  const failRes = await evaluateQcvnSampleWithDb(
+    {
+      qcvnId: 'qcvn08_a',
+      measuredValues: allParams,
+      receivingWaterConfirmed: true,
+    },
+    { db }
+  );
   assert.equal(failRes.overallStatus, 'FAIL');
   assert.equal(failRes.trang_thai_tong_quat, 'vuot_nguong');
 });
 
 test('QV-10: Mất kết nối hoặc danh mục QCVN rỗng phải gắn nhãn chưa xác minh và chặn kết luận Đạt', async () => {
   const brokenDb = createMockQcvnDb({ failQuery: true });
-  const res = await evaluateQcvnSampleWithDb({
-    qcvnId: 'qcvn05_8h',
-    measuredValues: { CO: 5000 },
-  }, { db: brokenDb });
+  const res = await evaluateQcvnSampleWithDb(
+    {
+      qcvnId: 'qcvn05_8h',
+      measuredValues: { CO: 5000 },
+    },
+    { db: brokenDb }
+  );
   assert.equal(res.ruleSource, 'FALLBACK_UNVERIFIED');
   assert.equal(res.overallStatus, 'NEEDS_REVIEW');
   assert.equal(res.trang_thai_tong_quat, 'can_ra_soat');
@@ -254,7 +289,15 @@ test('QV-11 & QV-17 & Q-10: Phát hiện thiếu chỉ tiêu bắt buộc, sai c
       verificationStatus: 'VERIFIED',
       ruleVersion: '2026.test',
       tham_so: [
-        { key: 'CO', ten: 'CO', don_vi: 'µg/m³', gioi_han: 10000, loai: 'max', averagingPeriod: '8 giờ', required: true },
+        {
+          key: 'CO',
+          ten: 'CO',
+          don_vi: 'µg/m³',
+          gioi_han: 10000,
+          loai: 'max',
+          averagingPeriod: '8 giờ',
+          required: true,
+        },
       ],
     },
   };
@@ -343,11 +386,11 @@ test('Tự động chọn QCVN theo ngành nghề trên máy chủ, kiểm soát
       const s = String(sql).replace(/\s+/g, ' ').trim();
       if (/^(CREATE|ALTER)/i.test(s)) return { rows: [], rowCount: 0 };
       if (/SELECT id,.*FROM qcvns WHERE id = \$1/i.test(s)) {
-        const found = state.qcvns.filter(q => q.id === params[0]);
-        return { rows: found.map(q => ({ ...q })), rowCount: found.length };
+        const found = state.qcvns.filter((q) => q.id === params[0]);
+        return { rows: found.map((q) => ({ ...q })), rowCount: found.length };
       }
       if (/SELECT \* FROM qcvns WHERE id = \$1/i.test(s)) {
-        const found = state.qcvns.filter(q => q.id === params[0]);
+        const found = state.qcvns.filter((q) => q.id === params[0]);
         return { rows: found, rowCount: found.length };
       }
       if (/INSERT INTO qcvns/i.test(s)) {
@@ -400,7 +443,7 @@ test('Tự động chọn QCVN theo ngành nghề trên máy chủ, kiểm soát
         return { rows: [obj], rowCount: 1 };
       }
       if (/UPDATE qcvns SET/i.test(s)) {
-        const q = state.qcvns.find(x => x.id === params[0]);
+        const q = state.qcvns.find((x) => x.id === params[0]);
         if (!q) return { rows: [], rowCount: 0 };
         q.ten = params[1];
         q.ap_dung = params[2];
@@ -442,36 +485,45 @@ test('Tự động chọn QCVN theo ngành nghề trên máy chủ, kiểm soát
   });
 
   // Máy chủ chọn QCVN cho cơ sở thép mới.
-  const selOk = await selectQcvnForProjectWithDb({
-    nganh: 'thep',
-    receivingWaterClass: 'A',
-    receivingWaterConfirmed: true,
-    flowRate: 200,
-    isExistingFacility: false,
-  }, { db: mockDb });
+  const selOk = await selectQcvnForProjectWithDb(
+    {
+      nganh: 'thep',
+      receivingWaterClass: 'A',
+      receivingWaterConfirmed: true,
+      flowRate: 200,
+      isExistingFacility: false,
+    },
+    { db: mockDb }
+  );
   assert.equal(selOk.status, 'OK');
   assert.equal(selOk.sourceType, 'nuoc_thai_cn');
   assert.equal(selOk.qcvnId, 'qcvn40_a_low');
 
   // Thiếu lưu lượng phải trả kết quả cần rà soát.
-  const selMissingFlow = await selectQcvnForProjectWithDb({
-    nganh: 'thep',
-    receivingWaterClass: 'A',
-    receivingWaterConfirmed: true,
-    flowRate: null,
-  }, { db: mockDb });
+  const selMissingFlow = await selectQcvnForProjectWithDb(
+    {
+      nganh: 'thep',
+      receivingWaterClass: 'A',
+      receivingWaterConfirmed: true,
+      flowRate: null,
+    },
+    { db: mockDb }
+  );
   assert.equal(selMissingFlow.status, 'NEEDS_REVIEW');
   assert.equal(selMissingFlow.reason, 'MISSING_FLOW_RATE');
 
   // Cơ sở hiện hữu trong giai đoạn chuyển tiếp thiếu qcvn40_2011_* phải cần rà soát.
-  const selTransMissing = await selectQcvnForProjectWithDb({
-    nganh: 'thep',
-    receivingWaterClass: 'B',
-    receivingWaterConfirmed: true,
-    flowRate: 200,
-    isExistingFacility: true,
-    evaluationDate: '2026-06-01',
-  }, { db: mockDb });
+  const selTransMissing = await selectQcvnForProjectWithDb(
+    {
+      nganh: 'thep',
+      receivingWaterClass: 'B',
+      receivingWaterConfirmed: true,
+      flowRate: 200,
+      isExistingFacility: true,
+      evaluationDate: '2026-06-01',
+    },
+    { db: mockDb }
+  );
   assert.equal(selTransMissing.status, 'NEEDS_REVIEW');
   assert.equal(selTransMissing.reason, 'TRANSITION_TABLE_NOT_AVAILABLE');
 
@@ -491,14 +543,17 @@ test('Tự động chọn QCVN theo ngành nghề trên máy chủ, kiểm soát
     ],
   });
 
-  const selTransOk = await selectQcvnForProjectWithDb({
-    nganh: 'thep',
-    receivingWaterClass: 'B',
-    receivingWaterConfirmed: true,
-    flowRate: 200,
-    isExistingFacility: true,
-    evaluationDate: '2026-06-01',
-  }, { db: mockDb });
+  const selTransOk = await selectQcvnForProjectWithDb(
+    {
+      nganh: 'thep',
+      receivingWaterClass: 'B',
+      receivingWaterConfirmed: true,
+      flowRate: 200,
+      isExistingFacility: true,
+      evaluationDate: '2026-06-01',
+    },
+    { db: mockDb }
+  );
   assert.equal(selTransOk.status, 'OK');
   assert.equal(selTransOk.qcvnId, 'qcvn40_2011_b');
 });
@@ -527,9 +582,9 @@ test('Tính tỷ lệ vượt ngưỡng từng thông số, chuẩn hóa số th
 
   // Nhưng từng dòng thông số vẫn được tính toán kết luận kỹ thuật và tổng hợp
   assert.equal(res.summary.total, 7);
-  const phItem = res.evaluatedParams.find(p => p.key === 'pH');
-  const nh4Item = res.evaluatedParams.find(p => p.key === 'NH4N');
-  const bodItem = res.evaluatedParams.find(p => p.key === 'BOD5');
+  const phItem = res.evaluatedParams.find((p) => p.key === 'pH');
+  const nh4Item = res.evaluatedParams.find((p) => p.key === 'NH4N');
+  const bodItem = res.evaluatedParams.find((p) => p.key === 'BOD5');
   assert.equal(phItem.value, 7.2);
   assert.equal(phItem.status, 'pass');
   assert.equal(nh4Item.value, 3.5);
@@ -586,7 +641,12 @@ test('QV-12: Nước mặt (QCVN 08:2023), Nước thải sinh hoạt (QCVN 14:2
 
   // 4. Nước thải sinh hoạt đã tick xác nhận nhưng chưa chọn Cột -> MISSING_RECEIVING_WATER_CLASS (không báo nhầm MISSING_RECEIVING_SOURCE)
   const shMissingClass = await selectApplicableQcvnWithDb(
-    { sourceType: 'nuoc_thai_sh', receivingWaterClass: null, receivingWaterConfirmed: true, flowRate: null },
+    {
+      sourceType: 'nuoc_thai_sh',
+      receivingWaterClass: null,
+      receivingWaterConfirmed: true,
+      flowRate: null,
+    },
     { db }
   );
   assert.equal(shMissingClass.status, 'NEEDS_REVIEW');
@@ -594,20 +654,37 @@ test('QV-12: Nước mặt (QCVN 08:2023), Nước thải sinh hoạt (QCVN 14:2
 
   // 5. Nước thải sinh hoạt Cột C không cần F -> chọn đúng qcvn14_c hoặc qcvn14_urban_c
   const shC = await selectApplicableQcvnWithDb(
-    { sourceType: 'nuoc_thai_sh', receivingWaterClass: 'C', receivingWaterConfirmed: true, isUrbanArea: false, flowRate: null },
+    {
+      sourceType: 'nuoc_thai_sh',
+      receivingWaterClass: 'C',
+      receivingWaterConfirmed: true,
+      isUrbanArea: false,
+      flowRate: null,
+    },
     { db }
   );
   assert.equal(shC.qcvnId, 'qcvn14_c');
 
   const shUrbanC = await selectApplicableQcvnWithDb(
-    { sourceType: 'nuoc_thai_sh', receivingWaterClass: 'C', receivingWaterConfirmed: true, isUrbanArea: true, flowRate: null },
+    {
+      sourceType: 'nuoc_thai_sh',
+      receivingWaterClass: 'C',
+      receivingWaterConfirmed: true,
+      isUrbanArea: true,
+      flowRate: null,
+    },
     { db }
   );
   assert.equal(shUrbanC.qcvnId, 'qcvn14_urban_c');
 
   // 6. Khí thải công nghiệp cơ sở hiện hữu chuyển tiếp -> chọn qcvn19_2009_b
   const ktTransition = await selectApplicableQcvnWithDb(
-    { sourceType: 'khi_thai_cn', receivingWaterClass: 'B', isExistingFacility: true, evaluationDate: '2026-06-01' },
+    {
+      sourceType: 'khi_thai_cn',
+      receivingWaterClass: 'B',
+      isExistingFacility: true,
+      evaluationDate: '2026-06-01',
+    },
     { db }
   );
   assert.equal(ktTransition.qcvnId, 'qcvn19_2009_b');
@@ -619,25 +696,40 @@ test('QV-13: QCVN 40:2025/BTNMT (Thông tư 06/2025) chia 2 ngưỡng lưu lư�
   await seedQcvnCatalog(db, { qcvnData: QCVN_DATA });
 
   const f50 = await selectApplicableQcvnWithDb(
-    { sourceType: 'nuoc_thai_cn', receivingWaterClass: 'B', receivingWaterConfirmed: true, flowRate: 50 },
+    {
+      sourceType: 'nuoc_thai_cn',
+      receivingWaterClass: 'B',
+      receivingWaterConfirmed: true,
+      flowRate: 50,
+    },
     { db }
   );
   assert.equal(f50.qcvnId, 'qcvn40_b_low');
 
   const f2000 = await selectApplicableQcvnWithDb(
-    { sourceType: 'nuoc_thai_cn', receivingWaterClass: 'B', receivingWaterConfirmed: true, flowRate: 2000 },
+    {
+      sourceType: 'nuoc_thai_cn',
+      receivingWaterClass: 'B',
+      receivingWaterConfirmed: true,
+      flowRate: 2000,
+    },
     { db }
   );
   assert.equal(f2000.qcvnId, 'qcvn40_b_low');
 
   const f2001 = await selectApplicableQcvnWithDb(
-    { sourceType: 'nuoc_thai_cn', receivingWaterClass: 'B', receivingWaterConfirmed: true, flowRate: 2001 },
+    {
+      sourceType: 'nuoc_thai_cn',
+      receivingWaterClass: 'B',
+      receivingWaterConfirmed: true,
+      flowRate: 2001,
+    },
     { db }
   );
   assert.equal(f2001.qcvnId, 'qcvn40_b_high');
 
   const loaded = await loadQcvnCatalog({ db });
-  const getParam = (id, key) => (loaded.catalog[id].tham_so || []).find(p => p.key === key);
+  const getParam = (id, key) => (loaded.catalog[id].tham_so || []).find((p) => p.key === key);
   assert.equal(getParam('qcvn40_a_low', 'BOD5').gioi_han, 40);
   assert.equal(getParam('qcvn40_b_low', 'BOD5').gioi_han, 60);
   assert.equal(getParam('qcvn40_c_low', 'BOD5').gioi_han, 80);

@@ -22,18 +22,38 @@ ETCL hỗ trợ quản lý hồ sơ môi trường, phân loại thủ tục, đ
 ## Cấu trúc repo
 
 ```text
-backend/          Express API, dịch vụ nghiệp vụ, migration và kiểm thử
-frontend/         Ứng dụng Vue 3, dữ liệu seed/fixture và giao diện
-docs/             Tài liệu nghiệp vụ, kiến trúc, vận hành, sơ đồ và bằng chứng
-tests/            Kiểm thử đầu-cuối Playwright
-AGENTS.md         Quy tắc an toàn pháp lý và yêu cầu kiểm thử
+backend/                         Express API, dịch vụ nghiệp vụ, migration và kiểm thử
+  ├── config/                    Cấu hình kết nối PostgreSQL/PostGIS (db.js)
+  ├── fixtures/                  Dữ liệu nền phân loại (classification-catalog.js)
+  ├── middleware/                Xác thực JWT, rate-limit, same-origin
+  ├── routes/                    11 tệp định tuyến REST API (/api/*)
+  ├── scripts/                   Migration, seed và đánh giá thực nghiệm
+  ├── services/                  Nghiệp vụ & kho lưu trữ (rule-repository/, moderation/, classification/)
+  ├── tests/                     18 tệp unit/parity (93 ca) + postgres-integration (7 ca)
+  ├── .env.example               Mẫu biến môi trường (sao chép thành backend/.env)
+  └── init-db.js                 Khởi tạo lược đồ và dữ liệu nền
+frontend/                        Ứng dụng Vue 3 + Vite + Leaflet
+  └── src/
+      ├── assets/css/            styles.css nhập 7 tệp theo thứ tự (base, layout, components, pages, print, moderation, guide-and-legal)
+      ├── components/            Các tab và nhóm component con (admin/, qcvn/, dashboard/, map/, classify/, moderation/)
+      ├── composables/           Composable dùng chung (useClassificationCatalog, useAdministrativeDivisions, useAdminPagination)
+      ├── data/                  Dữ liệu hướng dẫn (user-guide-data.js)
+      ├── services/              Client gọi API backend
+      └── utils/                 Tiện ích định dạng, parser, bản đồ, nhãn tiếng Việt
+shared/                          Mã/dữ liệu dùng chung Backend & Frontend (qcvn-evaluator.js, qcvn-db.js, vietnam-divisions.json)
+e2e/                             Kiểm thử đầu-cuối Playwright (6 ca E2E) & ảnh chuẩn giao diện local (__screenshots__/)
+docs/                            Tài liệu nghiệp vụ, kiến trúc, vận hành, sơ đồ (diagrams/) và bằng chứng
+AGENTS.md                        Quy tắc an toàn pháp lý và yêu cầu kiểm thử
 ```
 
 ## Yêu cầu
 
-- Node.js 20 trở lên.
+- **Node.js 22 trở lên** (`engines.node >= 22`).
 - PostgreSQL; cần PostGIS để dùng đầy đủ kiểm tra không gian chính xác. Khi không có PostGIS, kết quả không gian phải được đánh dấu chưa xác minh.
-- Cấu hình môi trường trong `backend/.env`. Các biến kết nối cơ sở dữ liệu và `JWT_SECRET` được đọc tại backend; production yêu cầu mật khẩu DB và khóa JWT đủ an toàn.
+- Cấu hình môi trường tại **một nơi duy nhất** là `backend/.env` (sao chép từ `backend/.env.example`, không commit secret thật). Các biến kết nối cơ sở dữ liệu và `JWT_SECRET` được đọc tại backend; môi trường production yêu cầu mật khẩu DB và khóa JWT đủ an toàn. Để tự sinh `JWT_SECRET` ngẫu nhiên 64 ký tự hex:
+  ```powershell
+  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+  ```
 
 ## Cài đặt và chạy
 
@@ -50,16 +70,20 @@ npm run build:frontend
 npm run dev:backend
 ```
 
-## Kiểm tra
+## Kiểm tra và chất lượng mã
 
 ```powershell
-npm test --prefix backend
-npm run test:pg --prefix backend
-npm run build --prefix frontend
-npx playwright test
+npm run lint                       # Kiểm tra quy tắc ESLint toàn repo
+npm run format:check               # Kiểm tra định dạng Prettier
+npm test --prefix backend          # 93 ca kiểm thử đơn vị và parity
+npm run test:pg --prefix backend   # 7 ca kiểm thử tích hợp PostgreSQL/PostGIS
+npm run build:frontend             # Đóng gói giao diện Vite ra backend/public
+npx playwright test                # 6 ca kiểm thử đầu-cuối (E2E)
+npm run test:all                   # Chạy gộp lint + backend unit tests + build frontend
+npm run test:visual                # Đối chiếu 20 ảnh chuẩn Playwright (chỉ chạy local)
 ```
 
-`test:pg` cần PostgreSQL/PostGIS. Workflow CI nằm trong `.github/workflows/`.
+`test:pg` cần PostgreSQL/PostGIS. Workflow CI nằm trong `.github/workflows/ci.yml`.
 
 ## Tài liệu
 

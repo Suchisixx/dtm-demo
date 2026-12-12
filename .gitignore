@@ -21,7 +21,6 @@ backend/public/
 
 # Internal agent rules, design notes, QA & thesis drafts
 .agents/
-AGENTS.md
 ReDesign.md
 caption_qa/
 docs/_erd-render/

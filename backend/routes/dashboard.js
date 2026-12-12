@@ -16,7 +16,12 @@ router.get('/stats', requireAuth, async (req, res) => {
   if (isAdmin && req.query.user_id && req.query.user_id !== 'all') {
     filterUserId = parsePositiveInt(req.query.user_id);
     if (!filterUserId) {
-      return sendValidationError(res, 'Mã nhân viên lọc không hợp lệ.', { user_id: 'Mã nhân viên phải là số nguyên dương.' }, 400);
+      return sendValidationError(
+        res,
+        'Mã nhân viên lọc không hợp lệ.',
+        { user_id: 'Mã nhân viên phải là số nguyên dương.' },
+        400
+      );
     }
   }
 

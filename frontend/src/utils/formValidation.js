@@ -31,7 +31,10 @@ export function validateLength(val, { min = 0, max = Infinity, label = 'trườn
   return '';
 }
 
-export function validateNumber(val, { min = -Infinity, max = Infinity, integer = false, required = false, label = 'Giá trị' } = {}) {
+export function validateNumber(
+  val,
+  { min = -Infinity, max = Infinity, integer = false, required = false, label = 'Giá trị' } = {}
+) {
   if (isBlank(val)) {
     return required ? `Vui lòng nhập ${label.toLowerCase()}.` : '';
   }
@@ -44,9 +47,7 @@ export function validateNumber(val, { min = -Infinity, max = Infinity, integer =
     return `${label} phải là số nguyên.`;
   }
   if (num < min) {
-    return min === 0
-      ? `${label} không được nhỏ hơn 0.`
-      : `${label} phải lớn hơn hoặc bằng ${min}.`;
+    return min === 0 ? `${label} không được nhỏ hơn 0.` : `${label} phải lớn hơn hoặc bằng ${min}.`;
   }
   if (num > max) {
     return `${label} không được vượt quá ${max}.`;
@@ -70,7 +71,11 @@ export function validateDateIso(val, { required = false, label = 'Ngày' } = {})
   return '';
 }
 
-export function validateDateOrder(startDate, endDate, message = 'Ngày kết thúc không được nhỏ hơn ngày bắt đầu.') {
+export function validateDateOrder(
+  startDate,
+  endDate,
+  message = 'Ngày kết thúc không được nhỏ hơn ngày bắt đầu.'
+) {
   if (isBlank(startDate) || isBlank(endDate)) return '';
   if (String(endDate).trim() < String(startDate).trim()) {
     return message;
@@ -109,19 +114,26 @@ export function validateVietnamCoords(lat, lng) {
   return errs;
 }
 
-export async function parseApiErrorResponse(res, fallbackMessage = 'Không thể xử lý yêu cầu. Vui lòng thử lại.') {
+export async function parseApiErrorResponse(
+  res,
+  fallbackMessage = 'Không thể xử lý yêu cầu. Vui lòng thử lại.'
+) {
   let data = {};
   try {
     data = await res.json();
   } catch {
     data = {};
   }
-  const message = (typeof data?.error === 'string' && data.error.trim())
-    ? data.error.trim()
-    : (typeof data?.message === 'string' && data.message.trim() ? data.message.trim() : fallbackMessage);
-  const fieldErrors = (data?.fieldErrors && typeof data.fieldErrors === 'object' && !Array.isArray(data.fieldErrors))
-    ? data.fieldErrors
-    : {};
+  const message =
+    typeof data?.error === 'string' && data.error.trim()
+      ? data.error.trim()
+      : typeof data?.message === 'string' && data.message.trim()
+        ? data.message.trim()
+        : fallbackMessage;
+  const fieldErrors =
+    data?.fieldErrors && typeof data.fieldErrors === 'object' && !Array.isArray(data.fieldErrors)
+      ? data.fieldErrors
+      : {};
   return { message, fieldErrors, data };
 }
 

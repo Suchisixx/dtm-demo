@@ -115,8 +115,16 @@ router.put('/checklist', async (req, res) => {
       ...saved,
     });
   } catch (error) {
-    if (error.message === 'RECORD_NOT_FOUND') return res.status(404).json({ error: toVietnameseErrorMessage('RECORD_NOT_FOUND') });
-    if (['TARGET_ID_REQUIRED', 'INVALID_TARGET_TYPE', 'INVALID_RULE_ID', 'INVALID_CANDIDATE_ID'].includes(error.message)) {
+    if (error.message === 'RECORD_NOT_FOUND')
+      return res.status(404).json({ error: toVietnameseErrorMessage('RECORD_NOT_FOUND') });
+    if (
+      [
+        'TARGET_ID_REQUIRED',
+        'INVALID_TARGET_TYPE',
+        'INVALID_RULE_ID',
+        'INVALID_CANDIDATE_ID',
+      ].includes(error.message)
+    ) {
       return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
     }
     logger.error('Lỗi lưu checklist kiểm duyệt:', error);
@@ -153,8 +161,10 @@ router.get('/laws/:id', async (req, res) => {
     const detail = await getLawModerationDetail(req.params.id, { db });
     return res.json(detail);
   } catch (error) {
-    if (error.message === 'LAW_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy văn bản pháp luật!' });
-    if (error.message === 'LAW_ID_REQUIRED') return res.status(400).json({ error: 'Mã văn bản không hợp lệ!' });
+    if (error.message === 'LAW_NOT_FOUND')
+      return res.status(404).json({ error: 'Không tìm thấy văn bản pháp luật!' });
+    if (error.message === 'LAW_ID_REQUIRED')
+      return res.status(400).json({ error: 'Mã văn bản không hợp lệ!' });
     logger.error('Lỗi tải chi tiết văn bản kiểm duyệt:', error);
     return res.status(500).json({ error: 'Không thể tải thông tin chi tiết văn bản!' });
   }
@@ -189,7 +199,11 @@ router.post('/laws/:id/review', async (req, res) => {
     const daHetHieuLuc = sauDuyet.status === 'het_hieu_luc';
     if (daPheDuyet || daHetHieuLuc) {
       const laVanBanMoi = truocDuyet?.verification_status === 'cho_duyet' && !daHetHieuLuc;
-      const loaiThayDoi = daHetHieuLuc ? 'thay_the_van_ban' : (laVanBanMoi ? 'van_ban_moi' : 'sua_doi_bo_sung');
+      const loaiThayDoi = daHetHieuLuc
+        ? 'thay_the_van_ban'
+        : laVanBanMoi
+          ? 'van_ban_moi'
+          : 'sua_doi_bo_sung';
       const maBam = taoMaBamNoiDungVanBan(sauDuyet);
       await phatThongBaoPheDuyetAnToan({
         db,
@@ -199,11 +213,20 @@ router.post('/laws/:id/review', async (req, res) => {
         doiTuongNhan: 'tat_ca',
         tieuDe: daHetHieuLuc
           ? `Văn bản hết hiệu lực / được thay thế: ${sauDuyet.so || sauDuyet.ten}`
-          : (laVanBanMoi
-              ? `Văn bản pháp luật mới được xác minh: ${sauDuyet.so || sauDuyet.ten}`
-              : `Cập nhật sửa đổi, bổ sung văn bản: ${sauDuyet.so || sauDuyet.ten}`),
-        moTaNgan: noteText || sauDuyet.mo_ta || `Quản trị viên đã xác minh văn bản "${sauDuyet.ten || sauDuyet.so}".`,
-        noiDungChiTiet: [sauDuyet.ten, noteText ? `Ghi chú kiểm duyệt: ${noteText}` : null, sauDuyet.mo_ta].filter(Boolean).join('\n\n'),
+          : laVanBanMoi
+            ? `Văn bản pháp luật mới được xác minh: ${sauDuyet.so || sauDuyet.ten}`
+            : `Cập nhật sửa đổi, bổ sung văn bản: ${sauDuyet.so || sauDuyet.ten}`,
+        moTaNgan:
+          noteText ||
+          sauDuyet.mo_ta ||
+          `Quản trị viên đã xác minh văn bản "${sauDuyet.ten || sauDuyet.so}".`,
+        noiDungChiTiet: [
+          sauDuyet.ten,
+          noteText ? `Ghi chú kiểm duyệt: ${noteText}` : null,
+          sauDuyet.mo_ta,
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
         maLuat: sauDuyet.id,
         soHieuVanBan: sauDuyet.so || null,
         tenVanBanLienQuan: sauDuyet.ten || null,
@@ -241,14 +264,22 @@ router.post('/laws/:id/review', async (req, res) => {
     });
   } catch (error) {
     if (txClient) {
-      try { await txClient.query('ROLLBACK'); } catch {}
+      try {
+        await txClient.query('ROLLBACK');
+      } catch {}
     }
-    if (error.message === 'LAW_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy văn bản pháp luật!' });
+    if (error.message === 'LAW_NOT_FOUND')
+      return res.status(404).json({ error: 'Không tìm thấy văn bản pháp luật!' });
     if (error.message === 'INVALID_REVIEW_DECISION') {
-      return res.status(400).json({ error: 'Quyết định kiểm duyệt không hợp lệ (chỉ chấp nhận: da_xac_minh, tu_choi, can_bo_sung, het_hieu_luc, cho_duyet)!' });
+      return res.status(400).json({
+        error:
+          'Quyết định kiểm duyệt không hợp lệ (chỉ chấp nhận: da_xac_minh, tu_choi, can_bo_sung, het_hieu_luc, cho_duyet)!',
+      });
     }
     if (error.message === 'REVIEW_REASON_REQUIRED') {
-      return res.status(400).json({ error: 'Bắt buộc phải nhập lý do khi Từ chối hoặc Yêu cầu bổ sung thông tin!' });
+      return res
+        .status(400)
+        .json({ error: 'Bắt buộc phải nhập lý do khi Từ chối hoặc Yêu cầu bổ sung thông tin!' });
     }
     logger.error('Lỗi kiểm duyệt văn bản pháp luật:', error);
     return res.status(500).json({ error: 'Không thể lưu kết quả kiểm duyệt văn bản!' });
@@ -264,7 +295,10 @@ router.post('/laws/:id/review', async (req, res) => {
 // GET /api/admin/rules/impacts — danh sách quy tắc bị ảnh hưởng bởi văn bản thay đổi/hết hiệu lực
 router.get('/impacts', async (req, res) => {
   try {
-    const status = req.query.status && req.query.status !== 'ALL' && req.query.status !== 'tat_ca' ? req.query.status : null;
+    const status =
+      req.query.status && req.query.status !== 'ALL' && req.query.status !== 'tat_ca'
+        ? req.query.status
+        : null;
     const impacts = await listLawRuleImpacts({ status, limit: req.query.limit, db });
     return res.json({ impacts });
   } catch (error) {
@@ -283,11 +317,16 @@ router.post('/impacts/:id/resolve', async (req, res) => {
       resolutionNote,
       status,
     });
-    await logAudit(req.user.id, ACTIONS.RESOLVE_LAW_IMPACT, req, { impactId: impact.id, status: impact.status });
+    await logAudit(req.user.id, ACTIONS.RESOLVE_LAW_IMPACT, req, {
+      impactId: impact.id,
+      status: impact.status,
+    });
     return res.json({ message: 'Đã cập nhật trạng thái cảnh báo tác động!', impact });
   } catch (error) {
-    if (error.message === 'IMPACT_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy bản ghi cảnh báo!' });
-    if (error.message === 'INVALID_IMPACT_ID') return res.status(400).json({ error: 'ID cảnh báo không hợp lệ!' });
+    if (error.message === 'IMPACT_NOT_FOUND')
+      return res.status(404).json({ error: 'Không tìm thấy bản ghi cảnh báo!' });
+    if (error.message === 'INVALID_IMPACT_ID')
+      return res.status(400).json({ error: 'ID cảnh báo không hợp lệ!' });
     logger.error('Lỗi cập nhật law_rule_impacts:', error);
     return res.status(500).json({ error: 'Không thể cập nhật trạng thái cảnh báo!' });
   }
@@ -296,9 +335,12 @@ router.post('/impacts/:id/resolve', async (req, res) => {
 // GET /api/admin/rules/candidates — danh sách đề xuất thay đổi quy tắc / QCVN
 router.get('/candidates', async (req, res) => {
   try {
-    const status = req.query.status && req.query.status !== 'ALL' && req.query.status !== 'tat_ca' ? req.query.status : null;
+    const status =
+      req.query.status && req.query.status !== 'ALL' && req.query.status !== 'tat_ca'
+        ? req.query.status
+        : null;
     const candidates = await listRuleCandidates({ status, limit: req.query.limit, db });
-    const normalized = candidates.map(c => ({
+    const normalized = candidates.map((c) => ({
       ...c,
       status_vi: toVietnameseModerationStatus(c.status, 'cho_duyet'),
       status_label: getVietnameseStatusLabel(c.status),
@@ -343,8 +385,13 @@ router.post('/proposals', async (req, res) => {
       proposal,
     });
   } catch (error) {
-    if (error.message === 'RULE_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy quy tắc gốc để tạo đề xuất!' });
-    if (error.message === 'TARGET_CODE_REQUIRED' || error.message === 'INVALID_RULE_ID' || error.message === 'INVALID_THRESHOLD_MIN_VALUE') {
+    if (error.message === 'RULE_NOT_FOUND')
+      return res.status(404).json({ error: 'Không tìm thấy quy tắc gốc để tạo đề xuất!' });
+    if (
+      error.message === 'TARGET_CODE_REQUIRED' ||
+      error.message === 'INVALID_RULE_ID' ||
+      error.message === 'INVALID_THRESHOLD_MIN_VALUE'
+    ) {
       return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
     }
     logger.error('Lỗi tạo đề xuất thay đổi quy tắc:', error);
@@ -374,6 +421,25 @@ router.post('/candidates/:id/approve', async (req, res) => {
 
     if (txClient) await txClient.query('COMMIT');
 
+    const loaiDoiTuongNhan =
+      result.candidate.target_type === 'CLASSIFICATION_THRESHOLD'
+        ? 'ngưỡng phân loại hồ sơ'
+        : result.candidate.target_type === 'QCVN'
+          ? 'quy chuẩn kỹ thuật QCVN'
+          : result.candidate.target_type === 'INDUSTRY'
+            ? 'danh mục ngành nghề'
+            : result.candidate.target_type || 'quy định pháp lý';
+    const tomTatThayDoi =
+      result.candidate.diff_summary && typeof result.candidate.diff_summary === 'object'
+        ? result.candidate.diff_summary.summary ||
+          result.candidate.diff_summary.note ||
+          result.candidate.diff_summary.description ||
+          Object.entries(result.candidate.diff_summary)
+            .filter(([, v]) => v !== null && v !== undefined && v !== '')
+            .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`)
+            .join('\n')
+        : result.candidate.diff_summary;
+
     await phatThongBaoPheDuyetAnToan({
       db,
       khoaChongTrung: `admin_candidate:${result.candidate.id}`,
@@ -381,8 +447,11 @@ router.post('/candidates/:id/approve', async (req, res) => {
       trangThaiXacMinh: 'da_xac_minh',
       doiTuongNhan: 'tat_ca',
       tieuDe: `Cập nhật dữ liệu quy chuẩn / ngưỡng từ đề xuất: ${result.candidate.title || result.candidate.target_code}`,
-      moTaNgan: `Quản trị viên đã phê duyệt cập nhật dữ liệu (${result.candidate.target_type}) theo căn cứ ${sourceDocument || result.candidate.law_title || 'hiện hành'}.`,
-      noiDungChiTiet: [result.candidate.diff_summary, reviewNote ? `Ghi chú duyệt: ${reviewNote}` : null].filter(Boolean).join('\n\n'),
+      moTaNgan: `Quản trị viên đã phê duyệt cập nhật dữ liệu (${loaiDoiTuongNhan}) theo căn cứ ${sourceDocument || result.candidate.law_title || 'hiện hành'}.`,
+      noiDungChiTiet:
+        [tomTatThayDoi, reviewNote ? `Ghi chú duyệt: ${reviewNote}` : null]
+          .filter(Boolean)
+          .join('\n\n') || null,
       maLuat: result.candidate.law_id || null,
       maQcvn: result.candidate.target_type === 'QCVN' ? result.candidate.target_code : null,
       soHieuVanBan: sourceDocument || null,
@@ -407,13 +476,23 @@ router.post('/candidates/:id/approve', async (req, res) => {
     });
   } catch (error) {
     if (txClient) {
-      try { await txClient.query('ROLLBACK'); } catch {}
+      try {
+        await txClient.query('ROLLBACK');
+      } catch {}
     }
-    if (error.message === 'CANDIDATE_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy đề xuất quy tắc!' });
+    if (error.message === 'CANDIDATE_NOT_FOUND')
+      return res.status(404).json({ error: 'Không tìm thấy đề xuất quy tắc!' });
     if (error.message === 'SOURCE_DOCUMENT_REQUIRED') {
-      return res.status(400).json({ error: 'Bắt buộc nhập số hiệu văn bản / căn cứ pháp lý trước khi phê duyệt!' });
+      return res
+        .status(400)
+        .json({ error: 'Bắt buộc nhập số hiệu văn bản / căn cứ pháp lý trước khi phê duyệt!' });
     }
-    if (error.message.startsWith('CANDIDATE_ALREADY_PROCESSED') || error.message.startsWith('QCVN_PARAMETER') || error.message.startsWith('INVALID_') || error.message.startsWith('UNSUPPORTED_')) {
+    if (
+      error.message.startsWith('CANDIDATE_ALREADY_PROCESSED') ||
+      error.message.startsWith('QCVN_PARAMETER') ||
+      error.message.startsWith('INVALID_') ||
+      error.message.startsWith('UNSUPPORTED_')
+    ) {
       return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
     }
     logger.error('Lỗi duyệt đề xuất quy tắc:', error);
@@ -426,10 +505,17 @@ router.post('/candidates/:id/approve', async (req, res) => {
 // POST /api/admin/rules/candidates/:id/reject — từ chối hoặc yêu cầu bổ sung thông tin cho đề xuất quy tắc
 router.post('/candidates/:id/reject', async (req, res) => {
   try {
-    const { reviewNote = null, reason = null, status = 'tu_choi', requireReason = false } = req.body || {};
+    const {
+      reviewNote = null,
+      reason = null,
+      status = 'tu_choi',
+      requireReason = false,
+    } = req.body || {};
     const noteText = String(reviewNote || reason || '').trim();
     if (requireReason && !noteText) {
-      return res.status(400).json({ error: 'Bắt buộc phải nhập lý do khi Từ chối hoặc Yêu cầu bổ sung thông tin!' });
+      return res
+        .status(400)
+        .json({ error: 'Bắt buộc phải nhập lý do khi Từ chối hoặc Yêu cầu bổ sung thông tin!' });
     }
     const candidate = await rejectRuleCandidate(db, {
       candidateId: req.params.id,
@@ -444,13 +530,18 @@ router.post('/candidates/:id/reject', async (req, res) => {
     });
     const isMoreInfo = status === 'can_bo_sung';
     return res.json({
-      message: isMoreInfo ? 'Đã chuyển đề xuất sang trạng thái Cần bổ sung thông tin!' : 'Đã từ chối đề xuất quy tắc!',
+      message: isMoreInfo
+        ? 'Đã chuyển đề xuất sang trạng thái Cần bổ sung thông tin!'
+        : 'Đã từ chối đề xuất quy tắc!',
       candidate,
     });
   } catch (error) {
-    if (error.message === 'CANDIDATE_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy đề xuất quy tắc!' });
-    if (error.message === 'INVALID_CANDIDATE_ID') return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
-    if (error.message === 'CANDIDATE_ALREADY_PROCESSED') return res.status(409).json({ error: toVietnameseErrorMessage(error.message) });
+    if (error.message === 'CANDIDATE_NOT_FOUND')
+      return res.status(404).json({ error: 'Không tìm thấy đề xuất quy tắc!' });
+    if (error.message === 'INVALID_CANDIDATE_ID')
+      return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
+    if (error.message === 'CANDIDATE_ALREADY_PROCESSED')
+      return res.status(409).json({ error: toVietnameseErrorMessage(error.message) });
     logger.error('Lỗi từ chối đề xuất quy tắc:', error);
     return res.status(500).json({ error: 'Không thể từ chối đề xuất quy tắc!' });
   }
@@ -460,16 +551,24 @@ router.post('/candidates/:id/reject', async (req, res) => {
 router.get('/catalog', async (req, res) => {
   try {
     const data = await getRuleManagementCatalog({ db });
-    const industries = (data.industries || []).map(ind => ({
+    const industries = (data.industries || []).map((ind) => ({
       ...ind,
-      verification_status_vi: toVietnameseModerationStatus(ind.verification_status, 'can_xac_minh_phap_ly'),
+      verification_status_vi: toVietnameseModerationStatus(
+        ind.verification_status,
+        'can_xac_minh_phap_ly'
+      ),
       verification_status_label: getVietnameseStatusLabel(ind.verification_status),
     }));
-    const qcvns = (data.qcvns || []).map(q => ({
+    const qcvns = (data.qcvns || []).map((q) => ({
       ...q,
-      verification_status_vi: toVietnameseModerationStatus(q.verification_status, 'can_xac_minh_phap_ly'),
+      verification_status_vi: toVietnameseModerationStatus(
+        q.verification_status,
+        'can_xac_minh_phap_ly'
+      ),
       verification_status_label: getVietnameseStatusLabel(q.verification_status),
-      parameter_count: Array.isArray(q.tham_so) ? q.tham_so.filter(p => p && (p.ten || p.key || p.chi_tieu)).length : 0,
+      parameter_count: Array.isArray(q.tham_so)
+        ? q.tham_so.filter((p) => p && (p.ten || p.key || p.chi_tieu)).length
+        : 0,
     }));
     return res.json({
       ...data,
@@ -487,14 +586,17 @@ router.get('/thresholds', async (req, res) => {
   try {
     const status = req.query.status || null;
     const allThresholds = await listThresholdRules({ status: null, db });
-    let thresholds = allThresholds.map(r => ({
+    let thresholds = allThresholds.map((r) => ({
       ...r,
-      verification_status_vi: toVietnameseModerationStatus(r.verification_status, 'can_xac_minh_phap_ly'),
+      verification_status_vi: toVietnameseModerationStatus(
+        r.verification_status,
+        'can_xac_minh_phap_ly'
+      ),
       verification_status_label: getVietnameseStatusLabel(r.verification_status),
     }));
     if (status && status !== 'ALL' && status !== 'tat_ca') {
       const targetVi = toVietnameseModerationStatus(status);
-      thresholds = thresholds.filter(r => r.verification_status_vi === targetVi);
+      thresholds = thresholds.filter((r) => r.verification_status_vi === targetVi);
     }
     return res.json({ thresholds });
   } catch (error) {
@@ -509,8 +611,10 @@ router.get('/thresholds/:id', async (req, res) => {
     const detail = await getThresholdModerationDetail(req.params.id, { db });
     return res.json(detail);
   } catch (error) {
-    if (error.message === 'RULE_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy quy tắc ngưỡng!' });
-    if (error.message === 'INVALID_RULE_ID') return res.status(400).json({ error: 'Mã quy tắc không hợp lệ!' });
+    if (error.message === 'RULE_NOT_FOUND')
+      return res.status(404).json({ error: 'Không tìm thấy quy tắc ngưỡng!' });
+    if (error.message === 'INVALID_RULE_ID')
+      return res.status(400).json({ error: 'Mã quy tắc không hợp lệ!' });
     logger.error('Lỗi tải chi tiết quy tắc ngưỡng:', error);
     return res.status(500).json({ error: 'Không thể tải chi tiết quy tắc ngưỡng!' });
   }
@@ -521,7 +625,9 @@ router.put('/thresholds/:id', async (req, res) => {
   try {
     const patch = req.body || {};
     const asDraft = Boolean(req.body?.asDraft);
-    const beforeDetail = await getThresholdModerationDetail(req.params.id, { db }).catch(() => null);
+    const beforeDetail = await getThresholdModerationDetail(req.params.id, { db }).catch(
+      () => null
+    );
     const rule = await updateThresholdRule(req.params.id, patch, {
       asDraft,
       user: req.user,
@@ -540,7 +646,11 @@ router.put('/thresholds/:id', async (req, res) => {
       legalBasis: rule.legal_ref,
       effectiveFrom: formatDateOnlySafe(rule.effective_from),
       effectiveTo: formatDateOnlySafe(rule.effective_to),
-      changeReason: patch.changeReason || (asDraft ? 'Lưu bản nháp quy tắc' : 'Chỉnh sửa quy tắc phân loại (chuyển sang cần xác minh pháp lý)'),
+      changeReason:
+        patch.changeReason ||
+        (asDraft
+          ? 'Lưu bản nháp quy tắc'
+          : 'Chỉnh sửa quy tắc phân loại (chuyển sang cần xác minh pháp lý)'),
     });
 
     await logAudit(req.user.id, ACTIONS.UPDATE_RULE || 'UPDATE_RULE', req, {
@@ -557,9 +667,10 @@ router.put('/thresholds/:id', async (req, res) => {
       after: rule,
     });
     return res.json({
-      message: toVietnameseModerationStatus(rule.verification_status) === 'da_xac_minh'
-        ? 'Đã cập nhật quy tắc!'
-        : 'Đã lưu chỉnh sửa quy tắc và ghi nhận lịch sử phiên bản (trạng thái: Cần xác minh pháp lý)!',
+      message:
+        toVietnameseModerationStatus(rule.verification_status) === 'da_xac_minh'
+          ? 'Đã cập nhật quy tắc!'
+          : 'Đã lưu chỉnh sửa quy tắc và ghi nhận lịch sử phiên bản (trạng thái: Cần xác minh pháp lý)!',
       rule: {
         ...rule,
         verification_status_vi: toVietnameseModerationStatus(rule.verification_status),
@@ -614,7 +725,8 @@ router.post('/thresholds/:id/verify', async (req, res) => {
     }
     if (error.message === 'LEGAL_REF_AND_EFFECTIVE_DATE_REQUIRED') {
       return res.status(400).json({
-        error: 'Bắt buộc nhập căn cứ pháp lý (legalRef) và ngày bắt đầu hiệu lực (effectiveFrom) để phê duyệt!',
+        error:
+          'Bắt buộc nhập căn cứ pháp lý (legalRef) và ngày bắt đầu hiệu lực (effectiveFrom) để phê duyệt!',
       });
     }
     logger.error('Lỗi xác minh ngưỡng phân loại:', error);
@@ -624,7 +736,16 @@ router.post('/thresholds/:id/verify', async (req, res) => {
 
 // POST /api/admin/rules/thresholds/:id/review — kiểm duyệt quy tắc phân loại (da_xac_minh / tu_choi / can_bo_sung / can_xac_minh_phap_ly / cho_duyet)
 router.post('/thresholds/:id/review', async (req, res) => {
-  const { decision, legalRef = null, sourceRef = null, effectiveFrom = null, effectiveTo = null, reviewNote = null, reason = null, patch = null } = req.body || {};
+  const {
+    decision,
+    legalRef = null,
+    sourceRef = null,
+    effectiveFrom = null,
+    effectiveTo = null,
+    reviewNote = null,
+    reason = null,
+    patch = null,
+  } = req.body || {};
   const reviewerName = req.user.username || req.user.fullName || `admin#${req.user.id}`;
   const noteText = reviewNote || reason || null;
 
@@ -668,18 +789,27 @@ router.post('/thresholds/:id/review', async (req, res) => {
     });
   } catch (error) {
     if (txClient) {
-      try { await txClient.query('ROLLBACK'); } catch {}
+      try {
+        await txClient.query('ROLLBACK');
+      } catch {}
     }
-    if (error.message === 'RULE_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy quy tắc ngưỡng!' });
-    if (error.message === 'INVALID_RULE_ID') return res.status(400).json({ error: 'Mã quy tắc không hợp lệ!' });
+    if (error.message === 'RULE_NOT_FOUND')
+      return res.status(404).json({ error: 'Không tìm thấy quy tắc ngưỡng!' });
+    if (error.message === 'INVALID_RULE_ID')
+      return res.status(400).json({ error: 'Mã quy tắc không hợp lệ!' });
     if (error.message === 'INVALID_REVIEW_DECISION') {
       return res.status(400).json({ error: 'Quyết định kiểm duyệt không hợp lệ!' });
     }
     if (error.message === 'REVIEW_REASON_REQUIRED') {
-      return res.status(400).json({ error: 'Bắt buộc phải nhập lý do khi Từ chối hoặc Yêu cầu bổ sung thông tin!' });
+      return res
+        .status(400)
+        .json({ error: 'Bắt buộc phải nhập lý do khi Từ chối hoặc Yêu cầu bổ sung thông tin!' });
     }
     if (error.message === 'LEGAL_REF_AND_EFFECTIVE_DATE_REQUIRED') {
-      return res.status(400).json({ error: 'Bắt buộc nhập đầy đủ Căn cứ pháp lý và Ngày bắt đầu hiệu lực trước khi phê duyệt quy tắc!' });
+      return res.status(400).json({
+        error:
+          'Bắt buộc nhập đầy đủ Căn cứ pháp lý và Ngày bắt đầu hiệu lực trước khi phê duyệt quy tắc!',
+      });
     }
     logger.error('Lỗi kiểm duyệt quy tắc ngưỡng:', error);
     return res.status(500).json({ error: 'Không thể lưu kết quả kiểm duyệt quy tắc!' });
@@ -704,11 +834,17 @@ router.put('/industries/:code/verify', async (req, res) => {
       sourceDocument: industry.source_document,
       decision: 'da_xac_minh',
     });
-    return res.json({ message: `Đã ký xác minh Đã phê duyệt cho ngành ${industry.code}!`, industry });
+    return res.json({
+      message: `Đã ký xác minh Đã phê duyệt cho ngành ${industry.code}!`,
+      industry,
+    });
   } catch (error) {
-    if (error.message === 'INDUSTRY_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy ngành nghề!' });
+    if (error.message === 'INDUSTRY_NOT_FOUND')
+      return res.status(404).json({ error: 'Không tìm thấy ngành nghề!' });
     if (error.message === 'SOURCE_DOCUMENT_REQUIRED') {
-      return res.status(400).json({ error: 'Bắt buộc nhập chứng từ pháp lý (sourceDocument) trước khi ký xác minh!' });
+      return res
+        .status(400)
+        .json({ error: 'Bắt buộc nhập chứng từ pháp lý (sourceDocument) trước khi ký xác minh!' });
     }
     logger.error('Lỗi xác minh ngành nghề:', error);
     return res.status(500).json({ error: 'Không thể ký xác minh ngành nghề!' });
@@ -725,8 +861,10 @@ router.get('/qcvns/:id', async (req, res) => {
     const detail = await getQcvnModerationDetail(req.params.id, { db });
     return res.json(detail);
   } catch (error) {
-    if (error.message === 'QCVN_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy quy chuẩn QCVN!' });
-    if (error.message === 'QCVN_ID_REQUIRED') return res.status(400).json({ error: 'Mã QCVN không hợp lệ!' });
+    if (error.message === 'QCVN_NOT_FOUND')
+      return res.status(404).json({ error: 'Không tìm thấy quy chuẩn QCVN!' });
+    if (error.message === 'QCVN_ID_REQUIRED')
+      return res.status(400).json({ error: 'Mã QCVN không hợp lệ!' });
     logger.error('Lỗi tải chi tiết QCVN:', error);
     return res.status(500).json({ error: 'Không thể tải thông tin chi tiết QCVN!' });
   }
@@ -734,7 +872,15 @@ router.get('/qcvns/:id', async (req, res) => {
 
 // POST /api/admin/rules/qcvns/:id/review — kiểm duyệt hoặc chỉnh sửa thông số QCVN (da_xac_minh / tu_choi / can_bo_sung / can_xac_minh_phap_ly / cho_duyet / het_hieu_luc)
 router.post('/qcvns/:id/review', async (req, res) => {
-  const { decision, sourceDocument = null, effectiveFrom = null, effectiveTo = null, reviewNote = null, reason = null, patch = null } = req.body || {};
+  const {
+    decision,
+    sourceDocument = null,
+    effectiveFrom = null,
+    effectiveTo = null,
+    reviewNote = null,
+    reason = null,
+    patch = null,
+  } = req.body || {};
   const reviewerName = req.user.username || req.user.fullName || `admin#${req.user.id}`;
   const noteText = reviewNote || reason || null;
 
@@ -803,17 +949,24 @@ router.post('/qcvns/:id/review', async (req, res) => {
     });
   } catch (error) {
     if (txClient) {
-      try { await txClient.query('ROLLBACK'); } catch {}
+      try {
+        await txClient.query('ROLLBACK');
+      } catch {}
     }
-    if (error.message === 'QCVN_NOT_FOUND') return res.status(404).json({ error: 'Không tìm thấy quy chuẩn QCVN!' });
+    if (error.message === 'QCVN_NOT_FOUND')
+      return res.status(404).json({ error: 'Không tìm thấy quy chuẩn QCVN!' });
     if (error.message === 'INVALID_REVIEW_DECISION') {
       return res.status(400).json({ error: 'Quyết định kiểm duyệt QCVN không hợp lệ!' });
     }
     if (error.message === 'REVIEW_REASON_REQUIRED') {
-      return res.status(400).json({ error: 'Bắt buộc phải nhập lý do khi Từ chối hoặc Yêu cầu bổ sung thông tin cho QCVN!' });
+      return res.status(400).json({
+        error: 'Bắt buộc phải nhập lý do khi Từ chối hoặc Yêu cầu bổ sung thông tin cho QCVN!',
+      });
     }
     if (error.message === 'SOURCE_DOCUMENT_REQUIRED') {
-      return res.status(400).json({ error: 'Bắt buộc nhập căn cứ pháp lý ban hành (sourceDocument) trước khi phê duyệt QCVN!' });
+      return res.status(400).json({
+        error: 'Bắt buộc nhập căn cứ pháp lý ban hành (sourceDocument) trước khi phê duyệt QCVN!',
+      });
     }
     if (error.message.startsWith('QCVN_PARAMETER') || error.message.startsWith('INVALID_PARAM')) {
       return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
@@ -860,7 +1013,11 @@ router.put('/qcvns/:id/verify', async (req, res) => {
     if (error.message === 'QCVN_NOT_FOUND') {
       return res.status(404).json({ error: toVietnameseErrorMessage(error.message) });
     }
-    if (error.message === 'SOURCE_DOCUMENT_REQUIRED' || error.message.startsWith('QCVN_PARAMETER') || error.message.startsWith('INVALID_PARAM')) {
+    if (
+      error.message === 'SOURCE_DOCUMENT_REQUIRED' ||
+      error.message.startsWith('QCVN_PARAMETER') ||
+      error.message.startsWith('INVALID_PARAM')
+    ) {
       return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
     }
     logger.error('Lỗi xác minh QCVN:', error);
@@ -885,7 +1042,13 @@ router.post('/qcvns/transitional/upsert', async (req, res) => {
     });
     return res.json({ message: `Đã lưu và xác minh bảng chuyển tiếp ${qcvn.id}!`, qcvn });
   } catch (error) {
-    if (error.message === 'QCVN_NAME_REQUIRED' || error.message === 'INVALID_TRANSITIONAL_QCVN_ID' || error.message === 'SOURCE_DOCUMENT_REQUIRED' || error.message.startsWith('QCVN_PARAMETER') || error.message.startsWith('INVALID_PARAM')) {
+    if (
+      error.message === 'QCVN_NAME_REQUIRED' ||
+      error.message === 'INVALID_TRANSITIONAL_QCVN_ID' ||
+      error.message === 'SOURCE_DOCUMENT_REQUIRED' ||
+      error.message.startsWith('QCVN_PARAMETER') ||
+      error.message.startsWith('INVALID_PARAM')
+    ) {
       return res.status(400).json({ error: toVietnameseErrorMessage(error.message) });
     }
     logger.error('Lỗi lưu QCVN chuyển tiếp:', error);

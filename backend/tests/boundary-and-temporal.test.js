@@ -8,7 +8,10 @@ const {
   evaluateClassification,
   evaluateClassificationWithDb,
 } = require('../services/classification-service');
-const { matchesThreshold, findIndustryTierDetailed } = require('../services/classification-rule-helpers');
+const {
+  matchesThreshold,
+  findIndustryTierDetailed,
+} = require('../services/classification-rule-helpers');
 const { getRuntimeQcvnCatalog } = require('../services/qcvn-service');
 const { RuleDataUnavailableError } = require('../services/runtime-policy');
 
@@ -36,14 +39,41 @@ test('Kiểm thử biên ba điểm (X - ε, X, X + ε): Đối chiếu toán t�
       code: 'test_op',
       name: 'Strict Greater Than Test',
       t: [
-        { min: 100, operator: '>', projectGroup: 'Nhóm I', hs: 'DTM', tq: 'cap_bo', effectiveFrom: '2026-01-01', ref: 'Test' },
-        { min: 0, operator: '>=', projectGroup: 'Nhóm II', hs: 'DTM', tq: 'cap_so', effectiveFrom: '2026-01-01', ref: 'Test' },
+        {
+          min: 100,
+          operator: '>',
+          projectGroup: 'Nhóm I',
+          hs: 'DTM',
+          tq: 'cap_bo',
+          effectiveFrom: '2026-01-01',
+          ref: 'Test',
+        },
+        {
+          min: 0,
+          operator: '>=',
+          projectGroup: 'Nhóm II',
+          hs: 'DTM',
+          tq: 'cap_so',
+          effectiveFrom: '2026-01-01',
+          ref: 'Test',
+        },
       ],
     },
   };
-  assert.equal(findIndustryTierDetailed('test_op', 99.99, null, strictGtCatalog, '2026-06-01').tier.projectGroup, 'Nhóm II');
-  assert.equal(findIndustryTierDetailed('test_op', 100, null, strictGtCatalog, '2026-06-01').tier.projectGroup, 'Nhóm II');
-  assert.equal(findIndustryTierDetailed('test_op', 100.01, null, strictGtCatalog, '2026-06-01').tier.projectGroup, 'Nhóm I');
+  assert.equal(
+    findIndustryTierDetailed('test_op', 99.99, null, strictGtCatalog, '2026-06-01').tier
+      .projectGroup,
+    'Nhóm II'
+  );
+  assert.equal(
+    findIndustryTierDetailed('test_op', 100, null, strictGtCatalog, '2026-06-01').tier.projectGroup,
+    'Nhóm II'
+  );
+  assert.equal(
+    findIndustryTierDetailed('test_op', 100.01, null, strictGtCatalog, '2026-06-01').tier
+      .projectGroup,
+    'Nhóm I'
+  );
 
   // 2. Kiểm tra 3 điểm biên (X - ε, X, X + ε) trên toàn bộ các bậc có min > 0 trong 39 ngành / 143 ngưỡng
   let boundaryGroupsChecked = 0;
@@ -70,7 +100,13 @@ test('Kiểm thử biên ba điểm (X - ε, X, X + ε): Đối chiếu toán t�
         const valAbove = Number((tier.min + epsAbove).toFixed(6));
 
         // Điểm X - ε: phải rơi xuống bậc dưới (hoặc không khớp bậc hiện tại nếu bậc trên min > valBelow)
-        const resBelow = findIndustryTierDetailed(code, valBelow, stageKey, catalogOverride, '2026-06-01');
+        const resBelow = findIndustryTierDetailed(
+          code,
+          valBelow,
+          stageKey,
+          catalogOverride,
+          '2026-06-01'
+        );
         if (lowerTier) {
           assert.equal(
             deriveExpectedGroup(resBelow.tier),
@@ -80,7 +116,13 @@ test('Kiểm thử biên ba điểm (X - ε, X, X + ε): Đối chiếu toán t�
         }
 
         // Điểm X: khớp bậc hiện tại nếu '>=', rơi xuống bậc dưới nếu '>'
-        const resExact = findIndustryTierDetailed(code, valExact, stageKey, catalogOverride, '2026-06-01');
+        const resExact = findIndustryTierDetailed(
+          code,
+          valExact,
+          stageKey,
+          catalogOverride,
+          '2026-06-01'
+        );
         const expectedAtExact = op === '>' && lowerTier ? lowerTier : tier;
         assert.equal(
           deriveExpectedGroup(resExact.tier),
@@ -89,7 +131,13 @@ test('Kiểm thử biên ba điểm (X - ε, X, X + ε): Đối chiếu toán t�
         );
 
         // Điểm X + ε: phải khớp bậc hiện tại
-        const resAbove = findIndustryTierDetailed(code, valAbove, stageKey, catalogOverride, '2026-06-01');
+        const resAbove = findIndustryTierDetailed(
+          code,
+          valAbove,
+          stageKey,
+          catalogOverride,
+          '2026-06-01'
+        );
         assert.equal(
           deriveExpectedGroup(resAbove.tier),
           deriveExpectedGroup(tier),
@@ -113,7 +161,10 @@ test('Kiểm thử biên ba điểm (X - ε, X, X + ε): Đối chiếu toán t�
   }
 
   assert.equal(totalTiersVerified, 143, 'Phải quét đủ 143 ngưỡng phân loại');
-  assert.ok(boundaryGroupsChecked >= 90, `Phải kiểm tra biên 3 điểm cho tất cả ngưỡng có min > 0 (thực tế: ${boundaryGroupsChecked})`);
+  assert.ok(
+    boundaryGroupsChecked >= 90,
+    `Phải kiểm tra biên 3 điểm cho tất cả ngưỡng có min > 0 (thực tế: ${boundaryGroupsChecked})`
+  );
 });
 
 test('Kiểm thử biên thời gian hiệu lực (5 mốc ngày và các khoảng hiệu lực chồng lấn)', () => {
@@ -240,13 +291,20 @@ test('Chính sách khóa an toàn nghiêm ngặt: Trả mã lỗi 503 khi mất 
     process.env.ALLOW_STATIC_FALLBACK = 'false';
 
     await assert.rejects(
-      () => evaluateClassificationWithDb({ nganh: 'che_bien_go', capacity: 60000 }, { db: brokenDb }),
-      (err) => err instanceof RuleDataUnavailableError && err.status === 503 && err.errorCode === 'RULE_DB_UNAVAILABLE'
+      () =>
+        evaluateClassificationWithDb({ nganh: 'che_bien_go', capacity: 60000 }, { db: brokenDb }),
+      (err) =>
+        err instanceof RuleDataUnavailableError &&
+        err.status === 503 &&
+        err.errorCode === 'RULE_DB_UNAVAILABLE'
     );
 
     await assert.rejects(
       () => getRuntimeQcvnCatalog({ db: brokenDb }),
-      (err) => err instanceof RuleDataUnavailableError && err.status === 503 && err.errorCode === 'RULE_DB_UNAVAILABLE'
+      (err) =>
+        err instanceof RuleDataUnavailableError &&
+        err.status === 503 &&
+        err.errorCode === 'RULE_DB_UNAVAILABLE'
     );
   } finally {
     if (prevAllow === undefined) delete process.env.ALLOW_STATIC_FALLBACK;
@@ -263,7 +321,10 @@ test('Đối chiếu bộ 18 tình huống chuẩn pháp lý độc lập từ t
   assert.equal(goldenCases.length, 18, 'Bộ benchmark độc lập phải có đủ 18 tình huống chuẩn');
 
   for (const gc of goldenCases) {
-    assert.ok(gc.case_id && gc.source_document && gc.article_or_appendix, `${gc.case_id} thiếu metadata nguồn pháp lý`);
+    assert.ok(
+      gc.case_id && gc.source_document && gc.article_or_appendix,
+      `${gc.case_id} thiếu metadata nguồn pháp lý`
+    );
     const res = evaluateClassification(
       { ...gc.input, evaluationDate: gc.effective_date },
       {
@@ -273,16 +334,27 @@ test('Đối chiếu bộ 18 tình huống chuẩn pháp lý độc lập từ t
       }
     );
 
-    assert.equal(res.nhom, gc.expected_group, `${gc.case_id} (${gc.article_or_appendix}) nhom mismatch`);
+    assert.equal(
+      res.nhom,
+      gc.expected_group,
+      `${gc.case_id} (${gc.article_or_appendix}) nhom mismatch`
+    );
     assert.equal(res.hs, gc.expected_procedure, `${gc.case_id} procedure mismatch`);
     assert.equal(res.tq, gc.expected_authority, `${gc.case_id} authority mismatch`);
-    assert.ok(res.classificationRationale && res.classificationRationale.summaryText, `${gc.case_id} phải có giải trình cấu trúc`);
+    assert.ok(
+      res.classificationRationale && res.classificationRationale.summaryText,
+      `${gc.case_id} phải có giải trình cấu trúc`
+    );
 
     if (gc.expected_official_conclusion === false) {
       assert.equal(res.isOfficialConclusion, false, `${gc.case_id} phải khóa kết luận chính thức`);
     }
     if (gc.expected_sensitive_status) {
-      assert.equal(res.sensitiveVerificationStatus, gc.expected_sensitive_status, `${gc.case_id} sensitive status mismatch`);
+      assert.equal(
+        res.sensitiveVerificationStatus,
+        gc.expected_sensitive_status,
+        `${gc.case_id} sensitive status mismatch`
+      );
     }
   }
 });

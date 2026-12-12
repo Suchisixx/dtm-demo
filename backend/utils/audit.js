@@ -7,7 +7,7 @@ async function logAudit(userId, action, req, payload = null) {
   try {
     const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
     const userAgent = req.headers['user-agent'] || '';
-    
+
     await db.query(
       `INSERT INTO audit_logs (user_id, action, ip_address, user_agent, payload)
        VALUES ($1, $2, $3, $4, $5)`,
@@ -32,5 +32,5 @@ async function logLawHistory(lawId, action, userId, description) {
 
 module.exports = {
   logAudit,
-  logLawHistory
+  logLawHistory,
 };
