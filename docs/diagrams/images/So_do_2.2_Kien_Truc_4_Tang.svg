@@ -45,21 +45,21 @@
 <foreignObject x="-5" y="322" width="190" height="44">
 <div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Người dùng (Chuyên viên / QTV)</div>
 </foreignObject>
-<path d="M 120.0 275.0 L 200.0 275.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="115.6" y="265" width="88.8" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">HTTP / JSON</div>
+<path d="M 120.0 275.0 L 200.0 275.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="113.785" y="264.25" width="92.42999999999999" height="21.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:11.5px;font-weight:400;color:#000;text-align:center;line-height:1.25;">HTTP / JSON</div>
 </foreignObject>
-<path d="M 420.0 278.1 L 530.0 281.3" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="420.4" y="269.7142857142857" width="109.2" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">REST API Calls</div>
+<path d="M 420.0 278.1 L 530.0 281.3" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="418.09000000000003" y="268.9642857142857" width="113.82" height="21.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:11.5px;font-weight:400;color:#000;text-align:center;line-height:1.25;">REST API Calls</div>
 </foreignObject>
-<path d="M 790.0 283.2 L 910.0 281.5" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="798.8" y="272.3611111111111" width="102.39999999999999" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">SQL / PostGIS</div>
+<path d="M 790.0 283.2 L 910.0 281.5" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="796.655" y="271.6111111111111" width="106.69" height="21.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:11.5px;font-weight:400;color:#000;text-align:center;line-height:1.25;">SQL / PostGIS</div>
 </foreignObject>
-<path d="M 790.0 497.5 L 910.0 497.5" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="815" y="487.5" width="70" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Tải HTML</div>
+<path d="M 790.0 497.5 L 910.0 497.5" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="814.48" y="486.75" width="71.03999999999999" height="21.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:11.5px;font-weight:400;color:#000;text-align:center;line-height:1.25;">Tải HTML</div>
 </foreignObject>
-<path d="M 660.0 470.0 L 660.0 410.0" fill="none" stroke="#000000" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<path d="M 660.0 470.0 L 660.0 410.0" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr)"/>
 </svg>

@@ -1,41 +1,40 @@
-<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="Electron" agent="ETC-LegalHub-DFD">
   <diagram id="sd23_dfd" name="Sơ đồ 2.3: Sơ đồ Luồng dữ liệu DFD">
-    <mxGraphModel dx="1030" dy="1186" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1150" pageHeight="560" math="0" shadow="0">
+    <mxGraphModel dx="1227" dy="1300" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1150" pageHeight="560" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#000000;" value="SƠ ĐỒ 2.3: SƠ ĐỒ LUỒNG DỮ LIỆU DFD" vertex="1">
+        <mxCell id="2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#000000;" value="SƠ ĐỒ LUỒNG DỮ LIỆU DFD" vertex="1">
           <mxGeometry height="28" width="700" x="200" y="-30" as="geometry" />
         </mxCell>
         <mxCell id="3" parent="1" style="shape=rect;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Chuyên viên tư vấn" vertex="1">
           <mxGeometry height="56" width="170" x="105" y="56" as="geometry" />
         </mxCell>
-        <mxCell id="4" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Xác thực &#10; phân quyền" vertex="1">
+        <mxCell id="4" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Xác thực &#xa; phân quyền" vertex="1">
           <mxGeometry height="106" width="106" x="480" y="31" as="geometry" />
         </mxCell>
         <mxCell id="5" parent="1" style="shape=rect;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Quản trị viên" vertex="1">
           <mxGeometry height="56" width="165" x="730" y="56" as="geometry" />
         </mxCell>
-        <mxCell id="6" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Phân loại hồ sơ, &#10;kiểm tra GIS" vertex="1">
+        <mxCell id="6" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Phân loại hồ sơ, &#xa;kiểm tra GIS" vertex="1">
           <mxGeometry height="112" width="112" x="135" y="215" as="geometry" />
         </mxCell>
-        <mxCell id="7" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Đối chiếu QCVN&#10;và nhắc hạn" vertex="1">
+        <mxCell id="7" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Đối chiếu QCVN&#xa;và nhắc hạn" vertex="1">
           <mxGeometry height="112" width="112" x="452" y="215" as="geometry" />
         </mxCell>
-        <mxCell id="8" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Đồng bộ, Duyệt&#10; và tra cứu luật" vertex="1">
+        <mxCell id="8" parent="1" style="ellipse;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Đồng bộ, Duyệt&#xa; và tra cứu luật" vertex="1">
           <mxGeometry height="112" width="112" x="756" y="215" as="geometry" />
         </mxCell>
-        <mxCell id="9" parent="1" style="shape=rect;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Nguồn dữ liệu ngoài &#10;(luatmoitruong.vn và bản đồ)" vertex="1">
+        <mxCell id="9" parent="1" style="shape=rect;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Nguồn dữ liệu ngoài &#xa;(luatmoitruong.vn và bản đồ)" vertex="1">
           <mxGeometry height="58" width="180" x="1080" y="170" as="geometry" />
         </mxCell>
         <mxCell id="10" parent="1" style="shape=rect;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Khách vãng lai" vertex="1">
           <mxGeometry height="54" width="180" x="1080" y="273" as="geometry" />
         </mxCell>
-        <mxCell id="11" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;" value="Kho Hồ sơ dự án, giám sát" vertex="1">
+        <mxCell id="11" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.5;fontStyle=1;fontColor=#000000;align=center;labelBorderColor=none;labelBackgroundColor=default;fontSize=13;" value="Kho Hồ sơ dự án, giám sát" vertex="1">
           <mxGeometry height="60" width="180" x="210" y="416" as="geometry" />
         </mxCell>
-        <mxCell id="12" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;fillColor=#FFFFFF;strokeColor=none;strokeWidth=2.5;fontStyle=1;fontColor=#000000;align=center;" value="Kho tri thức, thông báo pháp lý và GIS" vertex="1">
+        <mxCell id="12" parent="1" style="shape=partialRectangle;top=1;bottom=1;left=1;right=0;fillColor=#FFFFFF;strokeColor=none;strokeWidth=2.5;fontStyle=1;fontColor=#000000;align=center;labelBorderColor=none;labelWidth=4;labelBackgroundColor=default;autosizeText=0;fontSize=13;html=1;spacingLeft=0;spacing=18;perimeterSpacing=4;" value="Kho tri thức, thông báo pháp lý&amp;nbsp;&lt;br&gt;và GIS" vertex="1">
           <mxGeometry height="60" width="216" x="620" y="416" as="geometry" />
         </mxCell>
         <mxCell id="13" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="4" value="Tài khoản, Phiên JWT">
@@ -59,7 +58,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="17" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="8" value="Kích hoạt Crawler thủ công, duyệt 5 bước&#10;Đề xuất, thông báo và nhật ký kiểm toán">
+        <mxCell id="17" edge="1" parent="1" source="5" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="8" value="Kích hoạt Crawler thủ công, duyệt 5 bước&#xa;Đề xuất, thông báo và nhật ký kiểm toán">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="18" edge="1" parent="1" source="9" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="8" value="Sitemap, HTML luật&amp;nbsp;&lt;div&gt;Ranh giới HC&lt;/div&gt;">
@@ -95,7 +94,8 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="22" edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;startArrow=classic;html=1;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;labelBackgroundColor=#FFFFFF;" target="12" value="Đọc quy tắc, thông báo pháp lý, lớp GIS">
-          <mxGeometry relative="1" as="geometry">
+          <mxGeometry relative="1" x="0.001" as="geometry">
+            <mxPoint as="offset" />
             <Array as="points">
               <mxPoint x="86" y="292" />
               <mxPoint x="86" y="514" />

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-48 -28 1213 1224" width="1213" height="1224">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-48 -10 1213 1206" width="1213" height="1206">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#000000"/></marker></defs>
-<rect x="-48" y="-28" width="1213" height="1224" fill="#FFFFFF"/>
+<rect x="-48" y="-10" width="1213" height="1206" fill="#FFFFFF"/>
 <rect x="42" y="402" width="985" height="512" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4" stroke-dasharray="6,4"/>
 <foreignObject x="42" y="402" width="985" height="512">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:flex-start;justify-content:center;padding:8px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>ĐỘNG CƠ 3 BƯỚC ĐỘC LẬP</div></div>
@@ -18,22 +18,6 @@
 <foreignObject x="115" y="522" width="390" height="88">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Có khai báo hay phát hiện yếu tố nhạy cảm (Điều 25)?</div></div>
 </foreignObject>
-<rect x="92.5" y="830" width="435" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
-<foreignObject x="92.5" y="830" width="435" height="64">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>BƯỚC 3 (Độc lập) : Xác định Cơ quan có thẩm quyền: Theo Nhóm + Thủ tục + mốc 02 cấp (01/07/2025) đến Bộ NN&amp;MT / Tỉnh / Xã</div></div>
-</foreignObject>
-<rect x="105" y="432" width="410" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
-<foreignObject x="105" y="432" width="410" height="64">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>BƯỚC 1 (Độc lập) : Xác định Nhóm dự án cơ sở: So khớp công suất với ngưỡng phân loại suy ra Nhóm I / II / III / IV</div></div>
-</foreignObject>
-<rect x="115" y="92" width="390" height="64" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
-<foreignObject x="115" y="92" width="390" height="64">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Nhập thông số dự án: Ngành nghề, công đoạn, công suất</div></div>
-</foreignObject>
-<polygon points="752.5,510 875,560 752.5,610 630,560" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
-<foreignObject x="630" y="510" width="245" height="100">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Đã xác minh trên máy chủ?</div></div>
-</foreignObject>
 <rect x="140" y="720" width="340" height="72" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
 <foreignObject x="140" y="720" width="340" height="72">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>BƯỚC 2 (Độc lập) : Xác định thủ tục môi trường: Từ nhóm dự án + phát sinh chất thải đến ĐTM / GPMT / ĐKMT</div></div>
@@ -41,6 +25,18 @@
 <rect x="150" y="182" width="320" height="68" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
 <foreignObject x="150" y="182" width="320" height="68">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Truy vấn quy tắc đã công bố trong CSDL<br/>(lọc ngày hiệu lực, ưu tiên khi chồng lấn)</div></div>
+</foreignObject>
+<rect x="92.5" y="830" width="435" height="50" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="92.5" y="830" width="435" height="50">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>BƯỚC 3 (Độc lập) : Xác định Cơ quan có thẩm quyền: Theo Nhóm + Thủ tục + mốc 02 cấp (01/07/2025) đến Bộ NN&amp;MT / Tỉnh / Xã</div></div>
+</foreignObject>
+<polygon points="752.5,522 875,566 752.5,610 630,566" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="630" y="522" width="245" height="88">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Đã xác minh trên máy chủ?</div></div>
+</foreignObject>
+<rect x="105" y="440" width="410" height="50" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="105" y="440" width="410" height="50">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>BƯỚC 1 (Độc lập) : Xác định Nhóm dự án cơ sở: So khớp công suất với ngưỡng phân loại suy ra Nhóm I / II / III / IV</div></div>
 </foreignObject>
 <rect x="640" y="288" width="305" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
 <foreignObject x="640" y="288" width="305" height="64">
@@ -54,9 +50,13 @@
 <foreignObject x="683.25" y="956" width="279.5" height="64">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Kết luận sơ bộ (Cần rà soát / xác minh pháp lý): Lưu dự án nhưng khóa xuất báo cáo chính thức</div></div>
 </foreignObject>
+<rect x="122.5" y="112" width="375" height="44" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="122.5" y="112" width="375" height="44">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Nhập thông số dự án: Ngành nghề, công đoạn, công suất</div></div>
+</foreignObject>
 <rect x="490" y="650" width="200" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
 <foreignObject x="490" y="650" width="200" height="64">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Nâng nhóm hợp thức: Lớn/TB → Nhóm I | Nhỏ → Nhóm II</div></div>
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Nâng nhóm hợp thức: Lớn/TB - Nhóm I | Nhỏ - Nhóm II</div></div>
 </foreignObject>
 <rect x="780" y="650" width="183" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
 <foreignObject x="780" y="650" width="183" height="64">
@@ -66,51 +66,51 @@
 <foreignObject x="757" y="1092" width="132" height="44">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Kết thúc</div></div>
 </foreignObject>
-<rect x="250" y="22" width="120" height="44" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
-<foreignObject x="250" y="22" width="120" height="44">
+<rect x="260" y="40" width="100" height="34" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="260" y="40" width="100" height="34">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Bắt đầu</div></div>
 </foreignObject>
-<path d="M 310.0 66.0 L 310.0 92.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M 310.0 156.0 L 310.0 182.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M 310.0 250.0 L 310.0 276.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M 505.0 320.0 L 640.0 320.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="537.5" y="310" width="70" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Sai</div>
+<path d="M 310.0 74.0 L 310.0 112.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 310.0 156.0 L 310.0 182.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 310.0 250.0 L 310.0 276.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 505.0 320.0 L 640.0 320.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="549.5" y="308.25" width="46" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Sai</div>
 </foreignObject>
-<path d="M 945.0 320.0 L 1075.0 320.0 L 1075.0 1114.0 L 889.0 1114.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M 310.0 364.0 L 310.0 432.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="275" y="388" width="70" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Đúng</div>
+<path d="M 945.0 320.0 L 1075.0 320.0 L 1075.0 1114.0 L 889.0 1114.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 310.0 364.0 L 310.0 440.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="286.26" y="390.25" width="47.48" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Đúng</div>
 </foreignObject>
-<path d="M 310.0 496.0 L 310.0 522.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M 505.0 563.4 L 630.0 561.7" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="532.5" y="552.5084745762712" width="70" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Có</div>
+<path d="M 310.0 490.0 L 310.0 522.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 505.0 566.0 L 630.0 566.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="544.5" y="554.25" width="46" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Có</div>
 </foreignObject>
-<path d="M 754.2 610.0 L 755.0 632.0 L 592.0 632.0 L 591.3 650.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="638.5" y="622" width="70" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Đúng</div>
+<path d="M 752.5 610.0 L 755.0 610.0 L 755.0 632.0 L 592.0 632.0 L 590.0 632.0 L 590.0 650.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="649.76" y="620.25" width="47.48" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Đúng</div>
 </foreignObject>
-<path d="M 875.0 560.0 L 881.6 560.0 L 874.1 650.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="843.3" y="550" width="70" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Sai</div>
+<path d="M 875.0 566.0 L 881.6 566.0 L 871.5 566.0 L 871.5 650.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="848.5" y="596.25" width="46" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Sai</div>
 </foreignObject>
-<path d="M 310.0 610.0 L 310.0 720.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="275" y="655" width="70" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Không</div>
+<path d="M 310.0 610.0 L 310.0 720.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="282.075" y="653.25" width="55.849999999999994" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Không</div>
 </foreignObject>
-<path d="M 590.9 714.0 L 592.0 756.0 L 480.0 756.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M 873.2 714.0 L 877.0 784.0 L 480.0 764.4" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M 310.0 792.0 L 310.0 830.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M 310.0 894.0 L 310.0 942.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M 510.0 988.0 L 683.3 988.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="561.625" y="978" width="70" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Sai</div>
+<path d="M 590.0 714.0 L 592.0 714.0 L 592.0 756.0 L 480.0 756.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 871.5 714.0 L 877.0 714.0 L 877.0 784.0 L 877.0 756.0 L 480.0 756.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 310.0 792.0 L 310.0 830.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 310.0 880.0 L 310.0 942.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 510.0 988.0 L 683.3 988.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="573.625" y="976.25" width="46" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Sai</div>
 </foreignObject>
-<path d="M 823.0 1020.0 L 823.0 1092.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<path d="M 310.0 1034.0 L 310.0 1082.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
-<foreignObject x="275" y="1048" width="70" height="20">
-<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:1px 4px;font-family:Arial,sans-serif;font-size:11px;color:#000;text-align:center;line-height:1.25;">Đúng</div>
+<path d="M 823.0 1020.0 L 823.0 1092.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 310.0 1034.0 L 310.0 1082.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="286.26" y="1046.25" width="47.48" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Đúng</div>
 </foreignObject>
-<path d="M 462.5 1114.0 L 757.0 1114.0" fill="none" stroke="#000000" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M 462.5 1114.0 L 757.0 1114.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
 </svg>

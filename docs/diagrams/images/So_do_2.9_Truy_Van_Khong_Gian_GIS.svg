@@ -1,171 +1,95 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1090" viewBox="0 0 1120 1090" font-family="'Segoe UI', Inter, Arial, sans-serif">
-  <defs>
-    <filter id="soft-shadow" x="-4%" y="-4%" width="108%" height="112%">
-      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.06"/>
-    </filter>
-    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#000000"/>
-    </marker>
-    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#000000"/>
-    </marker>
-    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#000000"/>
-    </marker>
-    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#000000"/>
-    </marker>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.8" refY="5" markerWidth="6.8" markerHeight="6.8" orient="auto-start-reverse">
-      <path d="M 0 1.4 L 9.5 5 L 0 8.6 z" fill="#000000"/>
-    </marker>
-  </defs>
-  <rect width="100%" height="100%" fill="#FFFFFF"/>
-  
-  <g>
-    <polyline points="325,66 325,92" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="325,156 325,182" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="325,244 325,270" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="540,315 640,315" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-    
-    <rect x="554.8" y="306.5" width="70.5" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="590" y="318.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Sai (401)</text>
-  </g>
-  <g>
-    <polyline points="1005,315 1080,315 1080,1028 930,1028" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-    
-  </g>
-  <g>
-    <polyline points="325,360 325,388" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-    <rect x="260.5" y="365.5" width="129.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="325" y="377.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Hợp lệ / Công khai</text>
-  </g>
-  <g>
-    <polyline points="530,431 640,431" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-red)"/>
-    
-    <rect x="550.8" y="422.5" width="70.5" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="586" y="434.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Sai (400)</text>
-  </g>
-  <g>
-    <polyline points="1005,431 1080,431" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="1080" cy="431" r="3.2" fill="#FFFFFF"/>
-  </g>
-  <g>
-    <polyline points="325,474 325,500" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-    <rect x="306.0" y="479.5" width="38.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="325" y="491.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Đúng</text>
-  </g>
-  <g>
-    <polyline points="325,570 325,598" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="535,642 640,642" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
-    
-    <rect x="533.3" y="633.5" width="109.5" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="588" y="645.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Chưa có Polygon</text>
-  </g>
-  <g>
-    <polyline points="822,674 822,837 580,837" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
-    
-  </g>
-  <g>
-    <polyline points="325,686 325,714" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
-    
-    <rect x="286.5" y="693.5" width="77.0" height="16.5" rx="4" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="325" y="705.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Có Polygon</text>
-  </g>
-  <g>
-    <polyline points="325,776 325,804" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
-    
-  </g>
-  <g>
-    <polyline points="325,870 325,898" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-slate)"/>
-    
-  </g>
-  <g>
-    <polyline points="325,982 325,1028 720,1028" fill="none" stroke="#000000" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-    
-  </g>
-  <g id="start" filter="url(#soft-shadow)">
-    <rect x="215" y="22" width="220" height="44" rx="22" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.7"/>
-    <text x="325" y="48.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#000000">Bắt đầu</text>
-  </g>
-  <g id="io_in" filter="url(#soft-shadow)">
-    <polygon points="76,92 590,92 574,156 60,156" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="325" y="119.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#000000">Thao tác trên Leaflet.js: Lọc bản đồ dự án (Tỉnh, Nhóm, Hồ sơ, QCVN)</text>
-    <text x="325" y="136.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#000000">hoặc chấm tọa độ WGS84 / chọn ranh giới Tỉnh – Phường/Xã (02 cấp)</text>
-  </g>
-  <g id="proc_api" filter="url(#soft-shadow)">
-    <rect x="70" y="182" width="510" height="62" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="325" y="208.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">Gửi REST API: GET /api/projects/geo (dữ liệu dự án toàn hệ thống)</text>
-    <text x="325" y="225.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">hoặc /api/classification/{gis-layers, spatial-check, administrative-units}</text>
-  </g>
-  <g id="dec_auth" filter="url(#soft-shadow)">
-    <polygon points="325,270 540,315 325,360 110,315" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="325" y="311.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">Tuyến yêu cầu đăng nhập (/api/projects/geo):</text>
-    <text x="325" y="326.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">Cookie HttpOnly chứa JWT hợp lệ (requireAuth)?</text>
-  </g>
-  <g id="warn_auth" filter="url(#soft-shadow)">
-    <rect x="640" y="285" width="365" height="60" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="822.5" y="310.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#FFFFFF">Từ chối truy cập (401 Unauthorized), xóa cookie</text>
-    <text x="822.5" y="327.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#FFFFFF">hết hạn &amp; yêu cầu người dùng đăng nhập lại</text>
-  </g>
-  <g id="dec_coord" filter="url(#soft-shadow)">
-    <polygon points="325,388 530,431 325,474 120,431" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="325" y="427.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">Tham số tọa độ WGS84 (nếu có) hợp lệ</text>
-    <text x="325" y="442.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">trong phạm vi lãnh thổ Việt Nam?</text>
-  </g>
-  <g id="warn_coord" filter="url(#soft-shadow)">
-    <rect x="640" y="401" width="365" height="60" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="822.5" y="426.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#FFFFFF">Từ chối tọa độ ngoài phạm vi / sai định dạng (400)</text>
-    <text x="822.5" y="443.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#FFFFFF">&amp; hiển thị thông báo cảnh báo trên giao diện</text>
-  </g>
-  <g id="db_gis" filter="url(#soft-shadow)">
-    <path d="M 75 509 L 75 561 A 250 9 0 0 0 575 561 L 575 509 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <ellipse cx="325" cy="509" rx="250" ry="9" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="325" y="534.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#000000">Truy vấn PostgreSQL: Bảng du_an (kèm mau_quan_trac_qcvn mới nhất,</text>
-    <text x="325" y="551.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#000000">xac_minh_yeu_to_nhay_cam_du_an) và các lớp không gian lop_ban_do</text>
-  </g>
-  <g id="dec_postgis" filter="url(#soft-shadow)">
-    <polygon points="325,598 535,642 325,686 115,642" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="325" y="638.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">Lớp bản đồ có hình học Polygon hợp lệ</text>
-    <text x="325" y="653.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#000000">&amp; tiện ích PostGIS khả dụng?</text>
-  </g>
-  <g id="proc_hav" filter="url(#soft-shadow)">
-    <rect x="640" y="610" width="365" height="64" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="822.5" y="637.9" text-anchor="middle" font-size="11.8" font-weight="600" fill="#FFFFFF">Tính khoảng cách Haversine tâm – bán kính &amp; gắn nhãn</text>
-    <text x="822.5" y="654.2" text-anchor="middle" font-size="11.8" font-weight="600" fill="#FFFFFF">ước lượng tham khảo (không coi là ranh giới pháp lý)</text>
-  </g>
-  <g id="proc_pg" filter="url(#soft-shadow)">
-    <rect x="80" y="714" width="490" height="62" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="325" y="740.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">Thực thi truy vấn không gian PostGIS (SRID 4326, chỉ mục GiST):</text>
-    <text x="325" y="757.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">Kiểm tra giao cắt ST_Covers &amp; khoảng cách thực địa ST_Distance</text>
-  </g>
-  <g id="proc_pack" filter="url(#soft-shadow)">
-    <rect x="70" y="804" width="510" height="66" rx="7" ry="7" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="325" y="832.9" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">Đánh giá lại phân loại tại máy chủ, tính bán kính ảnh hưởng R</text>
-    <text x="325" y="849.2" text-anchor="middle" font-size="11.8" font-weight="500" fill="#000000">(200m–2.000m+ theo Nhóm &amp; lưu lượng thải) và đóng gói JSON / GeoJSON</text>
-  </g>
-  <g id="io_render" filter="url(#soft-shadow)">
-    <polygon points="71,898 595,898 579,982 55,982" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
-    <text x="325" y="928.0" text-anchor="middle" font-size="11.4" font-weight="600" fill="#000000">Leaflet.js hiển thị đa lớp: Ghim cụm Marker tô màu theo Nhóm dự án</text>
-    <text x="325" y="943.9" text-anchor="middle" font-size="11.4" font-weight="600" fill="#000000">(I: Đỏ, II: Cam, III: Vàng, IV: Xanh lá, Cần rà soát: Xám), vòng đệm R,</text>
-    <text x="325" y="959.8" text-anchor="middle" font-size="11.4" font-weight="600" fill="#000000">Polygon / vòng tham khảo KCN – nhạy cảm, ranh giới P/X &amp; Popup QCVN</text>
-  </g>
-  <g id="end" filter="url(#soft-shadow)">
-    <rect x="720" y="1006" width="210" height="44" rx="22" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.7"/>
-    <text x="825" y="1032.3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Kết thúc</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="17.5 -28 1092.5 1092" width="1093" height="1092">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#000000"/></marker></defs>
+<rect x="17.5" y="-28" width="1092.5" height="1092" fill="#FFFFFF"/>
+<rect x="107.5" y="910" width="435" height="60" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="107.5" y="910" width="435" height="60">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Leaflet.js hiển thị đa lớp: Ghim cụm Marker tô màu theo Nhóm dự án, vòng đệm R, Polygon / vòng tham khảo KCN, nhạy cảm, <br/>ranh giới P/X và Popup QCVN</div></div>
+</foreignObject>
+<rect x="125" y="92" width="400" height="64" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="125" y="92" width="400" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Thao tác trên Leaflet.js: Lọc bản đồ dự án hoặc chấm theo tọa độ / chọn ranh giới Tỉnh Phường/Xã (2 cấp)</div></div>
+</foreignObject>
+<polygon points="325,401 507.5,433 325,465 142.5,433" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="142.5" y="401" width="365" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Tham số tọa độ WGS84 hợp lệ trong phạm vi lãnh thổ Việt Nam?</div></div>
+</foreignObject>
+<polygon points="325,276 490,311 325,346 160,311" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="160" y="276" width="330" height="70">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Tuyến yêu cầu đăng nhập: Cookie HttpOnly chứa JWT hợp lệ ?</div></div>
+</foreignObject>
+<rect x="640" y="610" width="350" height="64" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="640" y="610" width="350" height="64">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Tính khoảng cách Haversine tâm đến bán kính vàgắn nhãn ước lượng tham khảo (không coi là ranh giới pháp lý)</div></div>
+</foreignObject>
+<polygon points="325,604 472.5,639 325,674 177.5,639" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="177.5" y="604" width="295" height="70">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 24px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Lớp bản đồ có hình học Polygon hợp lệ ?</div></div>
+</foreignObject>
+<rect x="640" y="281" width="320" height="60" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="640" y="281" width="320" height="60">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Từ chối truy cập (401 Unauthorized), xóa cookie hết hạn  và yêu cầu người dùng đăng nhập lại</div></div>
+</foreignObject>
+<rect x="640" y="401" width="320" height="60" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="640" y="401" width="320" height="60">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Từ chối tọa độ ngoài phạm vi / sai định dạng (400) kèm hiển thị thông báo cảnh báo trên giao diện</div></div>
+</foreignObject>
+<rect x="120" y="730" width="410" height="44" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="120" y="730" width="410" height="44">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Thực thi truy vấn PostGIS : Kiểm tra có giao cắt nằm trong vùng nhạy cảm hoặc khoảng cách thực địa gần vùng nhạy cảm không</div></div>
+</foreignObject>
+<rect x="187.5" y="510" width="275" height="60" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="187.5" y="510" width="275" height="60">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Truy vấn CSDL: các dự án và mẫu quan trắc và các lớp không gian</div></div>
+</foreignObject>
+<rect x="160" y="811" width="330" height="50" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="160" y="811" width="330" height="50">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Đánh giá lại phân loại tại máy chủ, tính bán kính ảnh hưởng R (200m–2.000m + theo Nhóm và lưu lượng thải)</div></div>
+</foreignObject>
+<rect x="197.5" y="200" width="255" height="34" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="197.5" y="200" width="255" height="34">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:400;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Gửi REST API: (dữ liệu dự án toàn hệ thống)</div></div>
+</foreignObject>
+<rect x="270" y="22" width="110" height="44" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="270" y="22" width="110" height="44">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Bắt đầu</div></div>
+</foreignObject>
+<rect x="720" y="980" width="120" height="34" rx="8" fill="#FFFFFF" stroke="#000000" stroke-width="1.4"/>
+<foreignObject x="720" y="980" width="120" height="34">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:4px 8px;font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#000;text-align:center;line-height:1.3;word-break:break-word;"><div>Kết thúc</div></div>
+</foreignObject>
+<path d="M 325.0 66.0 L 325.0 92.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 325.0 156.0 L 325.0 200.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 325.0 234.0 L 325.0 276.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 490.0 311.0 L 640.0 311.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="520.335" y="299.25" width="89.33" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Sai (401)</div>
+</foreignObject>
+<path d="M 960.0 311.0 L 1020.0 311.0 L 1020.0 315.0 L 1020.0 997.0 L 840.0 997.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 325.0 346.0 L 325.0 401.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="242.67000000000002" y="361.75" width="164.66" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Hợp lệ / Công khai</div>
+</foreignObject>
+<path d="M 507.5 433.0 L 640.0 433.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="529.085" y="421.25" width="89.33" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Sai (400)</div>
+</foreignObject>
+<path d="M 960.0 431.0 L 1020.0 431.0 L 1020.0 431.0" fill="none" stroke="#000000" stroke-width="1.5"/>
+<path d="M 325.0 465.0 L 325.0 510.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="301.26" y="475.75" width="47.48" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Đúng</div>
+</foreignObject>
+<path d="M 325.0 570.0 L 325.0 604.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 472.5 639.0 L 640.0 639.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="486.475" y="627.25" width="139.54999999999998" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Chưa có Polygon</div>
+</foreignObject>
+<path d="M 815.0 674.0 L 822.0 674.0 L 822.0 837.0 L 490.0 836.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 325.0 674.0 L 325.0 730.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<foreignObject x="276.15" y="690.25" width="97.69999999999999" height="23.5">
+<div xmlns="http://www.w3.org/1999/xhtml" style="background:#FFFFFF;padding:2px 5px;font-family:Arial,sans-serif;font-size:13.5px;font-weight:700;color:#000;text-align:center;line-height:1.25;">Có Polygon</div>
+</foreignObject>
+<path d="M 325.0 774.0 L 325.0 811.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 325.0 861.0 L 325.0 910.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M 542.5 940.0 L 631.3 940.0 L 631.3 997.0 L 720.0 997.0" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#arr)"/>
 </svg>
